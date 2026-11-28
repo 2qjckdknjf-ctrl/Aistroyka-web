@@ -9,21 +9,29 @@ struct CustomerStatusView: View {
     var action: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: CustomerTokens.space4) {
             if kind == .loading {
                 ProgressView()
-                    .tint(.white)
+                    .tint(CustomerTokens.yellow)
+            } else {
+                Image(systemName: kind == .unauthorized ? "person.crop.circle.badge.exclamationmark" : "exclamationmark.triangle.fill")
+                    .font(.system(size: 28, weight: .semibold))
+                    .foregroundStyle(kind == .unauthorized ? CustomerTokens.warning : CustomerTokens.danger)
+                    .accessibilityHidden(true)
             }
             Text(message)
+                .font(.system(size: 17))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(Color.white)
-                .padding(.horizontal, 24)
+                .foregroundStyle(CustomerTokens.textPrimary)
+                .padding(.horizontal, CustomerTokens.space6)
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(CustomerPrimaryButtonStyle())
+                    .padding(.horizontal, CustomerTokens.space6)
+                    .frame(maxWidth: 320)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.ignoresSafeArea())
+        .background(CustomerTokens.bg.ignoresSafeArea())
     }
 }

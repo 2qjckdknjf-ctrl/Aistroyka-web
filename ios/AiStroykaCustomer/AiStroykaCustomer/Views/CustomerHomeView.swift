@@ -41,7 +41,8 @@ struct CustomerHomeView: View {
                         NavigationLink(value: project) {
                             CustomerProjectCard(project: project)
                         }
-                        .listRowBackground(CustomerTokens.fieldFill)
+                        .listRowBackground(CustomerTokens.card)
+                        .listRowSeparatorTint(CustomerTokens.border)
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
@@ -49,8 +50,11 @@ struct CustomerHomeView: View {
                     .accessibilityIdentifier("pilot_customer_projects_list")
                 }
             }
-            .background(CustomerTokens.canvas.ignoresSafeArea())
+            .background(CustomerTokens.bg.ignoresSafeArea())
             .navigationTitle(NSLocalizedString("cust_home_title", comment: ""))
+            .toolbarBackground(CustomerTokens.elevated, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .navigationDestination(for: CustomerAPI.PortalProject.self) { project in
                 CustomerProjectDetailView(projectId: project.id, fallbackName: project.name)
             }
@@ -63,6 +67,7 @@ struct CustomerHomeView: View {
                         )
                     } label: {
                         Text(NSLocalizedString("cust_intake_nav", comment: ""))
+                            .foregroundStyle(CustomerTokens.yellow)
                     }
                     .accessibilityIdentifier("pilot_customer_intake_nav")
                 }
@@ -70,6 +75,7 @@ struct CustomerHomeView: View {
                     Button(NSLocalizedString("cust_sign_out", comment: "")) {
                         Task { await sessionState.signOut() }
                     }
+                    .foregroundStyle(CustomerTokens.textSecondary)
                     .accessibilityIdentifier("pilot_customer_sign_out")
                 }
             }
@@ -111,15 +117,25 @@ private struct CustomerProjectCard: View {
     let project: CustomerAPI.PortalProject
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(project.name)
-                .font(.headline)
-                .foregroundStyle(CustomerTokens.textPrimary)
-            Text(NSLocalizedString("cust_project_open", comment: ""))
-                .font(.caption)
-                .foregroundStyle(CustomerTokens.textSecondary)
+        HStack(alignment: .center, spacing: CustomerTokens.space3) {
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(CustomerTokens.yellow.opacity(0.18))
+                .frame(width: 40, height: 40)
+                .overlay(
+                    Image(systemName: "building.2.fill")
+                        .foregroundStyle(CustomerTokens.yellow)
+                )
+            VStack(alignment: .leading, spacing: 4) {
+                Text(project.name)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(CustomerTokens.textPrimary)
+                Text(NSLocalizedString("cust_project_open", comment: ""))
+                    .font(.system(size: 13))
+                    .foregroundStyle(CustomerTokens.textSecondary)
+            }
+            Spacer(minLength: 0)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, CustomerTokens.space2)
         .accessibilityIdentifier("pilot_customer_project_\(project.id)")
     }
 }
