@@ -1,5 +1,9 @@
 # STATUS — AISTROYKA
 
+## Customer iOS brand + Mode B — 2026-11-28
+
+AiStroykaCustomer aligned to V4.3 brand kit (navy/`#FFC400`); login UITest PASS; TestFlight build `2026112802` upload + ASC **VALID** (Delivery UUID `d9e6a5cb-…`). Evidence: `docs/reports/plan-exec-delta-2026-11-28/CUSTOMER_MODE_B_AND_BRAND_2026-11-28.md`.
+
 ## Plan-exec follow-through — 2026-11-28 (Mode B + finish)
 
 Mode B executed same session after gate verify: iOS Worker+Manager build `2026112801` → TestFlight upload SUCCEEDED + ASC **VALID**. Android AABs `versionCode=2026112801` → Play internal **draft committed** (completed blocked by residual Play Console targetSdk error). Evidence PR **#571** → `9553c585`; Dependabot security-crypto **#568** → `5f520b15`. Portal/share Action Boundary + hosted integrity migrations already applied. Dependabot majors still open. Gemini/ZDR/device + Play draft→completed remain OWNER_GATE. Deploy tip at Mode B start: `e53c82a6` (#570).
