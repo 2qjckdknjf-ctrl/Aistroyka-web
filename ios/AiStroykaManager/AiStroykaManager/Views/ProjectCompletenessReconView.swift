@@ -46,6 +46,14 @@ struct ProjectCompletenessReconView: View {
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(ManagerV43.textSecondary)
 
+                if let errorMessage {
+                    Text(errorMessage)
+                        .font(.caption)
+                        .foregroundStyle(ManagerV43.danger)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("pilot_manager_completeness_error")
+                }
+
                 completenessCard
                 findingsCard
             }
@@ -237,6 +245,7 @@ struct ProjectCompletenessReconView: View {
     private func evaluateSelected() async {
         guard let templateId = selectedTemplateId else { return }
         isEvaluating = true
+        errorMessage = nil
         defer { isEvaluating = false }
         do {
             // Empty inventory → explicit INSUFFICIENT_EVIDENCE / questions (never fake PASS).
