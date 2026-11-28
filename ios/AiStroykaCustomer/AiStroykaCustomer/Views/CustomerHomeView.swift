@@ -31,7 +31,7 @@ struct CustomerHomeView: View {
                     .accessibilityIdentifier("pilot_customer_projects_error")
                 case .empty:
                     ScrollView {
-                        CustomerStatusView(kind: .error, message: NSLocalizedString("cust_home_empty", comment: ""))
+                        CustomerStatusView(kind: .empty, message: NSLocalizedString("cust_home_empty", comment: ""))
                             .frame(maxWidth: .infinity)
                     }
                     .refreshable { await loadProjects() }

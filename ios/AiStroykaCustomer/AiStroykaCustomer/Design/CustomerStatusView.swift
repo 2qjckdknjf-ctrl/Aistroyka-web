@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CustomerStatusView: View {
-    enum Kind { case loading, unauthorized, error }
+    enum Kind { case loading, unauthorized, error, empty }
 
     let kind: Kind
     let message: String
@@ -10,15 +10,7 @@ struct CustomerStatusView: View {
 
     var body: some View {
         VStack(spacing: CustomerTokens.space4) {
-            if kind == .loading {
-                ProgressView()
-                    .tint(CustomerTokens.yellow)
-            } else {
-                Image(systemName: kind == .unauthorized ? "person.crop.circle.badge.exclamationmark" : "exclamationmark.triangle.fill")
-                    .font(.system(size: 28, weight: .semibold))
-                    .foregroundStyle(kind == .unauthorized ? CustomerTokens.warning : CustomerTokens.danger)
-                    .accessibilityHidden(true)
-            }
+            statusMark
             Text(message)
                 .font(.system(size: 17))
                 .multilineTextAlignment(.center)
@@ -33,5 +25,27 @@ struct CustomerStatusView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(CustomerTokens.bg.ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private var statusMark: some View {
+        switch kind {
+        case .loading:
+            ProgressView()
+                .tint(CustomerTokens.yellow)
+        case .unauthorized:
+            symbol("person.crop.circle.badge.exclamationmark", tint: CustomerTokens.warning)
+        case .error:
+            symbol("exclamationmark.triangle.fill", tint: CustomerTokens.danger)
+        case .empty:
+            symbol("tray", tint: CustomerTokens.textSecondary)
+        }
+    }
+
+    private func symbol(_ name: String, tint: Color) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 28, weight: .semibold))
+            .foregroundStyle(tint)
+            .accessibilityHidden(true)
     }
 }
