@@ -1,25 +1,23 @@
 # Autonomous progress — AISTROYKA
 
-**Updated:** 2026-11-28 (Mode B finish)  
-**Main tip (observed):** `e53c82a6` (#570)  
-**Branch:** `cursor/finish-remaining-2026-11-28`
+**Updated:** 2026-11-28 (iOS Manager completeness/recon)  
+**Main tip (observed):** `0517795c` (#573) — staging/prod `buildStamp.sha7=0517795`  
+**Branch:** `cursor/ios-manager-completeness-recon-2026-11-28`
 
-## Done this continuation
+## Reality check
 
 | Item | Status |
 |---|---|
-| Portal/share Action Boundary wiring | MERGED #570 → `e53c82a6` |
-| Hosted migrations #553/#554/#556 family | APPLIED (MCP receipts) |
-| Mode B iOS TestFlight (build `2026112801`) | UPLOAD SUCCEEDED + ASC **VALID** (Worker+Manager) |
-| Evidence PR #571 / Dependabot #568 | MERGED → main `9553c585` / `5f520b15` |
-| Mode B Android Play internal | DRAFT_COMMITTED (`versionCode=2026112801`) |
-| Staging/prod deploy for `e53c82a6` | SUCCESS (Actions) |
-| Dependabot majors #561–#567 | SKIP (majors) |
-| #568 security-crypto leave-alpha | CI green → merge when APPROVED |
+| 2026-11-28 P0 deltas (replay, Action Boundary, migrations, Mode B W/M) | MERGED / APPLIED |
+| Customer iOS brand + TestFlight `2026112802` | MERGED #573 + ASC VALID |
+| Web Manager completeness/recon | CODE_PRESENT (#485/#486) — do not rebuild |
+| Graph invalidate on AI review revoke | CODE_PRESENT (#527) |
+| iOS Manager completeness/recon | **THIS SLICE** |
+| Dependabot majors #561–#567, #559 | SKIP |
+| Gemini / ZDR / device / Play completed promote | OWNER_GATE |
 
 ## Remaining OWNER_GATE
 
-- Play draft→completed promote (API `completed` rejected)
-- ASC processing VALID confirmation / tester access
-- Gemini video key / ZDR
+- Play internal draft→completed (API `completed` rejected)
+- Gemini video key / ZDR declaration
 - Physical device smoke

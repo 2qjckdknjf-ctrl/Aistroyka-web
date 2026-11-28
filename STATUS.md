@@ -1,5 +1,9 @@
 # STATUS — AISTROYKA
 
+## iOS Manager completeness/recon — 2026-11-28
+
+Staging/prod live `buildStamp.sha7=0517795`. Web completeness/recon already on main; iOS Manager gains additive `ProjectCompletenessReconView` over existing APIs (templates/evaluate/findings). Evidence: `docs/reports/plan-exec-delta-2026-11-28/IOS_MANAGER_COMPLETENESS_RECON_2026-11-28.md`. Gemini/ZDR/device/Play-completed remain OWNER_GATE.
+
 ## Customer iOS brand + Mode B — 2026-11-28
 
 AiStroykaCustomer aligned to V4.3 brand kit (navy/`#FFC400`); login UITest PASS; TestFlight build `2026112802` upload + ASC **VALID** (Delivery UUID `d9e6a5cb-…`). Evidence: `docs/reports/plan-exec-delta-2026-11-28/CUSTOMER_MODE_B_AND_BRAND_2026-11-28.md`.
