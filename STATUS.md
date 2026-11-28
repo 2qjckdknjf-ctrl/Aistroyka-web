@@ -1,5 +1,9 @@
 # STATUS — AISTROYKA
 
+## Apps smoke QA — 2026-11-29
+
+Staging/prod `buildStamp.sha7=e107190`. iOS W/M/C login + Worker/Manager V4.3 preview UITests PASS; Android assemble + instrumented login tags PASS (session-clear fix). ASC builds VALID; Play internal drafts. Evidence: `docs/reports/plan-exec-delta-2026-11-29/APPS_SMOKE_QA_2026-11-29.md`. Device/Gemini/ZDR/Play-completed OWNER_GATE.
+
 ## iOS Manager completeness/recon — 2026-11-28
 
 Staging/prod live `buildStamp.sha7=0517795`. Web completeness/recon already on main; iOS Manager gains additive `ProjectCompletenessReconView` over existing APIs (templates/evaluate/findings). Evidence: `docs/reports/plan-exec-delta-2026-11-28/IOS_MANAGER_COMPLETENESS_RECON_2026-11-28.md`. Gemini/ZDR/device/Play-completed remain OWNER_GATE.
