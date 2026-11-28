@@ -300,6 +300,52 @@ enum ManagerAPI {
         return env.data
     }
 
+    /// GET /api/v1/projects/:id/completeness/templates — AIS-RULE-015 (contractor-internal).
+    static func completenessTemplates(projectId: String) async throws -> [TradeCompletenessTemplateDTO] {
+        struct Envelope: Decodable {
+            let data: DataBody?
+            struct DataBody: Decodable { let templates: [TradeCompletenessTemplateDTO]? }
+        }
+        let env: Envelope = try await APIClient.shared.request(
+            path: "projects/\(projectId)/completeness/templates"
+        )
+        return env.data?.templates ?? []
+    }
+
+    /// POST /api/v1/projects/:id/completeness/evaluate — never claims workmanship PASS.
+    static func evaluateCompleteness(
+        projectId: String,
+        templateId: String,
+        inventory: [CompletenessEvidenceInventoryItemDTO]
+    ) async throws -> CompletenessEvaluateResultDTO {
+        struct Body: Encodable {
+            let templateId: String
+            let inventory: [CompletenessEvidenceInventoryItemDTO]
+        }
+        struct Envelope: Decodable { let data: CompletenessEvaluateResultDTO? }
+        let env: Envelope = try await APIClient.shared.request(
+            path: "projects/\(projectId)/completeness/evaluate",
+            method: "POST",
+            body: Body(templateId: templateId, inventory: inventory)
+        )
+        guard let data = env.data else {
+            throw APIError(statusCode: nil, code: nil, message: "No data")
+        }
+        return data
+    }
+
+    /// GET /api/v1/projects/:id/reconciliation/findings — AIS-RECON-017 Finding Ledger.
+    static func reconciliationFindings(projectId: String) async throws -> [ReconciliationFindingDTO] {
+        struct Envelope: Decodable {
+            let data: DataBody?
+            struct DataBody: Decodable { let findings: [ReconciliationFindingDTO]? }
+        }
+        let env: Envelope = try await APIClient.shared.request(
+            path: "projects/\(projectId)/reconciliation/findings"
+        )
+        return env.data?.findings ?? []
+    }
+
     /// POST /api/v1/projects/:id/documents — create draft metadata row.
     static func createDocument(projectId: String, title: String, type: String, idempotencyKey: String) async throws -> String {
         struct Body: Encodable {
@@ -1160,4 +1206,64 @@ struct WorkerSummaryDTO: Decodable {
 
 struct WorkerSummaryResponse: Decodable {
     let data: WorkerSummaryDTO?
+}
+
+struct TradeCompletenessTemplateDTO: Decodable, Identifiable, Hashable {
+    let id: String
+    let version: String?
+    let status: String?
+    let trade: String
+    let workElementType: String?
+    let requirementCount: Int?
+}
+
+struct CompletenessEvidenceInventoryItemDTO: Encodable {
+    let evidenceKind: String
+    let status: String
+    let sourceRef: String?
+}
+
+struct TradeCompletenessEvaluationDTO: Decodable {
+    let templateId: String
+    let templateVersion: String?
+    let trade: String?
+    let verdict: String
+    let missingRequiredCount: Int
+    let missingRecommendedCount: Int
+    let questions: [String]
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        templateId = try c.decode(String.self, forKey: .templateId)
+        templateVersion = try c.decodeIfPresent(String.self, forKey: .templateVersion)
+        trade = try c.decodeIfPresent(String.self, forKey: .trade)
+        verdict = try c.decode(String.self, forKey: .verdict)
+        missingRequiredCount = try c.decodeIfPresent(Int.self, forKey: .missingRequiredCount) ?? 0
+        missingRecommendedCount = try c.decodeIfPresent(Int.self, forKey: .missingRecommendedCount) ?? 0
+        questions = try c.decodeIfPresent([String].self, forKey: .questions) ?? []
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case templateId, templateVersion, trade, verdict
+        case missingRequiredCount, missingRecommendedCount, questions
+    }
+}
+
+struct CompletenessEvaluateResultDTO: Decodable {
+    let evaluationId: String?
+    let evaluation: TradeCompletenessEvaluationDTO
+}
+
+struct ReconciliationFindingDTO: Decodable, Identifiable, Hashable {
+    let id: String
+    let projectId: String?
+    let kind: String
+    let status: String
+    let title: String
+    let summary: String
+    let expectedQuantity: Double?
+    let observedQuantity: Double?
+    let unit: String?
+    let uncertainty: String?
+    let createdAt: String?
 }
