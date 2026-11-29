@@ -19,15 +19,28 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class CustomerActionItem(
+    val id: String,
+    val projectId: String,
+    val projectName: String,
+    val title: String,
+    val kindLabelRes: Int,
+)
+
 data class CustomerUiState(
     val email: String = "",
     val password: String = "",
     /** login | home | project | change_order */
     val screen: String = "login",
+    /** projects | actions | profile — only when authenticated cabinet */
+    val tab: String = "projects",
     val busy: Boolean = false,
     val banner: String? = null,
     val meSummary: String? = null,
+    val signedInEmail: String? = null,
     val projects: List<PortalProjectDto> = emptyList(),
+    val actions: List<CustomerActionItem> = emptyList(),
+    val actionsBusy: Boolean = false,
     val selectedProjectId: String? = null,
     val projectView: PortalProjectViewDto? = null,
     val changeOrders: List<ChangeOrderListItemDto> = emptyList(),
@@ -107,7 +120,9 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                     it.copy(
                         busy = false,
                         screen = "home",
+                        tab = "projects",
                         meSummary = summary,
+                        signedInEmail = me?.email,
                         projects = projects,
                     )
                 }
@@ -141,6 +156,7 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
         _state.update {
             it.copy(
                 screen = "home",
+                tab = "projects",
                 selectedProjectId = null,
                 projectView = null,
                 changeOrders = emptyList(),
@@ -148,6 +164,102 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 selectedChangeOrder = null,
                 actionMessage = null,
             )
+        }
+    }
+
+    fun selectTab(tab: String) {
+        _state.update {
+            it.copy(
+                tab = tab,
+                screen = "home",
+                selectedProjectId = null,
+                projectView = null,
+                selectedChangeOrder = null,
+                actionMessage = null,
+            )
+        }
+        if (tab == "actions") {
+            refreshActions()
+        }
+    }
+
+    fun refreshActions() {
+        viewModelScope.launch {
+            _state.update { it.copy(actionsBusy = true, banner = null) }
+            try {
+                val projects = _state.value.projects.ifEmpty { CustomerApi.portalProjects() }
+                val collected = mutableListOf<CustomerActionItem>()
+                for (project in projects) {
+                    collected += actionsForProject(project)
+                }
+                _state.update {
+                    it.copy(
+                        actionsBusy = false,
+                        projects = if (it.projects.isEmpty()) projects else it.projects,
+                        actions = collected.sortedBy { row -> row.projectName.lowercase() },
+                    )
+                }
+            } catch (e: ApiError) {
+                handleApiError(e)
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        actionsBusy = false,
+                        banner = e.message ?: app.getString(R.string.customer_actions_error),
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun actionsForProject(project: PortalProjectDto): List<CustomerActionItem> {
+        return try {
+            val view = CustomerApi.portalProject(project.id)
+            val changeOrders = try {
+                CustomerApi.changeOrders(project.id)
+            } catch (_: Exception) {
+                emptyList()
+            }
+            val projectName = project.name ?: project.id
+            val rows = mutableListOf<CustomerActionItem>()
+            for (request in view.clientRequests) {
+                if ((request.status ?: "").lowercase() == "open" &&
+                    (request.actionMode ?: "") == "action_required"
+                ) {
+                    rows += CustomerActionItem(
+                        id = "req-${request.id}",
+                        projectId = project.id,
+                        projectName = projectName,
+                        title = request.title ?: request.id,
+                        kindLabelRes = R.string.customer_actions_kind_request,
+                    )
+                }
+            }
+            for (estimate in view.customerEstimates) {
+                if ((estimate.status ?: "").lowercase() == "sent") {
+                    rows += CustomerActionItem(
+                        id = "est-${estimate.id}",
+                        projectId = project.id,
+                        projectName = projectName,
+                        title = estimate.title ?: estimate.id,
+                        kindLabelRes = R.string.customer_actions_kind_estimate,
+                    )
+                }
+            }
+            for (order in changeOrders) {
+                if (order.needsCustomerDecision) {
+                    rows += CustomerActionItem(
+                        id = "co-${order.id}",
+                        projectId = project.id,
+                        projectName = projectName,
+                        title = order.title ?: order.id,
+                        kindLabelRes = R.string.customer_actions_kind_change_order,
+                    )
+                }
+            }
+            rows
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 

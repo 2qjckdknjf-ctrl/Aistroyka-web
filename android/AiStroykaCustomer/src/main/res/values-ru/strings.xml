@@ -48,4 +48,18 @@
     <string name="customer_api_not_found">Данные не найдены.</string>
     <string name="customer_api_server_error">Сервер временно недоступен.</string>
     <string name="customer_api_request_failed">Запрос не выполнен. Попробуйте снова.</string>
+    <string name="customer_tab_projects">Проекты</string>
+    <string name="customer_tab_actions">Решения</string>
+    <string name="customer_tab_profile">Профиль</string>
+    <string name="customer_actions_title">Нужны ваши решения</string>
+    <string name="customer_actions_empty">Сейчас нет решений, ожидающих вас.</string>
+    <string name="customer_actions_error">Не удалось загрузить решения.</string>
+    <string name="customer_actions_kind_request">Запрос</string>
+    <string name="customer_actions_kind_estimate">Смета</string>
+    <string name="customer_actions_kind_change_order">Допработа</string>
+    <string name="customer_profile_title">Аккаунт заказчика</string>
+    <string name="customer_profile_what_you_see">Что вы видите</string>
+    <string name="customer_profile_what_you_see_body">Прогресс проекта, общие документы, опубликованные фото, сметы и допработы на согласование. Внутренние затраты подрядчика скрыты.</string>
+    <string name="customer_profile_native_hint">Как устроено приложение</string>
+    <string name="customer_profile_native_hint_body">Проекты — ваши объекты, Решения — ожидающие согласования. Нужно приглашение подрядчика в портал.</string>
 </resources>

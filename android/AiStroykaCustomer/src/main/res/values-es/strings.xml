@@ -48,4 +48,18 @@
     <string name="customer_api_not_found">No se encontraron los datos.</string>
     <string name="customer_api_server_error">El servidor no está disponible temporalmente.</string>
     <string name="customer_api_request_failed">La solicitud falló. Inténtelo de nuevo.</string>
+    <string name="customer_tab_projects">Proyectos</string>
+    <string name="customer_tab_actions">Acciones</string>
+    <string name="customer_tab_profile">Perfil</string>
+    <string name="customer_actions_title">Acciones pendientes</string>
+    <string name="customer_actions_empty">No hay decisiones pendientes.</string>
+    <string name="customer_actions_error">No se pudieron cargar las acciones.</string>
+    <string name="customer_actions_kind_request">Solicitud</string>
+    <string name="customer_actions_kind_estimate">Presupuesto</string>
+    <string name="customer_actions_kind_change_order">Cambio</string>
+    <string name="customer_profile_title">Cuenta de cliente</string>
+    <string name="customer_profile_what_you_see">Qué puede ver</string>
+    <string name="customer_profile_what_you_see_body">Progreso, documentos compartidos, fotos publicadas, presupuestos y cambios. Los costes internos del contratista permanecen ocultos.</string>
+    <string name="customer_profile_native_hint">Cómo funciona</string>
+    <string name="customer_profile_native_hint_body">Use Proyectos y Acciones. Necesita una invitación del contratista.</string>
 </resources>
