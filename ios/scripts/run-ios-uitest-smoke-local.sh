@@ -27,6 +27,7 @@ run_smoke_test() {
   local scheme="$2"
   local test_target="$3"
 
+  # Under `set -u`, empty arrays must expand safely.
   xcodebuild test \
     -project "$project" \
     -scheme "$scheme" \
@@ -34,7 +35,7 @@ run_smoke_test() {
     -parallel-testing-enabled NO \
     -maximum-parallel-testing-workers 1 \
     -only-testing:"$test_target" \
-    "${SIGN[@]}"
+    ${SIGN[@]+"${SIGN[@]}"}
 }
 
 run_smoke_with_retry() {

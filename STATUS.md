@@ -1,5 +1,9 @@
 # STATUS — AISTROYKA
 
+## Mode B distribution — 2026-11-29
+
+Staging/prod `buildStamp.sha7=221f388`. iOS W/M/C UITest login smoke PASS; TestFlight build `2026112901` upload + ASC **VALID** (3 apps). Android AAB `versionCode=2026112901` Play internal **draft** for Worker+Manager; Customer Play package **NOT_FOUND** (create listing). Evidence: `docs/reports/plan-exec-delta-2026-11-29/MODE_B_UPLOAD_2026-11-29.md`. Device smoke / Play completed / Android Customer Play listing OWNER_GATE.
+
 ## Apps smoke QA — 2026-11-29
 
 Staging/prod `buildStamp.sha7=e107190`. iOS W/M/C login + Worker/Manager V4.3 preview UITests PASS; Android assemble + instrumented login tags PASS (session-clear fix). ASC builds VALID; Play internal drafts. Evidence: `docs/reports/plan-exec-delta-2026-11-29/APPS_SMOKE_QA_2026-11-29.md`. Device/Gemini/ZDR/Play-completed OWNER_GATE.
