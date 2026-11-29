@@ -53,8 +53,11 @@ struct CustomerLoginView: View {
             Text(NSLocalizedString("cust_login_subhead", comment: ""))
                 .font(.system(size: 15))
                 .foregroundStyle(CustomerTokens.textSecondary)
+            Text(NSLocalizedString("cust_login_native_note", comment: ""))
+                .font(.system(size: 13))
+                .foregroundStyle(CustomerTokens.textSecondary)
+                .accessibilityIdentifier("pilot_customer_login_native_note")
         }
-        .accessibilityElement(children: .combine)
     }
 
     private var formCard: some View {
@@ -115,6 +118,11 @@ struct CustomerLoginView: View {
             .buttonStyle(CustomerSecondaryButtonStyle())
             .disabled(isLoading)
             .accessibilityIdentifier("pilot_customer_google_sign_in")
+
+            Text(NSLocalizedString("cust_login_google_browser_hint", comment: ""))
+                .font(.system(size: 12))
+                .foregroundStyle(CustomerTokens.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(CustomerTokens.space4)
         .background(CustomerTokens.card)
@@ -212,7 +220,7 @@ struct CustomerLoginView: View {
         Task { @MainActor in
             defer { isLoading = false }
             do {
-                try await AuthOAuthSession.shared.signIn(provider: .google)
+                try await AuthOAuthSession.shared.signIn(provider: .google, ephemeralSession: true)
                 sessionState.checkSession()
             } catch AuthOAuthError.canceled {
                 return

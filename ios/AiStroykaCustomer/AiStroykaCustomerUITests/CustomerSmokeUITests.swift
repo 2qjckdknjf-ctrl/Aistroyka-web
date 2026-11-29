@@ -90,8 +90,7 @@ final class CustomerSmokeUITests: XCTestCase {
         app.launchEnvironment["AISTROYKA_E2E_PASSWORD"] = env["CUSTOMER_E2E_PASSWORD"]
         app.launch()
 
-        let previousSignOut = app.buttons["pilot_customer_sign_out"]
-        if previousSignOut.waitForExistence(timeout: 3) { previousSignOut.tap() }
+        signOutFromCustomerCabinet(app)
         let email = app.textFields["pilot_customer_email"]
         XCTAssertTrue(email.waitForExistence(timeout: 20))
         let password = app.secureTextFields["pilot_customer_password"]
@@ -165,7 +164,7 @@ final class CustomerSmokeUITests: XCTestCase {
             XCTAssertFalse(app.buttons["pilot_customer_project_intake_nav"].exists)
         }
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.buttons["pilot_customer_sign_out"].tap()
+        signOutFromCustomerCabinet(app)
         XCTAssertTrue(email.waitForExistence(timeout: 20))
     }
 
@@ -178,6 +177,23 @@ final class CustomerSmokeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["pilot_customer_sign_in"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_apple_sign_in"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_google_sign_in"].exists)
+    }
+
+    private func signOutFromCustomerCabinet(_ app: XCUIApplication) {
+        if app.textFields["pilot_customer_email"].exists { return }
+        if app.buttons["pilot_customer_profile_sign_out"].waitForExistence(timeout: 2) {
+            app.buttons["pilot_customer_profile_sign_out"].tap()
+            return
+        }
+        if app.buttons["pilot_customer_sign_out"].waitForExistence(timeout: 1) {
+            app.buttons["pilot_customer_sign_out"].tap()
+            return
+        }
+        let profileTab = app.tabBars.buttons.element(boundBy: 2)
+        guard profileTab.waitForExistence(timeout: 3) else { return }
+        profileTab.tap()
+        guard app.buttons["pilot_customer_profile_sign_out"].waitForExistence(timeout: 8) else { return }
+        app.buttons["pilot_customer_profile_sign_out"].tap()
     }
     @MainActor
     func testLivePublishedPhotoGallery() throws {
@@ -194,7 +210,7 @@ final class CustomerSmokeUITests: XCTestCase {
         app.launchEnvironment["AISTROYKA_E2E_EMAIL"] = env["CUSTOMER_E2E_EMAIL"]
         app.launchEnvironment["AISTROYKA_E2E_PASSWORD"] = env["CUSTOMER_E2E_PASSWORD"]
         app.launch()
-        if app.buttons["pilot_customer_sign_out"].waitForExistence(timeout: 3) { app.buttons["pilot_customer_sign_out"].tap() }
+        signOutFromCustomerCabinet(app)
         XCTAssertTrue(app.textFields["pilot_customer_email"].waitForExistence(timeout: 20))
         XCTAssertEqual(app.buttons["pilot_customer_sign_in"].value as? String, "fixture_match")
         app.buttons["pilot_customer_sign_in"].tap()
@@ -205,7 +221,7 @@ final class CustomerSmokeUITests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 45), "Published original must decode into an actual image")
         let screen = XCTAttachment(screenshot: app.screenshot()); screen.name = "Synthetic published photo decoded"; screen.lifetime = .keepAlways; add(screen)
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.buttons["pilot_customer_sign_out"].tap()
+        signOutFromCustomerCabinet(app)
         XCTAssertTrue(app.textFields["pilot_customer_email"].waitForExistence(timeout: 20))
     }
 
