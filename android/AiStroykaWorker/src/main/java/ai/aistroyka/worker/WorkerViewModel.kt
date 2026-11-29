@@ -1,8 +1,11 @@
 package ai.aistroyka.worker
 
 import android.app.Application
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +20,11 @@ import ai.aistroyka.shared.SessionStore
 import ai.aistroyka.shared.SyncConflictError
 import ai.aistroyka.shared.TaskDto
 import ai.aistroyka.shared.WorkerApi
+import ai.aistroyka.worker.offline.WorkerOpState
+import ai.aistroyka.worker.offline.WorkerOpType
+import ai.aistroyka.worker.offline.WorkerOperationQueueExecutor
+import ai.aistroyka.worker.offline.WorkerOperationQueueStore
+import ai.aistroyka.worker.offline.WorkerQueuedOperation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +33,7 @@ import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 data class WorkerUiState(
     val email: String = "",
@@ -47,6 +56,8 @@ data class WorkerUiState(
     /** Server `worker_day.id` (UUID); legacy installs may still hold a local yyyyMMdd key. */
     val shiftDayId: String? = null,
     val activeReportId: String? = null,
+    /** Local draft id for offline queue (`createReport-$localDraftId`). */
+    val localDraftId: String? = null,
     val photoLabel: String? = null,
     val pipelineStatus: String? = null,
     val beforePhotoAttached: Boolean = false,
@@ -54,6 +65,7 @@ data class WorkerUiState(
     val workerNote: String = "",
     val submitMessage: String? = null,
     val doneMessage: String? = null,
+    val offlineQueuePending: Int = 0,
 )
 
 class WorkerViewModel(application: Application) : AndroidViewModel(application) {
@@ -61,6 +73,64 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
 
     private val shiftPrefs = application.getSharedPreferences("aistroyka_worker_shift", Application.MODE_PRIVATE)
     private val syncPrefs = application.getSharedPreferences("aistroyka_worker_sync", Application.MODE_PRIVATE)
+    private val queueStore = WorkerOperationQueueStore(application)
+    private val queueExecutor = WorkerOperationQueueExecutor(
+        store = queueStore,
+        onReportCreated = { draftOpId, reportId ->
+            val draftId = draftOpId.removePrefix("createReport-")
+            _state.update {
+                if (it.localDraftId == draftId || it.activeReportId == null) {
+                    it.copy(activeReportId = reportId)
+                } else {
+                    it
+                }
+            }
+            refreshQueuePending()
+        },
+        onPhotoAttached = { purpose ->
+            _state.update {
+                it.copy(
+                    beforePhotoAttached = it.beforePhotoAttached || purpose == "report_before",
+                    afterPhotoAttached = it.afterPhotoAttached || purpose == "report_after",
+                    pipelineStatus = if (purpose == "report_before") {
+                        app.getString(R.string.worker_pipeline_saved_before)
+                    } else {
+                        app.getString(R.string.worker_pipeline_saved_after)
+                    },
+                    busy = false,
+                )
+            }
+            refreshQueuePending()
+        },
+        onSubmitSucceeded = {
+            _state.update {
+                it.copy(
+                    busy = false,
+                    doneMessage = app.getString(R.string.worker_done_submitted),
+                    submitMessage = null,
+                    pipelineStatus = null,
+                )
+            }
+            refreshQueuePending()
+            runSync()
+            refreshFeedbackReports()
+        },
+        onStatus = { msg ->
+            if (msg != null) {
+                _state.update { it.copy(pipelineStatus = msg) }
+            }
+        },
+        onPausedAuth = {
+            _state.update {
+                it.copy(
+                    busy = false,
+                    banner = app.getString(R.string.worker_api_session_expired),
+                    pipelineStatus = app.getString(R.string.worker_pipeline_queued_offline),
+                )
+            }
+        },
+    )
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
     private val _state = MutableStateFlow(
         WorkerUiState(
@@ -71,11 +141,20 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     val state: StateFlow<WorkerUiState> = _state.asStateFlow()
 
     init {
+        registerNetworkCallback()
         if (SessionStore.hasSession()) {
             _state.update { it.copy(screen = "home", banner = null) }
             refreshBootstrap()
             PushRegistrationService.registerIfNeeded()
+            queueExecutor.clearAuthPause()
+            drainOfflineQueue()
         }
+        refreshQueuePending()
+    }
+
+    override fun onCleared() {
+        unregisterNetworkCallback()
+        super.onCleared()
     }
 
     fun setEmail(v: String) = _state.update { it.copy(email = v) }
@@ -96,6 +175,8 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
                 _state.update { it.copy(screen = "home", busy = false) }
                 refreshBootstrap()
                 PushRegistrationService.registerIfNeeded()
+                queueExecutor.clearAuthPause()
+                drainOfflineQueue()
             } catch (e: ApiError) {
                 handleApiError(e)
             } catch (e: Exception) {
@@ -328,45 +409,40 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
         val taskId = _state.value.selectedTaskId?.trim()?.takeIf { it.isNotEmpty() }
-        viewModelScope.launch {
-            _state.update {
-                it.copy(
-                    busy = true,
-                    banner = null,
-                    activeReportId = null,
-                    selectedFeedbackReportId = null,
-                    selectedFeedbackDetail = null,
-                    photoLabel = null,
-                    pipelineStatus = null,
-                    beforePhotoAttached = false,
-                    afterPhotoAttached = false,
-                    workerNote = "",
-                    submitMessage = null,
-                    doneMessage = null,
-                )
-            }
-            try {
-                val id = WorkerApi.createReport(
-                    // day_id is a uuid FK on the server; legacy local yyyyMMdd keys would
-                    // fail report creation, so send the day only when it is a server UUID.
-                    dayId = dayId.takeIf { it.length == 36 && it.contains("-") },
-                    taskId = taskId,
-                    idempotencyKey = DeviceContext.newIdempotencyKey(),
-                )
-                _state.update {
-                    it.copy(
-                        busy = false,
-                        screen = "report",
-                        activeReportId = id,
-                        pipelineStatus = app.getString(R.string.worker_pipeline_add_photos_then_submit),
-                    )
-                }
-            } catch (e: ApiError) {
-                handleApiError(e)
-            } catch (e: Exception) {
-                _state.update { it.copy(busy = false, banner = e.message ?: app.getString(R.string.worker_error_create_report_failed)) }
-            }
+        val draftId = UUID.randomUUID().toString()
+        val createOpId = "createReport-$draftId"
+        val serverDayId = dayId.takeIf { it.length == 36 && it.contains("-") }
+        val ops = queueStore.load()
+        ops.add(
+            WorkerQueuedOperation(
+                id = createOpId,
+                type = WorkerOpType.CREATE_REPORT,
+                idempotencyKey = DeviceContext.newIdempotencyKey(),
+                dayId = serverDayId,
+                taskId = taskId,
+            )
+        )
+        queueStore.save(ops)
+        _state.update {
+            it.copy(
+                busy = false,
+                banner = null,
+                screen = "report",
+                activeReportId = null,
+                localDraftId = draftId,
+                selectedFeedbackReportId = null,
+                selectedFeedbackDetail = null,
+                photoLabel = null,
+                pipelineStatus = app.getString(R.string.worker_pipeline_queued_offline),
+                beforePhotoAttached = false,
+                afterPhotoAttached = false,
+                workerNote = "",
+                submitMessage = null,
+                doneMessage = null,
+            )
         }
+        refreshQueuePending()
+        drainOfflineQueue()
     }
 
     fun backToHome() {
@@ -374,6 +450,7 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
             it.copy(
                 screen = "home",
                 activeReportId = null,
+                localDraftId = null,
                 selectedFeedbackReportId = null,
                 selectedFeedbackDetail = null,
                 photoLabel = null,
@@ -397,11 +474,14 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun runUploadPipeline(uri: Uri) {
-        val reportId = _state.value.activeReportId
-        if (reportId == null) {
+        val draftId = _state.value.localDraftId
+        if (draftId.isNullOrBlank() && _state.value.activeReportId.isNullOrBlank()) {
             _state.update { it.copy(banner = app.getString(R.string.worker_error_no_active_report)) }
             return
         }
+        // Prefer local draft when present so photo ops chain to queued create-report.
+        val effectiveDraftId = draftId ?: _state.value.activeReportId ?: return
+        val createOpId = "createReport-$effectiveDraftId"
         val purpose = when {
             !_state.value.beforePhotoAttached -> "report_before"
             !_state.value.afterPhotoAttached -> "report_after"
@@ -420,51 +500,84 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
             }
             try {
                 val jpeg = compressJpeg(uri)
-                val suffix = if (purpose == "report_before") "before" else "after"
-                val filename = "${reportId.take(8)}-$suffix.jpg"
-                _state.update { it.copy(pipelineStatus = app.getString(R.string.worker_pipeline_creating_upload_session)) }
-                val keyCreate = DeviceContext.newIdempotencyKey()
-                val (sessionId, uploadPath) = WorkerApi.createUploadSession(
-                    purpose = purpose,
-                    idempotencyKey = keyCreate,
+                val (photoId, relative) = queueStore.writeJpeg(jpeg)
+                val sessionId = "createSession-$photoId"
+                val uploadId = "uploadBinary-$photoId"
+                val finalizeId = "finalize-$photoId"
+                val attachId = "attachMedia-$photoId"
+                val ops = queueStore.load()
+                // Ensure create-report op exists when we already have a server report id from a prior session.
+                if (ops.none { it.id == createOpId } && !_state.value.activeReportId.isNullOrBlank()) {
+                    ops.add(
+                        WorkerQueuedOperation(
+                            id = createOpId,
+                            type = WorkerOpType.CREATE_REPORT,
+                            idempotencyKey = DeviceContext.newIdempotencyKey(),
+                            state = WorkerOpState.SUCCEEDED,
+                            resultReportId = _state.value.activeReportId,
+                            dayId = _state.value.shiftDayId?.takeIf { it.length == 36 && it.contains("-") },
+                            taskId = _state.value.selectedTaskId,
+                        )
+                    )
+                }
+                ops.add(
+                    WorkerQueuedOperation(
+                        id = sessionId,
+                        type = WorkerOpType.CREATE_UPLOAD_SESSION,
+                        idempotencyKey = DeviceContext.newIdempotencyKey(),
+                        purpose = purpose,
+                        photoItemId = photoId,
+                    )
                 )
-                val pathInBucket = if (uploadPath.startsWith("media/")) uploadPath.removePrefix("media/") else uploadPath
-                val storagePath = "$pathInBucket/$filename"
-                val objectPath = "media/$storagePath"
-                _state.update { it.copy(pipelineStatus = app.getString(R.string.worker_pipeline_uploading_to_storage)) }
-                WorkerApi.uploadToSupabaseStorage(jpeg, storagePath)
-                _state.update { it.copy(pipelineStatus = app.getString(R.string.worker_pipeline_finalizing_session)) }
-                WorkerApi.finalizeUploadSession(
-                    sessionId = sessionId,
-                    objectPath = objectPath,
-                    mimeType = "image/jpeg",
-                    sizeBytes = jpeg.size,
-                    idempotencyKey = DeviceContext.newIdempotencyKey(),
+                ops.add(
+                    WorkerQueuedOperation(
+                        id = uploadId,
+                        type = WorkerOpType.UPLOAD_BINARY,
+                        idempotencyKey = DeviceContext.newIdempotencyKey(),
+                        dependsOn = listOf(createOpId, sessionId),
+                        purpose = purpose,
+                        photoItemId = photoId,
+                        localJpegRelativePath = relative,
+                        mimeType = "image/jpeg",
+                        sizeBytes = jpeg.size,
+                    )
                 )
-                _state.update { it.copy(pipelineStatus = app.getString(R.string.worker_pipeline_linking_media)) }
-                WorkerApi.addMedia(
-                    reportId = reportId,
-                    uploadSessionId = sessionId,
-                    idempotencyKey = DeviceContext.newIdempotencyKey(),
+                ops.add(
+                    WorkerQueuedOperation(
+                        id = finalizeId,
+                        type = WorkerOpType.FINALIZE_SESSION,
+                        idempotencyKey = DeviceContext.newIdempotencyKey(),
+                        dependsOn = listOf(sessionId, uploadId),
+                        purpose = purpose,
+                        photoItemId = photoId,
+                        mimeType = "image/jpeg",
+                        sizeBytes = jpeg.size,
+                    )
                 )
+                ops.add(
+                    WorkerQueuedOperation(
+                        id = attachId,
+                        type = WorkerOpType.ATTACH_MEDIA,
+                        idempotencyKey = DeviceContext.newIdempotencyKey(),
+                        dependsOn = listOf(createOpId, sessionId, finalizeId),
+                        purpose = purpose,
+                        photoItemId = photoId,
+                    )
+                )
+                queueStore.save(ops)
                 _state.update {
                     val nowBefore = it.beforePhotoAttached || purpose == "report_before"
                     val nowAfter = it.afterPhotoAttached || purpose == "report_after"
-                    val savedMessage = if (purpose == "report_before") {
-                        app.getString(R.string.worker_pipeline_saved_before)
-                    } else {
-                        app.getString(R.string.worker_pipeline_saved_after)
-                    }
                     it.copy(
                         busy = false,
-                        pipelineStatus = savedMessage,
+                        pipelineStatus = app.getString(R.string.worker_pipeline_queued_offline),
                         beforePhotoAttached = nowBefore,
                         afterPhotoAttached = nowAfter,
+                        localDraftId = it.localDraftId ?: effectiveDraftId,
                     )
                 }
-            } catch (e: ApiError) {
-                handleApiError(e)
-                _state.update { it.copy(pipelineStatus = app.getString(R.string.worker_pipeline_failed)) }
+                refreshQueuePending()
+                drainOfflineQueue()
             } catch (e: Exception) {
                 _state.update {
                     it.copy(
@@ -501,34 +614,20 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun submitReport() {
         val isResubmit = _state.value.screen == "resubmit"
+        if (!isResubmit) {
+            enqueueSubmitReport()
+            return
+        }
         val reportId = (_state.value.activeReportId ?: _state.value.selectedFeedbackReportId) ?: run {
             _state.update { it.copy(submitMessage = app.getString(R.string.worker_error_no_report_id)) }
             return
         }
         val hasExistingEvidence = _state.value.selectedFeedbackDetail?.media?.isNotEmpty() == true
-        val proofOk = if (isResubmit) {
-            hasExistingEvidence
-        } else {
-            BuildConfig.PILOT_ALLOW_SUBMIT_WITHOUT_PHOTO ||
-                (_state.value.beforePhotoAttached && _state.value.afterPhotoAttached)
-        }
-        if (!proofOk) {
-            _state.update {
-                it.copy(
-                    submitMessage = if (isResubmit) {
-                        app.getString(R.string.worker_error_no_existing_evidence)
-                    } else {
-                        app.getString(R.string.worker_error_attach_before_after)
-                    }
-                )
-            }
+        if (!hasExistingEvidence) {
+            _state.update { it.copy(submitMessage = app.getString(R.string.worker_error_no_existing_evidence)) }
             return
         }
-        val taskId = if (isResubmit) {
-            _state.value.selectedFeedbackDetail?.taskId?.trim()?.takeIf { it.isNotEmpty() }
-        } else {
-            _state.value.selectedTaskId?.trim()?.takeIf { it.isNotEmpty() }
-        }
+        val taskId = _state.value.selectedFeedbackDetail?.taskId?.trim()?.takeIf { it.isNotEmpty() }
         val note = _state.value.workerNote.trim().takeIf { it.isNotEmpty() }
         viewModelScope.launch {
             _state.update { it.copy(busy = true, submitMessage = null) }
@@ -542,11 +641,7 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
                 _state.update {
                     it.copy(
                         busy = false,
-                        doneMessage = if (isResubmit) {
-                            app.getString(R.string.worker_done_resubmitted)
-                        } else {
-                            app.getString(R.string.worker_done_submitted)
-                        },
+                        doneMessage = app.getString(R.string.worker_done_resubmitted),
                         submitMessage = null,
                     )
                 }
@@ -570,6 +665,7 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
                 doneMessage = null,
                 screen = "home",
                 activeReportId = null,
+                localDraftId = null,
                 selectedFeedbackReportId = null,
                 selectedFeedbackDetail = null,
             )
@@ -579,6 +675,102 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun clearBanner() {
         _state.update { it.copy(banner = null) }
+    }
+
+    private fun enqueueSubmitReport() {
+        val draftId = _state.value.localDraftId
+        if (draftId.isNullOrBlank()) {
+            _state.update { it.copy(submitMessage = app.getString(R.string.worker_error_no_report_id)) }
+            return
+        }
+        val proofOk = BuildConfig.PILOT_ALLOW_SUBMIT_WITHOUT_PHOTO ||
+            (_state.value.beforePhotoAttached && _state.value.afterPhotoAttached)
+        if (!proofOk) {
+            _state.update { it.copy(submitMessage = app.getString(R.string.worker_error_attach_before_after)) }
+            return
+        }
+        val createOpId = "createReport-$draftId"
+        val submitOpId = "submitReport-$draftId"
+        val ops = queueStore.load()
+        val attachIds = ops.filter {
+            it.type == WorkerOpType.ATTACH_MEDIA &&
+                it.dependsOn.contains(createOpId) &&
+                it.state != WorkerOpState.FAILED_PERMANENT
+        }.map { it.id }
+        val depends = listOf(createOpId) + attachIds
+        if (ops.any { it.id == submitOpId }) {
+            // Already queued — just drain.
+            _state.update {
+                it.copy(
+                    busy = false,
+                    pipelineStatus = app.getString(R.string.worker_pipeline_queued_offline),
+                    submitMessage = null,
+                )
+            }
+            drainOfflineQueue()
+            return
+        }
+        val note = _state.value.workerNote.trim().take(2000).takeIf { it.isNotEmpty() }
+        ops.add(
+            WorkerQueuedOperation(
+                id = submitOpId,
+                type = WorkerOpType.SUBMIT_REPORT,
+                idempotencyKey = DeviceContext.newIdempotencyKey(),
+                dependsOn = depends,
+                taskId = _state.value.selectedTaskId?.trim()?.takeIf { it.isNotEmpty() },
+                workerNote = note,
+            )
+        )
+        queueStore.save(ops)
+        _state.update {
+            it.copy(
+                busy = false,
+                submitMessage = null,
+                pipelineStatus = app.getString(R.string.worker_pipeline_queued_offline),
+            )
+        }
+        refreshQueuePending()
+        drainOfflineQueue()
+    }
+
+    private fun drainOfflineQueue() {
+        if (!SessionStore.hasSession()) return
+        viewModelScope.launch {
+            queueExecutor.drain()
+            refreshQueuePending()
+        }
+    }
+
+    private fun refreshQueuePending() {
+        val pending = queueStore.load().count {
+            it.state == WorkerOpState.QUEUED || it.state == WorkerOpState.RUNNING
+        }
+        _state.update { it.copy(offlineQueuePending = pending) }
+    }
+
+    private fun registerNetworkCallback() {
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                queueExecutor.clearAuthPause()
+                drainOfflineQueue()
+            }
+        }
+        try {
+            cm.registerDefaultNetworkCallback(callback)
+            networkCallback = callback
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun unregisterNetworkCallback() {
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        val callback = networkCallback ?: return
+        try {
+            cm.unregisterNetworkCallback(callback)
+        } catch (_: Exception) {
+        }
+        networkCallback = null
     }
 
     private fun todayDayId(): String =
