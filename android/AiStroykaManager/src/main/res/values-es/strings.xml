@@ -89,4 +89,22 @@
     <string name="manager_analysis_status_running">en ejecución</string>
     <string name="manager_analysis_status_completed">completado</string>
     <string name="manager_analysis_status_failed">fallido</string>
+
+    <string name="manager_completeness_recon_open">Completitud y conciliación</string>
+    <string name="manager_completeness_recon_title">Completitud y conciliación</string>
+    <string name="manager_completeness_disclaimer">Lista interna del contratista. Nunca afirma PASS de calidad de obra.</string>
+    <string name="manager_completeness_section">Completitud por oficio</string>
+    <string name="manager_completeness_no_templates">No hay plantillas aprobadas.</string>
+    <string name="manager_completeness_evaluate">Evaluar plantilla seleccionada</string>
+    <string name="manager_completeness_verdict_fmt">Veredicto: %1$s</string>
+    <string name="manager_completeness_missing_required_fmt">Faltan obligatorios: %1$d</string>
+    <string name="manager_completeness_missing_recommended_fmt">Faltan recomendados: %1$d</string>
+    <string name="manager_completeness_eval_id_fmt">Id de evaluación: %1$s</string>
+    <string name="manager_completeness_questions">Preguntas de seguimiento</string>
+    <string name="manager_recon_section">Hallazgos de conciliación</string>
+    <string name="manager_recon_disclaimer">Solo libro de hallazgos — no cambia presupuestos ni pedidos automáticamente.</string>
+    <string name="manager_recon_empty">Aún no hay hallazgos de conciliación.</string>
+    <string name="manager_completeness_need_project">Seleccione un proyecto primero.</string>
+    <string name="manager_completeness_load_failed">No se pudieron cargar los datos de completitud.</string>
+    <string name="manager_completeness_evaluate_failed">No se pudo evaluar la completitud.</string>
 </resources>

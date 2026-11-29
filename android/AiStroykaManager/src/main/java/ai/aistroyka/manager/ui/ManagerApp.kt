@@ -102,6 +102,7 @@ fun ManagerApp() {
                         "home" -> HomeScreen(vm)
                         "reports" -> ReportsScreen(vm)
                         "detail" -> DetailScreen(vm)
+                        "completeness" -> CompletenessReconScreen(vm)
                         else -> LoginScreen(vm)
                     }
                     if (showGuide && state.screen != "login") {
@@ -285,10 +286,204 @@ private fun HomeScreen(vm: ManagerViewModel) {
             Text(stringResource(R.string.manager_reports_inbox))
         }
         Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = { vm.openCompletenessRecon() },
+            enabled = !state.busy && !state.selectedProjectId.isNullOrBlank(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .pilotAutomatorTag("pilot_manager_completeness_recon")
+        ) {
+            Text(stringResource(R.string.manager_completeness_recon_open))
+        }
+        Spacer(Modifier.height(12.dp))
         TextButton(
             onClick = { vm.refreshBootstrap() },
             enabled = !state.busy,
             modifier = Modifier.pilotAutomatorTag("pilot_manager_refresh")
+        ) {
+            Text(stringResource(R.string.action_refresh))
+        }
+    }
+}
+
+@Composable
+private fun CompletenessReconScreen(vm: ManagerViewModel) {
+    val state by vm.state.collectAsState()
+    val projectName = state.projects.firstOrNull { it.id == state.selectedProjectId }?.name
+        ?: state.selectedProjectId.orEmpty()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+            .pilotAutomatorTag("pilot_manager_completeness_recon_screen")
+    ) {
+        TextButton(onClick = { vm.backToHome() }) {
+            Text(stringResource(R.string.action_back))
+        }
+        Text(
+            text = stringResource(R.string.manager_completeness_recon_title),
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(
+            text = projectName,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.manager_completeness_disclaimer),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        state.banner?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(it, color = MaterialTheme.colorScheme.error)
+        }
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = stringResource(R.string.manager_completeness_section),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Spacer(Modifier.height(8.dp))
+        if (state.completenessBusy && state.completenessTemplates.isEmpty()) {
+            CircularProgressIndicator(Modifier.padding(8.dp))
+        } else if (state.completenessTemplates.isEmpty()) {
+            Text(
+                text = stringResource(R.string.manager_completeness_no_templates),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            state.completenessTemplates.forEach { template ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { vm.selectCompletenessTemplate(template.id) }
+                        .pilotAutomatorTag("pilot_manager_completeness_template_${template.id}"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = state.selectedCompletenessTemplateId == template.id,
+                        onClick = { vm.selectCompletenessTemplate(template.id) }
+                    )
+                    Column(Modifier.padding(start = 8.dp)) {
+                        Text(template.trade, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            text = template.id,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = { vm.evaluateSelectedCompleteness() },
+            enabled = !state.completenessBusy && !state.selectedCompletenessTemplateId.isNullOrBlank(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .pilotAutomatorTag("pilot_manager_completeness_evaluate")
+        ) {
+            if (state.completenessBusy) {
+                CircularProgressIndicator(
+                    Modifier.size(24.dp),
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            } else {
+                Text(stringResource(R.string.manager_completeness_evaluate))
+            }
+        }
+
+        state.completenessEvaluation?.let { evaluation ->
+            Spacer(Modifier.height(16.dp))
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pilotAutomatorTag("pilot_manager_completeness_result")
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.manager_completeness_verdict_fmt, evaluation.verdict))
+                    Text(
+                        stringResource(
+                            R.string.manager_completeness_missing_required_fmt,
+                            evaluation.missingRequiredCount
+                        )
+                    )
+                    Text(
+                        stringResource(
+                            R.string.manager_completeness_missing_recommended_fmt,
+                            evaluation.missingRecommendedCount
+                        )
+                    )
+                    state.completenessEvaluationId?.let { id ->
+                        Text(
+                            stringResource(R.string.manager_completeness_eval_id_fmt, id),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (evaluation.questions.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.manager_completeness_questions),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        evaluation.questions.take(6).forEach { q ->
+                            Text("• $q", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+        Text(
+            text = stringResource(R.string.manager_recon_section),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text(
+            text = stringResource(R.string.manager_recon_disclaimer),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        if (state.reconciliationFindings.isEmpty()) {
+            Text(
+                text = stringResource(R.string.manager_recon_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.pilotAutomatorTag("pilot_manager_recon_empty")
+            )
+        } else {
+            state.reconciliationFindings.forEach { finding ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .pilotAutomatorTag("pilot_manager_recon_finding_${finding.id}")
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(finding.title, style = MaterialTheme.typography.titleSmall)
+                            Text(finding.status, style = MaterialTheme.typography.labelSmall)
+                        }
+                        Text(finding.kind, style = MaterialTheme.typography.labelMedium)
+                        Text(finding.summary, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        TextButton(
+            onClick = { vm.loadCompletenessRecon() },
+            enabled = !state.completenessBusy
         ) {
             Text(stringResource(R.string.action_refresh))
         }

@@ -89,4 +89,22 @@
     <string name="manager_analysis_status_running">running</string>
     <string name="manager_analysis_status_completed">completed</string>
     <string name="manager_analysis_status_failed">failed</string>
+
+    <string name="manager_completeness_recon_open">Completeness &amp; reconciliation</string>
+    <string name="manager_completeness_recon_title">Completeness &amp; reconciliation</string>
+    <string name="manager_completeness_disclaimer">Contractor-internal evidence checklist. Never claims workmanship PASS.</string>
+    <string name="manager_completeness_section">Trade completeness</string>
+    <string name="manager_completeness_no_templates">No approved templates available.</string>
+    <string name="manager_completeness_evaluate">Evaluate selected template</string>
+    <string name="manager_completeness_verdict_fmt">Verdict: %1$s</string>
+    <string name="manager_completeness_missing_required_fmt">Missing required: %1$d</string>
+    <string name="manager_completeness_missing_recommended_fmt">Missing recommended: %1$d</string>
+    <string name="manager_completeness_eval_id_fmt">Evaluation id: %1$s</string>
+    <string name="manager_completeness_questions">Follow-up questions</string>
+    <string name="manager_recon_section">Reconciliation findings</string>
+    <string name="manager_recon_disclaimer">Finding ledger only — does not auto-change estimates or orders.</string>
+    <string name="manager_recon_empty">No reconciliation findings yet.</string>
+    <string name="manager_completeness_need_project">Select a project first.</string>
+    <string name="manager_completeness_load_failed">Could not load completeness data.</string>
+    <string name="manager_completeness_evaluate_failed">Could not evaluate completeness.</string>
 </resources>
