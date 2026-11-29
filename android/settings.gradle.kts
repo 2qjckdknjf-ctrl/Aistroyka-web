@@ -15,4 +15,5 @@ dependencyResolutionManagement {
 rootProject.name = "AiStroyka"
 include(":AiStroykaManager")
 include(":AiStroykaWorker")
+include(":AiStroykaCustomer")
 include(":shared")

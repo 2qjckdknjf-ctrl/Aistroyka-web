@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="aistroyka_bg_primary">#030B16</color>
+    <color name="aistroyka_bg_secondary">#071425</color>
+    <color name="aistroyka_surface">#09182A</color>
+    <color name="aistroyka_accent">#FFC400</color>
+    <color name="aistroyka_text_primary">#F4F7FC</color>
+    <color name="aistroyka_text_secondary">#A3AFC0</color>
+    <color name="aistroyka_border">#203650</color>
+    <color name="aistroyka_error">#FF453A</color>
+    <color name="aistroyka_on_primary">#050B1C</color>
+</resources>

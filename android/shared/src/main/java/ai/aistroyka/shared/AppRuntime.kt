@@ -16,8 +16,11 @@ object AppRuntime {
         private set
 
     /**
-     * `x-client` header. Worker: `android_worker` (field-worker allow-list). Manager: `android_manager`.
-     * Legacy `android_lite` is still accepted by the backend.
+     * `x-client` header.
+     * Worker: `android_worker` (field-worker allow-list).
+     * Manager: `android_manager`.
+     * Customer: `android_customer`.
+     * Legacy `android_lite` is still accepted by the backend for worker paths.
      */
     var apiClientProfile: String = "android_worker"
 
