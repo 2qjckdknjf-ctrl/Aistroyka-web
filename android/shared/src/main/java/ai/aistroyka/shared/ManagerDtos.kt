@@ -129,3 +129,85 @@ data class OpsQueueReportItemDto(
     val status: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
 )
+
+/** GET /api/v1/projects/:id/completeness/templates — AIS-RULE-015 (contractor-internal). */
+@Serializable
+data class CompletenessTemplatesResponse(
+    val data: CompletenessTemplatesData? = null,
+) {
+    @Serializable
+    data class CompletenessTemplatesData(
+        val templates: List<TradeCompletenessTemplateDto>? = null,
+    )
+}
+
+@Serializable
+data class TradeCompletenessTemplateDto(
+    val id: String,
+    val version: String? = null,
+    val status: String? = null,
+    val trade: String,
+    @SerialName("work_element_type") val workElementType: String? = null,
+    @SerialName("requirement_count") val requirementCount: Int? = null,
+)
+
+@Serializable
+data class CompletenessEvaluateBody(
+    @SerialName("template_id") val templateId: String,
+    val inventory: List<CompletenessEvidenceInventoryItemDto> = emptyList(),
+)
+
+@Serializable
+data class CompletenessEvidenceInventoryItemDto(
+    @SerialName("evidence_kind") val evidenceKind: String,
+    val status: String,
+    @SerialName("source_ref") val sourceRef: String? = null,
+)
+
+@Serializable
+data class CompletenessEvaluateResponse(
+    val data: CompletenessEvaluateResultDto? = null,
+)
+
+@Serializable
+data class CompletenessEvaluateResultDto(
+    @SerialName("evaluation_id") val evaluationId: String? = null,
+    val evaluation: TradeCompletenessEvaluationDto,
+)
+
+@Serializable
+data class TradeCompletenessEvaluationDto(
+    val templateId: String,
+    val templateVersion: String? = null,
+    val trade: String? = null,
+    val verdict: String,
+    val missingRequiredCount: Int = 0,
+    val missingRecommendedCount: Int = 0,
+    val questions: List<String> = emptyList(),
+)
+
+/** GET /api/v1/projects/:id/reconciliation/findings — AIS-RECON-017. */
+@Serializable
+data class ReconciliationFindingsResponse(
+    val data: ReconciliationFindingsData? = null,
+) {
+    @Serializable
+    data class ReconciliationFindingsData(
+        val findings: List<ReconciliationFindingDto>? = null,
+    )
+}
+
+@Serializable
+data class ReconciliationFindingDto(
+    val id: String,
+    @SerialName("project_id") val projectId: String? = null,
+    val kind: String,
+    val status: String,
+    val title: String,
+    val summary: String,
+    @SerialName("expected_quantity") val expectedQuantity: Double? = null,
+    @SerialName("observed_quantity") val observedQuantity: Double? = null,
+    val unit: String? = null,
+    val uncertainty: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+)
