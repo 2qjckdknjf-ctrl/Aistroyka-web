@@ -156,7 +156,6 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
         _state.update {
             it.copy(
                 screen = "home",
-                tab = "projects",
                 selectedProjectId = null,
                 projectView = null,
                 changeOrders = emptyList(),
@@ -187,7 +186,7 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             _state.update { it.copy(actionsBusy = true, banner = null) }
             try {
-                val projects = _state.value.projects.ifEmpty { CustomerApi.portalProjects() }
+                val projects = CustomerApi.portalProjects()
                 val collected = mutableListOf<CustomerActionItem>()
                 for (project in projects) {
                     collected += actionsForProject(project)
@@ -195,12 +194,13 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 _state.update {
                     it.copy(
                         actionsBusy = false,
-                        projects = if (it.projects.isEmpty()) projects else it.projects,
+                        projects = projects,
                         actions = collected.sortedBy { row -> row.projectName.lowercase() },
                     )
                 }
             } catch (e: ApiError) {
                 handleApiError(e)
+                _state.update { it.copy(actionsBusy = false) }
             } catch (e: Exception) {
                 _state.update {
                     it.copy(
@@ -217,6 +217,9 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
             val view = CustomerApi.portalProject(project.id)
             val changeOrders = try {
                 CustomerApi.changeOrders(project.id)
+            } catch (e: ApiError) {
+                if (e.isUnauthorized) throw e
+                emptyList()
             } catch (_: Exception) {
                 emptyList()
             }
@@ -258,6 +261,9 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 }
             }
             rows
+        } catch (e: ApiError) {
+            if (e.isUnauthorized) throw e
+            emptyList()
         } catch (_: Exception) {
             emptyList()
         }
