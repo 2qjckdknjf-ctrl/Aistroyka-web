@@ -168,6 +168,14 @@
 "wrk_v43_briefing_body" = "Use fall protection. Check anchors. Do not work in strong wind or rain.";
 "wrk_v43_safety_confirm" = "I checked the conditions and I am ready to start";
 "wrk_v43_shift_privacy" = "Time and location will be recorded for this shift only.";
+"wrk_v43_shift_home_hint" = "Start your shift here before work begins.";
+"wrk_v43_shift_on_today_hint" = "Start and end shift from the Today tab.";
+"wrk_v43_open_today_shift" = "Open Today shift controls";
+"wrk_v43_shift_end_title" = "End of shift";
+"wrk_v43_shift_end_photo_required" = "Take a checkout photo on site to finish the shift.";
+"wrk_v43_shift_end_photo_hint" = "Photo of the workplace or yourself on site is required.";
+"wrk_v43_shift_end_take_photo" = "Take checkout photo";
+"wrk_v43_shift_end_retake_photo" = "Retake photo";
 "wrk_v43_greeting_fmt" = "Good morning, %@";
 "wrk_v43_worker" = "Worker";
 "wrk_v43_today_date_fmt" = "Oggi, %@";

@@ -489,6 +489,8 @@ struct WorkerShiftEvidence: Codable, Equatable {
     var latitude: Double?
     var longitude: Double?
     var locationAccuracy: Double?
+    /// Local filesystem path of the required end-of-shift checkout photo.
+    var endPhotoPath: String?
 }
 
 enum WorkerShiftEvidenceStore {
@@ -497,7 +499,14 @@ enum WorkerShiftEvidenceStore {
     static func load() -> WorkerShiftEvidence {
         guard let data = UserDefaults.standard.data(forKey: key),
               let value = try? JSONDecoder().decode(WorkerShiftEvidence.self, from: data) else {
-            return WorkerShiftEvidence(startedAt: nil, endedAt: nil, latitude: nil, longitude: nil, locationAccuracy: nil)
+            return WorkerShiftEvidence(
+                startedAt: nil,
+                endedAt: nil,
+                latitude: nil,
+                longitude: nil,
+                locationAccuracy: nil,
+                endPhotoPath: nil
+            )
         }
         return value
     }
