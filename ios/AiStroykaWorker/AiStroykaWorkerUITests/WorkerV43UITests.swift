@@ -32,8 +32,8 @@ final class WorkerV43UITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Authentication required"].exists)
 
         app.descendants(matching: .any)["pilot_worker_tab_more"].firstMatch.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_more_open_today_shift"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["pilot_worker_more_issues"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["pilot_worker_more_open_today_shift"].exists, "Shift controls removed from More")
+        XCTAssertTrue(app.buttons["pilot_worker_more_issues"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["pilot_worker_more_documents"].exists)
         XCTAssertTrue(app.buttons["pilot_worker_more_reports"].exists)
         XCTAssertTrue(app.buttons["pilot_worker_more_scan_qr"].exists)

@@ -40,7 +40,6 @@ struct ProfileOfflineSettingsView: View {
                             .font(.caption)
                             .foregroundStyle(WorkerV43.textSecondary)
                     }
-                    shiftCard
                     syncCard
                     section(NSLocalizedString("wrk_v43_work", comment: "")) {
                         WorkerV43Row(
@@ -215,34 +214,6 @@ struct ProfileOfflineSettingsView: View {
                     Image(systemName: "chevron.right").foregroundStyle(WorkerV43.textSecondary)
                 }
                 .accessibilityLabel(NSLocalizedString("worker_nav_projects", comment: ""))
-            }
-        }
-    }
-
-    private var shiftCard: some View {
-        WorkerV43Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .foregroundStyle(WorkerV43.success)
-                    Text(store.state.shift.isStarted || WorkerV43Preview.isEnabled
-                         ? NSLocalizedString("worker_shift_in_progress", comment: "")
-                         : NSLocalizedString("worker_shift_not_started", comment: ""))
-                        .foregroundStyle(WorkerV43.textPrimary)
-                    Spacer()
-                }
-                if let started = WorkerShiftEvidenceStore.load().startedAt.flatMap({ ISO8601DateFormatter().date(from: $0) }) {
-                    Text(String(format: NSLocalizedString("wrk_v43_worked_fmt", comment: ""), WorkerV43Formatters.compactDuration(from: started)))
-                        .font(.caption)
-                        .foregroundStyle(WorkerV43.textSecondary)
-                }
-                Text(NSLocalizedString("wrk_v43_shift_on_today_hint", comment: ""))
-                    .font(.caption)
-                    .foregroundStyle(WorkerV43.textSecondary)
-                WorkerV43OutlineButton(title: NSLocalizedString("wrk_v43_open_today_shift", comment: "")) {
-                    router.selectedTab = .today
-                }
-                .accessibilityIdentifier("pilot_worker_more_open_today_shift")
             }
         }
     }
