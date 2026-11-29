@@ -10,6 +10,8 @@ data class MeResponse(val data: MeData? = null) {
         @SerialName("tenant_id") val tenantId: String? = null,
         @SerialName("user_id") val userId: String? = null,
         val role: String? = null,
+        val email: String? = null,
+        @SerialName("tenant_name") val tenantName: String? = null,
     )
 }
 

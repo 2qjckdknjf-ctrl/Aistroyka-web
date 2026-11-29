@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -153,37 +154,26 @@ fun WorkerApp() {
                         .padding(20.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-                    ) {
-                        Column(modifier = Modifier.padding(20.dp)) {
+                    V43Card {
+                        Column(
+                            modifier = Modifier.padding(V43.space4),
+                            verticalArrangement = Arrangement.spacedBy(V43.space2),
+                        ) {
                             Text(
                                 text = stringResource(R.string.worker_guide_title),
                                 style = MaterialTheme.typography.titleLarge,
+                                color = V43.textPrimary,
                             )
                             Text(
-                                modifier = Modifier.padding(top = 8.dp),
                                 text = stringResource(R.string.worker_guide_subtitle),
                                 style = MaterialTheme.typography.bodyMedium,
+                                color = V43.textSecondary,
                             )
-                            Text(
-                                modifier = Modifier.padding(top = 10.dp),
-                                text = "1. ${stringResource(R.string.worker_guide_step_1)}",
-                            )
-                            Text(
-                                modifier = Modifier.padding(top = 6.dp),
-                                text = "2. ${stringResource(R.string.worker_guide_step_2)}",
-                            )
-                            Text(
-                                modifier = Modifier.padding(top = 6.dp),
-                                text = "3. ${stringResource(R.string.worker_guide_step_3)}",
-                            )
-                            Button(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 12.dp)
-                                    .pilotAutomatorTag("pilot_worker_guide_start"),
+                            Text("1. ${stringResource(R.string.worker_guide_step_1)}", color = V43.textPrimary)
+                            Text("2. ${stringResource(R.string.worker_guide_step_2)}", color = V43.textPrimary)
+                            Text("3. ${stringResource(R.string.worker_guide_step_3)}", color = V43.textPrimary)
+                            V43PrimaryButton(
+                                modifier = Modifier.pilotAutomatorTag("pilot_worker_guide_start"),
                                 onClick = {
                                     prefs.edit().putBoolean(WORKER_FIRST_LAUNCH_KEY, true).apply()
                                     showGuide = false
@@ -211,12 +201,18 @@ private fun WorkerHomeScaffold(
     guideRiskSignals: List<HelpAssistantRiskSignalDto>,
 ) {
     Scaffold(
+        containerColor = V43.navy,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.worker_topbar_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = V43.elevated,
+                    titleContentColor = V43.textPrimary,
+                    actionIconContentColor = V43.yellow,
+                ),
                 actions = {
                     TextButton(onClick = { vm.logout() }) {
-                        Text(stringResource(R.string.action_sign_out))
+                        Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
                     }
                 },
             )
@@ -225,9 +221,9 @@ private fun WorkerHomeScaffold(
         Column(
             modifier = Modifier
                 .padding(padding)
-                .padding(16.dp)
+                .padding(V43.screenX)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(V43.space3),
         ) {
             if (state.busy) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -254,23 +250,18 @@ private fun WorkerHomeScaffold(
                 },
                 style = MaterialTheme.typography.titleSmall,
             )
-            Column {
-                Button(
+            Column(verticalArrangement = Arrangement.spacedBy(V43.space2)) {
+                V43PrimaryButton(
                     onClick = { vm.startShift() },
                     enabled = state.shiftDayId == null && !state.busy,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .pilotAutomatorTag("pilot_worker_start_shift"),
+                    modifier = Modifier.pilotAutomatorTag("pilot_worker_start_shift"),
                 ) {
                     Text(stringResource(R.string.worker_start_shift))
                 }
-                Spacer(Modifier.height(6.dp))
-                OutlinedButton(
+                V43SecondaryButton(
                     onClick = { vm.endShift() },
                     enabled = state.shiftDayId != null && !state.busy,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .pilotAutomatorTag("pilot_worker_end_shift"),
+                    modifier = Modifier.pilotAutomatorTag("pilot_worker_end_shift"),
                 ) {
                     Text(stringResource(R.string.worker_end_shift))
                 }
@@ -342,24 +333,18 @@ private fun WorkerHomeScaffold(
                 Text(text = state.syncError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
 
-            Button(
-                onClick = { vm.refreshBootstrap() },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            V43SecondaryButton(onClick = { vm.refreshBootstrap() }) {
                 Text(stringResource(R.string.action_refresh_config))
             }
-            OutlinedButton(
+            V43SecondaryButton(
                 onClick = { vm.runSync() },
-                modifier = Modifier.fillMaxWidth(),
                 enabled = !state.busy,
             ) {
                 Text(stringResource(R.string.worker_sync_now))
             }
-            Button(
+            V43PrimaryButton(
                 onClick = { vm.startNewReport() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .pilotAutomatorTag("pilot_worker_create_report"),
+                modifier = Modifier.pilotAutomatorTag("pilot_worker_create_report"),
                 enabled = !state.busy,
             ) {
                 Text(stringResource(R.string.action_create_report_photo))
@@ -373,12 +358,18 @@ private fun WorkerHomeScaffold(
 private fun WorkerResubmitScreen(vm: WorkerViewModel, state: WorkerUiState) {
     val detail = state.selectedFeedbackDetail
     Scaffold(
+        containerColor = V43.navy,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.worker_resubmit_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = V43.elevated,
+                    titleContentColor = V43.textPrimary,
+                    actionIconContentColor = V43.yellow,
+                ),
                 actions = {
                     TextButton(onClick = { vm.backToHome() }) {
-                        Text(stringResource(R.string.action_back_home))
+                        Text(stringResource(R.string.action_back_home), color = V43.textSecondary)
                     }
                 },
             )
@@ -387,41 +378,40 @@ private fun WorkerResubmitScreen(vm: WorkerViewModel, state: WorkerUiState) {
         Column(
             Modifier
                 .padding(padding)
-                .padding(16.dp)
+                .padding(V43.screenX)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(V43.space3),
         ) {
-            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = V43.yellow)
             if (detail == null) {
-                Text(stringResource(R.string.worker_loading_report))
+                Text(stringResource(R.string.worker_loading_report), color = V43.textSecondary)
             } else {
                 val shortId = if (detail.id.length > 8) detail.id.substring(0, 8) else detail.id
-                Text(stringResource(R.string.worker_report_id_line_short, shortId))
-                Text(stringResource(R.string.worker_report_status_line, workerStatusLabel(detail.status)))
+                Text(stringResource(R.string.worker_report_id_line_short, shortId), color = V43.textPrimary)
+                Text(stringResource(R.string.worker_report_status_line, workerStatusLabel(detail.status)), color = V43.textPrimary)
                 val managerNote = detail.managerNote
                 if (!managerNote.isNullOrBlank()) {
-                    Text(stringResource(R.string.worker_manager_note_title), style = MaterialTheme.typography.titleSmall)
-                    Text(managerNote)
+                    Text(stringResource(R.string.worker_manager_note_title), style = MaterialTheme.typography.titleSmall, color = V43.textPrimary)
+                    Text(managerNote, color = V43.textSecondary)
                 }
-                Text(stringResource(R.string.worker_resubmit_hint), style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(
+                Text(stringResource(R.string.worker_resubmit_hint), style = MaterialTheme.typography.bodySmall, color = V43.textSecondary)
+                V43TextField(
                     value = state.workerNote,
                     onValueChange = { vm.setWorkerNote(it) },
-                    label = { Text(stringResource(R.string.worker_resubmit_note_label)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    label = stringResource(R.string.worker_resubmit_note_label),
+                    singleLine = false,
                     minLines = 2,
                 )
-                state.submitMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                state.submitMessage?.let { Text(it, color = V43.danger) }
                 state.doneMessage?.let { Text(it, color = WorkerSemanticColors.success()) }
-                Button(
+                V43PrimaryButton(
                     onClick = { vm.submitReport() },
                     enabled = !state.busy && state.doneMessage == null,
-                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.worker_submit_again))
                 }
                 if (state.doneMessage != null) {
-                    Button(onClick = { vm.dismissDone() }, modifier = Modifier.fillMaxWidth()) {
+                    V43SecondaryButton(onClick = { vm.dismissDone() }) {
                         Text(stringResource(R.string.action_dismiss))
                     }
                 }
@@ -435,41 +425,49 @@ private fun WorkerLoginScreen(vm: WorkerViewModel, state: WorkerUiState) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(V43.screenX),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.login_prompt), style = MaterialTheme.typography.bodyMedium)
-        if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        state.banner?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        OutlinedTextField(
-            value = state.email,
-            onValueChange = { vm.setEmail(it) },
-            label = { Text(stringResource(R.string.label_email)) },
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_worker_email"),
-        )
-        OutlinedTextField(
-            value = state.password,
-            onValueChange = { vm.setPassword(it) },
-            label = { Text(stringResource(R.string.label_password)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_worker_password"),
-        )
-        Button(
-            onClick = { vm.login() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_worker_sign_in"),
-            enabled = !state.busy,
-        ) {
-            Text(stringResource(R.string.action_sign_in))
+        V43Card {
+            Column(
+                Modifier.padding(V43.space4),
+                verticalArrangement = Arrangement.spacedBy(V43.space3),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = V43.textPrimary,
+                )
+                Text(
+                    stringResource(R.string.login_prompt),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = V43.textSecondary,
+                )
+                if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = V43.yellow)
+                state.banner?.let { Text(it, color = V43.danger) }
+                V43TextField(
+                    value = state.email,
+                    onValueChange = { vm.setEmail(it) },
+                    label = stringResource(R.string.label_email),
+                    modifier = Modifier.pilotAutomatorTag("pilot_worker_email"),
+                )
+                V43TextField(
+                    value = state.password,
+                    onValueChange = { vm.setPassword(it) },
+                    label = stringResource(R.string.label_password),
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.pilotAutomatorTag("pilot_worker_password"),
+                )
+                V43PrimaryButton(
+                    onClick = { vm.login() },
+                    modifier = Modifier.pilotAutomatorTag("pilot_worker_sign_in"),
+                    enabled = !state.busy,
+                ) {
+                    Text(stringResource(R.string.action_sign_in))
+                }
+            }
         }
     }
 }
@@ -481,15 +479,21 @@ private fun WorkerReportScreen(vm: WorkerViewModel, state: WorkerUiState) {
         vm.onPhotoPicked(uri)
     }
     Scaffold(
+        containerColor = V43.navy,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.report_draft_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = V43.elevated,
+                    titleContentColor = V43.textPrimary,
+                    actionIconContentColor = V43.yellow,
+                ),
                 actions = {
                     TextButton(
                         onClick = { vm.backToHome() },
                         modifier = Modifier.pilotAutomatorTag("pilot_worker_back_home"),
                     ) {
-                        Text(stringResource(R.string.action_back_home))
+                        Text(stringResource(R.string.action_back_home), color = V43.textSecondary)
                     }
                 },
             )
@@ -498,41 +502,40 @@ private fun WorkerReportScreen(vm: WorkerViewModel, state: WorkerUiState) {
         Column(
             Modifier
                 .padding(padding)
-                .padding(16.dp)
+                .padding(V43.screenX)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(V43.space3),
         ) {
-            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            state.activeReportId?.let { Text(stringResource(R.string.report_id_line, it)) }
+            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = V43.yellow)
+            state.activeReportId?.let { Text(stringResource(R.string.report_id_line, it), color = V43.textPrimary) }
             val beforeLabel = if (state.beforePhotoAttached) "✓" else "—"
             val afterLabel = if (state.afterPhotoAttached) "✓" else "—"
             Text(
                 stringResource(R.string.worker_photo_status_fmt, beforeLabel, afterLabel),
                 style = MaterialTheme.typography.bodySmall,
+                color = V43.textSecondary,
             )
-            state.pipelineStatus?.let { Text(it) }
-            state.banner?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Button(
+            state.pipelineStatus?.let { Text(it, color = V43.textPrimary) }
+            state.banner?.let { Text(it, color = V43.danger) }
+            V43SecondaryButton(
                 onClick = { pickImage.launch("image/*") },
                 enabled = !state.busy,
                 modifier = Modifier.pilotAutomatorTag("pilot_worker_choose_photo"),
             ) {
                 Text(stringResource(R.string.action_choose_photo))
             }
-            OutlinedTextField(
+            V43TextField(
                 value = state.workerNote,
                 onValueChange = { vm.setWorkerNote(it) },
-                label = { Text(stringResource(R.string.worker_report_note_label)) },
-                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(R.string.worker_report_note_label),
+                singleLine = false,
                 minLines = 2,
             )
-            state.submitMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Button(
+            state.submitMessage?.let { Text(it, color = V43.danger) }
+            V43PrimaryButton(
                 onClick = { vm.submitReport() },
                 enabled = !state.busy && state.doneMessage == null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .pilotAutomatorTag("pilot_worker_submit_report"),
+                modifier = Modifier.pilotAutomatorTag("pilot_worker_submit_report"),
             ) {
                 Text(stringResource(R.string.action_submit_report))
             }
@@ -542,7 +545,7 @@ private fun WorkerReportScreen(vm: WorkerViewModel, state: WorkerUiState) {
                     color = WorkerSemanticColors.success(),
                     modifier = Modifier.pilotAutomatorTag("pilot_worker_submit_success"),
                 )
-                Button(onClick = { vm.dismissDone() }, modifier = Modifier.fillMaxWidth()) {
+                V43SecondaryButton(onClick = { vm.dismissDone() }) {
                     Text(stringResource(R.string.action_dismiss))
                 }
             }
@@ -567,19 +570,17 @@ private fun WorkerStartGuidanceCard(
     ).count { it == true }
     val total = 5
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    V43Card {
+        Column(modifier = Modifier.padding(V43.space4), verticalArrangement = Arrangement.spacedBy(V43.space2)) {
             Text(
                 text = stringResource(R.string.worker_start_title),
                 style = MaterialTheme.typography.titleSmall,
+                color = V43.textPrimary,
             )
             Text(
                 text = stringResource(R.string.worker_start_progress_fmt, completed, total),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = V43.textSecondary,
             )
             Text(
                 text = "${if (getStarted?.addTask == true) "✓" else "○"} ${stringResource(R.string.worker_start_step_1)}",
