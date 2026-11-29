@@ -15,6 +15,13 @@ if [[ "${CI_SIGNING_HACK:-}" == "1" ]]; then
   SIGN=(CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO)
 fi
 
+ensure_simulator_ready() {
+  xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
+  # Block until SpringBoard is ready (reduces SBMainWorkspace Busy / preflight failures).
+  xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1 || true
+  sleep 2
+}
+
 run_smoke_test() {
   local project="$1"
   local scheme="$2"
@@ -30,26 +37,48 @@ run_smoke_test() {
     "${SIGN[@]}"
 }
 
-run_smoke_test \
+run_smoke_with_retry() {
+  local label="$1"
+  local project="$2"
+  local scheme="$3"
+  local test_target="$4"
+
+  ensure_simulator_ready
+  if run_smoke_test "$project" "$scheme" "$test_target"; then
+    return 0
+  fi
+  echo "$label smoke failed; rebooting simulator and retrying once..."
+  xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
+  sleep 2
+  ensure_simulator_ready
+  run_smoke_test "$project" "$scheme" "$test_target"
+}
+
+ensure_simulator_ready
+
+run_smoke_with_retry \
+  "Worker" \
   "$IOS_ROOT/AiStroykaWorker/AiStroykaWorker.xcodeproj" \
   "AiStroykaWorker" \
   "AiStroykaWorkerUITests/WorkerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers"
 
-if ! run_smoke_test \
+# Cool-down between apps: sequential installs collide with Busy preflight otherwise.
+xcrun simctl terminate "$UDID" ai.aistroyka.worker >/dev/null 2>&1 || true
+sleep 3
+ensure_simulator_ready
+
+run_smoke_with_retry \
+  "Manager" \
   "$IOS_ROOT/AiStroykaManager/AiStroykaManager.xcodeproj" \
   "AiStroykaManager" \
-  "AiStroykaManagerUITests/ManagerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers"; then
-  echo "Manager smoke failed; retrying once after simulator reboot..."
-  xcrun simctl shutdown "$UDID" || true
-  xcrun simctl boot "$UDID" || true
-  sleep 5
-  run_smoke_test \
-    "$IOS_ROOT/AiStroykaManager/AiStroykaManager.xcodeproj" \
-    "AiStroykaManager" \
-    "AiStroykaManagerUITests/ManagerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers"
-fi
+  "AiStroykaManagerUITests/ManagerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers"
 
-run_smoke_test \
+xcrun simctl terminate "$UDID" ai.aistroyka.manager >/dev/null 2>&1 || true
+sleep 3
+ensure_simulator_ready
+
+run_smoke_with_retry \
+  "Customer" \
   "$IOS_ROOT/AiStroykaCustomer/AiStroykaCustomer.xcodeproj" \
   "AiStroykaCustomer" \
   "AiStroykaCustomerUITests/CustomerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers"
