@@ -20,18 +20,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,13 +55,19 @@ fun CustomerApp() {
 
     AiStroykaCustomerTheme {
         Scaffold(
+            containerColor = V43.navy,
             topBar = {
                 TopAppBar(
                     title = { Text(stringResource(R.string.customer_topbar_title)) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = V43.elevated,
+                        titleContentColor = V43.textPrimary,
+                        actionIconContentColor = V43.yellow,
+                    ),
                     actions = {
                         if (state.screen != "login") {
                             TextButton(onClick = { vm.logout() }) {
-                                Text(stringResource(R.string.action_sign_out))
+                                Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
                             }
                         }
                     }
@@ -75,7 +78,7 @@ fun CustomerApp() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                color = MaterialTheme.colorScheme.background
+                color = V43.navy
             ) {
                 when (state.screen) {
                     "login" -> LoginScreen(vm)
@@ -95,57 +98,56 @@ private fun LoginScreen(vm: CustomerViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
+            .padding(V43.screenX)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(stringResource(R.string.customer_login_headline), style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.customer_login_subhead),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(16.dp))
-        OutlinedTextField(
-            value = state.email,
-            onValueChange = { vm.setEmail(it) },
-            label = { Text(stringResource(R.string.label_email)) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_customer_email"),
-            singleLine = true,
-            enabled = !state.busy
-        )
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = state.password,
-            onValueChange = { vm.setPassword(it) },
-            label = { Text(stringResource(R.string.label_password)) },
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_customer_password"),
-            singleLine = true,
-            enabled = !state.busy
-        )
-        Spacer(Modifier.height(16.dp))
-        state.banner?.let {
-            Text(it, color = MaterialTheme.colorScheme.error)
-            Spacer(Modifier.height(8.dp))
-        }
-        Button(
-            onClick = { vm.login() },
-            enabled = !state.busy,
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_customer_sign_in")
-        ) {
-            if (state.busy) {
-                CircularProgressIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
-            } else {
-                Text(stringResource(R.string.action_sign_in))
+        V43Card {
+            Column(
+                Modifier.padding(V43.space4),
+                verticalArrangement = Arrangement.spacedBy(V43.space3),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    stringResource(R.string.customer_login_headline),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = V43.textPrimary,
+                )
+                Text(
+                    stringResource(R.string.customer_login_subhead),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = V43.textSecondary,
+                )
+                V43TextField(
+                    value = state.email,
+                    onValueChange = { vm.setEmail(it) },
+                    label = stringResource(R.string.label_email),
+                    modifier = Modifier.pilotAutomatorTag("pilot_customer_email"),
+                    enabled = !state.busy,
+                )
+                V43TextField(
+                    value = state.password,
+                    onValueChange = { vm.setPassword(it) },
+                    label = stringResource(R.string.label_password),
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.pilotAutomatorTag("pilot_customer_password"),
+                    enabled = !state.busy,
+                )
+                state.banner?.let {
+                    Text(it, color = V43.danger)
+                }
+                V43PrimaryButton(
+                    onClick = { vm.login() },
+                    enabled = !state.busy,
+                    modifier = Modifier.pilotAutomatorTag("pilot_customer_sign_in"),
+                ) {
+                    if (state.busy) {
+                        CircularProgressIndicator(Modifier.size(24.dp), color = V43.yellowInk)
+                    } else {
+                        Text(stringResource(R.string.action_sign_in))
+                    }
+                }
             }
         }
     }
@@ -157,53 +159,61 @@ private fun HomeScreen(vm: CustomerViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
+            .padding(V43.screenX)
             .verticalScroll(rememberScrollState())
-            .pilotAutomatorTag("pilot_customer_home")
+            .pilotAutomatorTag("pilot_customer_home"),
+        verticalArrangement = Arrangement.spacedBy(V43.space3),
     ) {
-        state.meSummary?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.customer_home_title), style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(12.dp))
+        state.meSummary?.let {
+            Text(it, style = MaterialTheme.typography.titleMedium, color = V43.textPrimary)
+        }
+        Text(
+            stringResource(R.string.customer_home_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = V43.textPrimary,
+        )
         state.banner?.let {
-            Text(it, color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = { vm.clearBanner() }) { Text(stringResource(R.string.action_dismiss)) }
+            Text(it, color = V43.danger)
+            TextButton(onClick = { vm.clearBanner() }) {
+                Text(stringResource(R.string.action_dismiss), color = V43.textSecondary)
+            }
         }
         if (state.projects.isEmpty() && !state.busy) {
             Text(
                 stringResource(R.string.customer_home_empty),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = V43.textSecondary
             )
         }
         state.projects.forEach { project ->
-            Card(
+            V43Card(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp)
                     .clickable { vm.openProject(project.id) }
                     .pilotAutomatorTag("pilot_customer_project_${project.id}"),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
-                Column(Modifier.padding(14.dp)) {
-                    Text(project.name ?: project.id, style = MaterialTheme.typography.titleSmall)
+                Column(Modifier.padding(V43.space4)) {
+                    Text(
+                        project.name ?: project.id,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = V43.textPrimary,
+                    )
+                    Spacer(Modifier.height(V43.space2))
                     Text(
                         stringResource(R.string.customer_project_open),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = V43.yellow,
                     )
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        TextButton(
+        V43SecondaryButton(
             onClick = { vm.refreshBootstrap() },
             enabled = !state.busy,
-            modifier = Modifier.pilotAutomatorTag("pilot_customer_refresh")
+            modifier = Modifier.pilotAutomatorTag("pilot_customer_refresh"),
         ) {
             Text(stringResource(R.string.action_refresh))
         }
         if (state.busy) {
-            CircularProgressIndicator(Modifier.padding(8.dp))
+            CircularProgressIndicator(Modifier.padding(V43.space2), color = V43.yellow)
         }
     }
 }
@@ -215,28 +225,42 @@ private fun ProjectScreen(vm: CustomerViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(V43.screenX)
             .verticalScroll(rememberScrollState())
-            .pilotAutomatorTag("pilot_customer_project_detail")
+            .pilotAutomatorTag("pilot_customer_project_detail"),
+        verticalArrangement = Arrangement.spacedBy(V43.space2),
     ) {
-        TextButton(onClick = { vm.backToHome() }) { Text(stringResource(R.string.action_back)) }
-        state.banner?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        TextButton(onClick = { vm.backToHome() }) {
+            Text(stringResource(R.string.action_back), color = V43.yellow)
+        }
+        state.banner?.let { Text(it, color = V43.danger) }
         state.actionMessage?.let {
-            Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.pilotAutomatorTag("pilot_customer_respond_status"))
+            Text(
+                it,
+                color = V43.yellow,
+                modifier = Modifier.pilotAutomatorTag("pilot_customer_respond_status"),
+            )
         }
         if (view == null) {
-            if (state.busy) CircularProgressIndicator()
+            if (state.busy) CircularProgressIndicator(color = V43.yellow)
             return
         }
-        Text(view.project.name ?: view.project.id, style = MaterialTheme.typography.titleLarge)
+        Text(
+            view.project.name ?: view.project.id,
+            style = MaterialTheme.typography.titleLarge,
+            color = V43.textPrimary,
+        )
         ProgressBlock(view)
         NotificationsBlock(state.notifications, state.notificationsUnread, vm)
         RequestsBlock(view.clientRequests, vm)
         EstimatesBlock(view.customerEstimates, vm)
         ChangeOrdersBlock(state.changeOrders, vm)
         DocumentsBlock(view)
-        Spacer(Modifier.height(12.dp))
-        TextButton(onClick = { state.selectedProjectId?.let { vm.openProject(it) } }, enabled = !state.busy) {
+        Spacer(Modifier.height(V43.space3))
+        V43SecondaryButton(
+            onClick = { state.selectedProjectId?.let { vm.openProject(it) } },
+            enabled = !state.busy,
+        ) {
             Text(stringResource(R.string.action_refresh))
         }
     }
@@ -247,13 +271,20 @@ private fun ProgressBlock(view: PortalProjectViewDto) {
     val progress = view.progress
     val done = progress?.tasksDone ?: 0
     val total = progress?.tasksTotal ?: 0
-    Spacer(Modifier.height(12.dp))
-    Text(stringResource(R.string.customer_progress_title), style = MaterialTheme.typography.titleMedium)
-    Text(
-        if (total == 0) stringResource(R.string.customer_progress_none)
-        else stringResource(R.string.customer_progress_fmt, done, total),
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    V43Card {
+        Column(Modifier.padding(V43.space4), verticalArrangement = Arrangement.spacedBy(V43.space2)) {
+            Text(
+                stringResource(R.string.customer_progress_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = V43.textPrimary,
+            )
+            Text(
+                if (total == 0) stringResource(R.string.customer_progress_none)
+                else stringResource(R.string.customer_progress_fmt, done, total),
+                color = V43.textSecondary,
+            )
+        }
+    }
 }
 
 @Composable
@@ -262,36 +293,30 @@ private fun NotificationsBlock(
     unread: Int,
     vm: CustomerViewModel,
 ) {
-    Spacer(Modifier.height(16.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.customer_notifications_title), style = MaterialTheme.typography.titleMedium)
-        if (unread > 0) {
-            Text(
-                " ($unread)",
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.pilotAutomatorTag("pilot_customer_notifications_unread")
-            )
-        }
-    }
+    Text(
+        stringResource(R.string.customer_notifications_title) +
+            if (unread > 0) " ($unread)" else "",
+        style = MaterialTheme.typography.titleMedium,
+        color = V43.textPrimary,
+        modifier = if (unread > 0) Modifier.pilotAutomatorTag("pilot_customer_notifications_unread") else Modifier,
+    )
     if (items.isEmpty()) {
-        Text(stringResource(R.string.customer_notifications_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.customer_notifications_empty), color = V43.textSecondary)
     }
     items.take(12).forEach { item ->
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp)
-                .pilotAutomatorTag("pilot_customer_notification_${item.id}")
-        ) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(item.title ?: item.kind.orEmpty(), style = MaterialTheme.typography.titleSmall)
-                item.body?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        V43Card(modifier = Modifier.pilotAutomatorTag("pilot_customer_notification_${item.id}")) {
+            Column(
+                Modifier.padding(V43.space4),
+                verticalArrangement = Arrangement.spacedBy(V43.space2),
+            ) {
+                Text(item.title ?: item.kind.orEmpty(), style = MaterialTheme.typography.titleSmall, color = V43.textPrimary)
+                item.body?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = V43.textSecondary) }
                 if (item.isUnread) {
                     TextButton(
                         onClick = { vm.markNotificationRead(item.id) },
-                        modifier = Modifier.pilotAutomatorTag("pilot_customer_notification_mark_read_${item.id}")
+                        modifier = Modifier.pilotAutomatorTag("pilot_customer_notification_mark_read_${item.id}"),
                     ) {
-                        Text(stringResource(R.string.customer_notification_mark_read))
+                        Text(stringResource(R.string.customer_notification_mark_read), color = V43.yellow)
                     }
                 }
             }
@@ -301,25 +326,29 @@ private fun NotificationsBlock(
 
 @Composable
 private fun RequestsBlock(items: List<PortalClientRequestDto>, vm: CustomerViewModel) {
-    Spacer(Modifier.height(16.dp))
-    Text(stringResource(R.string.customer_requests_title), style = MaterialTheme.typography.titleMedium)
+    Text(
+        stringResource(R.string.customer_requests_title),
+        style = MaterialTheme.typography.titleMedium,
+        color = V43.textPrimary,
+    )
     if (items.isEmpty()) {
-        Text(stringResource(R.string.customer_requests_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.customer_requests_empty), color = V43.textSecondary)
     }
     items.take(8).forEach { item ->
-        Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(item.title ?: item.id, style = MaterialTheme.typography.titleSmall)
-                item.instructions?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        V43Card {
+            Column(
+                Modifier.padding(V43.space4),
+                verticalArrangement = Arrangement.spacedBy(V43.space3),
+            ) {
+                Text(item.title ?: item.id, style = MaterialTheme.typography.titleSmall, color = V43.textPrimary)
+                item.instructions?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = V43.textSecondary)
+                }
                 if ((item.status ?: "").lowercase() in setOf("open", "pending", "sent")) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { vm.respondRequest(item.id, "approve") }) {
-                            Text(stringResource(R.string.customer_approve))
-                        }
-                        Button(onClick = { vm.respondRequest(item.id, "reject") }) {
-                            Text(stringResource(R.string.customer_reject))
-                        }
-                    }
+                    DecisionRow(
+                        onApprove = { vm.respondRequest(item.id, "approve") },
+                        onReject = { vm.respondRequest(item.id, "reject") },
+                    )
                 }
             }
         }
@@ -328,30 +357,33 @@ private fun RequestsBlock(items: List<PortalClientRequestDto>, vm: CustomerViewM
 
 @Composable
 private fun EstimatesBlock(items: List<PortalEstimateDto>, vm: CustomerViewModel) {
-    Spacer(Modifier.height(16.dp))
-    Text(stringResource(R.string.customer_estimates_title), style = MaterialTheme.typography.titleMedium)
+    Text(
+        stringResource(R.string.customer_estimates_title),
+        style = MaterialTheme.typography.titleMedium,
+        color = V43.textPrimary,
+    )
     if (items.isEmpty()) {
-        Text(stringResource(R.string.customer_estimates_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.customer_estimates_empty), color = V43.textSecondary)
     }
     items.take(8).forEach { item ->
-        Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(item.title ?: item.id, style = MaterialTheme.typography.titleSmall)
+        V43Card {
+            Column(
+                Modifier.padding(V43.space4),
+                verticalArrangement = Arrangement.spacedBy(V43.space3),
+            ) {
+                Text(item.title ?: item.id, style = MaterialTheme.typography.titleSmall, color = V43.textPrimary)
                 Text(
                     listOfNotNull(item.status, item.totalAmount?.toString(), item.currency).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    color = V43.textSecondary,
                 )
                 if ((item.status ?: "").lowercase() == "sent") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { vm.respondEstimate(item.id, "approve") },
-                            modifier = Modifier.pilotAutomatorTag("pilot_customer_estimate_approve_${item.id}")
-                        ) { Text(stringResource(R.string.customer_approve)) }
-                        Button(
-                            onClick = { vm.respondEstimate(item.id, "reject") },
-                            modifier = Modifier.pilotAutomatorTag("pilot_customer_estimate_reject_${item.id}")
-                        ) { Text(stringResource(R.string.customer_reject)) }
-                    }
+                    DecisionRow(
+                        onApprove = { vm.respondEstimate(item.id, "approve") },
+                        onReject = { vm.respondEstimate(item.id, "reject") },
+                        approveTag = "pilot_customer_estimate_approve_${item.id}",
+                        rejectTag = "pilot_customer_estimate_reject_${item.id}",
+                    )
                 }
             }
         }
@@ -360,27 +392,28 @@ private fun EstimatesBlock(items: List<PortalEstimateDto>, vm: CustomerViewModel
 
 @Composable
 private fun ChangeOrdersBlock(items: List<ChangeOrderListItemDto>, vm: CustomerViewModel) {
-    Spacer(Modifier.height(16.dp))
-    Text(stringResource(R.string.customer_change_orders_title), style = MaterialTheme.typography.titleMedium)
+    Text(
+        stringResource(R.string.customer_change_orders_title),
+        style = MaterialTheme.typography.titleMedium,
+        color = V43.textPrimary,
+    )
     if (items.isEmpty()) {
-        Text(stringResource(R.string.customer_change_orders_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.customer_change_orders_empty), color = V43.textSecondary)
     }
     items.take(12).forEach { item ->
-        Card(
+        V43Card(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp)
                 .clickable { vm.openChangeOrder(item.id) }
-                .pilotAutomatorTag("pilot_customer_change_order_${item.id}")
+                .pilotAutomatorTag("pilot_customer_change_order_${item.id}"),
         ) {
-            Column(Modifier.padding(12.dp)) {
-                Text(item.title ?: item.id, style = MaterialTheme.typography.titleSmall)
-                Text(item.status.orEmpty(), style = MaterialTheme.typography.bodySmall)
+            Column(Modifier.padding(V43.space4), verticalArrangement = Arrangement.spacedBy(V43.space2)) {
+                Text(item.title ?: item.id, style = MaterialTheme.typography.titleSmall, color = V43.textPrimary)
+                Text(item.status.orEmpty(), style = MaterialTheme.typography.bodySmall, color = V43.textSecondary)
                 if (item.needsCustomerDecision) {
                     Text(
                         stringResource(R.string.customer_change_order_decision_needed),
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelSmall
+                        color = V43.yellow,
+                        style = MaterialTheme.typography.labelSmall,
                     )
                 }
             }
@@ -390,13 +423,23 @@ private fun ChangeOrdersBlock(items: List<ChangeOrderListItemDto>, vm: CustomerV
 
 @Composable
 private fun DocumentsBlock(view: PortalProjectViewDto) {
-    Spacer(Modifier.height(16.dp))
-    Text(stringResource(R.string.customer_documents_title), style = MaterialTheme.typography.titleMedium)
+    Text(
+        stringResource(R.string.customer_documents_title),
+        style = MaterialTheme.typography.titleMedium,
+        color = V43.textPrimary,
+    )
     if (view.documents.isEmpty()) {
-        Text(stringResource(R.string.customer_documents_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.customer_documents_empty), color = V43.textSecondary)
     }
     view.documents.take(8).forEach { doc ->
-        Text("${doc.title ?: "—"} · ${doc.status.orEmpty()}", style = MaterialTheme.typography.bodySmall)
+        V43Card {
+            Text(
+                "${doc.title ?: "—"} · ${doc.status.orEmpty()}",
+                style = MaterialTheme.typography.bodySmall,
+                color = V43.textPrimary,
+                modifier = Modifier.padding(V43.space4),
+            )
+        }
     }
 }
 
@@ -407,44 +450,81 @@ private fun ChangeOrderScreen(vm: CustomerViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(V43.screenX)
             .verticalScroll(rememberScrollState())
-            .pilotAutomatorTag("pilot_customer_change_order_detail")
+            .pilotAutomatorTag("pilot_customer_change_order_detail"),
+        verticalArrangement = Arrangement.spacedBy(V43.space3),
     ) {
-        TextButton(onClick = { vm.backToProject() }) { Text(stringResource(R.string.action_back)) }
+        TextButton(onClick = { vm.backToProject() }) {
+            Text(stringResource(R.string.action_back), color = V43.yellow)
+        }
         if (detail == null) {
-            if (state.busy) CircularProgressIndicator()
+            if (state.busy) CircularProgressIndicator(color = V43.yellow)
             return
         }
-        Text(detail.title ?: detail.id, style = MaterialTheme.typography.titleLarge)
+        Text(detail.title ?: detail.id, style = MaterialTheme.typography.titleLarge, color = V43.textPrimary)
         Text(
             detail.status.orEmpty(),
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.pilotAutomatorTag("pilot_customer_change_order_status")
+            color = V43.yellow,
+            modifier = Modifier.pilotAutomatorTag("pilot_customer_change_order_status"),
         )
         detail.description?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.customer_change_order_what_changed), style = MaterialTheme.typography.titleSmall)
-            Text(it)
+            V43Card {
+                Column(Modifier.padding(V43.space4), verticalArrangement = Arrangement.spacedBy(V43.space2)) {
+                    Text(
+                        stringResource(R.string.customer_change_order_what_changed),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = V43.textPrimary,
+                    )
+                    Text(it, color = V43.textSecondary)
+                }
+            }
         }
         state.actionMessage?.let {
-            Text(it, modifier = Modifier.pilotAutomatorTag("pilot_customer_change_order_respond_status"))
+            Text(it, modifier = Modifier.pilotAutomatorTag("pilot_customer_change_order_respond_status"), color = V43.yellow)
         }
         if (detail.needsCustomerDecision) {
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.customer_change_order_decision_needed))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = { vm.respondChangeOrder("approve") },
-                    enabled = !state.busy,
-                    modifier = Modifier.pilotAutomatorTag("pilot_customer_change_order_approve")
-                ) { Text(stringResource(R.string.customer_approve)) }
-                Button(
-                    onClick = { vm.respondChangeOrder("reject") },
-                    enabled = !state.busy,
-                    modifier = Modifier.pilotAutomatorTag("pilot_customer_change_order_reject")
-                ) { Text(stringResource(R.string.customer_reject)) }
-            }
+            Text(stringResource(R.string.customer_change_order_decision_needed), color = V43.textPrimary)
+            DecisionRow(
+                onApprove = { vm.respondChangeOrder("approve") },
+                onReject = { vm.respondChangeOrder("reject") },
+                enabled = !state.busy,
+                approveTag = "pilot_customer_change_order_approve",
+                rejectTag = "pilot_customer_change_order_reject",
+            )
+        }
+    }
+}
+
+@Composable
+private fun DecisionRow(
+    onApprove: () -> Unit,
+    onReject: () -> Unit,
+    enabled: Boolean = true,
+    approveTag: String? = null,
+    rejectTag: String? = null,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(V43.space2),
+    ) {
+        V43PrimaryButton(
+            onClick = onApprove,
+            enabled = enabled,
+            modifier = Modifier
+                .weight(1f)
+                .then(if (approveTag != null) Modifier.pilotAutomatorTag(approveTag) else Modifier),
+        ) {
+            Text(stringResource(R.string.customer_approve))
+        }
+        V43DangerButton(
+            onClick = onReject,
+            enabled = enabled,
+            modifier = Modifier
+                .weight(1f)
+                .then(if (rejectTag != null) Modifier.pilotAutomatorTag(rejectTag) else Modifier),
+        ) {
+            Text(stringResource(R.string.customer_reject))
         }
     }
 }

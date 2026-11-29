@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="aistroyka_bg_primary">#0B0F19</color>
-    <color name="aistroyka_bg_secondary">#111827</color>
-    <color name="aistroyka_surface">#1F2937</color>
-    <color name="aistroyka_accent">#F5C518</color>
-    <color name="aistroyka_text_primary">#F9FAFB</color>
-    <color name="aistroyka_text_secondary">#9CA3AF</color>
-    <color name="aistroyka_border">#2B3648</color>
-    <color name="aistroyka_error">#FF3B30</color>
-    <color name="aistroyka_success">#34C759</color>
-    <color name="aistroyka_warning">#FF9500</color>
-    <color name="aistroyka_on_primary">#0B0F19</color>
+    <color name="aistroyka_bg_primary">#030B16</color>
+    <color name="aistroyka_bg_secondary">#071425</color>
+    <color name="aistroyka_surface">#09182A</color>
+    <color name="aistroyka_accent">#FFC400</color>
+    <color name="aistroyka_text_primary">#F4F7FC</color>
+    <color name="aistroyka_text_secondary">#9AA8BC</color>
+    <color name="aistroyka_border">#203650</color>
+    <color name="aistroyka_error">#FF453A</color>
+    <color name="aistroyka_success">#27D36B</color>
+    <color name="aistroyka_warning">#FF9F0A</color>
+    <color name="aistroyka_on_primary">#050B1C</color>
 </resources>

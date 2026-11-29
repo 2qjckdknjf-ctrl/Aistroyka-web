@@ -33,6 +33,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -79,12 +80,20 @@ fun ManagerApp() {
 
     AiStroykaManagerTheme {
         Scaffold(
+            containerColor = V43.navy,
             topBar = {
                 TopAppBar(
                     title = { Text(stringResource(R.string.manager_topbar_title)) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = V43.elevated,
+                        titleContentColor = V43.textPrimary,
+                        actionIconContentColor = V43.yellow,
+                    ),
                     actions = {
                         if (state.screen != "login") {
-                            TextButton(onClick = { vm.logout() }) { Text(stringResource(R.string.action_sign_out)) }
+                            TextButton(onClick = { vm.logout() }) {
+                                Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
+                            }
                         }
                     }
                 )
@@ -94,7 +103,7 @@ fun ManagerApp() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                color = MaterialTheme.colorScheme.background
+                color = V43.navy
             ) {
                 Box(Modifier.fillMaxSize()) {
                     when (state.screen) {
@@ -128,32 +137,27 @@ private fun FirstLaunchGuide(onDismiss: () -> Unit) {
             .padding(20.dp),
         contentAlignment = Alignment.Center
     ) {
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
+        V43Card {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(V43.space4),
+                verticalArrangement = Arrangement.spacedBy(V43.space3)
             ) {
                 Text(
                     text = stringResource(R.string.manager_guide_title),
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
+                    color = V43.textPrimary,
                 )
                 Text(
                     text = stringResource(R.string.manager_guide_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = V43.textSecondary,
                 )
-                Text(text = "1. ${stringResource(R.string.manager_guide_step_1)}")
-                Text(text = "2. ${stringResource(R.string.manager_guide_step_2)}")
-                Text(text = "3. ${stringResource(R.string.manager_guide_step_3)}")
-                Button(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .pilotAutomatorTag("pilot_manager_guide_start"),
-                    onClick = onDismiss
+                Text(text = "1. ${stringResource(R.string.manager_guide_step_1)}", color = V43.textPrimary)
+                Text(text = "2. ${stringResource(R.string.manager_guide_step_2)}", color = V43.textPrimary)
+                Text(text = "3. ${stringResource(R.string.manager_guide_step_3)}", color = V43.textPrimary)
+                V43PrimaryButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.pilotAutomatorTag("pilot_manager_guide_start"),
                 ) {
                     Text(stringResource(R.string.manager_guide_start))
                 }
@@ -168,54 +172,54 @@ private fun LoginScreen(vm: ManagerViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
+            .padding(V43.screenX)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(stringResource(R.string.manager_login_prompt), style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(16.dp))
-        OutlinedTextField(
+        V43Card {
+            Column(
+                Modifier.padding(V43.space4),
+                verticalArrangement = Arrangement.spacedBy(V43.space3),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+        Text(
+            stringResource(R.string.manager_login_prompt),
+            style = MaterialTheme.typography.bodyLarge,
+            color = V43.textPrimary,
+        )
+        V43TextField(
             value = state.email,
             onValueChange = { vm.setEmail(it) },
-            label = { Text(stringResource(R.string.label_email)) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_manager_email"),
-            singleLine = true,
-            enabled = !state.busy
+            label = stringResource(R.string.label_email),
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_email"),
+            enabled = !state.busy,
         )
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
+        V43TextField(
             value = state.password,
             onValueChange = { vm.setPassword(it) },
-            label = { Text(stringResource(R.string.label_password)) },
+            label = stringResource(R.string.label_password),
             visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_manager_password"),
-            singleLine = true,
-            enabled = !state.busy
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_password"),
+            enabled = !state.busy,
         )
-        Spacer(Modifier.height(16.dp))
         state.banner?.let {
-            Text(it, color = MaterialTheme.colorScheme.error)
-            Spacer(Modifier.height(8.dp))
+            Text(it, color = V43.danger)
         }
-        Button(
+        V43PrimaryButton(
             onClick = { vm.login() },
             enabled = !state.busy,
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_manager_sign_in")
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_sign_in"),
         ) {
             if (state.busy) {
                 CircularProgressIndicator(
                     Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = V43.yellowInk
                 )
             } else {
                 Text(stringResource(R.string.action_sign_in))
+            }
+        }
             }
         }
     }
@@ -227,13 +231,16 @@ private fun HomeScreen(vm: ManagerViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
-            .verticalScroll(rememberScrollState())
+            .padding(V43.screenX)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(V43.space3),
     ) {
-        state.meSummary?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        Spacer(Modifier.height(8.dp))
-        state.opsPendingLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        Spacer(Modifier.height(16.dp))
+        state.meSummary?.let {
+            Text(it, style = MaterialTheme.typography.titleMedium, color = V43.textPrimary)
+        }
+        state.opsPendingLine?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = V43.textSecondary)
+        }
         StartGuidanceCard(
             getStarted = state.getStarted,
             hints = state.helpHints,
@@ -241,14 +248,17 @@ private fun HomeScreen(vm: ManagerViewModel) {
             guideConfidence = state.guideConfidence,
             guideRiskSignals = state.guideRiskSignals,
         )
-        Spacer(Modifier.height(16.dp))
         state.banner?.let {
-            Text(it, color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = { vm.clearBanner() }) { Text(stringResource(R.string.action_dismiss)) }
-            Spacer(Modifier.height(8.dp))
+            Text(it, color = V43.danger)
+            TextButton(onClick = { vm.clearBanner() }) {
+                Text(stringResource(R.string.action_dismiss), color = V43.textSecondary)
+            }
         }
-        Text(stringResource(R.string.manager_project_filter), style = MaterialTheme.typography.labelLarge)
-        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.manager_project_filter),
+            style = MaterialTheme.typography.labelLarge,
+            color = V43.textPrimary,
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -259,7 +269,7 @@ private fun HomeScreen(vm: ManagerViewModel) {
                 selected = state.selectedProjectId == null,
                 onClick = { vm.selectProject(null) }
             )
-            Text(stringResource(R.string.manager_all_projects), Modifier.padding(start = 8.dp))
+            Text(stringResource(R.string.manager_all_projects), Modifier.padding(start = V43.space2), color = V43.textPrimary)
         }
         state.projects.forEach { p ->
             Row(
@@ -272,34 +282,27 @@ private fun HomeScreen(vm: ManagerViewModel) {
                     selected = state.selectedProjectId == p.id,
                     onClick = { vm.selectProject(p.id) }
                 )
-                Text(p.name ?: p.id, Modifier.padding(start = 8.dp))
+                Text(p.name ?: p.id, Modifier.padding(start = V43.space2), color = V43.textPrimary)
             }
         }
-        Spacer(Modifier.height(24.dp))
-        Button(
+        V43PrimaryButton(
             onClick = { vm.openReports() },
             enabled = !state.busy,
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_manager_reports_inbox")
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_reports_inbox"),
         ) {
             Text(stringResource(R.string.manager_reports_inbox))
         }
-        Spacer(Modifier.height(12.dp))
-        Button(
+        V43SecondaryButton(
             onClick = { vm.openCompletenessRecon() },
             enabled = !state.busy && !state.selectedProjectId.isNullOrBlank(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_manager_completeness_recon")
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_completeness_recon"),
         ) {
             Text(stringResource(R.string.manager_completeness_recon_open))
         }
-        Spacer(Modifier.height(12.dp))
-        TextButton(
+        V43SecondaryButton(
             onClick = { vm.refreshBootstrap() },
             enabled = !state.busy,
-            modifier = Modifier.pilotAutomatorTag("pilot_manager_refresh")
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_refresh"),
         ) {
             Text(stringResource(R.string.action_refresh))
         }
@@ -383,18 +386,15 @@ private fun CompletenessReconScreen(vm: ManagerViewModel) {
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-        Button(
+        V43PrimaryButton(
             onClick = { vm.evaluateSelectedCompleteness() },
             enabled = !state.completenessBusy && !state.selectedCompletenessTemplateId.isNullOrBlank(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .pilotAutomatorTag("pilot_manager_completeness_evaluate")
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_completeness_evaluate"),
         ) {
             if (state.completenessBusy) {
                 CircularProgressIndicator(
                     Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = V43.yellowInk
                 )
             } else {
                 Text(stringResource(R.string.manager_completeness_evaluate))
@@ -402,13 +402,11 @@ private fun CompletenessReconScreen(vm: ManagerViewModel) {
         }
 
         state.completenessEvaluation?.let { evaluation ->
-            Spacer(Modifier.height(16.dp))
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .pilotAutomatorTag("pilot_manager_completeness_result")
+            Spacer(Modifier.height(V43.space4))
+            V43Card(
+                modifier = Modifier.pilotAutomatorTag("pilot_manager_completeness_result")
             ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.padding(V43.space4), verticalArrangement = Arrangement.spacedBy(V43.space2)) {
                     Text(stringResource(R.string.manager_completeness_verdict_fmt, evaluation.verdict))
                     Text(
                         stringResource(
@@ -507,19 +505,17 @@ private fun StartGuidanceCard(
     ).count { it == true }
     val total = 5
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    V43Card {
+        Column(modifier = Modifier.padding(V43.space4), verticalArrangement = Arrangement.spacedBy(V43.space2)) {
             Text(
                 text = stringResource(R.string.manager_start_title),
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
+                color = V43.textPrimary,
             )
             Text(
                 text = stringResource(R.string.manager_start_progress_fmt, completed, total),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = V43.textSecondary,
             )
             Text(
                 text = "${if (getStarted?.createProject == true) "✓" else "○"} ${stringResource(R.string.manager_start_step_1)}",
@@ -640,8 +636,8 @@ private fun ReportsScreen(vm: ManagerViewModel) {
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(V43.screenX),
+                verticalArrangement = Arrangement.spacedBy(V43.space3)
             ) {
                 itemsIndexed(state.reports, key = { _, r -> r.id }) { index, r ->
                     // Row keeps pilot testTag on one merged node (Card swallowed tag for Maestro).
@@ -651,14 +647,12 @@ private fun ReportsScreen(vm: ManagerViewModel) {
                             .pilotAutomatorTag("pilot_manager_report_row_$index")
                             .clickable { vm.openReportDetail(r.id) }
                     ) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            elevation = CardDefaults.cardElevation(2.dp)
-                        ) {
-                            Column(Modifier.padding(12.dp)) {
+                        V43Card {
+                            Column(Modifier.padding(V43.space3)) {
                                 Text(
                                     r.id,
                                     style = MaterialTheme.typography.titleSmall,
+                                    color = V43.textPrimary,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -668,10 +662,15 @@ private fun ReportsScreen(vm: ManagerViewModel) {
                                         managerStatusLabel(r.status),
                                         r.mediaCount ?: 0
                                     ),
-                                    style = MaterialTheme.typography.bodySmall
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = V43.textSecondary,
                                 )
                                 r.analysisStatus?.let { s ->
-                                    Text(stringResource(R.string.manager_report_row_ai, s), style = MaterialTheme.typography.bodySmall)
+                                    Text(
+                                        stringResource(R.string.manager_report_row_ai, s),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = V43.textSecondary,
+                                    )
                                 }
                             }
                         }
@@ -759,11 +758,12 @@ private fun DetailScreen(vm: ManagerViewModel) {
             val canReview = detail.status == "submitted"
             if (canReview) {
                 Text(stringResource(R.string.manager_note_optional), style = MaterialTheme.typography.labelLarge)
-                OutlinedTextField(
+                V43TextField(
                     value = state.reviewNote,
                     onValueChange = { vm.setReviewNote(it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 2
+                    label = stringResource(R.string.manager_note_optional),
+                    singleLine = false,
+                    minLines = 2,
                 )
                 state.reviewValidationError?.let { key ->
                     val msg = when (key) {
@@ -773,29 +773,28 @@ private fun DetailScreen(vm: ManagerViewModel) {
                     Spacer(Modifier.height(6.dp))
                     Text(msg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(V43.space3))
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(V43.space2)
                 ) {
-                    Button(
+                    V43SuccessButton(
                         onClick = { vm.submitReview("approved") },
                         enabled = !state.busy,
                         modifier = Modifier
                             .weight(1f)
                             .pilotAutomatorTag("pilot_manager_approve")
                     ) { Text(stringResource(R.string.manager_approve)) }
-                    Button(
+                    V43DangerButton(
                         onClick = { vm.submitReview("rejected") },
                         enabled = !state.busy,
                         modifier = Modifier.weight(1f)
                     ) { Text(stringResource(R.string.manager_reject)) }
                 }
-                Spacer(Modifier.height(8.dp))
-                Button(
+                Spacer(Modifier.height(V43.space2))
+                V43SecondaryButton(
                     onClick = { vm.submitReview("changes_requested") },
                     enabled = !state.busy,
-                    modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(R.string.manager_request_changes)) }
             } else {
                 Text(
@@ -820,9 +819,13 @@ private fun DetailScreen(vm: ManagerViewModel) {
 private fun MediaRow(item: ReportMediaItemDto, urlById: Map<String, String>) {
     val mid = item.mediaId
     val url = mid?.let { urlById[it] }
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(8.dp)) {
-            Text(stringResource(R.string.manager_media_id_line, mid ?: "—", item.uploadSessionId ?: "—"), style = MaterialTheme.typography.bodySmall)
+    V43Card {
+        Column(Modifier.padding(V43.space2)) {
+            Text(
+                stringResource(R.string.manager_media_id_line, mid ?: "—", item.uploadSessionId ?: "—"),
+                style = MaterialTheme.typography.bodySmall,
+                color = V43.textSecondary,
+            )
             if (url != null) {
                 AsyncImage(
                     model = url,
