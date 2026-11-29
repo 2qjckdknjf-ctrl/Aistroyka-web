@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Workspace preflight safety tests
         run: python3 scripts/ops/test_workspace_preflight.py
@@ -136,10 +138,12 @@ jobs:
       - name: OpenAPI schema compatibility
         run: bun scripts/check-openapi-contracts.mjs
 
+      # Dependabot / fork PRs often lack repo secrets; presence-only release:check + cf:build
+      # still need a non-empty ANON key. Real staging secret is preferred when available.
       - name: Release readiness policy check
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://vthfrxehrursfloevnlp.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY_STAGING }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY_STAGING || 'ci-placeholder-anon-key' }}
           SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-role-key
         run: bun run release:check
 
@@ -147,7 +151,7 @@ jobs:
       - name: Cloudflare bundle (no deploy)
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://vthfrxehrursfloevnlp.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY_STAGING }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY_STAGING || 'ci-placeholder-anon-key' }}
           NEXT_PUBLIC_APP_URL: https://staging.aistroyka.ai
         run: bun run cf:build
 
