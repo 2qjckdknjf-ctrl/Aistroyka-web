@@ -14,6 +14,12 @@ struct CustomerProjectDetailView: View {
     @State private var respondingEstimateId: String?
     @State private var respondMessage: String?
     @State private var feedbackDrafts: [String: String] = [:]
+    @State private var changeOrders: [CustomerChangeOrderListItem] = []
+    @State private var changeOrdersMessage: String?
+    @State private var notifications: [CustomerStakeholderNotification] = []
+    @State private var notificationsUnread = 0
+    @State private var notificationsMessage: String?
+    @State private var markingNotificationId: String?
 
     var body: some View {
         Group {
@@ -47,8 +53,10 @@ struct CustomerProjectDetailView: View {
                                 .accessibilityIdentifier("pilot_customer_respond_status")
                         }
                         activitySection(view)
+                        notificationsSection(notifications, unread: notificationsUnread)
                         requestsSection(view.clientRequests)
                         estimatesSection(view.customerEstimates)
+                        changeOrdersSection(changeOrders)
                         documentsSection(view.documents)
                         CustomerPublishedPhotosSection(projectId: projectId, refreshGeneration: loadGeneration)
                     }
@@ -363,6 +371,145 @@ struct CustomerProjectDetailView: View {
         respondingEstimateId = nil
     }
 
+    private func notificationsSection(_ items: [CustomerStakeholderNotification], unread: Int) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(NSLocalizedString("cust_notifications_title", comment: ""))
+                    .font(.headline)
+                    .foregroundStyle(CustomerTokens.textPrimary)
+                if unread > 0 {
+                    Text("\(unread)")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(CustomerTokens.yellowInk)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(CustomerTokens.yellow)
+                        .clipShape(Capsule())
+                        .accessibilityIdentifier("pilot_customer_notifications_unread")
+                }
+            }
+            if let notificationsMessage {
+                Text(notificationsMessage)
+                    .font(.caption)
+                    .foregroundStyle(CustomerTokens.textSecondary)
+                    .accessibilityIdentifier("pilot_customer_notifications_error")
+            } else if items.isEmpty {
+                Text(NSLocalizedString("cust_notifications_empty", comment: ""))
+                    .foregroundStyle(CustomerTokens.textSecondary)
+            }
+            ForEach(items.prefix(12)) { item in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(item.title)
+                            .font(item.isUnread ? .body.weight(.semibold) : .body)
+                            .foregroundStyle(CustomerTokens.textPrimary)
+                        Spacer()
+                        if item.isUnread {
+                            Text(NSLocalizedString("cust_notification_unread", comment: ""))
+                                .font(.caption2)
+                                .foregroundStyle(CustomerTokens.yellow)
+                        }
+                    }
+                    if let body = item.body?.trimmingCharacters(in: .whitespacesAndNewlines), !body.isEmpty {
+                        Text(body)
+                            .font(.caption)
+                            .foregroundStyle(CustomerTokens.textSecondary)
+                    }
+                    Text(item.createdAt)
+                        .font(.caption2)
+                        .foregroundStyle(CustomerTokens.textSecondary)
+                    if item.isUnread {
+                        Button(NSLocalizedString("cust_notification_mark_read", comment: "")) {
+                            Task { await markNotificationRead(item) }
+                        }
+                        .disabled(markingNotificationId != nil)
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("pilot_customer_notification_mark_read_\(item.id)")
+                    }
+                }
+                .padding(.vertical, 4)
+                .accessibilityIdentifier("pilot_customer_notification_\(item.id)")
+            }
+        }
+        .accessibilityIdentifier("pilot_customer_project_notifications")
+    }
+
+    private func markNotificationRead(_ item: CustomerStakeholderNotification) async {
+        markingNotificationId = item.id
+        do {
+            try await CustomerAPI.markStakeholderNotificationRead(projectId: projectId, notificationId: item.id)
+            if let idx = notifications.firstIndex(where: { $0.id == item.id }) {
+                let now = ISO8601DateFormatter().string(from: Date())
+                let updated = CustomerStakeholderNotification(
+                    id: item.id,
+                    kind: item.kind,
+                    title: item.title,
+                    body: item.body,
+                    readAt: now,
+                    createdAt: item.createdAt,
+                    clientRequestId: item.clientRequestId,
+                    stakeholderInviteId: item.stakeholderInviteId,
+                    emailDeliveredAt: item.emailDeliveredAt
+                )
+                notifications[idx] = updated
+                notificationsUnread = max(0, notificationsUnread - 1)
+            }
+        } catch let apiError as APIError {
+            notificationsMessage = apiError.message
+        } catch {
+            notificationsMessage = NSLocalizedString("cust_notification_mark_read_error", comment: "")
+        }
+        markingNotificationId = nil
+    }
+
+    private func changeOrdersSection(_ items: [CustomerChangeOrderListItem]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(NSLocalizedString("cust_change_orders_title", comment: ""))
+                .font(.headline)
+                .foregroundStyle(CustomerTokens.textPrimary)
+            if let changeOrdersMessage {
+                Text(changeOrdersMessage)
+                    .font(.caption)
+                    .foregroundStyle(CustomerTokens.textSecondary)
+                    .accessibilityIdentifier("pilot_customer_change_orders_error")
+            } else if items.isEmpty {
+                Text(NSLocalizedString("cust_change_orders_empty", comment: ""))
+                    .foregroundStyle(CustomerTokens.textSecondary)
+            }
+            ForEach(items.prefix(12)) { item in
+                NavigationLink {
+                    CustomerChangeOrderDetailView(projectId: projectId, changeOrderId: item.id)
+                } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(item.title)
+                                .foregroundStyle(CustomerTokens.textPrimary)
+                            Spacer()
+                            Text(item.status.replacingOccurrences(of: "_", with: " "))
+                                .font(.caption)
+                                .foregroundStyle(
+                                    item.needsCustomerDecision ? CustomerTokens.yellow : CustomerTokens.textSecondary
+                                )
+                        }
+                        if let commercial = item.commercialLine {
+                            Text(commercial)
+                                .font(.caption)
+                                .foregroundStyle(CustomerTokens.textSecondary)
+                        }
+                        if item.needsCustomerDecision {
+                            Text(NSLocalizedString("cust_change_order_decision_needed", comment: ""))
+                                .font(.caption2)
+                                .foregroundStyle(CustomerTokens.yellow)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .accessibilityIdentifier("pilot_customer_change_order_\(item.id)")
+            }
+        }
+        .accessibilityIdentifier("pilot_customer_project_change_orders")
+    }
+
     private func handoverSection(_ handover: CustomerPortalProjectView.Handover) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(NSLocalizedString("cust_handover_title", comment: ""))
@@ -424,6 +571,8 @@ struct CustomerProjectDetailView: View {
             guard generation == loadGeneration else { return }
             view = latest
             accessDenied = false
+            await loadChangeOrders(generation: generation)
+            await loadNotifications(generation: generation)
         } catch let apiError as APIError {
             guard generation == loadGeneration else { return }
             message = apiError.message
@@ -432,6 +581,11 @@ struct CustomerProjectDetailView: View {
                 view = nil
                 feedbackDrafts = [:]
                 respondMessage = nil
+                changeOrders = []
+                changeOrdersMessage = nil
+                notifications = []
+                notificationsUnread = 0
+                notificationsMessage = nil
             }
         } catch {
             guard generation == loadGeneration else { return }
@@ -441,6 +595,38 @@ struct CustomerProjectDetailView: View {
             }
         }
         loading = false
+    }
+
+    private func loadChangeOrders(generation: Int) async {
+        do {
+            let rows = try await CustomerAPI.portalChangeOrders(projectId: projectId)
+            guard generation == loadGeneration else { return }
+            changeOrders = rows
+            changeOrdersMessage = nil
+        } catch let apiError as APIError {
+            guard generation == loadGeneration else { return }
+            // Keep project usable if change-orders fail independently.
+            changeOrdersMessage = apiError.message
+        } catch {
+            guard generation == loadGeneration else { return }
+            changeOrdersMessage = NSLocalizedString("cust_change_orders_error", comment: "")
+        }
+    }
+
+    private func loadNotifications(generation: Int) async {
+        do {
+            let page = try await CustomerAPI.stakeholderNotifications(projectId: projectId)
+            guard generation == loadGeneration else { return }
+            notifications = page.data
+            notificationsUnread = page.unread
+            notificationsMessage = nil
+        } catch let apiError as APIError {
+            guard generation == loadGeneration else { return }
+            notificationsMessage = apiError.message
+        } catch {
+            guard generation == loadGeneration else { return }
+            notificationsMessage = NSLocalizedString("cust_notifications_error", comment: "")
+        }
     }
 }
 

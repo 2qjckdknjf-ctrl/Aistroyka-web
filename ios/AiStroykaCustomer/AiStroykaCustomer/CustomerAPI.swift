@@ -96,6 +96,57 @@ enum CustomerAPI {
         )
     }
 
+    /// GET /api/v1/portal/projects/:id/change-orders
+    static func portalChangeOrders(projectId: String) async throws -> [CustomerChangeOrderListItem] {
+        let env: Envelope<[CustomerChangeOrderListItem]> = try await APIClient.shared.request(
+            path: "portal/projects/\(projectId)/change-orders"
+        )
+        return env.data
+    }
+
+    /// GET /api/v1/portal/projects/:id/change-orders/:changeOrderId
+    static func portalChangeOrder(projectId: String, changeOrderId: String) async throws -> CustomerChangeOrderDetail {
+        let env: Envelope<CustomerChangeOrderDetail> = try await APIClient.shared.request(
+            path: "portal/projects/\(projectId)/change-orders/\(changeOrderId)"
+        )
+        return env.data
+    }
+
+    /// POST /api/v1/portal/projects/:id/change-orders/:changeOrderId/respond
+    static func respondToChangeOrder(
+        projectId: String,
+        changeOrderId: String,
+        decision: String
+    ) async throws -> CustomerChangeOrderDetail {
+        struct Body: Encodable {
+            let decision: String
+        }
+        let env: Envelope<CustomerChangeOrderDetail> = try await APIClient.shared.request(
+            path: "portal/projects/\(projectId)/change-orders/\(changeOrderId)/respond",
+            method: "POST",
+            body: Body(decision: decision)
+        )
+        return env.data
+    }
+
+    /// GET /api/v1/projects/:id/stakeholder-notifications?limit=
+    static func stakeholderNotifications(projectId: String, limit: Int = 30) async throws -> CustomerStakeholderNotificationsPage {
+        try await APIClient.shared.request(
+            path: "projects/\(projectId)/stakeholder-notifications?limit=\(limit)"
+        )
+    }
+
+    /// POST /api/v1/projects/:id/stakeholder-notifications/:notificationId/read
+    static func markStakeholderNotificationRead(projectId: String, notificationId: String) async throws {
+        struct OkBody: Decodable {
+            let ok: Bool?
+        }
+        let _: OkBody = try await APIClient.shared.request(
+            path: "projects/\(projectId)/stakeholder-notifications/\(notificationId)/read",
+            method: "POST"
+        )
+    }
+
     /// POST portal decisions respond with document_review_confirmed=true
     static func confirmDocumentReview(projectId: String, requestId: String, note: String? = nil) async throws {
         struct Body: Encodable {
