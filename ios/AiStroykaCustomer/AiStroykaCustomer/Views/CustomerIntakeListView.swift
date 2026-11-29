@@ -125,7 +125,7 @@ struct CustomerIntakeListView: View {
                         Task { await saveDraft() }
                     }
                     .disabled(creating || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(CustomerPrimaryButtonStyle(disabled: creating || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
                     .accessibilityIdentifier(
                         editingDraftId == nil ? "pilot_customer_intake_create" : "pilot_customer_intake_update"
                     )

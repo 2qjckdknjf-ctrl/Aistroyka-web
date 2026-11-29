@@ -17,94 +17,16 @@ struct CustomerLoginView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("AISTROYKA")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(Color.white)
-                Text(NSLocalizedString("cust_login_headline", comment: ""))
-                    .font(.system(size: 28, weight: .semibold))
-                    .foregroundStyle(Color.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(NSLocalizedString("cust_login_subhead", comment: ""))
-                    .font(.system(size: 15))
-                    .foregroundStyle(CustomerTokens.textSecondary)
-
-                TextField(NSLocalizedString("cust_email_placeholder", comment: ""), text: $email)
-                    .textContentType(.emailAddress)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled(true)
-                    .focused($focusedField, equals: .email)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 48)
-                    .background(Color.white.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .foregroundStyle(Color.white)
-                    .accessibilityIdentifier("pilot_customer_email")
-
-                SecureField(NSLocalizedString("cust_password_placeholder", comment: ""), text: $password)
-                    .textContentType(.password)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled(true)
-                    .focused($focusedField, equals: .password)
-                    .submitLabel(.go)
-                    .onSubmit { signIn() }
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 48)
-                    .background(Color.white.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .foregroundStyle(Color.white)
-                    .accessibilityIdentifier("pilot_customer_password")
-
-                if let err = shownError {
-                    Text(err)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.red)
-                        .accessibilityIdentifier("pilot_customer_login_error")
-                }
-
-                Button(action: signIn) {
-                    Text(isLoading ? NSLocalizedString("cust_signing_in", comment: "") : NSLocalizedString("cust_sign_in", comment: ""))
-                        .font(.system(size: 16, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 48)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(isLoading)
-                .accessibilityIdentifier("pilot_customer_sign_in")
-                #if DEBUG
-                .accessibilityValue(Text(fixtureInputStatus))
-                #endif
-
-                SignInWithAppleButton(.signIn) { request in
-                    appleNonce = AuthNonce.random()
-                    request.requestedScopes = [.fullName, .email]
-                    request.nonce = AuthNonce.sha256Hex(appleNonce)
-                } onCompletion: { result in
-                    handleApple(result)
-                }
-                .signInWithAppleButtonStyle(.whiteOutline)
-                .frame(height: 48)
-                .disabled(isLoading)
-                .accessibilityIdentifier("pilot_customer_apple_sign_in")
-
-                Button(action: startGoogle) {
-                    Text(NSLocalizedString("cust_continue_google", comment: ""))
-                        .font(.system(size: 16, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 48)
-                }
-                .buttonStyle(.bordered)
-                .disabled(isLoading)
-                .accessibilityIdentifier("pilot_customer_google_sign_in")
+            VStack(alignment: .leading, spacing: CustomerTokens.space4) {
+                brandHeader
+                formCard
             }
-            .padding(24)
+            .padding(.horizontal, CustomerTokens.screenX)
+            .padding(.vertical, CustomerTokens.space6)
         }
-        .background(Color.black.ignoresSafeArea())
+        .background(CustomerTokens.bg.ignoresSafeArea())
         #if DEBUG
         .onAppear {
-            // Same private launch-environment contract as Shared live E2E.
-            // Physical secure-input automation did not preserve fixture text.
             guard E2EAutoSignIn.isEnabled,
                   let fixtureEmail = E2EAutoSignIn.email,
                   let fixturePassword = E2EAutoSignIn.password else { return }
@@ -114,8 +36,106 @@ struct CustomerLoginView: View {
         #endif
     }
 
+    private var brandHeader: some View {
+        VStack(alignment: .leading, spacing: CustomerTokens.space3) {
+            HStack(spacing: 0) {
+                Text("AISTROYKA")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(CustomerTokens.textPrimary)
+                Text(".AI")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(CustomerTokens.yellow)
+            }
+            Text(NSLocalizedString("cust_login_headline", comment: ""))
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundStyle(CustomerTokens.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(NSLocalizedString("cust_login_subhead", comment: ""))
+                .font(.system(size: 15))
+                .foregroundStyle(CustomerTokens.textSecondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var formCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            field(
+                TextField(NSLocalizedString("cust_email_placeholder", comment: ""), text: $email)
+                    .textContentType(.emailAddress)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled(true)
+                    .focused($focusedField, equals: .email)
+                    .accessibilityIdentifier("pilot_customer_email")
+            )
+
+            field(
+                SecureField(NSLocalizedString("cust_password_placeholder", comment: ""), text: $password)
+                    .textContentType(.password)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled(true)
+                    .focused($focusedField, equals: .password)
+                    .submitLabel(.go)
+                    .onSubmit { signIn() }
+                    .accessibilityIdentifier("pilot_customer_password")
+            )
+
+            if let err = shownError {
+                Text(err)
+                    .font(.subheadline)
+                    .foregroundStyle(CustomerTokens.danger)
+                    .accessibilityIdentifier("pilot_customer_login_error")
+            }
+
+            Button(action: signIn) {
+                Text(isLoading ? NSLocalizedString("cust_signing_in", comment: "") : NSLocalizedString("cust_sign_in", comment: ""))
+            }
+            .buttonStyle(CustomerPrimaryButtonStyle(disabled: isLoading))
+            .disabled(isLoading)
+            .accessibilityIdentifier("pilot_customer_sign_in")
+            #if DEBUG
+            .accessibilityValue(Text(fixtureInputStatus))
+            #endif
+
+            SignInWithAppleButton(.signIn) { request in
+                appleNonce = AuthNonce.random()
+                request.requestedScopes = [.fullName, .email]
+                request.nonce = AuthNonce.sha256Hex(appleNonce)
+            } onCompletion: { result in
+                handleApple(result)
+            }
+            .signInWithAppleButtonStyle(.whiteOutline)
+            .frame(height: CustomerTokens.touch)
+            .disabled(isLoading)
+            .accessibilityIdentifier("pilot_customer_apple_sign_in")
+
+            Button(action: startGoogle) {
+                Text(NSLocalizedString("cust_continue_google", comment: ""))
+            }
+            .buttonStyle(CustomerSecondaryButtonStyle())
+            .disabled(isLoading)
+            .accessibilityIdentifier("pilot_customer_google_sign_in")
+        }
+        .padding(CustomerTokens.space4)
+        .background(CustomerTokens.card)
+        .overlay(
+            RoundedRectangle(cornerRadius: CustomerTokens.radiusCard, style: .continuous)
+                .stroke(CustomerTokens.border, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: CustomerTokens.radiusCard, style: .continuous))
+    }
+
+    private func field<Content: View>(_ content: Content) -> some View {
+        content
+            .padding(.horizontal, 12)
+            .frame(minHeight: CustomerTokens.touch)
+            .background(CustomerTokens.elevated)
+            .clipShape(RoundedRectangle(cornerRadius: CustomerTokens.corner, style: .continuous))
+            .foregroundStyle(CustomerTokens.textPrimary)
+            .tint(CustomerTokens.yellow)
+    }
+
     #if DEBUG
-    /// QA diagnostics expose comparisons only, never entered credentials.
     private var fixtureInputStatus: String {
         guard E2EAutoSignIn.isEnabled,
               let expectedEmail = E2EAutoSignIn.email,

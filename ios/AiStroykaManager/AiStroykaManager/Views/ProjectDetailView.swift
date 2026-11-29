@@ -150,6 +150,14 @@ struct ProjectDetailView: View {
                         .accessibilityIdentifier("pilot_manager_project_intelligence_link")
                 }
                 .buttonStyle(.plain)
+                NavigationLink(destination: ProjectCompletenessReconView(
+                    projectId: projectId,
+                    projectName: p.name ?? NSLocalizedString("mgr_project", comment: "")
+                )) {
+                    labelRow("checklist.checked", NSLocalizedString("mgr_completeness_recon_link", comment: ""))
+                        .accessibilityIdentifier("pilot_manager_project_completeness_recon_link")
+                }
+                .buttonStyle(.plain)
                 NavigationLink(destination: ProjectCopilotChatView(
                     projectId: projectId,
                     projectName: p.name ?? NSLocalizedString("mgr_project", comment: ""),

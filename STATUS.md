@@ -1,8 +1,30 @@
 # STATUS — AISTROYKA
 
+## Apps smoke QA — 2026-11-29
+
+Staging/prod `buildStamp.sha7=e107190`. iOS W/M/C login + Worker/Manager V4.3 preview UITests PASS; Android assemble + instrumented login tags PASS (session-clear fix). ASC builds VALID; Play internal drafts. Evidence: `docs/reports/plan-exec-delta-2026-11-29/APPS_SMOKE_QA_2026-11-29.md`. Device/Gemini/ZDR/Play-completed OWNER_GATE.
+
+## iOS Manager completeness/recon — 2026-11-28
+
+Staging/prod live `buildStamp.sha7=0517795`. Web completeness/recon already on main; iOS Manager gains additive `ProjectCompletenessReconView` over existing APIs (templates/evaluate/findings). Evidence: `docs/reports/plan-exec-delta-2026-11-28/IOS_MANAGER_COMPLETENESS_RECON_2026-11-28.md`. Gemini/ZDR/device/Play-completed remain OWNER_GATE.
+
+## Customer iOS brand + Mode B — 2026-11-28
+
+AiStroykaCustomer aligned to V4.3 brand kit (navy/`#FFC400`); login UITest PASS; TestFlight build `2026112802` upload + ASC **VALID** (Delivery UUID `d9e6a5cb-…`). Evidence: `docs/reports/plan-exec-delta-2026-11-28/CUSTOMER_MODE_B_AND_BRAND_2026-11-28.md`.
+
+## Plan-exec follow-through — 2026-11-28 (Mode B + finish)
+
+Mode B executed same session after gate verify: iOS Worker+Manager build `2026112801` → TestFlight upload SUCCEEDED + ASC **VALID**. Android AABs `versionCode=2026112801` → Play internal **draft committed** (completed blocked by residual Play Console targetSdk error). Evidence PR **#571** → `9553c585`; Dependabot security-crypto **#568** → `5f520b15`. Portal/share Action Boundary + hosted integrity migrations already applied. Dependabot majors still open. Gemini/ZDR/device + Play draft→completed remain OWNER_GATE. Deploy tip at Mode B start: `e53c82a6` (#570).
+
+## Plan-exec follow-through — 2026-11-28 (continue)
+
+Portal/share Action Boundary wiring extended to all remaining portal GETs + proof share. Hosted integrity migrations applied via MCP (remote `20261128204817`–`029`; see `MIGRATION_APPLY_RECEIPT_2026-11-28.md`). Dependabot majors left open (CI fail / major bumps). Gemini/ZDR/Mode B/device still OWNER_GATE.
+
+Weekly delta `Cursor / Codex execution delta — 2026-11-28` executed. **#560** → `b2929ef5` (differential replay + portal Action Boundary + #533 portal fixes). **#530** → `7ffcd0c2` (Dependabot Bun). Main tip `b2929ef5`. P1 GigaAM/d1.3 RESEARCH_DEFER. Hosted migration apply / Gemini / ZDR / Mode B / device remain OWNER_GATE. Evidence: `docs/reports/plan-exec-delta-2026-11-28/`.
+
 ## Plan-exec follow-through — 2026-11-27
 
-Weekly delta `Cursor / Codex execution delta — 2026-11-27` reconciled vs main `ac64d2d` (#532). P0 Action Boundary transport-independent evaluator + evidence verdict combiner on branch `cursor/weekly-delta-exec-2026-11-27` (13 vitest PASS; Aikido clean). Nemotron 3.5 Parse → RESEARCH_DEFER; competitor price snapshots → DEFER. Gemini video still BLOCKED. OWNER: Gemini key, ZDR, Mode B, device. Draft monthly PRs #547/#552–#556 inventoried (green CI; not blind-merged). Evidence: `docs/reports/plan-exec-delta-2026-11-27/`.
+Weekly delta `Cursor / Codex execution delta — 2026-11-27` executed. P0 Action Boundary + evidence verdict merged **#557** → `82119b95`. Monthly integrity/deps protected merges: **#547** `2e6abaa0`, **#553** `9db67515`, **#554** `ceb5dde2`, **#555** `1dbd927b`, **#556** `9a64a4c5`, **#552** `5debb153`. Docs receipts **#558** → `80ffa442` (main tip at branch start). Nemotron → RESEARCH_DEFER. Hosted DB apply still needs receipts. Gemini/ZDR/Mode B/device OWNER_GATE. Evidence: `docs/reports/plan-exec-delta-2026-11-27/`.
 
 ## Plan-exec follow-through — 2026-11-25
 

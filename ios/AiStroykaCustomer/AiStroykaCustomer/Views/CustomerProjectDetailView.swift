@@ -55,13 +55,16 @@ struct CustomerProjectDetailView: View {
                     .padding(24)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .background(CustomerTokens.canvas.ignoresSafeArea())
+                .background(CustomerTokens.bg.ignoresSafeArea())
                 .modifier(CustomerProjectScrollBounce())
                 .refreshable { await load() }
                 .accessibilityIdentifier("pilot_customer_project_detail")
             }
         }
         .navigationTitle(accessDenied ? NSLocalizedString("cust_home_title", comment: "") : (view?.project.name ?? fallbackName))
+        .toolbarBackground(CustomerTokens.elevated, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             if view != nil {
                 ToolbarItemGroup(placement: .topBarTrailing) {

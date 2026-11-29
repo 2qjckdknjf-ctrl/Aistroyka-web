@@ -53,6 +53,7 @@
 		MGR203 /* DocumentsHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGR303; };
 		MGR204 /* ProjectAnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGR304; };
 		MGR205 /* AIRiskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGR305; };
+		MGR206 /* ProjectCompletenessReconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGR306; };
 		MGRUT14 /* ManagerV43UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGRUT15; };
 /* End PBXBuildFile section */
 
@@ -109,6 +110,7 @@
 		MGR303 /* DocumentsHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentsHubView.swift; sourceTree = "<group>"; };
 		MGR304 /* ProjectAnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectAnalyticsView.swift; sourceTree = "<group>"; };
 		MGR305 /* AIRiskDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIRiskDetailView.swift; sourceTree = "<group>"; };
+		MGR306 /* ProjectCompletenessReconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectCompletenessReconView.swift; sourceTree = "<group>"; };
 		MGRUT15 /* ManagerV43UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerV43UITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -149,7 +151,7 @@
 		};
 		MGR051V /* Views */ = {
 			isa = PBXGroup;
-			children = ( MGR110, MGR111, MGR112, MGR113, MGR114, MGR115, MGR116, MGR117, MGR118, MGR119, MGR120, MGR121, MGR122, MGR123, MGR124, MGR132, MGR125, MGR126, MGR127, MGR136, MGR137, MGR303, MGR304, MGR305 );
+			children = ( MGR110, MGR111, MGR112, MGR113, MGR114, MGR115, MGR116, MGR117, MGR118, MGR119, MGR120, MGR121, MGR122, MGR123, MGR124, MGR132, MGR125, MGR126, MGR127, MGR136, MGR137, MGR303, MGR304, MGR305, MGR306 );
 			path = Views;
 			sourceTree = "<group>";
 		};
@@ -256,7 +258,7 @@
 		MGR030 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( MGR001, MGR043 /* AiStroykaManagerAppDelegate.swift in Sources */, MGR002, MGR003, MGR004, MGR005, MGR006, MGR042, MGR007, MGR008, MGR009, MGR010, MGR011, MGR012, MGR013, MGR014, MGR015, MGR016, MGR017, MGR018, MGR019, MGR020, MGR021, MGR022, MGR023, MGR036, MGR024, MGR025, MGR026, MGR027, MGR037, MGR038, MGR039, MGR040, MGR041B, MGR200, MGR201, MGR202, MGR203, MGR204, MGR205 );
+			files = ( MGR001, MGR043 /* AiStroykaManagerAppDelegate.swift in Sources */, MGR002, MGR003, MGR004, MGR005, MGR006, MGR042, MGR007, MGR008, MGR009, MGR010, MGR011, MGR012, MGR013, MGR014, MGR015, MGR016, MGR017, MGR018, MGR019, MGR020, MGR021, MGR022, MGR023, MGR036, MGR024, MGR025, MGR026, MGR027, MGR037, MGR038, MGR039, MGR040, MGR041B, MGR200, MGR201, MGR202, MGR203, MGR204, MGR205, MGR206 );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		MGRUT21 /* Sources */ = {
