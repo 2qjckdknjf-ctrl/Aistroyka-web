@@ -24,7 +24,6 @@ struct ProfileOfflineSettingsView: View {
     @State private var documentsTab: WorkerDocumentTab = .myTasks
     @State private var showReports = false
     @State private var openedFeedbackReportId: String?
-    @State private var ending = false
     @State private var showQR = false
     @State private var joinBanner: String?
 
@@ -237,17 +236,13 @@ struct ProfileOfflineSettingsView: View {
                         .font(.caption)
                         .foregroundStyle(WorkerV43.textSecondary)
                 }
-                if store.state.shift.isStarted || WorkerV43Preview.isEnabled {
-                    WorkerV43OutlineButton(title: NSLocalizedString("worker_end_shift", comment: ""), enabled: !ending && !WorkerV43Preview.isEnabled) {
-                        endShift()
-                    }
-                    .accessibilityIdentifier("pilot_worker_end_shift")
-                } else {
-                    WorkerV43PrimaryButton(title: NSLocalizedString("worker_start_shift", comment: "")) {
-                        router.openShiftStart = true
-                    }
-                    .accessibilityIdentifier("pilot_worker_start_shift")
+                Text(NSLocalizedString("wrk_v43_shift_on_today_hint", comment: ""))
+                    .font(.caption)
+                    .foregroundStyle(WorkerV43.textSecondary)
+                WorkerV43OutlineButton(title: NSLocalizedString("wrk_v43_open_today_shift", comment: "")) {
+                    router.selectedTab = .today
                 }
+                .accessibilityIdentifier("pilot_worker_more_open_today_shift")
             }
         }
     }
@@ -390,35 +385,4 @@ struct ProfileOfflineSettingsView: View {
         UIApplication.shared.open(url)
     }
 
-    private func endShift() {
-        ending = true
-        let day = store.state.shift.dayId ?? ISO8601DateFormatter().string(from: Date()).prefix(10).replacingOccurrences(of: "-", with: "")
-        var keys = store.state.shiftIdempotencyKeys[day] ?? ShiftIdempotencyKeys(startKey: nil, endKey: nil)
-        if keys.endKey == nil { keys.endKey = DeviceContext.newIdempotencyKey() }
-        store.save { $0.shiftIdempotencyKeys[day] = keys }
-        let op = QueuedOperation(
-            id: UUID().uuidString,
-            type: .endShift,
-            payload: OperationPayload(dayId: day),
-            idempotencyKey: keys.endKey ?? DeviceContext.newIdempotencyKey(),
-            dependsOn: [],
-            state: .queued,
-            attemptCount: 0,
-            nextAttemptAt: nil,
-            lastErrorCode: nil,
-            lastErrorMessage: nil,
-            createdAt: ISO8601DateFormatter().string(from: Date()),
-            updatedAt: ISO8601DateFormatter().string(from: Date()),
-            resultReportId: nil,
-            resultSessionId: nil,
-            resultUploadPath: nil
-        )
-        opStore.add(op)
-        executor.runLoop()
-        store.save { $0.shift.endedAt = ISO8601DateFormatter().string(from: Date()); $0.shift.dayId = nil }
-        var evidence = WorkerShiftEvidenceStore.load()
-        evidence.endedAt = ISO8601DateFormatter().string(from: Date())
-        WorkerShiftEvidenceStore.save(evidence)
-        ending = false
-    }
 }

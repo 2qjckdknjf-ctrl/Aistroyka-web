@@ -60,6 +60,7 @@
 		WRK217 /* ProfileOfflineSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRK317; };
 		WRK218 /* WorkerV43PreviewCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRK318; };
 		WRK219 /* DocumentPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRK319; };
+		WRK220 /* ShiftEndPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRK320; };
 		WRKUT14 /* WorkerV43UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRKUT15; };
 /* End PBXBuildFile section */
 
@@ -112,6 +113,7 @@
 		WRK305 /* WorkerTabShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkerTabShell.swift; sourceTree = "<group>"; };
 		WRK306 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
 		WRK307 /* ShiftStartSafetyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftStartSafetyView.swift; sourceTree = "<group>"; };
+		WRK320 /* ShiftEndPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftEndPhotoView.swift; sourceTree = "<group>"; };
 		WRK308 /* TodayHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayHomeView.swift; sourceTree = "<group>"; };
 		WRK309 /* MyTasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTasksView.swift; sourceTree = "<group>"; };
 		WRK310 /* TaskDetailV43View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskDetailV43View.swift; sourceTree = "<group>"; };
@@ -230,6 +232,7 @@
 				WRK305 /* WorkerTabShell.swift */,
 				WRK306 /* QRScannerView.swift */,
 				WRK307 /* ShiftStartSafetyView.swift */,
+				WRK320 /* ShiftEndPhotoView.swift */,
 				WRK308 /* TodayHomeView.swift */,
 				WRK309 /* MyTasksView.swift */,
 				WRK310 /* TaskDetailV43View.swift */,
@@ -400,7 +403,7 @@
 				WRK022 /* CameraPicker.swift in Sources */,
 				WRK023 /* DiagnosticsView.swift in Sources */,
 				WRK029B /* UITestLaunchHooks.swift in Sources */,
-				WRK200, WRK201, WRK202, WRK203, WRK204, WRK205, WRK206, WRK207, WRK208, WRK209, WRK210, WRK211, WRK212, WRK213, WRK214, WRK215, WRK216, WRK217, WRK218, WRK219,
+				WRK200, WRK201, WRK202, WRK203, WRK204, WRK205, WRK206, WRK207, WRK208, WRK209, WRK210, WRK211, WRK212, WRK213, WRK214, WRK215, WRK216, WRK217, WRK218, WRK219, WRK220,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
