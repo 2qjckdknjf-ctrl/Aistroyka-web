@@ -31,7 +31,7 @@ struct CustomerRootView: View {
                 }
                 .accessibilityIdentifier("pilot_customer_unauthorized")
             } else {
-                CustomerHomeView()
+                CustomerTabShell()
             }
         }
         .onAppear {
