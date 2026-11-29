@@ -48,4 +48,18 @@
     <string name="customer_api_not_found">Requested data was not found.</string>
     <string name="customer_api_server_error">Server is temporarily unavailable. Try again later.</string>
     <string name="customer_api_request_failed">Request failed. Please try again.</string>
+    <string name="customer_tab_projects">Projects</string>
+    <string name="customer_tab_actions">Actions</string>
+    <string name="customer_tab_profile">Profile</string>
+    <string name="customer_actions_title">Actions for you</string>
+    <string name="customer_actions_empty">Nothing needs your decision right now.</string>
+    <string name="customer_actions_error">Could not load actions.</string>
+    <string name="customer_actions_kind_request">Request</string>
+    <string name="customer_actions_kind_estimate">Estimate</string>
+    <string name="customer_actions_kind_change_order">Change order</string>
+    <string name="customer_profile_title">Customer account</string>
+    <string name="customer_profile_what_you_see">What you can see</string>
+    <string name="customer_profile_what_you_see_body">Project progress, shared documents, published photos, estimates and change orders sent for your approval. Internal contractor costs stay hidden.</string>
+    <string name="customer_profile_native_hint">How this app works</string>
+    <string name="customer_profile_native_hint_body">Use Projects for your sites, Actions for pending approvals. You need a portal invite from the contractor before projects appear.</string>
 </resources>

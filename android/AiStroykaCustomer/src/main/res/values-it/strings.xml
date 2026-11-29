@@ -48,4 +48,18 @@
     <string name="customer_api_not_found">Dati non trovati.</string>
     <string name="customer_api_server_error">Server temporaneamente non disponibile.</string>
     <string name="customer_api_request_failed">Richiesta non riuscita. Riprova.</string>
+    <string name="customer_tab_projects">Progetti</string>
+    <string name="customer_tab_actions">Azioni</string>
+    <string name="customer_tab_profile">Profilo</string>
+    <string name="customer_actions_title">Azioni in attesa</string>
+    <string name="customer_actions_empty">Nessuna decisione in attesa.</string>
+    <string name="customer_actions_error">Impossibile caricare le azioni.</string>
+    <string name="customer_actions_kind_request">Richiesta</string>
+    <string name="customer_actions_kind_estimate">Preventivo</string>
+    <string name="customer_actions_kind_change_order">Variante</string>
+    <string name="customer_profile_title">Account cliente</string>
+    <string name="customer_profile_what_you_see">Cosa puoi vedere</string>
+    <string name="customer_profile_what_you_see_body">Avanzamento, documenti condivisi, foto pubblicate, preventivi e varianti. I costi interni restano nascosti.</string>
+    <string name="customer_profile_native_hint">Come funziona</string>
+    <string name="customer_profile_native_hint_body">Usa Progetti e Azioni. Serve un invito dal contractor.</string>
 </resources>

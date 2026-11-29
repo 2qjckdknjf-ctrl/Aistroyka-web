@@ -1,5 +1,6 @@
 package ai.aistroyka.customer.ui
 
+import ai.aistroyka.customer.CustomerActionItem
 import ai.aistroyka.customer.CustomerViewModel
 import ai.aistroyka.customer.R
 import ai.aistroyka.shared.ChangeOrderDetailDto
@@ -20,9 +21,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -52,6 +62,7 @@ private fun Modifier.pilotAutomatorTag(tag: String): Modifier =
 fun CustomerApp() {
     val vm: CustomerViewModel = viewModel()
     val state by vm.state.collectAsState()
+    val inCabinet = state.screen != "login"
 
     AiStroykaCustomerTheme {
         Scaffold(
@@ -64,30 +75,61 @@ fun CustomerApp() {
                         titleContentColor = V43.textPrimary,
                         actionIconContentColor = V43.yellow,
                     ),
-                    actions = {
-                        if (state.screen != "login") {
-                            TextButton(onClick = { vm.logout() }) {
-                                Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
-                            }
-                        }
-                    }
                 )
+            },
+            bottomBar = {
+                if (inCabinet && state.screen != "project" && state.screen != "change_order") {
+                    CustomerBottomBar(selected = state.tab, onSelect = vm::selectTab)
+                }
             }
         ) { padding ->
             Surface(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding),
+                    .padding(padding)
+                    .pilotAutomatorTag("pilot_customer_tab_shell"),
                 color = V43.navy
             ) {
                 when (state.screen) {
                     "login" -> LoginScreen(vm)
-                    "home" -> HomeScreen(vm)
+                    "home" -> when (state.tab) {
+                        "actions" -> ActionsScreen(vm)
+                        "profile" -> ProfileScreen(vm)
+                        else -> HomeScreen(vm)
+                    }
                     "project" -> ProjectScreen(vm)
                     "change_order" -> ChangeOrderScreen(vm)
                     else -> LoginScreen(vm)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CustomerBottomBar(selected: String, onSelect: (String) -> Unit) {
+    data class Tab(val id: String, val labelRes: Int, val icon: ImageVector, val tag: String)
+    val tabs = listOf(
+        Tab("projects", R.string.customer_tab_projects, Icons.Filled.Home, "pilot_customer_tab_projects"),
+        Tab("actions", R.string.customer_tab_actions, Icons.Filled.CheckCircle, "pilot_customer_tab_actions"),
+        Tab("profile", R.string.customer_tab_profile, Icons.Filled.Person, "pilot_customer_tab_profile"),
+    )
+    NavigationBar(containerColor = V43.elevated, contentColor = V43.textPrimary) {
+        tabs.forEach { tab ->
+            NavigationBarItem(
+                selected = selected == tab.id,
+                onClick = { onSelect(tab.id) },
+                icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                label = { Text(stringResource(tab.labelRes)) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = V43.yellow,
+                    selectedTextColor = V43.yellow,
+                    indicatorColor = V43.navy,
+                    unselectedIconColor = V43.textSecondary,
+                    unselectedTextColor = V43.textSecondary,
+                ),
+                modifier = Modifier.pilotAutomatorTag(tab.tag),
+            )
         }
     }
 }
@@ -149,6 +191,92 @@ private fun LoginScreen(vm: CustomerViewModel) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ActionsScreen(vm: CustomerViewModel) {
+    val state by vm.state.collectAsState()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(V43.screenX)
+            .verticalScroll(rememberScrollState())
+            .pilotAutomatorTag("pilot_customer_actions"),
+        verticalArrangement = Arrangement.spacedBy(V43.space3),
+    ) {
+        Text(
+            stringResource(R.string.customer_actions_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = V43.textPrimary,
+        )
+        state.banner?.let { Text(it, color = V43.danger) }
+        if (state.actionsBusy) {
+            CircularProgressIndicator(color = V43.yellow)
+        } else if (state.actions.isEmpty()) {
+            Text(stringResource(R.string.customer_actions_empty), color = V43.textSecondary)
+        }
+        state.actions.forEach { item: CustomerActionItem ->
+            V43Card(
+                modifier = Modifier
+                    .clickable { vm.openProject(item.projectId) }
+                    .pilotAutomatorTag("pilot_customer_action_${item.id}"),
+            ) {
+                Column(Modifier.padding(V43.space4), verticalArrangement = Arrangement.spacedBy(V43.space2)) {
+                    Text(item.title, style = MaterialTheme.typography.titleSmall, color = V43.textPrimary)
+                    Text(item.projectName, style = MaterialTheme.typography.bodySmall, color = V43.yellow)
+                    Text(stringResource(item.kindLabelRes), style = MaterialTheme.typography.bodySmall, color = V43.textSecondary)
+                }
+            }
+        }
+        V43SecondaryButton(onClick = { vm.refreshActions() }, enabled = !state.actionsBusy) {
+            Text(stringResource(R.string.action_refresh))
+        }
+    }
+}
+
+@Composable
+private fun ProfileScreen(vm: CustomerViewModel) {
+    val state by vm.state.collectAsState()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(V43.screenX)
+            .verticalScroll(rememberScrollState())
+            .pilotAutomatorTag("pilot_customer_profile"),
+        verticalArrangement = Arrangement.spacedBy(V43.space3),
+    ) {
+        Text(
+            stringResource(R.string.customer_profile_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = V43.textPrimary,
+        )
+        state.signedInEmail?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = V43.yellow,
+                modifier = Modifier.pilotAutomatorTag("pilot_customer_profile_email"),
+            )
+        }
+        V43Card {
+            Column(Modifier.padding(V43.space4), verticalArrangement = Arrangement.spacedBy(V43.space2)) {
+                Text(stringResource(R.string.customer_profile_what_you_see), style = MaterialTheme.typography.titleSmall, color = V43.textPrimary)
+                Text(stringResource(R.string.customer_profile_what_you_see_body), color = V43.textSecondary)
+            }
+        }
+        V43Card {
+            Column(Modifier.padding(V43.space4), verticalArrangement = Arrangement.spacedBy(V43.space2)) {
+                Text(stringResource(R.string.customer_profile_native_hint), style = MaterialTheme.typography.titleSmall, color = V43.textPrimary)
+                Text(stringResource(R.string.customer_profile_native_hint_body), color = V43.textSecondary)
+            }
+        }
+        V43SecondaryButton(
+            onClick = { vm.logout() },
+            modifier = Modifier.pilotAutomatorTag("pilot_customer_profile_sign_out"),
+        ) {
+            Text(stringResource(R.string.action_sign_out))
         }
     }
 }
