@@ -14,6 +14,8 @@ struct CustomerProjectDetailView: View {
     @State private var respondingEstimateId: String?
     @State private var respondMessage: String?
     @State private var feedbackDrafts: [String: String] = [:]
+    @State private var changeOrders: [CustomerChangeOrderListItem] = []
+    @State private var changeOrdersMessage: String?
 
     var body: some View {
         Group {
@@ -49,6 +51,7 @@ struct CustomerProjectDetailView: View {
                         activitySection(view)
                         requestsSection(view.clientRequests)
                         estimatesSection(view.customerEstimates)
+                        changeOrdersSection(changeOrders)
                         documentsSection(view.documents)
                         CustomerPublishedPhotosSection(projectId: projectId, refreshGeneration: loadGeneration)
                     }
@@ -363,6 +366,54 @@ struct CustomerProjectDetailView: View {
         respondingEstimateId = nil
     }
 
+    private func changeOrdersSection(_ items: [CustomerChangeOrderListItem]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(NSLocalizedString("cust_change_orders_title", comment: ""))
+                .font(.headline)
+                .foregroundStyle(CustomerTokens.textPrimary)
+            if let changeOrdersMessage {
+                Text(changeOrdersMessage)
+                    .font(.caption)
+                    .foregroundStyle(CustomerTokens.textSecondary)
+                    .accessibilityIdentifier("pilot_customer_change_orders_error")
+            } else if items.isEmpty {
+                Text(NSLocalizedString("cust_change_orders_empty", comment: ""))
+                    .foregroundStyle(CustomerTokens.textSecondary)
+            }
+            ForEach(items.prefix(12)) { item in
+                NavigationLink {
+                    CustomerChangeOrderDetailView(projectId: projectId, changeOrderId: item.id)
+                } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(item.title)
+                                .foregroundStyle(CustomerTokens.textPrimary)
+                            Spacer()
+                            Text(item.status.replacingOccurrences(of: "_", with: " "))
+                                .font(.caption)
+                                .foregroundStyle(
+                                    item.needsCustomerDecision ? CustomerTokens.yellow : CustomerTokens.textSecondary
+                                )
+                        }
+                        if let commercial = item.commercialLine {
+                            Text(commercial)
+                                .font(.caption)
+                                .foregroundStyle(CustomerTokens.textSecondary)
+                        }
+                        if item.needsCustomerDecision {
+                            Text(NSLocalizedString("cust_change_order_decision_needed", comment: ""))
+                                .font(.caption2)
+                                .foregroundStyle(CustomerTokens.yellow)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .accessibilityIdentifier("pilot_customer_change_order_\(item.id)")
+            }
+        }
+        .accessibilityIdentifier("pilot_customer_project_change_orders")
+    }
+
     private func handoverSection(_ handover: CustomerPortalProjectView.Handover) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(NSLocalizedString("cust_handover_title", comment: ""))
@@ -424,6 +475,7 @@ struct CustomerProjectDetailView: View {
             guard generation == loadGeneration else { return }
             view = latest
             accessDenied = false
+            await loadChangeOrders(generation: generation)
         } catch let apiError as APIError {
             guard generation == loadGeneration else { return }
             message = apiError.message
@@ -432,6 +484,8 @@ struct CustomerProjectDetailView: View {
                 view = nil
                 feedbackDrafts = [:]
                 respondMessage = nil
+                changeOrders = []
+                changeOrdersMessage = nil
             }
         } catch {
             guard generation == loadGeneration else { return }
@@ -441,6 +495,22 @@ struct CustomerProjectDetailView: View {
             }
         }
         loading = false
+    }
+
+    private func loadChangeOrders(generation: Int) async {
+        do {
+            let rows = try await CustomerAPI.portalChangeOrders(projectId: projectId)
+            guard generation == loadGeneration else { return }
+            changeOrders = rows
+            changeOrdersMessage = nil
+        } catch let apiError as APIError {
+            guard generation == loadGeneration else { return }
+            // Keep project usable if change-orders fail independently.
+            changeOrdersMessage = apiError.message
+        } catch {
+            guard generation == loadGeneration else { return }
+            changeOrdersMessage = NSLocalizedString("cust_change_orders_error", comment: "")
+        }
     }
 }
 

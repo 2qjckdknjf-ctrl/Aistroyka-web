@@ -96,6 +96,39 @@ enum CustomerAPI {
         )
     }
 
+    /// GET /api/v1/portal/projects/:id/change-orders
+    static func portalChangeOrders(projectId: String) async throws -> [CustomerChangeOrderListItem] {
+        let env: Envelope<[CustomerChangeOrderListItem]> = try await APIClient.shared.request(
+            path: "portal/projects/\(projectId)/change-orders"
+        )
+        return env.data
+    }
+
+    /// GET /api/v1/portal/projects/:id/change-orders/:changeOrderId
+    static func portalChangeOrder(projectId: String, changeOrderId: String) async throws -> CustomerChangeOrderDetail {
+        let env: Envelope<CustomerChangeOrderDetail> = try await APIClient.shared.request(
+            path: "portal/projects/\(projectId)/change-orders/\(changeOrderId)"
+        )
+        return env.data
+    }
+
+    /// POST /api/v1/portal/projects/:id/change-orders/:changeOrderId/respond
+    static func respondToChangeOrder(
+        projectId: String,
+        changeOrderId: String,
+        decision: String
+    ) async throws -> CustomerChangeOrderDetail {
+        struct Body: Encodable {
+            let decision: String
+        }
+        let env: Envelope<CustomerChangeOrderDetail> = try await APIClient.shared.request(
+            path: "portal/projects/\(projectId)/change-orders/\(changeOrderId)/respond",
+            method: "POST",
+            body: Body(decision: decision)
+        )
+        return env.data
+    }
+
     /// POST portal decisions respond with document_review_confirmed=true
     static func confirmDocumentReview(projectId: String, requestId: String, note: String? = nil) async throws {
         struct Body: Encodable {
