@@ -129,6 +129,24 @@ enum CustomerAPI {
         return env.data
     }
 
+    /// GET /api/v1/projects/:id/stakeholder-notifications?limit=
+    static func stakeholderNotifications(projectId: String, limit: Int = 30) async throws -> CustomerStakeholderNotificationsPage {
+        try await APIClient.shared.request(
+            path: "projects/\(projectId)/stakeholder-notifications?limit=\(limit)"
+        )
+    }
+
+    /// POST /api/v1/projects/:id/stakeholder-notifications/:notificationId/read
+    static func markStakeholderNotificationRead(projectId: String, notificationId: String) async throws {
+        struct OkBody: Decodable {
+            let ok: Bool?
+        }
+        let _: OkBody = try await APIClient.shared.request(
+            path: "projects/\(projectId)/stakeholder-notifications/\(notificationId)/read",
+            method: "POST"
+        )
+    }
+
     /// POST portal decisions respond with document_review_confirmed=true
     static func confirmDocumentReview(projectId: String, requestId: String, note: String? = nil) async throws {
         struct Body: Encodable {

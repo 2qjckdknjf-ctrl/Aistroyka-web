@@ -29,3 +29,10 @@ Wire AiStroykaCustomer to existing portal change-order APIs (list / detail / app
 - Stakeholder notifications inbox (next)
 - Android Customer greenfield (deferred)
 - Document binary open (metadata-only on web+iOS)
+
+## Follow-on in same PR
+
+Stakeholder notifications inbox on project detail:
+- GET `projects/:id/stakeholder-notifications` + mark-read
+- Shared `CustomerStakeholderNotification` + decode test
+- Unread badge + mark-as-read actions

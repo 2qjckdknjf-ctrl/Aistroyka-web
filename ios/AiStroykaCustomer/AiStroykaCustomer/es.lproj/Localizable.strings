@@ -140,3 +140,9 @@
 "cust_change_order_history" = "Historial de estado";
 "cust_change_order_respond_ok" = "Respuesta de la orden de cambio enviada.";
 "cust_change_order_respond_error" = "No se pudo enviar la respuesta de la orden de cambio.";
+"cust_notifications_title" = "Actualizaciones para usted";
+"cust_notifications_empty" = "Aún no hay actualizaciones del portal.";
+"cust_notifications_error" = "No se pudieron cargar las actualizaciones.";
+"cust_notification_unread" = "No leído";
+"cust_notification_mark_read" = "Marcar como leído";
+"cust_notification_mark_read_error" = "No se pudo marcar como leído.";

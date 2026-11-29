@@ -140,3 +140,9 @@
 "cust_change_order_history" = "История статусов";
 "cust_change_order_respond_ok" = "Ответ по изменению отправлен.";
 "cust_change_order_respond_error" = "Не удалось отправить ответ по изменению.";
+"cust_notifications_title" = "Обновления для вас";
+"cust_notifications_empty" = "Пока нет обновлений портала.";
+"cust_notifications_error" = "Не удалось загрузить обновления.";
+"cust_notification_unread" = "Непрочитано";
+"cust_notification_mark_read" = "Отметить прочитанным";
+"cust_notification_mark_read_error" = "Не удалось отметить прочитанным.";

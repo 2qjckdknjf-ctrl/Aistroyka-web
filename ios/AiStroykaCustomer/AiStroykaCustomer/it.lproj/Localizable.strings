@@ -140,3 +140,9 @@
 "cust_change_order_history" = "Cronologia stato";
 "cust_change_order_respond_ok" = "Risposta alla variante inviata.";
 "cust_change_order_respond_error" = "Impossibile inviare la risposta alla variante.";
+"cust_notifications_title" = "Aggiornamenti per voi";
+"cust_notifications_empty" = "Nessun aggiornamento del portale ancora.";
+"cust_notifications_error" = "Impossibile caricare gli aggiornamenti.";
+"cust_notification_unread" = "Non letto";
+"cust_notification_mark_read" = "Segna come letto";
+"cust_notification_mark_read_error" = "Impossibile segnare come letto.";
