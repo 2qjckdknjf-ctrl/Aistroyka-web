@@ -1,8 +1,8 @@
 # STATUS — AISTROYKA
 
-## Plan-exec P0-A handover readiness — 2026-11-30
+## Plan-exec Dubai P0 + T10/T17 — 2026-11-30
 
-Weekly plan (#579 Dubai extension): required-source query failure no longer maps to zero blockers. Branch `fix/handover-readiness-error-unknown` — `countBlockingOpen` → `null` on error; readiness `outcome` READY/BLOCKED/UNKNOWN; T01 + READY/BLOCKED unit PASS. Evidence: `docs/reports/plan-exec-delta-2026-11-30/HANDOVER_READINESS_ERROR_UNKNOWN_2026-11-30.md`. T10/T17 + P0-B defect closure + device/Play/Gemini remain open.
+Weekly plan (#579): **#591** ready-for-review — P0-A UNKNOWN + T10/T17 applicable completion act. **#592** ready-for-review — defect closure basis (+ Bugbot reopen/note fix). Unit PASS; dual-identity APPROVED/merge still open. Evidence under `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
 
 ## Mode B distribution — 2026-11-29
 
