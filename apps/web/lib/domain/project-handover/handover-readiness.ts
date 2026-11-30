@@ -266,12 +266,21 @@ export async function computeHandoverReadinessFromSummary(
     );
   }
 
+  // T09: physical finish is computed separately from handover authorization.
+  const physicalReady =
+    summary.overdueMilestonesCount === 0 &&
+    summary.openIssuesCount === 0 &&
+    summary.pendingReportApprovalsCount === 0 &&
+    blockingDefects !== null &&
+    blockingDefects === 0;
+
   const outcome = resolveOutcome(blockers);
   return {
     ready: outcome === "READY",
     blockers,
     outcome,
     checkedAt,
+    physicalReady,
   };
 }
 

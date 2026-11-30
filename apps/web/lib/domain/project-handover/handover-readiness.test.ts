@@ -142,4 +142,27 @@ describe("computeHandoverReadiness", () => {
     expect(r.blockers.some((x) => x.code === "documents_not_final")).toBe(false);
     expect(r.ready).toBe(true);
   });
+
+  it("T09: physicalReady can be true while handover stays BLOCKED without required inspection/protocol", async () => {
+    vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
+    const supabase = buildSupabaseMock({ actTotal: 0, actAccepted: 0 }) as never;
+    const r = await computeHandoverReadiness(supabase, "p1", "t1");
+    expect(r.physicalReady).toBe(true);
+    expect(r.ready).toBe(false);
+    expect(r.outcome).toBe("BLOCKED");
+    expect(r.blockers.some((x) => x.code === "required_protocol_never_created")).toBe(true);
+  });
+
+  it("T09: open issues keep physicalReady false", async () => {
+    vi.mocked(summaryRepo.getProjectSummary).mockResolvedValue({
+      overdueMilestonesCount: 0,
+      openIssuesCount: 2,
+      pendingReportApprovalsCount: 0,
+    } as never);
+    vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
+    const supabase = buildSupabaseMock({ actTotal: 1, actAccepted: 1 }) as never;
+    const r = await computeHandoverReadiness(supabase, "p1", "t1");
+    expect(r.physicalReady).toBe(false);
+    expect(r.ready).toBe(false);
+  });
 });

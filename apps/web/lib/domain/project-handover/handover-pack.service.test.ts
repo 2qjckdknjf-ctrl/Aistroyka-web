@@ -136,6 +136,7 @@ describe("handover-pack.service", () => {
       ready: false,
       outcome: "BLOCKED",
       checkedAt: "2026-11-30T00:00:00.000Z",
+      physicalReady: true,
       blockers: [],
     });
     vi.mocked(clientPortal.getClientProjectView).mockResolvedValue({ data: null, error: "no portal" });

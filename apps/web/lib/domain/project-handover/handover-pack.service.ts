@@ -42,6 +42,7 @@ function localizeReadiness(readiness: HandoverReadinessResult, t: HandoverPackTr
     ready: readiness.ready,
     outcome: readiness.outcome,
     checkedAt: readiness.checkedAt,
+    physicalReady: readiness.physicalReady,
     blockers: readiness.blockers.map((b) => {
       const titleKey = `readinessBlocker_${b.code}_title`;
       const detailKey = `readinessBlocker_${b.code}_detail`;

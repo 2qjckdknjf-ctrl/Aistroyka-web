@@ -4217,7 +4217,8 @@
     "defectClosureBasis_duplicate": "Дубль другого blocker",
     "defectClosureBasis_permitted_deviation": "Допустимое отклонение",
     "defectClosureReasonRequired": "Причина раннего закрытия (обязательно)",
-    "defectReopenNoteRequired": "Примечание к повторному открытию (обязательно)"
+    "defectReopenNoteRequired": "Примечание к повторному открытию (обязательно)",
+    "handoverPhysicalReadyNotAuthorized": "Физический прогресс выглядит завершённым, но сдача не разрешена, пока не закрыты обязательные инспекции и протоколы."
   },
   "governancePage": {
     "listSubtitle": "Кросс-проектное управление и эскалации по активным проектам.",

@@ -38,6 +38,7 @@ describe("project-handover.service", () => {
       ready: false,
       outcome: "BLOCKED",
       checkedAt: "2026-11-30T00:00:00.000Z",
+      physicalReady: true,
       blockers: [{ code: "x", severity: "blocking", title: "T", detail: "d", count: 1, href: null }],
     });
     const r = await transitionHandover(supabase, ctx, "p1", "handover_ready", null);
@@ -58,6 +59,7 @@ describe("project-handover.service", () => {
       ready: false,
       outcome: "UNKNOWN",
       checkedAt: "2026-11-30T00:00:00.000Z",
+      physicalReady: false,
       blockers: [
         {
           code: "blocking_punch_defects_unavailable",
@@ -87,6 +89,7 @@ describe("project-handover.service", () => {
       ready: true,
       outcome: "READY",
       checkedAt: "2026-11-30T00:00:00.000Z",
+      physicalReady: true,
       blockers: [],
     });
     vi.mocked(repo.updateHandover).mockResolvedValue(true);
