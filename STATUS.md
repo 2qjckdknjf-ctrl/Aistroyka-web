@@ -1,5 +1,9 @@
 # STATUS — AISTROYKA
 
+## Plan-exec Dubai P0 slices — 2026-11-30
+
+Weekly plan (#579): P0-A Draft **#591** (handover required-source → UNKNOWN). P0-B branch `fix/defect-closure-basis` — early defect close requires `closure_basis` + reason; reopen preserves history. Evidence: `docs/reports/plan-exec-delta-2026-11-30/`. T10/T17 + device/Play/Gemini remain open.
+
 ## Mode B distribution — 2026-11-29
 
 Staging/prod `buildStamp.sha7=221f388`. iOS W/M/C UITest login smoke PASS; TestFlight build `2026112901` upload + ASC **VALID** (3 apps). Android AAB `versionCode=2026112901` Play internal **draft** for Worker+Manager; Customer Play package **NOT_FOUND** (create listing). Evidence: `docs/reports/plan-exec-delta-2026-11-29/MODE_B_UPLOAD_2026-11-29.md`. Device smoke / Play completed / Android Customer Play listing OWNER_GATE.

@@ -41,8 +41,10 @@ const NEXT: Record<string, string[]> = {
   in_progress: ["ready_for_verification", "open", "closed"],
   ready_for_verification: ["resolved", "in_progress"],
   resolved: ["closed"],
-  closed: [],
+  closed: ["open"],
 };
+
+const EARLY_CLOSE_BASES = ["cancelled", "duplicate", "permitted_deviation"] as const;
 
 async function fetchDetail(projectId: string, defectId: string): Promise<Detail> {
   const res = await fetch(`/api/v1/projects/${projectId}/defects/${defectId}`, { credentials: "include" });
@@ -62,6 +64,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
   const [toStatus, setToStatus] = useState("");
   const [note, setNote] = useState("");
   const [resolutionNote, setResolutionNote] = useState("");
+  const [closureBasis, setClosureBasis] = useState<(typeof EARLY_CLOSE_BASES)[number]>("cancelled");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [blocking, setBlocking] = useState(false);
@@ -110,8 +113,18 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
 
   const transitionMutation = useMutation({
     mutationFn: async () => {
+      const currentStatus = q.data?.status ?? "";
       const body: Record<string, string | null> = { to_status: toStatus, note: note.trim() || null };
       if (toStatus === "resolved") body.resolution_note = resolutionNote.trim() || "";
+      const earlyClose =
+        toStatus === "closed" && (currentStatus === "open" || currentStatus === "in_progress");
+      if (earlyClose) {
+        body.closure_basis = closureBasis;
+        body.resolution_note = resolutionNote.trim() || note.trim() || "";
+      }
+      if (toStatus === "closed" && currentStatus === "resolved") {
+        body.closure_basis = "verified_fix";
+      }
       const res = await fetch(`/api/v1/projects/${projectId}/defects/${defectId}/transition`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -157,6 +170,15 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
   const row = q.data!;
   const options = NEXT[row.status] ?? [];
   const editable = row.status !== "closed";
+  const earlyCloseSelected =
+    toStatus === "closed" && (row.status === "open" || row.status === "in_progress");
+  const reopenSelected = row.status === "closed" && toStatus === "open";
+  const transitionBlocked =
+    !toStatus ||
+    transitionMutation.isPending ||
+    (toStatus === "resolved" && !resolutionNote.trim()) ||
+    (earlyCloseSelected && !(resolutionNote.trim() || note.trim())) ||
+    (reopenSelected && !note.trim());
 
   return (
     <div className="space-y-6">
@@ -212,7 +234,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
         </DashboardGlassCard>
       )}
 
-      {options.length > 0 && editable ? (
+      {options.length > 0 ? (
         <DashboardGlassCard className="p-4 space-y-3">
           <h2 className="font-semibold">{tDetail("transition")}</h2>
           <select
@@ -226,25 +248,40 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
               </option>
             ))}
           </select>
-          {toStatus === "resolved" ? (
+          {earlyCloseSelected ? (
+            <select
+              className="w-full max-w-md rounded border border-aistroyka-border-subtle bg-aistroyka-bg-elevated p-2 text-sm"
+              value={closureBasis}
+              onChange={(e) => setClosureBasis(e.target.value as (typeof EARLY_CLOSE_BASES)[number])}
+            >
+              {EARLY_CLOSE_BASES.map((b) => (
+                <option key={b} value={b}>
+                  {tDetail(`defectClosureBasis_${b}` as "defectClosureBasis_cancelled")}
+                </option>
+              ))}
+            </select>
+          ) : null}
+          {toStatus === "resolved" || earlyCloseSelected ? (
             <textarea
               className="w-full rounded border border-aistroyka-border-subtle bg-aistroyka-bg-elevated p-2 text-sm"
               rows={2}
-              placeholder={tDetail("resolutionNoteRequired")}
+              placeholder={
+                earlyCloseSelected ? tDetail("defectClosureReasonRequired") : tDetail("resolutionNoteRequired")
+              }
               value={resolutionNote}
               onChange={(e) => setResolutionNote(e.target.value)}
             />
           ) : null}
           <input
             className="w-full rounded border border-aistroyka-border-subtle bg-aistroyka-bg-elevated p-2 text-sm"
-            placeholder={tDetail("internalNoteOptional")}
+            placeholder={reopenSelected ? tDetail("defectReopenNoteRequired") : tDetail("internalNoteOptional")}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
           <Button
             type="button"
             size="sm"
-            disabled={!toStatus || transitionMutation.isPending || (toStatus === "resolved" && !resolutionNote.trim())}
+            disabled={transitionBlocked}
             onClick={() => transitionMutation.mutate()}
           >
             {transitionMutation.isPending ? tDetail("applying") : tDetail("apply")}

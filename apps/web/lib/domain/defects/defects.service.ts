@@ -7,12 +7,17 @@ import {
   canReportDefectAsStakeholder,
 } from "./defects.policy";
 import type {
+  DefectClosureBasis,
   DefectEventRow,
   DefectListItem,
   DefectPublicDetail,
   DefectRow,
   DefectStatus,
 } from "./defects.types";
+import {
+  defectTransitionAllowed,
+  formatClosureResolutionNote,
+} from "./defects.transitions";
 
 const STATUSES: DefectStatus[] = [
   "open",
@@ -21,18 +26,6 @@ const STATUSES: DefectStatus[] = [
   "resolved",
   "closed",
 ];
-
-const TRANSITIONS: Record<DefectStatus, DefectStatus[]> = {
-  open: ["in_progress", "closed"],
-  in_progress: ["ready_for_verification", "open", "closed"],
-  ready_for_verification: ["resolved", "in_progress"],
-  resolved: ["closed"],
-  closed: [],
-};
-
-function allowed(from: DefectStatus, to: DefectStatus): boolean {
-  return TRANSITIONS[from]?.includes(to) ?? false;
-}
 
 function toPublicDetail(row: DefectRow): DefectPublicDetail {
   return {
@@ -248,7 +241,8 @@ export async function transitionDefect(
   defectId: string,
   toStatus: DefectStatus,
   note?: string | null,
-  resolutionNote?: string | null
+  resolutionNote?: string | null,
+  closureBasis?: DefectClosureBasis | null
 ): Promise<{ ok: boolean; error: string }> {
   if (!ctx.tenantId || !ctx.userId) return { ok: false, error: "Tenant required" };
   if (!(await canManageDefects(supabase, ctx, projectId))) {
@@ -257,10 +251,14 @@ export async function transitionDefect(
   const row = await repo.getById(supabase, defectId, ctx.tenantId);
   if (!row || row.project_id !== projectId) return { ok: false, error: "Not found" };
   if (!STATUSES.includes(toStatus)) return { ok: false, error: "Invalid status" };
-  if (!allowed(row.status, toStatus)) return { ok: false, error: "Transition not allowed" };
+
+  const gate = defectTransitionAllowed(row.status, toStatus, closureBasis ?? null);
+  if (!gate.ok) return { ok: false, error: gate.error };
 
   const patch: Parameters<typeof repo.updateDefect>[3] = { status: toStatus };
   const now = new Date().toISOString();
+  let eventNote = note?.trim() || null;
+
   if (toStatus === "resolved") {
     const rn = resolutionNote?.trim() ?? "";
     if (rn.length < 1) return { ok: false, error: "Resolution note required" };
@@ -268,8 +266,42 @@ export async function transitionDefect(
     patch.resolved_at = now;
     patch.resolved_by = ctx.userId;
   }
+
+  if (toStatus === "closed" && (row.status === "open" || row.status === "in_progress")) {
+    const reason = (resolutionNote ?? note)?.trim() ?? "";
+    if (reason.length < 1) {
+      return { ok: false, error: "Early close requires resolution_note (or note) with a concrete basis" };
+    }
+    const basis = closureBasis as DefectClosureBasis;
+    const tagged = formatClosureResolutionNote(basis, reason);
+    patch.resolution_note = tagged;
+    patch.resolved_at = now;
+    patch.resolved_by = ctx.userId;
+    // Keep optional internal note when it differs from the required reason.
+    const internal = note?.trim() || "";
+    eventNote =
+      internal.length > 0 && internal !== reason ? `${tagged} | note: ${internal}` : tagged;
+  }
+
   if (toStatus === "closed" && row.status === "resolved") {
-    /* keep resolution fields */
+    /* keep existing resolution fields; optional verified_fix tag in event */
+    if (closureBasis === "verified_fix" || closureBasis == null) {
+      const tag = "[verified_fix]";
+      eventNote = eventNote ? `${tag} ${eventNote}` : tag;
+    }
+  }
+
+  if (row.status === "closed" && toStatus === "open") {
+    const reopenNote = note?.trim() ?? "";
+    if (reopenNote.length < 1) {
+      return { ok: false, error: "Reopen requires note preserving prior closure history" };
+    }
+    eventNote = `[reopen] ${reopenNote}`;
+    // Clear live resolution so portal/detail do not show a stale closed proof on an open defect.
+    // Prior closure remains in project_defect_events.
+    patch.resolution_note = null;
+    patch.resolved_at = null;
+    patch.resolved_by = null;
   }
 
   const ok = await repo.updateDefect(supabase, defectId, ctx.tenantId, patch);
@@ -282,7 +314,7 @@ export async function transitionDefect(
     from_status: row.status,
     to_status: toStatus,
     actor_user_id: ctx.userId,
-    note: note ?? null,
+    note: eventNote,
   });
 
   return { ok: true, error: "" };
