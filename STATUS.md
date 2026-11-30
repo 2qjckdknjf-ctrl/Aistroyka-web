@@ -2,7 +2,7 @@
 
 ## Plan-exec Dubai — 2026-11-30
 
-MERGED: #592 P0-B, #591 P0-A+T10/T17, #593 T09 (`5d466f97`). Next Draft: T11 stale readiness on `fix/handover-readiness-stale-t11`. Evidence `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
+MERGED through #595 T11 (`0319468d`). Next: T15 protocol revoke on `fix/handover-protocol-revoked-t15`. Evidence `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
 
 ## Mode B distribution — 2026-11-29
 

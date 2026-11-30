@@ -241,9 +241,9 @@ export async function computeHandoverReadinessFromSummary(
     });
   }
 
-  // T17: required protocols from the applicable checklist — including never-created rows.
+  // T17/T15: required protocols — never-created, not accepted, or revoked after prior acceptance.
   for (const protocol of PROJECT_HANDOVER_APPLICABLE_PROTOCOLS) {
-    const [totalRes, acceptedRes] = await Promise.all([
+    const [totalRes, acceptedRes, docsForEvents] = await Promise.all([
       supabase
         .from("project_documents")
         .select("id", { count: "exact", head: true })
@@ -257,12 +257,44 @@ export async function computeHandoverReadinessFromSummary(
         .eq("tenant_id", tenantId)
         .eq("type", protocol.documentType)
         .in("status", [...protocol.acceptingStatuses]) as PromiseLike<HeadCountResult>,
+      supabase
+        .from("project_documents")
+        .select("id")
+        .eq("project_id", projectId)
+        .eq("tenant_id", tenantId)
+        .eq("type", protocol.documentType) as PromiseLike<{
+        data: { id: string }[] | null;
+        error: { message?: string } | null;
+      }>,
     ]);
 
     const total = totalRes.error ? null : (totalRes.count ?? 0);
     const accepted = acceptedRes.error ? null : (acceptedRes.count ?? 0);
+
+    let priorAcceptanceEvents: number | null = 0;
+    if (docsForEvents.error) {
+      priorAcceptanceEvents = null;
+    } else {
+      const ids = (docsForEvents.data ?? []).map((r) => r.id).filter(Boolean);
+      if (ids.length === 0) {
+        priorAcceptanceEvents = 0;
+      } else {
+        const priorRes = (await supabase
+          .from("project_document_events")
+          .select("id", { count: "exact", head: true })
+          .eq("tenant_id", tenantId)
+          .eq("event_type", "approved")
+          .in("document_id", ids)) as HeadCountResult;
+        priorAcceptanceEvents = priorRes.error ? null : (priorRes.count ?? 0);
+      }
+    }
+
     blockers.push(
-      ...blockersForApplicableProtocol(protocol, { total, accepted }, `${base}?tab=documents`)
+      ...blockersForApplicableProtocol(
+        protocol,
+        { total, accepted, priorAcceptanceEvents },
+        `${base}?tab=documents`
+      )
     );
   }
 
