@@ -1,17 +1,58 @@
 /**
  * Wave 4 Step 12 — explicit, explainable readiness rules (computed; not a generic rules engine).
+ * Required-source query failures yield UNKNOWN (not zero blockers / READY).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as defectRepo from "@/lib/domain/defects/defects.repository";
 import { getProjectSummary } from "@/lib/domain/projects/project-summary.repository";
 import type { ProjectSummary } from "@/lib/domain/projects/project-summary.repository";
-import type { HandoverBlocker, HandoverReadinessResult } from "./project-handover.types";
+import type {
+  HandoverBlocker,
+  HandoverReadinessOutcome,
+  HandoverReadinessResult,
+} from "./project-handover.types";
+import {
+  PROJECT_HANDOVER_APPLICABLE_PROTOCOLS,
+  blockersForApplicableProtocol,
+} from "./handover-applicable-protocols";
 
 const BLOCKING_CHANGE_ORDER_STATUSES = ["draft", "proposed", "under_review", "approved"] as const;
 
-const BLOCKING_DOCUMENT_STATUSES = ["draft", "uploaded", "under_review", "rejected", "changes_requested"] as const;
+/**
+ * T10: optional WIP `draft` documents (including task/zone-scoped drafts) do not
+ * block project-level handover. Submitted/rejected/in-review docs still do.
+ */
+const BLOCKING_DOCUMENT_STATUSES = ["uploaded", "under_review", "rejected", "changes_requested"] as const;
 
 const OPEN_DISCUSSION_STATUSES = ["open", "awaiting_stakeholder", "awaiting_manager"] as const;
+
+type HeadCountResult = { count: number | null; error: { message?: string } | null };
+
+function unavailableBlocker(
+  code: string,
+  title: string,
+  detail: string,
+  href: string | null
+): HandoverBlocker {
+  return {
+    code,
+    severity: "blocking",
+    title,
+    detail,
+    count: 0,
+    href,
+  };
+}
+
+function resolveOutcome(blockers: HandoverBlocker[]): HandoverReadinessOutcome {
+  if (blockers.some((b) => b.code.endsWith("_unavailable"))) {
+    return "UNKNOWN";
+  }
+  if (blockers.length > 0) {
+    return "BLOCKED";
+  }
+  return "READY";
+}
 
 /**
  * Same as {@link computeHandoverReadiness} but uses a pre-fetched summary (avoids duplicate aggregate queries).
@@ -22,6 +63,7 @@ export async function computeHandoverReadinessFromSummary(
   tenantId: string,
   summary: ProjectSummary
 ): Promise<HandoverReadinessResult> {
+  const checkedAt = new Date().toISOString();
   const base = `/dashboard/projects/${projectId}`;
   const blockers: HandoverBlocker[] = [];
 
@@ -58,89 +100,137 @@ export async function computeHandoverReadinessFromSummary(
     });
   }
 
-  const [
-    { count: docBlockCount },
-    { count: coBlockCount },
-    { count: discCount },
-    { count: reqCount },
-  ] = await Promise.all([
+  const [docsRes, coRes, discRes, reqRes] = await Promise.all([
     supabase
       .from("project_documents")
       .select("id", { count: "exact", head: true })
       .eq("project_id", projectId)
       .eq("tenant_id", tenantId)
-      .in("status", [...BLOCKING_DOCUMENT_STATUSES]),
+      .in("status", [...BLOCKING_DOCUMENT_STATUSES]) as PromiseLike<HeadCountResult>,
     supabase
       .from("project_change_orders")
       .select("id", { count: "exact", head: true })
       .eq("project_id", projectId)
       .eq("tenant_id", tenantId)
-      .in("status", [...BLOCKING_CHANGE_ORDER_STATUSES]),
+      .in("status", [...BLOCKING_CHANGE_ORDER_STATUSES]) as PromiseLike<HeadCountResult>,
     supabase
       .from("project_stakeholder_discussions")
       .select("id", { count: "exact", head: true })
       .eq("project_id", projectId)
       .eq("tenant_id", tenantId)
-      .in("status", [...OPEN_DISCUSSION_STATUSES]),
+      .in("status", [...OPEN_DISCUSSION_STATUSES]) as PromiseLike<HeadCountResult>,
     supabase
       .from("project_client_requests")
       .select("id", { count: "exact", head: true })
       .eq("project_id", projectId)
       .eq("tenant_id", tenantId)
       .eq("status", "open")
-      .eq("action_mode", "action_required"),
+      .eq("action_mode", "action_required") as PromiseLike<HeadCountResult>,
   ]);
 
-  const nDoc = docBlockCount ?? 0;
-  if (nDoc > 0) {
-    blockers.push({
-      code: "documents_not_final",
-      severity: "blocking",
-      title: "Documents not finalized",
-      detail: "Some documents are not approved or archived.",
-      count: nDoc,
-      href: `${base}?tab=documents`,
-    });
+  if (docsRes.error) {
+    blockers.push(
+      unavailableBlocker(
+        "documents_status_unavailable",
+        "Document status unavailable",
+        "Could not verify document readiness; handover cannot proceed until the source is available.",
+        `${base}?tab=documents`
+      )
+    );
+  } else {
+    const nDoc = docsRes.count ?? 0;
+    if (nDoc > 0) {
+      blockers.push({
+        code: "documents_not_final",
+        severity: "blocking",
+        title: "Documents not finalized",
+        detail: "Some documents are not approved or archived.",
+        count: nDoc,
+        href: `${base}?tab=documents`,
+      });
+    }
   }
 
-  const nCo = coBlockCount ?? 0;
-  if (nCo > 0) {
-    blockers.push({
-      code: "open_change_orders",
-      severity: "blocking",
-      title: "Open change orders",
-      detail: "Change orders are still open or not implemented.",
-      count: nCo,
-      href: base,
-    });
+  if (coRes.error) {
+    blockers.push(
+      unavailableBlocker(
+        "change_orders_status_unavailable",
+        "Change order status unavailable",
+        "Could not verify change orders; handover cannot proceed until the source is available.",
+        base
+      )
+    );
+  } else {
+    const nCo = coRes.count ?? 0;
+    if (nCo > 0) {
+      blockers.push({
+        code: "open_change_orders",
+        severity: "blocking",
+        title: "Open change orders",
+        detail: "Change orders are still open or not implemented.",
+        count: nCo,
+        href: base,
+      });
+    }
   }
 
-  const nDisc = discCount ?? 0;
-  if (nDisc > 0) {
-    blockers.push({
-      code: "open_discussions",
-      severity: "blocking",
-      title: "Open stakeholder discussions",
-      detail: "Structured discussions are still active.",
-      count: nDisc,
-      href: `${base}/client/discussions`,
-    });
+  if (discRes.error) {
+    blockers.push(
+      unavailableBlocker(
+        "discussions_status_unavailable",
+        "Discussion status unavailable",
+        "Could not verify stakeholder discussions; handover cannot proceed until the source is available.",
+        `${base}/client/discussions`
+      )
+    );
+  } else {
+    const nDisc = discRes.count ?? 0;
+    if (nDisc > 0) {
+      blockers.push({
+        code: "open_discussions",
+        severity: "blocking",
+        title: "Open stakeholder discussions",
+        detail: "Structured discussions are still active.",
+        count: nDisc,
+        href: `${base}/client/discussions`,
+      });
+    }
   }
 
-  const nReq = reqCount ?? 0;
-  if (nReq > 0) {
-    blockers.push({
-      code: "pending_client_requests",
-      severity: "blocking",
-      title: "Pending client requests",
-      detail: "The client still has open requests that require action.",
-      count: nReq,
-      href: `${base}/client`,
-    });
+  if (reqRes.error) {
+    blockers.push(
+      unavailableBlocker(
+        "client_requests_status_unavailable",
+        "Client request status unavailable",
+        "Could not verify client requests; handover cannot proceed until the source is available.",
+        `${base}/client`
+      )
+    );
+  } else {
+    const nReq = reqRes.count ?? 0;
+    if (nReq > 0) {
+      blockers.push({
+        code: "pending_client_requests",
+        severity: "blocking",
+        title: "Pending client requests",
+        detail: "The client still has open requests that require action.",
+        count: nReq,
+        href: `${base}/client`,
+      });
+    }
   }
 
   const blockingDefects = await defectRepo.countBlockingOpen(supabase, projectId, tenantId);
-  if (blockingDefects > 0) {
+  if (blockingDefects === null) {
+    blockers.push(
+      unavailableBlocker(
+        "blocking_punch_defects_unavailable",
+        "Blocking punch list unavailable",
+        "Could not verify open blocking defects; handover cannot proceed until the source is available.",
+        `${base}?tab=defects`
+      )
+    );
+  } else if (blockingDefects > 0) {
     blockers.push({
       code: "blocking_punch_defects",
       severity: "blocking",
@@ -151,9 +241,37 @@ export async function computeHandoverReadinessFromSummary(
     });
   }
 
+  // T17: required protocols from the applicable checklist — including never-created rows.
+  for (const protocol of PROJECT_HANDOVER_APPLICABLE_PROTOCOLS) {
+    const [totalRes, acceptedRes] = await Promise.all([
+      supabase
+        .from("project_documents")
+        .select("id", { count: "exact", head: true })
+        .eq("project_id", projectId)
+        .eq("tenant_id", tenantId)
+        .eq("type", protocol.documentType) as PromiseLike<HeadCountResult>,
+      supabase
+        .from("project_documents")
+        .select("id", { count: "exact", head: true })
+        .eq("project_id", projectId)
+        .eq("tenant_id", tenantId)
+        .eq("type", protocol.documentType)
+        .in("status", [...protocol.acceptingStatuses]) as PromiseLike<HeadCountResult>,
+    ]);
+
+    const total = totalRes.error ? null : (totalRes.count ?? 0);
+    const accepted = acceptedRes.error ? null : (acceptedRes.count ?? 0);
+    blockers.push(
+      ...blockersForApplicableProtocol(protocol, { total, accepted }, `${base}?tab=documents`)
+    );
+  }
+
+  const outcome = resolveOutcome(blockers);
   return {
-    ready: blockers.length === 0,
+    ready: outcome === "READY",
     blockers,
+    outcome,
+    checkedAt,
   };
 }
 

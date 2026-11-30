@@ -40,6 +40,8 @@ function translateDecisionKind(kind: string, t: HandoverPackTranslate): string {
 function localizeReadiness(readiness: HandoverReadinessResult, t: HandoverPackTranslate): HandoverReadinessResult {
   return {
     ready: readiness.ready,
+    outcome: readiness.outcome,
+    checkedAt: readiness.checkedAt,
     blockers: readiness.blockers.map((b) => {
       const titleKey = `readinessBlocker_${b.code}_title`;
       const detailKey = `readinessBlocker_${b.code}_detail`;

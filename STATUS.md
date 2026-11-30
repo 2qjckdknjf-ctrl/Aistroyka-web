@@ -1,8 +1,8 @@
 # STATUS — AISTROYKA
 
-## Plan-exec Dubai P0 slices — 2026-11-30
+## Plan-exec Dubai P0 + T10/T17 — 2026-11-30
 
-Weekly plan (#579): P0-A Draft **#591** (handover required-source → UNKNOWN). P0-B branch `fix/defect-closure-basis` — early defect close requires `closure_basis` + reason; reopen preserves history. Evidence: `docs/reports/plan-exec-delta-2026-11-30/`. T10/T17 + device/Play/Gemini remain open.
+Weekly plan (#579): **#592** MERGED (`dc221c0d`) — defect closure basis + Bugbot reopen/note fix. **#591** — P0-A UNKNOWN + T10/T17 applicable completion act; conflict with main resolved; dual-identity APPROVED → merge in progress. Evidence under `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
 
 ## Mode B distribution — 2026-11-29
 
