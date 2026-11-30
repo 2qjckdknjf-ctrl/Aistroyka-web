@@ -1,5 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+/** Required readiness aggregates that must not coerce query failure to zero. */
+export type ProjectSummaryUnavailableSource = "milestones" | "open_issues" | "pending_reports";
+
 export interface ProjectSummary {
   activeWorkers: number;
   openReports: number;
@@ -23,6 +26,11 @@ export interface ProjectSummary {
   commercialItemCount: number;
   commercialOverdueCount: number;
   commercialOutstandingAmount: number;
+  /**
+   * T01: sources that failed while building the summary.
+   * Empty means milestone/issue/pending-report reads succeeded (counts may still be zero).
+   */
+  unavailableSources: ProjectSummaryUnavailableSource[];
 }
 
 const PENDING_REPORT_COUNT_FAILED = "Pending report count failed";
@@ -224,7 +232,7 @@ export async function getProjectSummary(
   tenantId: string
 ): Promise<ProjectSummary> {
   const [
-    { data: workerDays },
+    workerDaysRes,
     tasksTotalRes,
     tasksDoneRes,
     tasksInProgressRes,
@@ -285,17 +293,28 @@ export async function getProjectSummary(
       .eq("tenant_id", tenantId),
   ]);
 
-  const activeWorkers = new Set((workerDays ?? []).map((r) => r.user_id)).size;
+  const unavailableSources: ProjectSummaryUnavailableSource[] = [];
+  if (milestonesRes.error) unavailableSources.push("milestones");
+  if (issuesRes.error) unavailableSources.push("open_issues");
 
-  const projectDayIds = await listAllRowIds(supabase, "worker_day", tenantId, projectId);
-  const pendingReportApprovalsCount = await countSubmittedReportsForProject(
-    supabase,
-    tenantId,
-    projectId,
-    projectDayIds
-  );
+  const activeWorkers = new Set((workerDaysRes.data ?? []).map((r: { user_id: string }) => r.user_id)).size;
 
-  const openReports = await countOpenReportsForDayIds(supabase, tenantId, projectDayIds);
+  let pendingReportApprovalsCount = 0;
+  let openReports = 0;
+  try {
+    const projectDayIds = await listAllRowIds(supabase, "worker_day", tenantId, projectId);
+    pendingReportApprovalsCount = await countSubmittedReportsForProject(
+      supabase,
+      tenantId,
+      projectId,
+      projectDayIds
+    );
+    openReports = await countOpenReportsForDayIds(supabase, tenantId, projectDayIds);
+  } catch {
+    unavailableSources.push("pending_reports");
+    pendingReportApprovalsCount = 0;
+    openReports = 0;
+  }
 
   let aiAnalyses = 0;
   const { data: mediaRows } = await supabase
@@ -315,10 +334,12 @@ export async function getProjectSummary(
   const tasksDone = tasksDoneRes.count ?? 0;
   const tasksInProgress = tasksInProgressRes.count ?? 0;
 
-  const milestones = (milestonesRes.data ?? []) as Array<{
-    target_date?: string | null;
-    status?: string | null;
-  }>;
+  const milestones = milestonesRes.error
+    ? []
+    : ((milestonesRes.data ?? []) as Array<{
+        target_date?: string | null;
+        status?: string | null;
+      }>);
   const milestonesCount = milestones.length;
   const todayIso = new Date().toISOString().slice(0, 10);
   const overdueMilestonesCount = milestones.filter((m) => {
@@ -376,7 +397,7 @@ export async function getProjectSummary(
     milestonesCount,
     overdueMilestonesCount,
     pendingReportApprovalsCount,
-    openIssuesCount: issuesRes.count ?? 0,
+    openIssuesCount: issuesRes.error ? 0 : (issuesRes.count ?? 0),
     pendingDecisionsCount: docsUnderReviewRes.count ?? 0,
     budgetOverBudget,
     budgetNearingLimit,
@@ -389,5 +410,6 @@ export async function getProjectSummary(
     commercialItemCount,
     commercialOverdueCount,
     commercialOutstandingAmount,
+    unavailableSources,
   };
 }

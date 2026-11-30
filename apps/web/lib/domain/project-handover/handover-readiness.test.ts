@@ -89,6 +89,7 @@ describe("computeHandoverReadiness", () => {
       overdueMilestonesCount: 0,
       openIssuesCount: 0,
       pendingReportApprovalsCount: 0,
+      unavailableSources: [],
     } as never);
   });
 
@@ -170,11 +171,30 @@ describe("computeHandoverReadiness", () => {
     expect(r.blockers.some((x) => x.code === "required_protocol_never_created")).toBe(true);
   });
 
+  it("T01: summary milestone/issue/report source failure yields UNKNOWN", async () => {
+    vi.mocked(summaryRepo.getProjectSummary).mockResolvedValue({
+      overdueMilestonesCount: 0,
+      openIssuesCount: 0,
+      pendingReportApprovalsCount: 0,
+      unavailableSources: ["milestones", "open_issues", "pending_reports"],
+    } as never);
+    vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
+    const supabase = buildSupabaseMock({ actTotal: 1, actAccepted: 1 }) as never;
+    const r = await computeHandoverReadiness(supabase, "p1", "t1");
+    expect(r.ready).toBe(false);
+    expect(r.outcome).toBe("UNKNOWN");
+    expect(r.physicalReady).toBe(false);
+    expect(r.blockers.some((x) => x.code === "milestones_status_unavailable")).toBe(true);
+    expect(r.blockers.some((x) => x.code === "open_issues_status_unavailable")).toBe(true);
+    expect(r.blockers.some((x) => x.code === "pending_reports_status_unavailable")).toBe(true);
+  });
+
   it("T09: open issues keep physicalReady false", async () => {
     vi.mocked(summaryRepo.getProjectSummary).mockResolvedValue({
       overdueMilestonesCount: 0,
       openIssuesCount: 2,
       pendingReportApprovalsCount: 0,
+      unavailableSources: [],
     } as never);
     vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
     const supabase = buildSupabaseMock({ actTotal: 1, actAccepted: 1 }) as never;
