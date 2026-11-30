@@ -4196,7 +4196,12 @@
     "completenessRequirement_wp_inspection": "Inspection checklist before covering the works",
     "completenessMissing_wp_inspection": "Has the inspection checklist been completed before covering this wet area?",
     "completenessRequirement_wp_signoff": "Qualified reviewer approval document",
-    "completenessMissing_wp_signoff": "Which qualified reviewer approved the works, and on which document revision?"
+    "completenessMissing_wp_signoff": "Which qualified reviewer approved the works, and on which document revision?",
+    "defectClosureBasis_cancelled": "Cancelled (opened in error)",
+    "defectClosureBasis_duplicate": "Duplicate of another blocker",
+    "defectClosureBasis_permitted_deviation": "Permitted deviation",
+    "defectClosureReasonRequired": "Reason for early close (required)",
+    "defectReopenNoteRequired": "Reopen note (required — preserves prior closure)"
   },
   "governancePage": {
     "listSubtitle": "Cross-project governance and escalation across active projects.",

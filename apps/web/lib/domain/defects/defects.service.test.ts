@@ -127,4 +127,75 @@ describe("defects.service", () => {
     const ok = await transitionDefect(supabase, ctx, "p1", "d1", "resolved", null, "Fixed trim");
     expect(ok.ok).toBe(true);
   });
+
+  it("rejects bare open→closed without closure_basis (P0-B)", async () => {
+    vi.mocked(policy.canManageDefects).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: "d1",
+      project_id: "p1",
+      status: "open",
+    } as never);
+
+    const r = await transitionDefect(supabase, ctx, "p1", "d1", "closed", "done", "done", null);
+    expect(r.ok).toBe(false);
+    expect(r.error).toMatch(/closure_basis/i);
+    expect(repo.updateDefect).not.toHaveBeenCalled();
+  });
+
+  it("allows early close with cancelled basis and reason", async () => {
+    vi.mocked(policy.canManageDefects).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: "d1",
+      project_id: "p1",
+      status: "open",
+    } as never);
+    vi.mocked(repo.updateDefect).mockResolvedValue(true);
+    vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
+
+    const r = await transitionDefect(
+      supabase,
+      ctx,
+      "p1",
+      "d1",
+      "closed",
+      null,
+      "Opened against wrong room",
+      "cancelled"
+    );
+    expect(r.ok).toBe(true);
+    expect(repo.updateDefect).toHaveBeenCalledWith(
+      supabase,
+      "d1",
+      "t1",
+      expect.objectContaining({
+        status: "closed",
+        resolution_note: "[cancelled] Opened against wrong room",
+      })
+    );
+  });
+
+  it("allows reopen from closed with note", async () => {
+    vi.mocked(policy.canManageDefects).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: "d1",
+      project_id: "p1",
+      status: "closed",
+    } as never);
+    vi.mocked(repo.updateDefect).mockResolvedValue(true);
+    vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
+
+    const bad = await transitionDefect(supabase, ctx, "p1", "d1", "open", "", null, null);
+    expect(bad.ok).toBe(false);
+
+    const ok = await transitionDefect(supabase, ctx, "p1", "d1", "open", "Regression found on site", null, null);
+    expect(ok.ok).toBe(true);
+    expect(repo.insertEvent).toHaveBeenCalledWith(
+      supabase,
+      expect.objectContaining({
+        from_status: "closed",
+        to_status: "open",
+        note: "[reopen] Regression found on site",
+      })
+    );
+  });
 });

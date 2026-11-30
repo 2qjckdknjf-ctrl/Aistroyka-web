@@ -1,18 +1,21 @@
 # Autonomous progress — AISTROYKA
 
-**Updated:** 2026-11-29 (Customer native cabinet continuation)  
-**Main tip (observed):** `ecf1e867` (#588 after #589)  
-**Branch:** `feature/android-customer-cabinet-parity`
+**Updated:** 2026-11-30 (Dubai P0-A + P0-B)  
+**Main tip (observed):** `7f322857` (#590)  
+**Branches:** `fix/handover-readiness-error-unknown` (#591), `fix/defect-closure-basis` (this)
+
+## Plan source
+
+Draft PR #579 weekly AI / Dubai 2026-11-30 P0 core slices.
 
 ## Reality check
 
 | Item | Status |
 |---|---|
-| Customer iOS native cabinet #589 | MERGED |
-| Worker shift on Today #588 | MERGED |
-| Supabase Customer Auth redirect URLs | LIVE (customer callback true) |
-| Customer TestFlight `2026112906` | UPLOAD SUCCEEDED → ASC VALID |
-| Android Customer Projects/Actions/Profile | THIS SLICE |
+| P0-A handover required-source UNKNOWN | Draft PR **#591** — CODE_PRESENT, unit PASS |
+| P0-B defect closure basis | THIS SLICE — CODE_PRESENT, unit PASS |
+| T10/T17 applicable checklist | NOT started (gate PARTIAL) |
+| P1 end-to-end work package | After P0 merges |
 | Gemini / ZDR / device / Play completed | OWNER_GATE |
 
 ## Remaining OWNER_GATE
