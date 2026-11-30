@@ -4,6 +4,7 @@ import { computeHandoverReadiness } from "./handover-readiness";
 import * as repo from "./project-handover.repository";
 import { canManageProjectHandover, canReadProjectHandover } from "./project-handover.policy";
 import type {
+  HandoverReadinessOutcome,
   HandoverReadinessResult,
   ProjectHandoverEventRow,
   ProjectHandoverPublicSummary,
@@ -12,6 +13,21 @@ import type {
 } from "./project-handover.types";
 
 const ORDER: ProjectHandoverStatus[] = ["in_progress", "handover_ready", "handed_over", "completed"];
+
+/** Client-observed readiness snapshot for T11 stale/offline conflict detection. */
+export type ExpectedHandoverReadiness = {
+  checkedAt: string;
+  outcome: HandoverReadinessOutcome;
+};
+
+export type TransitionHandoverResult = {
+  ok: boolean;
+  error: string;
+  /** STALE_READINESS when the client decided on an outdated readiness version. */
+  code?: "STALE_READINESS";
+  /** Current server readiness when a stale conflict is detected. */
+  readiness?: HandoverReadinessResult;
+};
 
 function nextAllowed(from: ProjectHandoverStatus): ProjectHandoverStatus | null {
   const i = ORDER.indexOf(from);
@@ -84,8 +100,9 @@ export async function transitionHandover(
   ctx: TenantContext,
   projectId: string,
   toStatus: ProjectHandoverStatus,
-  note?: string | null
-): Promise<{ ok: boolean; error: string }> {
+  note?: string | null,
+  expectedReadiness?: ExpectedHandoverReadiness | null
+): Promise<TransitionHandoverResult> {
   if (!ctx.tenantId || !ctx.userId) return { ok: false, error: "Tenant required" };
   if (!(await canManageProjectHandover(supabase, ctx, projectId))) {
     return { ok: false, error: "Insufficient rights" };
@@ -98,8 +115,22 @@ export async function transitionHandover(
   }
 
   const readiness = await computeHandoverReadiness(supabase, projectId, ctx.tenantId);
+
+  // T11: offline/stale client decided on an older readiness version — do not overwrite.
+  if (expectedReadiness?.outcome) {
+    if (expectedReadiness.outcome !== readiness.outcome) {
+      return {
+        ok: false,
+        error:
+          "Readiness changed since your last view — refresh and resolve the current blockers before advancing",
+        code: "STALE_READINESS",
+        readiness,
+      };
+    }
+  }
+
   if (!readiness.ready && (toStatus === "handover_ready" || toStatus === "handed_over")) {
-    return { ok: false, error: "Handover is blocked — resolve blockers first" };
+    return { ok: false, error: "Handover is blocked — resolve blockers first", readiness };
   }
 
   const now = new Date().toISOString();
