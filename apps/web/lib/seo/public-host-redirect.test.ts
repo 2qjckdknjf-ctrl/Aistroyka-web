@@ -44,6 +44,33 @@ describe("localePrefixRedirectFromBrokenNotFound", () => {
     ).toBe("https://aistroyka.ai/ru/features");
   });
 
+  it("keeps the request query when Location is path-only", () => {
+    expect(
+      localePrefixRedirectFromBrokenNotFound({
+        status: 404,
+        location: "/ru/features",
+        requestHref: "https://aistroyka.ai/features?utm=1",
+      })
+    ).toBe("https://aistroyka.ai/ru/features?utm=1");
+    expect(
+      localePrefixRedirectFromBrokenNotFound({
+        status: 404,
+        location: "/ru/login",
+        requestHref: "https://aistroyka.ai/login?next=%2Fdashboard",
+      })
+    ).toBe("https://aistroyka.ai/ru/login?next=%2Fdashboard");
+  });
+
+  it("keeps a query already present on Location", () => {
+    expect(
+      localePrefixRedirectFromBrokenNotFound({
+        status: 404,
+        location: "/ru/features?from=intl",
+        requestHref: "https://aistroyka.ai/features?utm=1",
+      })
+    ).toBe("https://aistroyka.ai/ru/features?from=intl");
+  });
+
   it("ignores non-404, missing location, and non-locale locations", () => {
     expect(
       localePrefixRedirectFromBrokenNotFound({

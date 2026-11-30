@@ -37,7 +37,9 @@ export function localePrefixRedirectFromBrokenNotFound(input: {
   if (!LOCALE_LOCATION.test(location)) return null;
   const requestUrl = new URL(input.requestHref);
   // Same-origin only: rebuild from request origin + relative locale path.
+  // Path-absolute Location values do not inherit the request query.
   const dest = new URL(location, requestUrl.origin);
   if (dest.origin !== requestUrl.origin) return null;
-  return dest.toString();
+  if (dest.search || !requestUrl.search) return dest.toString();
+  return `${dest.origin}${dest.pathname}${requestUrl.search}${dest.hash}`;
 }
