@@ -1,6 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { TenantContext } from "@/lib/tenant/tenant.types";
 import { validateTaskForReportLink } from "@/lib/domain/reports/report.service";
+import {
+  assertWaterproofingCoverAllowed,
+  isWetAreaCoverTask,
+} from "@/lib/domain/construction-rules/trade-completeness.service";
 import { canReadTasks, canManageTasks } from "./task.policy";
 import * as repo from "./task.repository";
 import type { Task, CreateTaskInput, UpdateTaskInput } from "./task.types";
@@ -42,6 +46,18 @@ export async function updateTask(
 ): Promise<{ data: Task | null; error: string }> {
   if (!canManageTasks(ctx)) return { data: null, error: "Insufficient rights" };
   if (!ctx.tenantId) return { data: null, error: "Tenant required" };
+
+  // T06: wet-area covering tasks cannot close without required waterproofing control evidence.
+  if (input.status === "done") {
+    const existing = await repo.getById(supabase, taskId, ctx.tenantId);
+    if (!existing) return { data: null, error: "Not found or update failed" };
+    const projectId = existing.project_id?.trim() ?? "";
+    if (projectId && isWetAreaCoverTask(existing)) {
+      const gate = await assertWaterproofingCoverAllowed(supabase, projectId, ctx.tenantId);
+      if (!gate.ok) return { data: null, error: gate.error };
+    }
+  }
+
   const task = await repo.update(supabase, taskId, ctx.tenantId, input);
   return task ? { data: task, error: "" } : { data: null, error: "Not found or update failed" };
 }
