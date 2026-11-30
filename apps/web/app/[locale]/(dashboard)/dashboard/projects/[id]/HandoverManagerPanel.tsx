@@ -19,7 +19,7 @@ type Blocker = {
 
 type ManagerPayload = {
   handover: { id: string; status: string; handover_notes: string | null; handed_over_at: string | null; completed_at: string | null };
-  readiness: { ready: boolean; blockers: Blocker[] };
+  readiness: { ready: boolean; physicalReady?: boolean; blockers: Blocker[] };
 };
 
 async function fetchHandover(projectId: string): Promise<ManagerPayload> {
@@ -120,6 +120,9 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
       {!readiness.ready ? (
         <div className="mt-4 rounded-lg border border-aistroyka-warning/40 bg-aistroyka-warning/10 p-3">
           <p className="text-sm font-medium text-aistroyka-warning">{tDetail("blockedResolveBeforeAdvancing")}</p>
+          {readiness.physicalReady ? (
+            <p className="mt-1 text-sm text-aistroyka-text-secondary">{tDetail("handoverPhysicalReadyNotAuthorized")}</p>
+          ) : null}
           <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-aistroyka-text-secondary">
             {readiness.blockers.map((b) => (
               <li key={b.code}>

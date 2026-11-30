@@ -4217,7 +4217,8 @@
     "defectClosureBasis_duplicate": "Duplicate of another blocker",
     "defectClosureBasis_permitted_deviation": "Permitted deviation",
     "defectClosureReasonRequired": "Reason for early close (required)",
-    "defectReopenNoteRequired": "Reopen note (required — preserves prior closure)"
+    "defectReopenNoteRequired": "Reopen note (required — preserves prior closure)",
+    "handoverPhysicalReadyNotAuthorized": "Physical progress looks clear, but handover is not authorized until required inspections and protocols are complete."
   },
   "governancePage": {
     "listSubtitle": "Cross-project governance and escalation across active projects.",

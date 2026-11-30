@@ -35,6 +35,11 @@ export interface HandoverReadinessResult {
   outcome: HandoverReadinessOutcome;
   /** ISO timestamp when readiness was evaluated. */
   checkedAt: string;
+  /**
+   * T09: physical/field progress looks clear (milestones/issues/reports/blocking defects).
+   * Does not authorize handover — required inspections/protocols still apply.
+   */
+  physicalReady: boolean;
 }
 
 export interface ProjectHandoverEventRow {
