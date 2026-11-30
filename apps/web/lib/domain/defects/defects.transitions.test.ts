@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   defectTransitionAllowed,
   formatDuplicateClosureNote,
+  formatRecurrenceOpenNote,
   isDefectId,
 } from "./defects.transitions";
 
@@ -31,11 +32,14 @@ describe("defectTransitionAllowed", () => {
   });
 });
 
-describe("duplicate closure helpers", () => {
-  it("validates defect ids and formats primary link", () => {
+describe("duplicate / recurrence helpers", () => {
+  it("validates defect ids and formats primary / recurrence links", () => {
     const id = "33333333-3333-4333-8333-333333333333";
     expect(isDefectId(id)).toBe(true);
     expect(isDefectId("not-a-uuid")).toBe(false);
     expect(formatDuplicateClosureNote(id, "same crack")).toBe(`[duplicate:${id}] same crack`);
+    expect(formatRecurrenceOpenNote(id, "post-handover recurrence")).toBe(
+      `[recurrence:${id}] post-handover recurrence`
+    );
   });
 });
