@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  assertWaterproofingCoverAllowed,
+  isWaterproofingCoverBlockedByVerdict,
+  isWetAreaCoverTask,
   listTradeCompletenessTemplates,
   parseEvidenceInventory,
   runTradeCompletenessEvaluation,
@@ -49,5 +52,94 @@ describe("AIS-RULE-015 trade-completeness.service", () => {
     expect(sql).toContain("is_internal_tenant_writer_for_tenant");
     expect(sql).toContain("READY_FOR_HUMAN_REVIEW");
     expect(sql.toLowerCase()).not.toContain("workmanship pass");
+  });
+
+  it("T06: wet-area cover heuristics and blocking verdicts", () => {
+    expect(isWetAreaCoverTask({ title: "Tile cover over waterproofing", description: null })).toBe(true);
+    expect(isWetAreaCoverTask({ title: "Office painting", description: null })).toBe(false);
+    expect(isWaterproofingCoverBlockedByVerdict("INSUFFICIENT_EVIDENCE")).toBe(true);
+    expect(isWaterproofingCoverBlockedByVerdict("ABSTAIN")).toBe(true);
+    expect(isWaterproofingCoverBlockedByVerdict("NEEDS_REVIEW")).toBe(true);
+    expect(isWaterproofingCoverBlockedByVerdict("READY_FOR_HUMAN_REVIEW")).toBe(false);
+    expect(isWaterproofingCoverBlockedByVerdict(null)).toBe(true);
+  });
+
+  it("T06: assertWaterproofingCoverAllowed fails closed without / with insufficient eval", async () => {
+    const missingSb = {
+      from() {
+        return {
+          select() {
+            return {
+              eq() {
+                return this;
+              },
+              order() {
+                return this;
+              },
+              limit() {
+                return this;
+              },
+              maybeSingle: async () => ({ data: null, error: null }),
+            };
+          },
+        };
+      },
+    } as never;
+    const missing = await assertWaterproofingCoverAllowed(missingSb, "p1", "t1");
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.code).toBe("WATERPROOFING_EVAL_MISSING");
+
+    const blockedSb = {
+      from() {
+        return {
+          select() {
+            return {
+              eq() {
+                return this;
+              },
+              order() {
+                return this;
+              },
+              limit() {
+                return this;
+              },
+              maybeSingle: async () => ({
+                data: { id: "e1", verdict: "INSUFFICIENT_EVIDENCE" },
+                error: null,
+              }),
+            };
+          },
+        };
+      },
+    } as never;
+    const blocked = await assertWaterproofingCoverAllowed(blockedSb, "p1", "t1");
+    expect(blocked.ok).toBe(false);
+    if (!blocked.ok) expect(blocked.code).toBe("WATERPROOFING_COVER_BLOCKED");
+
+    const okSb = {
+      from() {
+        return {
+          select() {
+            return {
+              eq() {
+                return this;
+              },
+              order() {
+                return this;
+              },
+              limit() {
+                return this;
+              },
+              maybeSingle: async () => ({
+                data: { id: "e2", verdict: "READY_FOR_HUMAN_REVIEW" },
+                error: null,
+              }),
+            };
+          },
+        };
+      },
+    } as never;
+    const ok = await assertWaterproofingCoverAllowed(okSb, "p1", "t1");
+    expect(ok.ok).toBe(true);
   });
 });

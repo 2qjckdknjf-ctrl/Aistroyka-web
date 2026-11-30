@@ -3,12 +3,41 @@ import { evaluateTradeCompleteness } from "./evaluate-trade-completeness";
 import {
   getApprovedTradeCompletenessTemplates,
   getTradeCompletenessTemplateById,
+  WATERPROOFING_COMPLETENESS_TEMPLATE_V1,
 } from "./waterproofing-completeness.template";
 import type {
   CompletenessEvidenceKind,
+  CompletenessVerdict,
   EvidenceInventoryItem,
   TradeCompletenessEvaluation,
 } from "./trade-completeness.types";
+
+export const WATERPROOFING_TEMPLATE_ID = WATERPROOFING_COMPLETENESS_TEMPLATE_V1.id;
+
+/** T06: covering wet-area work needs a human-ready evaluation — never invent PASS. */
+const COVER_BLOCKING_VERDICTS = new Set<CompletenessVerdict>([
+  "ABSTAIN",
+  "INSUFFICIENT_EVIDENCE",
+  "NEEDS_REVIEW",
+]);
+
+const WET_AREA_COVER_RE =
+  /waterproof|гидроизол|wet[\s_-]?area|мокрая|membrane|мембран|tile\s*cover|покрыт|стяжк|плитк|отделк/i;
+
+export function isWetAreaCoverTask(task: {
+  title?: string | null;
+  description?: string | null;
+}): boolean {
+  const text = `${task.title ?? ""}\n${task.description ?? ""}`;
+  return WET_AREA_COVER_RE.test(text);
+}
+
+export function isWaterproofingCoverBlockedByVerdict(
+  verdict: CompletenessVerdict | null | undefined
+): boolean {
+  if (!verdict) return true;
+  return COVER_BLOCKING_VERDICTS.has(verdict);
+}
 
 const EVIDENCE_KINDS = new Set<CompletenessEvidenceKind>([
   "contract_scope",
@@ -85,6 +114,54 @@ export function runTradeCompletenessEvaluation(
     return { ok: false, error: "Unknown or unapproved template", code: "TEMPLATE_NOT_FOUND" };
   }
   return { ok: true, evaluation: evaluateTradeCompleteness(template, inventory) };
+}
+
+export async function getLatestWaterproofingEvaluation(
+  supabase: SupabaseClient,
+  projectId: string,
+  tenantId: string
+): Promise<{ verdict: CompletenessVerdict; id: string } | null> {
+  const { data, error } = await supabase
+    .from("construction_completeness_evaluations")
+    .select("id, verdict")
+    .eq("tenant_id", tenantId)
+    .eq("project_id", projectId)
+    .eq("template_id", WATERPROOFING_TEMPLATE_ID)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return null;
+  const verdict = data.verdict as CompletenessVerdict;
+  if (!verdict || typeof data.id !== "string") return null;
+  return { verdict, id: data.id };
+}
+
+/**
+ * T06 gate: wet-area covering / close requires a latest waterproofing evaluation
+ * at READY_FOR_HUMAN_REVIEW (missing/insufficient evidence blocks).
+ */
+export async function assertWaterproofingCoverAllowed(
+  supabase: SupabaseClient,
+  projectId: string,
+  tenantId: string
+): Promise<{ ok: true } | { ok: false; error: string; code: string }> {
+  const latest = await getLatestWaterproofingEvaluation(supabase, projectId, tenantId);
+  if (!latest) {
+    return {
+      ok: false,
+      error:
+        "Wet-area covering blocked: waterproofing completeness evaluation missing — run checklist before closing covering works",
+      code: "WATERPROOFING_EVAL_MISSING",
+    };
+  }
+  if (isWaterproofingCoverBlockedByVerdict(latest.verdict)) {
+    return {
+      ok: false,
+      error: `Wet-area covering blocked: latest waterproofing verdict is ${latest.verdict} (required READY_FOR_HUMAN_REVIEW; never auto-PASS)`,
+      code: "WATERPROOFING_COVER_BLOCKED",
+    };
+  }
+  return { ok: true };
 }
 
 export async function persistTradeCompletenessEvaluation(
