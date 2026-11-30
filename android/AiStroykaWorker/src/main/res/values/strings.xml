@@ -78,6 +78,7 @@
     <string name="worker_sync_failed">Sync failed</string>
     <string name="worker_error_open_report_failed">Could not open report.</string>
     <string name="worker_error_start_shift_failed">Could not start shift.</string>
+    <string name="worker_error_end_shift_failed">Could not end shift.</string>
     <string name="worker_error_start_shift_before_report">Start your shift before creating a report.</string>
     <string name="worker_pipeline_add_photos_then_submit">Add before and after photos, then submit.</string>
     <string name="worker_error_create_report_failed">Create report failed.</string>

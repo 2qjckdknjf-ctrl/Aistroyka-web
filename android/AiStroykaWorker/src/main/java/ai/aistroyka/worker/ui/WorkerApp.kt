@@ -91,7 +91,8 @@ fun WorkerApp() {
             try {
                 HelpApi.helpHints(
                     locale = supportedHelpLocale(),
-                    role = "worker",
+                    // Match iOS AppRuntime: hints/assistant use manager pack; events stay worker.
+                    role = "manager",
                     getStarted = activation.getStarted,
                 )
             } catch (_: Exception) {
@@ -104,7 +105,7 @@ fun WorkerApp() {
             HelpApi.helpAssistant(
                 query = "",
                 locale = supportedHelpLocale(),
-                role = "worker",
+                role = "manager",
                 pathname = "/worker",
                 getStarted = activation?.getStarted,
                 projectCount = activation?.projectCount,

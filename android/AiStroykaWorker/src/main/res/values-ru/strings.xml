@@ -78,6 +78,7 @@
     <string name="worker_sync_failed">Сбой синхронизации</string>
     <string name="worker_error_open_report_failed">Не удалось открыть отчёт.</string>
     <string name="worker_error_start_shift_failed">Не удалось начать смену.</string>
+    <string name="worker_error_end_shift_failed">Не удалось завершить смену.</string>
     <string name="worker_error_start_shift_before_report">Начните смену перед созданием отчёта.</string>
     <string name="worker_pipeline_add_photos_then_submit">Добавьте фото «до» и «после», затем отправьте отчёт.</string>
     <string name="worker_error_create_report_failed">Не удалось создать отчёт.</string>

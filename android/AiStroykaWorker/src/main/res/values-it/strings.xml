@@ -78,6 +78,7 @@
     <string name="worker_sync_failed">Sincronizzazione non riuscita</string>
     <string name="worker_error_open_report_failed">Impossibile aprire il report.</string>
     <string name="worker_error_start_shift_failed">Impossibile avviare il turno.</string>
+    <string name="worker_error_end_shift_failed">Impossibile terminare il turno.</string>
     <string name="worker_error_start_shift_before_report">Avvia il turno prima di creare un report.</string>
     <string name="worker_pipeline_add_photos_then_submit">Aggiungi foto prima e dopo, poi invia.</string>
     <string name="worker_error_create_report_failed">Creazione report non riuscita.</string>

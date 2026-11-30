@@ -403,10 +403,16 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
             try {
                 shiftPrefs.edit().putString("last_end_shift_photo_uri", endPhotoUri).apply()
                 WorkerApi.endDay(idempotencyKey = DeviceContext.newIdempotencyKey())
-            } catch (_: Exception) {
-            } finally {
                 shiftPrefs.edit().remove("shift_day_id").apply()
                 _state.update { it.copy(busy = false, shiftDayId = null, screen = "home") }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        banner = e.message ?: app.getString(R.string.worker_error_end_shift_failed),
+                        screen = "shift_end_photo",
+                    )
+                }
             }
         }
     }
