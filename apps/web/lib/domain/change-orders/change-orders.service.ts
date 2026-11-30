@@ -135,6 +135,27 @@ export async function getChangeOrderDetail(
   return { data: toPublicDetail(row, events), error: "" };
 }
 
+/**
+ * T14: portal detail always uses the public commercial projection — never manager
+ * finance fields even when the actor canManageChangeOrders.
+ */
+export async function getChangeOrderDetailForPortal(
+  supabase: SupabaseClient,
+  ctx: TenantContext,
+  projectId: string,
+  changeOrderId: string
+): Promise<{ data: ChangeOrderPublicDetail | null; error: string }> {
+  if (!ctx.tenantId || !ctx.userId) return { data: null, error: "Tenant required" };
+  if (!(await canReadChangeOrders(supabase, ctx, projectId))) {
+    return { data: null, error: "Insufficient rights" };
+  }
+  const row = await repo.getById(supabase, changeOrderId, ctx.tenantId);
+  if (!row || row.project_id !== projectId) return { data: null, error: "Not found" };
+  if (row.status === "draft") return { data: null, error: "Not found" };
+  const events = await repo.listEvents(supabase, changeOrderId, ctx.tenantId);
+  return { data: toPublicDetail(row, events), error: "" };
+}
+
 export async function createChangeOrder(
   supabase: SupabaseClient,
   ctx: TenantContext,
