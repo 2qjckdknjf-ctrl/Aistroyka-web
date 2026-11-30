@@ -24,7 +24,6 @@ import {
   apexRedirectUrlFromWww,
   localePrefixRedirectFromBrokenNotFound,
   localePrefixRedirectUrl,
-  resolvePreferredPublicLocale,
 } from "@/lib/seo/public-host-redirect";
 
 const intlMiddleware = createIntlMiddleware(routing);
@@ -108,22 +107,18 @@ export async function middleware(request: NextRequest) {
 
   // Explicit locale-prefix redirect: OpenNext often fails to emit a real 3xx for
   // locale-less paths (ends as 404 + Location which crawlers ignore).
-  if (!pathname.startsWith("/api/")) {
-    const preferredLocale = resolvePreferredPublicLocale({
-      cookieHeader: request.headers.get("cookie"),
-      acceptLanguage: request.headers.get("accept-language"),
-      locales: routing.locales,
-      defaultLocale: routing.defaultLocale,
-    });
+  // 308 is cached as a permanent move, so the target is always the default locale.
+  // /dashboard stays on the /en/dashboard shortcut below.
+  const isLocaleLessDashboard = pathname === "/dashboard" || pathname === "/dashboard/";
+  if (!pathname.startsWith("/api/") && !isLocaleLessDashboard) {
     const localeTarget = localePrefixRedirectUrl({
       requestHref: request.url,
       pathname,
       search: request.nextUrl.search,
-      locale: preferredLocale,
+      locale: routing.defaultLocale,
     });
     if (localeTarget) {
       const redir = withPageSecurityHeaders(NextResponse.redirect(localeTarget, 308));
-      redir.cookies.set("NEXT_LOCALE", preferredLocale, { path: "/", sameSite: "lax" });
       redir.headers.set("X-Auth-Redirect", "locale-prefix");
       return applyHostProfileHeader(redir, request);
     }
@@ -173,7 +168,7 @@ export async function middleware(request: NextRequest) {
     return applyHostProfileHeader(res, request);
   }
 
-  if (pathname === "/dashboard" || pathname === "/dashboard/") {
+  if (isLocaleLessDashboard) {
     const redir = NextResponse.redirect(new URL("/en/dashboard", request.url), 308);
     return applyHostProfileHeader(redir, request);
   }

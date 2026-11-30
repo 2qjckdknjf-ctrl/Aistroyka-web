@@ -103,6 +103,37 @@ describe("middleware admin host routing", () => {
     expect(mockUpdateSession).not.toHaveBeenCalled();
   });
 
+  it("308 locale-less paths to the default locale even when the client prefers another language", async () => {
+    const req = new NextRequest("https://aistroyka.ai/features?x=1", {
+      headers: {
+        host: "aistroyka.ai",
+        "accept-language": "en-US,en;q=0.9",
+        cookie: "NEXT_LOCALE=en",
+      },
+    });
+    const res = await middleware(req);
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe("https://aistroyka.ai/ru/features?x=1");
+    expect(res.cookies.get("NEXT_LOCALE")).toBeUndefined();
+    expect(mockIntlMiddleware).not.toHaveBeenCalled();
+  });
+
+  it("308 redirects locale-less /dashboard to /en/dashboard", async () => {
+    const req = new NextRequest("https://aistroyka.ai/dashboard?tab=1", {
+      headers: {
+        host: "aistroyka.ai",
+        "accept-language": "ru",
+        cookie: "NEXT_LOCALE=it",
+      },
+    });
+    const res = await middleware(req);
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe("https://aistroyka.ai/en/dashboard");
+    expect(res.headers.get("X-Auth-Redirect")).toBeNull();
+    expect(mockIntlMiddleware).not.toHaveBeenCalled();
+    expect(mockUpdateSession).not.toHaveBeenCalled();
+  });
+
   it("keeps public host /ru/platform-admin compatibility during transition", async () => {
     mockUpdateSession.mockResolvedValueOnce({
       response: NextResponse.next(),
