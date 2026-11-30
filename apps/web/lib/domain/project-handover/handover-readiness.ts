@@ -66,8 +66,19 @@ export async function computeHandoverReadinessFromSummary(
   const checkedAt = new Date().toISOString();
   const base = `/dashboard/projects/${projectId}`;
   const blockers: HandoverBlocker[] = [];
+  const unavailableSources = summary.unavailableSources ?? [];
 
-  if (summary.overdueMilestonesCount > 0) {
+  // T01 residual: summary aggregate failures must not look like zero blockers.
+  if (unavailableSources.includes("milestones")) {
+    blockers.push(
+      unavailableBlocker(
+        "milestones_status_unavailable",
+        "Milestone status unavailable",
+        "Could not verify milestones; handover cannot proceed until the source is available.",
+        `${base}?tab=schedule`
+      )
+    );
+  } else if (summary.overdueMilestonesCount > 0) {
     blockers.push({
       code: "overdue_milestones",
       severity: "blocking",
@@ -78,7 +89,16 @@ export async function computeHandoverReadinessFromSummary(
     });
   }
 
-  if (summary.openIssuesCount > 0) {
+  if (unavailableSources.includes("open_issues")) {
+    blockers.push(
+      unavailableBlocker(
+        "open_issues_status_unavailable",
+        "Open issues unavailable",
+        "Could not verify project issues; handover cannot proceed until the source is available.",
+        `${base}?tab=issues`
+      )
+    );
+  } else if (summary.openIssuesCount > 0) {
     blockers.push({
       code: "open_issues",
       severity: "blocking",
@@ -89,7 +109,16 @@ export async function computeHandoverReadinessFromSummary(
     });
   }
 
-  if (summary.pendingReportApprovalsCount > 0) {
+  if (unavailableSources.includes("pending_reports")) {
+    blockers.push(
+      unavailableBlocker(
+        "pending_reports_status_unavailable",
+        "Pending reports unavailable",
+        "Could not verify field reports awaiting review; handover cannot proceed until the source is available.",
+        "/dashboard/approvals"
+      )
+    );
+  } else if (summary.pendingReportApprovalsCount > 0) {
     blockers.push({
       code: "pending_report_approvals",
       severity: "blocking",
@@ -299,7 +328,12 @@ export async function computeHandoverReadinessFromSummary(
   }
 
   // T09: physical finish is computed separately from handover authorization.
+  const summaryPhysicalKnown =
+    !unavailableSources.includes("milestones") &&
+    !unavailableSources.includes("open_issues") &&
+    !unavailableSources.includes("pending_reports");
   const physicalReady =
+    summaryPhysicalKnown &&
     summary.overdueMilestonesCount === 0 &&
     summary.openIssuesCount === 0 &&
     summary.pendingReportApprovalsCount === 0 &&
