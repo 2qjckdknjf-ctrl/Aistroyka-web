@@ -273,10 +273,14 @@ export async function transitionDefect(
       return { ok: false, error: "Early close requires resolution_note (or note) with a concrete basis" };
     }
     const basis = closureBasis as DefectClosureBasis;
-    patch.resolution_note = formatClosureResolutionNote(basis, reason);
+    const tagged = formatClosureResolutionNote(basis, reason);
+    patch.resolution_note = tagged;
     patch.resolved_at = now;
     patch.resolved_by = ctx.userId;
-    eventNote = formatClosureResolutionNote(basis, reason);
+    // Keep optional internal note when it differs from the required reason.
+    const internal = note?.trim() || "";
+    eventNote =
+      internal.length > 0 && internal !== reason ? `${tagged} | note: ${internal}` : tagged;
   }
 
   if (toStatus === "closed" && row.status === "resolved") {
@@ -293,6 +297,11 @@ export async function transitionDefect(
       return { ok: false, error: "Reopen requires note preserving prior closure history" };
     }
     eventNote = `[reopen] ${reopenNote}`;
+    // Clear live resolution so portal/detail do not show a stale closed proof on an open defect.
+    // Prior closure remains in project_defect_events.
+    patch.resolution_note = null;
+    patch.resolved_at = null;
+    patch.resolved_by = null;
   }
 
   const ok = await repo.updateDefect(supabase, defectId, ctx.tenantId, patch);

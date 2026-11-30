@@ -189,12 +189,52 @@ describe("defects.service", () => {
 
     const ok = await transitionDefect(supabase, ctx, "p1", "d1", "open", "Regression found on site", null, null);
     expect(ok.ok).toBe(true);
+    expect(repo.updateDefect).toHaveBeenCalledWith(
+      supabase,
+      "d1",
+      "t1",
+      expect.objectContaining({
+        status: "open",
+        resolution_note: null,
+        resolved_at: null,
+        resolved_by: null,
+      })
+    );
     expect(repo.insertEvent).toHaveBeenCalledWith(
       supabase,
       expect.objectContaining({
         from_status: "closed",
         to_status: "open",
         note: "[reopen] Regression found on site",
+      })
+    );
+  });
+
+  it("preserves distinct internal note on early close event", async () => {
+    vi.mocked(policy.canManageDefects).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: "d1",
+      project_id: "p1",
+      status: "in_progress",
+    } as never);
+    vi.mocked(repo.updateDefect).mockResolvedValue(true);
+    vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
+
+    const r = await transitionDefect(
+      supabase,
+      ctx,
+      "p1",
+      "d1",
+      "closed",
+      "manager follow-up",
+      "Wrong villa id",
+      "duplicate"
+    );
+    expect(r.ok).toBe(true);
+    expect(repo.insertEvent).toHaveBeenCalledWith(
+      supabase,
+      expect.objectContaining({
+        note: "[duplicate] Wrong villa id | note: manager follow-up",
       })
     );
   });
