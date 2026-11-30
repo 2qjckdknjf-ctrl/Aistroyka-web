@@ -3284,6 +3284,7 @@
     "summary": "Summary",
     "statusTransition": "Status transition",
     "noteOptionalAudit": "Note (optional, audit)",
+    "changeOrderConsentSupersedeNoteRequired": "Note required — describe commercial change (voids prior customer consent)",
     "applyTransition": "Apply transition",
     "couldNotLoadChangeOrders": "Could not load change orders",
     "changeOrdersClientHint": "Formal changes to scope, schedule, and cost shared with you when relevant.",

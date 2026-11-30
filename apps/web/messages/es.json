@@ -3259,6 +3259,7 @@
     "summary": "Resumen",
     "statusTransition": "Transición de estado",
     "noteOptionalAudit": "Nota (opcional, auditoría)",
+    "changeOrderConsentSupersedeNoteRequired": "Nota obligatoria — describa el cambio comercial (anula el consentimiento previo del cliente)",
     "applyTransition": "Aplicar transición",
     "couldNotLoadChangeOrders": "No se pudieron cargar las órdenes de cambio",
     "changeOrdersClientHint": "Cambios formales de alcance, calendario y coste compartidos cuando corresponde.",

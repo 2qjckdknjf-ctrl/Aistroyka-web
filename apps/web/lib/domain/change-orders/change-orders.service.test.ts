@@ -200,4 +200,66 @@ describe("change-orders.service", () => {
     expect(r.ok).toBe(false);
     expect(r.error).toContain("locked");
   });
+
+  it("T04: approved→under_review supersedes consent and clears customer approval", async () => {
+    vi.mocked(policy.canManageChangeOrders).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: "c1",
+      project_id: "p1",
+      tenant_id: "t1",
+      status: "approved",
+      approved_by_customer: "cust-1",
+      approved_at: "2026-01-01T00:00:00.000Z",
+    } as never);
+    vi.mocked(repo.updateChangeOrder).mockResolvedValue(true);
+    vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
+
+    const missingNote = await transitionChangeOrder(supabase, ctx, "p1", "c1", "under_review", "");
+    expect(missingNote.ok).toBe(false);
+    expect(missingNote.error).toMatch(/note/i);
+
+    const ok = await transitionChangeOrder(
+      supabase,
+      ctx,
+      "p1",
+      "c1",
+      "under_review",
+      "Customer amount +15% and +5 days"
+    );
+    expect(ok.ok).toBe(true);
+    expect(repo.updateChangeOrder).toHaveBeenCalledWith(
+      supabase,
+      "c1",
+      "t1",
+      expect.objectContaining({
+        status: "under_review",
+        approved_by_customer: null,
+        approved_at: null,
+      })
+    );
+    expect(repo.insertEvent).toHaveBeenCalledWith(
+      supabase,
+      expect.objectContaining({
+        from_status: "approved",
+        to_status: "under_review",
+        note: "[consent_superseded] Customer amount +15% and +5 days",
+      })
+    );
+  });
+
+  it("T04: after consent supersede, content edits are unlocked on under_review", async () => {
+    vi.mocked(policy.canManageChangeOrders).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: "c1",
+      project_id: "p1",
+      tenant_id: "t1",
+      status: "under_review",
+    } as never);
+    vi.mocked(repo.updateChangeOrder).mockResolvedValue(true);
+    const r = await updateChangeOrderContent(supabase, ctx, "p1", "c1", {
+      customer_amount_delta: 1500,
+      schedule_delta_days: 5,
+    });
+    expect(r.ok).toBe(true);
+  });
 });

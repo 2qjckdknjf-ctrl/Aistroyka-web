@@ -36,7 +36,8 @@ const TRANSITIONS: Record<ChangeOrderStatus, ChangeOrderStatus[]> = {
   draft: ["proposed", "archived"],
   proposed: ["under_review", "approved", "rejected", "draft", "archived"],
   under_review: ["approved", "rejected", "proposed", "archived"],
-  approved: ["implemented", "archived"],
+  // T04: approved → under_review supersedes customer consent so commercial edits need a new approval.
+  approved: ["implemented", "archived", "under_review"],
   rejected: ["draft", "proposed", "archived"],
   implemented: ["archived"],
   archived: [],
@@ -353,9 +354,25 @@ export async function transitionChangeOrder(
 
   const patch: Parameters<typeof repo.updateChangeOrder>[3] = { status: toStatus };
   const now = new Date().toISOString();
+  let eventNote = note?.trim() || null;
+
   if (toStatus === "implemented") {
     patch.implemented_at = now;
     patch.implemented_by = ctx.userId;
+  }
+
+  // T04: reopen approved CO for substantial revision — prior customer consent is void.
+  if (from === "approved" && toStatus === "under_review") {
+    const reason = note?.trim() ?? "";
+    if (reason.length < 1) {
+      return {
+        ok: false,
+        error: "Superseding approved consent requires a note describing the commercial change",
+      };
+    }
+    patch.approved_by_customer = null;
+    patch.approved_at = null;
+    eventNote = `[consent_superseded] ${reason}`;
   }
 
   const ok = await repo.updateChangeOrder(supabase, changeOrderId, ctx.tenantId, patch);
@@ -368,7 +385,7 @@ export async function transitionChangeOrder(
     from_status: from,
     to_status: toStatus,
     actor_user_id: ctx.userId,
-    note: note ?? null,
+    note: eventNote,
   });
 
   return { ok: true, error: "" };

@@ -3259,6 +3259,7 @@
     "summary": "Riepilogo",
     "statusTransition": "Transizione stato",
     "noteOptionalAudit": "Nota (opzionale, audit)",
+    "changeOrderConsentSupersedeNoteRequired": "Nota obbligatoria — descrivi la modifica commerciale (annulla il consenso cliente precedente)",
     "applyTransition": "Applica transizione",
     "couldNotLoadChangeOrders": "Impossibile caricare le varianti",
     "changeOrdersClientHint": "Modifiche formali di scope, tempi e costi condivise quando rilevanti.",
