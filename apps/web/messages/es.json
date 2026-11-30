@@ -4194,6 +4194,7 @@
     "defectClosureBasis_duplicate": "Duplicado de otro bloqueo",
     "defectClosureBasis_permitted_deviation": "Desviación permitida",
     "defectClosureReasonRequired": "Motivo del cierre anticipado (obligatorio)",
+    "defectDuplicateOfRequired": "ID del defecto principal (obligatorio para duplicado)",
     "defectReopenNoteRequired": "Nota de reapertura (obligatoria)",
     "handoverPhysicalReadyNotAuthorized": "El avance físico parece claro, pero la entrega no está autorizada hasta completar inspecciones y protocolos obligatorios."
   },

@@ -17,6 +17,8 @@ import type {
 import {
   defectTransitionAllowed,
   formatClosureResolutionNote,
+  formatDuplicateClosureNote,
+  isDefectId,
 } from "./defects.transitions";
 
 const STATUSES: DefectStatus[] = [
@@ -242,7 +244,8 @@ export async function transitionDefect(
   toStatus: DefectStatus,
   note?: string | null,
   resolutionNote?: string | null,
-  closureBasis?: DefectClosureBasis | null
+  closureBasis?: DefectClosureBasis | null,
+  duplicateOf?: string | null
 ): Promise<{ ok: boolean; error: string }> {
   if (!ctx.tenantId || !ctx.userId) return { ok: false, error: "Tenant required" };
   if (!(await canManageDefects(supabase, ctx, projectId))) {
@@ -259,6 +262,14 @@ export async function transitionDefect(
   const now = new Date().toISOString();
   let eventNote = note?.trim() || null;
 
+  // T13: assignee (executor) cannot self-accept verification/resolution.
+  if (toStatus === "resolved" && row.assigned_to && row.assigned_to === ctx.userId) {
+    return {
+      ok: false,
+      error: "Independent acceptor required — assignee cannot resolve their own defect",
+    };
+  }
+
   if (toStatus === "resolved") {
     const rn = resolutionNote?.trim() ?? "";
     if (rn.length < 1) return { ok: false, error: "Resolution note required" };
@@ -268,12 +279,42 @@ export async function transitionDefect(
   }
 
   if (toStatus === "closed" && (row.status === "open" || row.status === "in_progress")) {
+    // T02: critical defects cannot skip the verification path.
+    if (row.severity === "critical") {
+      return {
+        ok: false,
+        error: "Critical defects require verified_fix via ready_for_verification → resolved → closed",
+      };
+    }
     const reason = (resolutionNote ?? note)?.trim() ?? "";
     if (reason.length < 1) {
       return { ok: false, error: "Early close requires resolution_note (or note) with a concrete basis" };
     }
     const basis = closureBasis as DefectClosureBasis;
-    const tagged = formatClosureResolutionNote(basis, reason);
+
+    let tagged = formatClosureResolutionNote(basis, reason);
+    if (basis === "duplicate") {
+      const primaryId = duplicateOf?.trim() ?? "";
+      if (!isDefectId(primaryId) || primaryId === defectId) {
+        return {
+          ok: false,
+          error: "duplicate closure requires duplicate_of pointing at a different primary defect id",
+        };
+      }
+      const primary = await repo.getById(supabase, primaryId, ctx.tenantId);
+      if (!primary || primary.project_id !== projectId) {
+        return { ok: false, error: "Primary defect for duplicate not found in this project" };
+      }
+      // T03: primary blocker must remain active so handover stays blocked by the real item.
+      if (["resolved", "closed"].includes(primary.status)) {
+        return {
+          ok: false,
+          error: "Primary defect must still be open/in progress — duplicate cannot point at a closed item",
+        };
+      }
+      tagged = formatDuplicateClosureNote(primaryId, reason);
+    }
+
     patch.resolution_note = tagged;
     patch.resolved_at = now;
     patch.resolved_by = ctx.userId;

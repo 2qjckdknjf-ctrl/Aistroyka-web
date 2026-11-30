@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { defectTransitionAllowed } from "./defects.transitions";
+import {
+  defectTransitionAllowed,
+  formatDuplicateClosureNote,
+  isDefectId,
+} from "./defects.transitions";
 
 describe("defectTransitionAllowed", () => {
   it("blocks bare open→closed without early-close basis", () => {
@@ -24,5 +28,14 @@ describe("defectTransitionAllowed", () => {
 
   it("allows closed→open reopen edge", () => {
     expect(defectTransitionAllowed("closed", "open", null).ok).toBe(true);
+  });
+});
+
+describe("duplicate closure helpers", () => {
+  it("validates defect ids and formats primary link", () => {
+    const id = "33333333-3333-4333-8333-333333333333";
+    expect(isDefectId(id)).toBe(true);
+    expect(isDefectId("not-a-uuid")).toBe(false);
+    expect(formatDuplicateClosureNote(id, "same crack")).toBe(`[duplicate:${id}] same crack`);
   });
 });

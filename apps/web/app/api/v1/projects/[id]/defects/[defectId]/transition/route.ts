@@ -58,6 +58,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }
     closure_basis = rawBasis as DefectClosureBasis;
   }
+  const duplicate_of = typeof body.duplicate_of === "string" ? body.duplicate_of : null;
 
   const supabase = await createClientFromRequest(request);
   const { ok, error } = await transitionDefect(
@@ -68,7 +69,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     toStatus,
     note,
     resolution_note,
-    closure_basis
+    closure_basis,
+    duplicate_of
   );
   if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
   if (!ok) return NextResponse.json({ error: error || "Transition failed" }, { status: 400 });

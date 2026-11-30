@@ -23,6 +23,18 @@ export function formatClosureResolutionNote(basis: DefectClosureBasis, reason: s
   return `[${basis}] ${reason.trim()}`;
 }
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isDefectId(value: string): boolean {
+  return UUID_RE.test(value.trim());
+}
+
+/** T03: encode primary blocker id into the closure resolution note. */
+export function formatDuplicateClosureNote(primaryDefectId: string, reason: string): string {
+  return `[duplicate:${primaryDefectId.trim()}] ${reason.trim()}`;
+}
+
 /**
  * Validate a status change. Early close and reopen require an explicit basis / note
  * (enforced by the service); this helper only answers graph + basis pairing.
