@@ -26,7 +26,7 @@ export default async function ContactPage({ params }: Props) {
         eyebrow={t("eyebrow")}
         title={t("h1")}
         lead={t("lead")}
-        visual={<ConstructionMedia src={V41_ASSETS.hero} alt={tV41("heroAlt")} />}
+        visual={<ConstructionMedia src={V41_ASSETS.productReports} alt={tV41("commandCenterAlt")} />}
       />
       <section className="v41-page v43-contact-layout">
         <div>

@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import ai.aistroyka.manager.COMPLETENESS_EVIDENCE_KINDS
 import ai.aistroyka.manager.ManagerViewModel
 import ai.aistroyka.shared.GetStartedDto
 import ai.aistroyka.shared.HelpAssistantRiskSignalDto
@@ -112,6 +114,8 @@ fun ManagerApp() {
                         "reports" -> ReportsScreen(vm)
                         "detail" -> DetailScreen(vm)
                         "completeness" -> CompletenessReconScreen(vm)
+                        "defects" -> DefectsListScreen(vm)
+                        "defect_detail" -> DefectDetailScreen(vm)
                         else -> LoginScreen(vm)
                     }
                     if (showGuide && state.screen != "login") {
@@ -300,6 +304,13 @@ private fun HomeScreen(vm: ManagerViewModel) {
             Text(stringResource(R.string.manager_completeness_recon_open))
         }
         V43SecondaryButton(
+            onClick = { vm.openDefects() },
+            enabled = !state.busy && !state.selectedProjectId.isNullOrBlank(),
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_defects"),
+        ) {
+            Text(stringResource(R.string.manager_defects_open))
+        }
+        V43SecondaryButton(
             onClick = { vm.refreshBootstrap() },
             enabled = !state.busy,
             modifier = Modifier.pilotAutomatorTag("pilot_manager_refresh"),
@@ -385,6 +396,34 @@ private fun CompletenessReconScreen(vm: ManagerViewModel) {
                 }
             }
         }
+
+        Spacer(Modifier.height(V43.space3))
+        Text(
+            text = stringResource(R.string.manager_completeness_inventory),
+            style = MaterialTheme.typography.labelLarge,
+            color = V43.textPrimary,
+        )
+        COMPLETENESS_EVIDENCE_KINDS.forEach { kind ->
+            val checked = kind in state.selectedEvidenceKinds
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { vm.setEvidenceKindSelected(kind, !checked) }
+                    .pilotAutomatorTag("pilot_manager_completeness_evidence_$kind"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = checked,
+                    onCheckedChange = { vm.setEvidenceKindSelected(kind, it) },
+                )
+                Text(
+                    text = stringResource(completenessKindLabelRes(kind)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = V43.textSecondary,
+                )
+            }
+        }
+        Spacer(Modifier.height(V43.space3))
 
         V43PrimaryButton(
             onClick = { vm.evaluateSelectedCompleteness() },
@@ -486,6 +525,19 @@ private fun CompletenessReconScreen(vm: ManagerViewModel) {
             Text(stringResource(R.string.action_refresh))
         }
     }
+}
+
+private fun completenessKindLabelRes(kind: String): Int = when (kind) {
+    "contract_scope" -> R.string.manager_completeness_kind_contract_scope
+    "work_specification" -> R.string.manager_completeness_kind_work_specification
+    "measured_quantity" -> R.string.manager_completeness_kind_measured_quantity
+    "substrate_prep_record" -> R.string.manager_completeness_kind_substrate_prep_record
+    "layer_thickness_record" -> R.string.manager_completeness_kind_layer_thickness_record
+    "calibrated_photo" -> R.string.manager_completeness_kind_calibrated_photo
+    "material_datasheet" -> R.string.manager_completeness_kind_material_datasheet
+    "inspection_checklist" -> R.string.manager_completeness_kind_inspection_checklist
+    "signoff_document" -> R.string.manager_completeness_kind_signoff_document
+    else -> R.string.manager_status_unknown
 }
 
 @Composable

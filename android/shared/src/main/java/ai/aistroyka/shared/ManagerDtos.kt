@@ -213,3 +213,55 @@ data class ReconciliationFindingDto(
     val uncertainty: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
 )
+
+/** GET /api/v1/projects/:id/defects — punch list (Phase 8). */
+@Serializable
+data class DefectListResponse(
+    val data: List<DefectListItemDto>? = null,
+)
+
+@Serializable
+data class DefectListItemDto(
+    val id: String,
+    val title: String,
+    val status: String,
+    @SerialName("is_blocking") val isBlocking: Boolean = false,
+    @SerialName("due_date") val dueDate: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null,
+)
+
+/**
+ * GET /api/v1/projects/:id/defects/:defectId.
+ * Manager audience returns the full row + events; stakeholder audience returns a public subset,
+ * so everything beyond id/title/status is optional.
+ */
+@Serializable
+data class DefectDetailResponse(
+    val data: DefectDetailDto? = null,
+    val audience: String? = null,
+)
+
+@Serializable
+data class DefectDetailDto(
+    val id: String,
+    val title: String,
+    val status: String,
+    val description: String? = null,
+    @SerialName("is_blocking") val isBlocking: Boolean = false,
+    @SerialName("due_date") val dueDate: String? = null,
+    val severity: String? = null,
+    @SerialName("resolution_note") val resolutionNote: String? = null,
+    @SerialName("resolved_at") val resolvedAt: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null,
+    val events: List<DefectEventDto> = emptyList(),
+)
+
+@Serializable
+data class DefectEventDto(
+    val id: String,
+    @SerialName("from_status") val fromStatus: String? = null,
+    @SerialName("to_status") val toStatus: String,
+    val note: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+)

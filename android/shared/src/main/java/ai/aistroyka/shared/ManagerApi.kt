@@ -102,6 +102,18 @@ object ManagerApi {
         return r.data?.findings.orEmpty()
     }
 
+    /** GET /api/v1/projects/:id/defects — project punch list (read-only here). */
+    suspend fun projectDefects(projectId: String): List<DefectListItemDto> {
+        val r: DefectListResponse = ApiClient.request("projects/$projectId/defects")
+        return r.data.orEmpty()
+    }
+
+    /** GET /api/v1/projects/:id/defects/:defectId. */
+    suspend fun defectDetail(projectId: String, defectId: String): DefectDetailDto {
+        val r: DefectDetailResponse = ApiClient.request("projects/$projectId/defects/$defectId")
+        return r.data ?: throw ApiError(null, null, "No defect data")
+    }
+
     @Serializable
     private data class ReportReviewBody(
         val status: String,

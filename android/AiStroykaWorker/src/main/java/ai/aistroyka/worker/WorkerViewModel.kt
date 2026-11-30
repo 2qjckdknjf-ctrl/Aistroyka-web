@@ -38,7 +38,7 @@ import java.util.UUID
 data class WorkerUiState(
     val email: String = "",
     val password: String = "",
-    /** login | home | report | resubmit */
+    /** login | home | report | resubmit | shift_start_safety | shift_end_photo */
     val screen: String = "login",
     val busy: Boolean = false,
     val banner: String? = null,
@@ -359,6 +359,22 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun openShiftStartSafety() {
+        _state.update { it.copy(screen = "shift_start_safety", banner = null) }
+    }
+
+    fun openShiftEndPhoto() {
+        if (_state.value.shiftDayId.isNullOrBlank()) {
+            _state.update { it.copy(banner = app.getString(R.string.worker_shift_not_started)) }
+            return
+        }
+        _state.update { it.copy(screen = "shift_end_photo", banner = null) }
+    }
+
+    fun cancelShiftFlow() {
+        _state.update { it.copy(screen = "home", banner = null) }
+    }
+
     fun startShift() {
         val day = todayDayId()
         viewModelScope.launch {
@@ -367,7 +383,7 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
                 val serverDayId = WorkerApi.startDay(idempotencyKey = DeviceContext.newIdempotencyKey())
                 val effectiveDayId = serverDayId?.takeIf { it.isNotBlank() } ?: day
                 shiftPrefs.edit().putString("shift_day_id", effectiveDayId).apply()
-                _state.update { it.copy(busy = false, shiftDayId = effectiveDayId) }
+                _state.update { it.copy(busy = false, shiftDayId = effectiveDayId, screen = "home") }
                 loadTasksForSelection()
             } catch (e: ApiError) {
                 handleApiError(e)
@@ -377,15 +393,20 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun endShift() {
+    fun endShift(endPhotoUri: String? = null) {
+        if (endPhotoUri.isNullOrBlank()) {
+            _state.update { it.copy(banner = app.getString(R.string.worker_shift_end_photo_required)) }
+            return
+        }
         viewModelScope.launch {
             _state.update { it.copy(busy = true, banner = null) }
             try {
+                shiftPrefs.edit().putString("last_end_shift_photo_uri", endPhotoUri).apply()
                 WorkerApi.endDay(idempotencyKey = DeviceContext.newIdempotencyKey())
             } catch (_: Exception) {
             } finally {
                 shiftPrefs.edit().remove("shift_day_id").apply()
-                _state.update { it.copy(busy = false, shiftDayId = null) }
+                _state.update { it.copy(busy = false, shiftDayId = null, screen = "home") }
             }
         }
     }

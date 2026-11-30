@@ -501,6 +501,16 @@
 "mgr_completeness_disclaimer" = "Contractor-internal evidence check. Never claims workmanship PASS.";
 "mgr_completeness_no_templates" = "No approved templates for this project.";
 "mgr_completeness_evaluate" = "Evaluate inventory";
+"mgr_completeness_inventory" = "Evidence present on this package";
+"mgr_completeness_kind_contract_scope" = "Contract / work-order scope";
+"mgr_completeness_kind_work_specification" = "Work specification";
+"mgr_completeness_kind_measured_quantity" = "Measured quantity";
+"mgr_completeness_kind_substrate_prep_record" = "Substrate prep record";
+"mgr_completeness_kind_layer_thickness_record" = "Layer thickness / coverage";
+"mgr_completeness_kind_calibrated_photo" = "Field photo";
+"mgr_completeness_kind_material_datasheet" = "Material datasheet";
+"mgr_completeness_kind_inspection_checklist" = "Inspection checklist";
+"mgr_completeness_kind_signoff_document" = "Reviewer sign-off";
 "mgr_completeness_evaluating" = "Evaluating…";
 "mgr_completeness_verdict" = "Verdict";
 "mgr_completeness_missing_required" = "Missing required";
