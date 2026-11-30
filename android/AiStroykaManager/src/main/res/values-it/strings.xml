@@ -89,4 +89,22 @@
     <string name="manager_analysis_status_running">in esecuzione</string>
     <string name="manager_analysis_status_completed">completato</string>
     <string name="manager_analysis_status_failed">fallito</string>
+
+    <string name="manager_completeness_recon_open">Completezza e riconciliazione</string>
+    <string name="manager_completeness_recon_title">Completezza e riconciliazione</string>
+    <string name="manager_completeness_disclaimer">Checklist interna del contractor. Non afferma mai PASS di qualità.</string>
+    <string name="manager_completeness_section">Completezza per trade</string>
+    <string name="manager_completeness_no_templates">Nessun template approvato.</string>
+    <string name="manager_completeness_evaluate">Valuta template selezionato</string>
+    <string name="manager_completeness_verdict_fmt">Verdetto: %1$s</string>
+    <string name="manager_completeness_missing_required_fmt">Mancano obbligatori: %1$d</string>
+    <string name="manager_completeness_missing_recommended_fmt">Mancano raccomandati: %1$d</string>
+    <string name="manager_completeness_eval_id_fmt">Id valutazione: %1$s</string>
+    <string name="manager_completeness_questions">Domande di follow-up</string>
+    <string name="manager_recon_section">Finding di riconciliazione</string>
+    <string name="manager_recon_disclaimer">Solo ledger dei finding — non modifica preventivi o ordini automaticamente.</string>
+    <string name="manager_recon_empty">Nessun finding di riconciliazione ancora.</string>
+    <string name="manager_completeness_need_project">Selezionare prima un progetto.</string>
+    <string name="manager_completeness_load_failed">Impossibile caricare i dati di completezza.</string>
+    <string name="manager_completeness_evaluate_failed">Impossibile valutare la completezza.</string>
 </resources>

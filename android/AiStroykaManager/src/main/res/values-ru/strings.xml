@@ -89,4 +89,22 @@
     <string name="manager_analysis_status_running">в обработке</string>
     <string name="manager_analysis_status_completed">завершён</string>
     <string name="manager_analysis_status_failed">ошибка</string>
+
+    <string name="manager_completeness_recon_open">Комплектность и сверка</string>
+    <string name="manager_completeness_recon_title">Комплектность и сверка</string>
+    <string name="manager_completeness_disclaimer">Внутренний чеклист подрядчика. Никогда не утверждает PASS по качеству работ.</string>
+    <string name="manager_completeness_section">Комплектность по виду работ</string>
+    <string name="manager_completeness_no_templates">Нет утверждённых шаблонов.</string>
+    <string name="manager_completeness_evaluate">Оценить выбранный шаблон</string>
+    <string name="manager_completeness_verdict_fmt">Вердикт: %1$s</string>
+    <string name="manager_completeness_missing_required_fmt">Не хватает обязательных: %1$d</string>
+    <string name="manager_completeness_missing_recommended_fmt">Не хватает рекомендуемых: %1$d</string>
+    <string name="manager_completeness_eval_id_fmt">Id оценки: %1$s</string>
+    <string name="manager_completeness_questions">Уточняющие вопросы</string>
+    <string name="manager_recon_section">Находки сверки</string>
+    <string name="manager_recon_disclaimer">Только журнал находок — не меняет сметы и заказы автоматически.</string>
+    <string name="manager_recon_empty">Пока нет находок сверки.</string>
+    <string name="manager_completeness_need_project">Сначала выберите проект.</string>
+    <string name="manager_completeness_load_failed">Не удалось загрузить данные комплектности.</string>
+    <string name="manager_completeness_evaluate_failed">Не удалось оценить комплектность.</string>
 </resources>

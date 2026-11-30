@@ -71,6 +71,37 @@ object ManagerApi {
         return r.data.orEmpty()
     }
 
+    /** GET /api/v1/projects/:id/completeness/templates — AIS-RULE-015. */
+    suspend fun completenessTemplates(projectId: String): List<TradeCompletenessTemplateDto> {
+        val r: CompletenessTemplatesResponse = ApiClient.request("projects/$projectId/completeness/templates")
+        return r.data?.templates.orEmpty()
+    }
+
+    /**
+     * POST /api/v1/projects/:id/completeness/evaluate.
+     * Empty inventory → explicit insufficient-evidence / questions (never fake PASS).
+     */
+    suspend fun evaluateCompleteness(
+        projectId: String,
+        templateId: String,
+        inventory: List<CompletenessEvidenceInventoryItemDto> = emptyList(),
+    ): CompletenessEvaluateResultDto {
+        val body = CompletenessEvaluateBody(templateId = templateId, inventory = inventory)
+        val json = ApiClient.json.encodeToString(CompletenessEvaluateBody.serializer(), body)
+        val r: CompletenessEvaluateResponse = ApiClient.request(
+            path = "projects/$projectId/completeness/evaluate",
+            method = "POST",
+            jsonBody = json,
+        )
+        return r.data ?: throw ApiError(null, null, "No completeness evaluation data")
+    }
+
+    /** GET /api/v1/projects/:id/reconciliation/findings — AIS-RECON-017. */
+    suspend fun reconciliationFindings(projectId: String): List<ReconciliationFindingDto> {
+        val r: ReconciliationFindingsResponse = ApiClient.request("projects/$projectId/reconciliation/findings")
+        return r.data?.findings.orEmpty()
+    }
+
     @Serializable
     private data class ReportReviewBody(
         val status: String,

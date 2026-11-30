@@ -11,10 +11,13 @@ import ai.aistroyka.shared.HelpAssistantRiskSignalDto
 import ai.aistroyka.shared.HelpHintDto
 import ai.aistroyka.shared.ManagerApi
 import ai.aistroyka.shared.ProjectDto
+import ai.aistroyka.shared.ReconciliationFindingDto
 import ai.aistroyka.shared.ReportAnalysisStatusDto
 import ai.aistroyka.shared.ReportDetailDto
 import ai.aistroyka.shared.ReportListItemDto
 import ai.aistroyka.shared.SessionStore
+import ai.aistroyka.shared.TradeCompletenessEvaluationDto
+import ai.aistroyka.shared.TradeCompletenessTemplateDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,6 +50,13 @@ data class ManagerUiState(
     val reviewNote: String = "",
     val reviewValidationError: String? = null,
     val actionMessage: String? = null,
+    /** AIS-RULE-015 / AIS-RECON-017 — contractor-internal completeness + findings. */
+    val completenessTemplates: List<TradeCompletenessTemplateDto> = emptyList(),
+    val selectedCompletenessTemplateId: String? = null,
+    val completenessEvaluation: TradeCompletenessEvaluationDto? = null,
+    val completenessEvaluationId: String? = null,
+    val reconciliationFindings: List<ReconciliationFindingDto> = emptyList(),
+    val completenessBusy: Boolean = false,
 )
 
 class ManagerViewModel(application: Application) : AndroidViewModel(application) {
@@ -192,6 +202,30 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
         loadReports()
     }
 
+    fun openCompletenessRecon() {
+        val projectId = _state.value.selectedProjectId
+        if (projectId.isNullOrBlank()) {
+            _state.update { it.copy(banner = app.getString(R.string.manager_completeness_need_project)) }
+            return
+        }
+        _state.update {
+            it.copy(
+                screen = "completeness",
+                banner = null,
+                completenessTemplates = emptyList(),
+                completenessEvaluation = null,
+                completenessEvaluationId = null,
+                reconciliationFindings = emptyList(),
+                selectedCompletenessTemplateId = null,
+            )
+        }
+        loadCompletenessRecon()
+    }
+
+    fun selectCompletenessTemplate(id: String) {
+        _state.update { it.copy(selectedCompletenessTemplateId = id) }
+    }
+
     fun backToHome() {
         _state.update {
             it.copy(
@@ -202,7 +236,75 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
                 mediaPreviewUrls = emptyMap(),
                 reviewNote = "",
                 reviewValidationError = null,
+                completenessTemplates = emptyList(),
+                completenessEvaluation = null,
+                completenessEvaluationId = null,
+                reconciliationFindings = emptyList(),
+                selectedCompletenessTemplateId = null,
+                completenessBusy = false,
             )
+        }
+    }
+
+    fun loadCompletenessRecon() {
+        val projectId = _state.value.selectedProjectId ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(completenessBusy = true, banner = null) }
+            try {
+                val templates = ManagerApi.completenessTemplates(projectId)
+                val findings = ManagerApi.reconciliationFindings(projectId)
+                _state.update {
+                    it.copy(
+                        completenessBusy = false,
+                        completenessTemplates = templates,
+                        reconciliationFindings = findings,
+                        selectedCompletenessTemplateId = it.selectedCompletenessTemplateId
+                            ?: templates.firstOrNull()?.id,
+                    )
+                }
+            } catch (e: ApiError) {
+                handleApiError(e)
+                _state.update { it.copy(completenessBusy = false) }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        completenessBusy = false,
+                        banner = e.message ?: app.getString(R.string.manager_completeness_load_failed),
+                    )
+                }
+            }
+        }
+    }
+
+    fun evaluateSelectedCompleteness() {
+        val projectId = _state.value.selectedProjectId ?: return
+        val templateId = _state.value.selectedCompletenessTemplateId ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(completenessBusy = true, banner = null) }
+            try {
+                val result = ManagerApi.evaluateCompleteness(
+                    projectId = projectId,
+                    templateId = templateId,
+                    inventory = emptyList(),
+                )
+                _state.update {
+                    it.copy(
+                        completenessBusy = false,
+                        completenessEvaluation = result.evaluation,
+                        completenessEvaluationId = result.evaluationId,
+                    )
+                }
+            } catch (e: ApiError) {
+                handleApiError(e)
+                _state.update { it.copy(completenessBusy = false) }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        completenessBusy = false,
+                        banner = e.message ?: app.getString(R.string.manager_completeness_evaluate_failed),
+                    )
+                }
+            }
         }
     }
 

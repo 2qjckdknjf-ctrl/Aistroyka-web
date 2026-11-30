@@ -59,7 +59,7 @@ struct CustomerHomeView: View {
                 CustomerProjectDetailView(projectId: project.id, fallbackName: project.name)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
                         CustomerIntakeListView(
                             boundProjectId: projects.count == 1 ? projects[0].id : nil,
@@ -70,13 +70,6 @@ struct CustomerHomeView: View {
                             .foregroundStyle(CustomerTokens.yellow)
                     }
                     .accessibilityIdentifier("pilot_customer_intake_nav")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(NSLocalizedString("cust_sign_out", comment: "")) {
-                        Task { await sessionState.signOut() }
-                    }
-                    .foregroundStyle(CustomerTokens.textSecondary)
-                    .accessibilityIdentifier("pilot_customer_sign_out")
                 }
             }
             .task {

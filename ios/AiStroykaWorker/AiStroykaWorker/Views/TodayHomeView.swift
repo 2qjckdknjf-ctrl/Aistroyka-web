@@ -29,6 +29,7 @@ struct TodayHomeView: View {
     @State private var showDocuments = false
     @State private var documentsTab: WorkerDocumentTab = .drawings
     @State private var openedFeedbackReportId: String?
+    @State private var openShiftEnd = false
 
     private var shiftStarted: Bool {
         WorkerV43Preview.isEnabled || store.state.shift.isStarted
@@ -121,6 +122,13 @@ struct TodayHomeView: View {
             .onChange(of: router.todayDestination) { _ in
                 consumeTodayDestination()
             }
+            .fullScreenCover(isPresented: $openShiftEnd) {
+                ShiftEndPhotoView(
+                    project: project,
+                    onFinished: { openShiftEnd = false },
+                    onCancelled: { openShiftEnd = false }
+                )
+            }
         }
         .accessibilityIdentifier("pilot_worker_home_scroll")
     }
@@ -133,6 +141,7 @@ struct TodayHomeView: View {
                     if !network.isConnected {
                         WorkerV43OfflineBanner(queued: opStore.pendingCount(), retry: { load() })
                     }
+                    shiftControlCard
                     projectCard
                     if let assistantSummary, WorkerSettingsStore.load().aiAssistant {
                         WorkerV43Card(borderColor: WorkerV43.aiViolet.opacity(0.45), fill: WorkerV43.aiViolet.opacity(0.12)) {
@@ -228,6 +237,51 @@ struct TodayHomeView: View {
         return String(format: NSLocalizedString(key, comment: ""), displayName)
     }
 
+    private var shiftControlCard: some View {
+        WorkerV43Card(borderColor: (shiftStarted ? WorkerV43.success : WorkerV43.yellow).opacity(0.55)) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(systemName: shiftStarted ? "checkmark.circle.fill" : "play.circle.fill")
+                        .font(.system(size: 28))
+                        .foregroundStyle(shiftStarted ? WorkerV43.success : WorkerV43.yellow)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(shiftStarted
+                             ? NSLocalizedString("worker_shift_in_progress", comment: "")
+                             : NSLocalizedString("worker_shift_not_started", comment: ""))
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(WorkerV43.textPrimary)
+                        if shiftStarted,
+                           let started = WorkerShiftEvidenceStore.load().startedAt.flatMap({ ISO8601DateFormatter().date(from: $0) }) {
+                            Text(String(format: NSLocalizedString("wrk_v43_worked_fmt", comment: ""), WorkerV43Formatters.compactDuration(from: started)))
+                                .font(.system(size: 13))
+                                .foregroundStyle(WorkerV43.textSecondary)
+                        } else {
+                            Text(NSLocalizedString("wrk_v43_shift_home_hint", comment: ""))
+                                .font(.system(size: 13))
+                                .foregroundStyle(WorkerV43.textSecondary)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                if shiftStarted {
+                    WorkerV43OutlineButton(
+                        title: NSLocalizedString("worker_end_shift", comment: "")
+                    ) {
+                        openShiftEnd = true
+                    }
+                    .accessibilityIdentifier("pilot_worker_end_shift")
+                } else {
+                    WorkerV43PrimaryButton(title: NSLocalizedString("worker_start_shift", comment: "")) {
+                        router.openShiftStart = true
+                    }
+                    .accessibilityIdentifier("pilot_worker_start_shift")
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("pilot_worker_home_shift_card")
+    }
+
     private var projectCard: some View {
         WorkerV43HeroPhoto(height: 132, systemImage: "building.2.fill") {
             HStack {
@@ -255,16 +309,10 @@ struct TodayHomeView: View {
     @ViewBuilder
     private var mainTaskCard: some View {
         if !shiftStarted {
-            WorkerV43Card(borderColor: WorkerV43.yellow.opacity(0.5)) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(NSLocalizedString("wrk_v43_shift_needed", comment: ""))
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(WorkerV43.textPrimary)
-                    WorkerV43PrimaryButton(title: NSLocalizedString("worker_start_shift", comment: "")) {
-                        router.openShiftStart = true
-                    }
-                    .accessibilityIdentifier("pilot_worker_start_shift")
-                }
+            WorkerV43Card(borderColor: WorkerV43.yellow.opacity(0.35)) {
+                Text(NSLocalizedString("wrk_v43_shift_needed", comment: ""))
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(WorkerV43.textSecondary)
             }
         } else if let task = mainTask {
             WorkerV43Card(borderColor: WorkerV43.dataBlue.opacity(0.55)) {

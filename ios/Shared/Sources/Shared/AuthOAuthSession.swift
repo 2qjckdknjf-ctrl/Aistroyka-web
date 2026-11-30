@@ -12,7 +12,7 @@ public final class AuthOAuthSession: NSObject, ASWebAuthenticationPresentationCo
     public static let shared = AuthOAuthSession()
     private var session: ASWebAuthenticationSession?
 
-    public func signIn(provider: AuthOAuthProvider) async throws {
+    public func signIn(provider: AuthOAuthProvider, ephemeralSession: Bool = false) async throws {
         let pkce = AuthPKCE.generate()
         let url = try AuthPKCE.authorizeURL(
             supabaseURL: Config.supabaseURL,
@@ -20,7 +20,11 @@ public final class AuthOAuthSession: NSObject, ASWebAuthenticationPresentationCo
             redirectTo: Config.oauthRedirectURL,
             challenge: pkce.challenge
         )
-        let callback = try await authenticate(url: url, callbackScheme: Config.oauthCallbackScheme)
+        let callback = try await authenticate(
+            url: url,
+            callbackScheme: Config.oauthCallbackScheme,
+            ephemeralSession: ephemeralSession
+        )
         let code = try AuthPKCE.authCode(fromCallback: callback)
         try await AuthService.shared.exchangePKCE(authCode: code, codeVerifier: pkce.verifier)
     }
@@ -32,7 +36,7 @@ public final class AuthOAuthSession: NSObject, ASWebAuthenticationPresentationCo
         return windows.first(where: \.isKeyWindow) ?? windows.first ?? ASPresentationAnchor()
     }
 
-    private func authenticate(url: URL, callbackScheme: String) async throws -> URL {
+    private func authenticate(url: URL, callbackScheme: String, ephemeralSession: Bool) async throws -> URL {
         try await withCheckedThrowingContinuation { continuation in
             let session = ASWebAuthenticationSession(
                 url: url,
@@ -56,7 +60,8 @@ public final class AuthOAuthSession: NSObject, ASWebAuthenticationPresentationCo
                 continuation.resume(returning: callbackURL)
             }
             session.presentationContextProvider = self
-            session.prefersEphemeralWebBrowserSession = false
+            // Customer uses ephemeral so Google/Safari does not leave the public site open as the "app".
+            session.prefersEphemeralWebBrowserSession = ephemeralSession
             self.session = session
             if !session.start() {
                 self.session = nil

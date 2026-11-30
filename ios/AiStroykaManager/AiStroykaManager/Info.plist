@@ -20,20 +20,6 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>4.3.0</string>
-	<key>CFBundleVersion</key>
-	<string>2026112801</string>
-	<key>LSRequiresIPhoneOS</key>
-	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>AiStroyka Manager uses the camera to attach photos when creating tasks and reviewing site reports.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>AiStroyka Manager needs microphone access to send voice messages in task chat.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>AiStroyka Manager needs photo library access to attach photos and videos in task chat.</string>
-	<key>SUPABASE_ANON_KEY</key>
-	<string>$(SUPABASE_ANON_KEY)</string>
-	<key>SUPABASE_URL</key>
-	<string>$(SUPABASE_URL)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -47,6 +33,22 @@
 			</array>
 		</dict>
 	</array>
+	<key>CFBundleVersion</key>
+	<string>2026112904</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>AiStroyka Manager uses the camera to attach photos when creating tasks and reviewing site reports.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>AiStroyka Manager needs microphone access to send voice messages in task chat.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>AiStroyka Manager needs photo library access to attach photos and videos in task chat.</string>
+	<key>SUPABASE_ANON_KEY</key>
+	<string>$(SUPABASE_ANON_KEY)</string>
+	<key>SUPABASE_URL</key>
+	<string>$(SUPABASE_URL)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -56,8 +58,6 @@
 	<dict/>
 	<key>UIRequiresFullScreen</key>
 	<true/>
-	<key>UIUserInterfaceStyle</key>
-	<string>Dark</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -69,5 +69,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 </dict>
 </plist>

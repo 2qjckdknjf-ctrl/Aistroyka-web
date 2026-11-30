@@ -17,6 +17,9 @@ final class WorkerV43UITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_tab_tasks"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_v43_catalog"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_v43_main_task"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_home_shift_card"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_end_shift"].waitForExistence(timeout: 5), "Preview shift is active — End shift must be on Today")
+        XCTAssertFalse(app.descendants(matching: .any)["pilot_worker_start_shift"].exists)
         XCTAssertFalse(app.staticTexts["Authentication required"].exists)
 
         app.descendants(matching: .any)["pilot_worker_tab_tasks"].firstMatch.tap()
@@ -29,9 +32,8 @@ final class WorkerV43UITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Authentication required"].exists)
 
         app.descendants(matching: .any)["pilot_worker_tab_more"].firstMatch.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_end_shift"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.descendants(matching: .any)["pilot_worker_start_shift"].exists)
-        XCTAssertTrue(app.buttons["pilot_worker_more_issues"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["pilot_worker_more_open_today_shift"].exists, "Shift controls removed from More")
+        XCTAssertTrue(app.buttons["pilot_worker_more_issues"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["pilot_worker_more_documents"].exists)
         XCTAssertTrue(app.buttons["pilot_worker_more_reports"].exists)
         XCTAssertTrue(app.buttons["pilot_worker_more_scan_qr"].exists)

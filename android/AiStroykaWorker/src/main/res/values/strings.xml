@@ -108,5 +108,6 @@
     <string name="worker_pipeline_linking_media">Linking media to report…</string>
     <string name="worker_pipeline_saved_before">Saved (before).</string>
     <string name="worker_pipeline_saved_after">Saved (after).</string>
+    <string name="worker_pipeline_queued_offline">Saved locally — will sync when online.</string>
     <string name="worker_pipeline_failed">Failed</string>
 </resources>

@@ -137,10 +137,10 @@ struct CustomerProjectDetailView: View {
                 Text(NSLocalizedString("cust_activity_empty", comment: ""))
                     .foregroundStyle(CustomerTokens.textSecondary)
             }
-            ForEach(view.milestones.prefix(5)) { item in
+            ForEach(view.milestones) { item in
                 labeled(item.title, value: item.status)
             }
-            ForEach(view.decisions.prefix(5)) { item in
+            ForEach(view.decisions) { item in
                 labeled(item.title, value: item.kind)
             }
         }
@@ -155,7 +155,7 @@ struct CustomerProjectDetailView: View {
                 Text(NSLocalizedString("cust_requests_empty", comment: ""))
                     .foregroundStyle(CustomerTokens.textSecondary)
             }
-            ForEach(requests.prefix(8)) { item in
+            ForEach(requests) { item in
                 let amount: String? = {
                     guard let value = item.customerVisibleAmount,
                           let code = item.customerVisibleCurrency?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -324,7 +324,7 @@ struct CustomerProjectDetailView: View {
                 Text(NSLocalizedString("cust_estimates_empty", comment: ""))
                     .foregroundStyle(CustomerTokens.textSecondary)
             }
-            ForEach(estimates.prefix(8)) { item in
+            ForEach(estimates) { item in
                 let amount = CustomerPortalProjectView.formatCustomerAmount(
                     amount: item.totalAmount,
                     currency: item.currency
@@ -397,7 +397,7 @@ struct CustomerProjectDetailView: View {
                 Text(NSLocalizedString("cust_notifications_empty", comment: ""))
                     .foregroundStyle(CustomerTokens.textSecondary)
             }
-            ForEach(items.prefix(12)) { item in
+            ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(item.title)
@@ -476,7 +476,7 @@ struct CustomerProjectDetailView: View {
                 Text(NSLocalizedString("cust_change_orders_empty", comment: ""))
                     .foregroundStyle(CustomerTokens.textSecondary)
             }
-            ForEach(items.prefix(12)) { item in
+            ForEach(items) { item in
                 NavigationLink {
                     CustomerChangeOrderDetailView(projectId: projectId, changeOrderId: item.id)
                 } label: {
@@ -545,7 +545,7 @@ struct CustomerProjectDetailView: View {
                 Text(NSLocalizedString("cust_documents_empty", comment: ""))
                     .foregroundStyle(CustomerTokens.textSecondary)
             }
-            ForEach(docs.prefix(8)) { doc in
+            ForEach(docs) { doc in
                 labeled(doc.title, value: doc.status)
             }
         }
@@ -650,7 +650,7 @@ private struct CustomerPublishedPhotosSection: View {
             } else if photos.isEmpty {
                 Text(NSLocalizedString("cust_portalPhotosEmpty", comment: "")).foregroundStyle(CustomerTokens.textSecondary)
             } else {
-                ForEach(photos.prefix(9)) { photo in
+                ForEach(photos) { photo in
                     CustomerPublishedPhotoCard(projectId: projectId, photo: photo) { Task { await load() } }
                 }
             }

@@ -48,10 +48,18 @@ In Supabase Auth -> Providers -> Apple:
 
 ## iOS Native Notes
 
-- Manager and Worker login views now include native `SignInWithAppleButton`.
+- Manager, Worker, and Customer login views include native `SignInWithAppleButton`.
 - Shared `AuthService.signInWithApple(...)` exchanges Apple `id_token` against Supabase.
 - Full name (available only at first Apple consent) is forwarded into Supabase user metadata.
 - Existing email/password login remains intact.
+- Supabase Apple **Client IDs** must include the web Services ID **and** every native bundle ID used as the JWT `aud`:
+  - `ai.aistroyka.web`
+  - `ai.aistroyka.worker`
+  - `ai.aistroyka.manager`
+  - `ai.aistroyka.customer`
+- Operator patch (no `.p8` rotation): `node apps/web/scripts/enable-auth-apple-client-ids.mjs`
+  or workflow **Supabase Auth Apple client IDs**. Missing Customer audience fails with
+  `Unacceptable audience in id_token: [ai.aistroyka.customer]`.
 
 ## Security Notes
 

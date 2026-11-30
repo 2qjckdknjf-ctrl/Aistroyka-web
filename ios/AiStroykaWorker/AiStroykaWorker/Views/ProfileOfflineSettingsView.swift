@@ -24,7 +24,6 @@ struct ProfileOfflineSettingsView: View {
     @State private var documentsTab: WorkerDocumentTab = .myTasks
     @State private var showReports = false
     @State private var openedFeedbackReportId: String?
-    @State private var ending = false
     @State private var showQR = false
     @State private var joinBanner: String?
 
@@ -41,7 +40,6 @@ struct ProfileOfflineSettingsView: View {
                             .font(.caption)
                             .foregroundStyle(WorkerV43.textSecondary)
                     }
-                    shiftCard
                     syncCard
                     section(NSLocalizedString("wrk_v43_work", comment: "")) {
                         WorkerV43Row(
@@ -220,38 +218,6 @@ struct ProfileOfflineSettingsView: View {
         }
     }
 
-    private var shiftCard: some View {
-        WorkerV43Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .foregroundStyle(WorkerV43.success)
-                    Text(store.state.shift.isStarted || WorkerV43Preview.isEnabled
-                         ? NSLocalizedString("worker_shift_in_progress", comment: "")
-                         : NSLocalizedString("worker_shift_not_started", comment: ""))
-                        .foregroundStyle(WorkerV43.textPrimary)
-                    Spacer()
-                }
-                if let started = WorkerShiftEvidenceStore.load().startedAt.flatMap({ ISO8601DateFormatter().date(from: $0) }) {
-                    Text(String(format: NSLocalizedString("wrk_v43_worked_fmt", comment: ""), WorkerV43Formatters.compactDuration(from: started)))
-                        .font(.caption)
-                        .foregroundStyle(WorkerV43.textSecondary)
-                }
-                if store.state.shift.isStarted || WorkerV43Preview.isEnabled {
-                    WorkerV43OutlineButton(title: NSLocalizedString("worker_end_shift", comment: ""), enabled: !ending && !WorkerV43Preview.isEnabled) {
-                        endShift()
-                    }
-                    .accessibilityIdentifier("pilot_worker_end_shift")
-                } else {
-                    WorkerV43PrimaryButton(title: NSLocalizedString("worker_start_shift", comment: "")) {
-                        router.openShiftStart = true
-                    }
-                    .accessibilityIdentifier("pilot_worker_start_shift")
-                }
-            }
-        }
-    }
-
     private var syncCard: some View {
         WorkerV43Card {
             VStack(alignment: .leading, spacing: 10) {
@@ -390,35 +356,4 @@ struct ProfileOfflineSettingsView: View {
         UIApplication.shared.open(url)
     }
 
-    private func endShift() {
-        ending = true
-        let day = store.state.shift.dayId ?? ISO8601DateFormatter().string(from: Date()).prefix(10).replacingOccurrences(of: "-", with: "")
-        var keys = store.state.shiftIdempotencyKeys[day] ?? ShiftIdempotencyKeys(startKey: nil, endKey: nil)
-        if keys.endKey == nil { keys.endKey = DeviceContext.newIdempotencyKey() }
-        store.save { $0.shiftIdempotencyKeys[day] = keys }
-        let op = QueuedOperation(
-            id: UUID().uuidString,
-            type: .endShift,
-            payload: OperationPayload(dayId: day),
-            idempotencyKey: keys.endKey ?? DeviceContext.newIdempotencyKey(),
-            dependsOn: [],
-            state: .queued,
-            attemptCount: 0,
-            nextAttemptAt: nil,
-            lastErrorCode: nil,
-            lastErrorMessage: nil,
-            createdAt: ISO8601DateFormatter().string(from: Date()),
-            updatedAt: ISO8601DateFormatter().string(from: Date()),
-            resultReportId: nil,
-            resultSessionId: nil,
-            resultUploadPath: nil
-        )
-        opStore.add(op)
-        executor.runLoop()
-        store.save { $0.shift.endedAt = ISO8601DateFormatter().string(from: Date()); $0.shift.dayId = nil }
-        var evidence = WorkerShiftEvidenceStore.load()
-        evidence.endedAt = ISO8601DateFormatter().string(from: Date())
-        WorkerShiftEvidenceStore.save(evidence)
-        ending = false
-    }
 }
