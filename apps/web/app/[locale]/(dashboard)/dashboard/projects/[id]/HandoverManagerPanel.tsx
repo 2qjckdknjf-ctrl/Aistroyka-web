@@ -179,7 +179,10 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
       )}
 
       {(() => {
-        const protocolBlockers = readiness.blockers.filter((b) => b.code.includes("protocol") || b.code.includes("act"));
+        const protocolBlockers = readiness.blockers.filter((b) => {
+          const tokens = b.code.split("_");
+          return tokens.includes("protocol") || tokens.includes("act");
+        });
         if (protocolBlockers.length === 0 && readiness.ready) return null;
         return (
           <div className="mt-4 rounded-lg border border-aistroyka-border-subtle p-3">

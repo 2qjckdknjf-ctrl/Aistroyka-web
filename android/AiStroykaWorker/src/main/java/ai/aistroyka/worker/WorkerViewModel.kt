@@ -405,6 +405,8 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
                 WorkerApi.endDay(idempotencyKey = DeviceContext.newIdempotencyKey())
                 shiftPrefs.edit().remove("shift_day_id").apply()
                 _state.update { it.copy(busy = false, shiftDayId = null, screen = "home") }
+            } catch (e: ApiError) {
+                handleApiError(e)
             } catch (e: Exception) {
                 _state.update {
                     it.copy(
