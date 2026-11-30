@@ -1,20 +1,22 @@
 # Autonomous progress — AISTROYKA
 
-**Updated:** 2026-11-30 (T10/T17 + Bugbot)  
-**Main tip (observed):** `7f322857` (#590)  
-**Branches:** #591 readiness (+T10/T17), #592 defect closure
+**Updated:** 2026-11-30 (merge #592; reconcile #591)  
+**Main tip (observed):** `dc221c0d` (#592)  
+**Branch:** `fix/handover-readiness-error-unknown` (#591)
+
+## Plan source
+
+Draft PR #579 weekly AI / Dubai 2026-11-30 P0 core slices + T10/T17.
 
 ## Reality check
 
 | Item | Status |
 |---|---|
-| P0-A handover UNKNOWN | Draft **#591** CI PASS |
-| T10/T17 applicable protocols | Stacked on #591 — CODE_PRESENT, unit PASS |
-| P0-B defect closure basis | Draft **#592** + Bugbot fix pushed CI pending |
-| Independent APPROVED / MERGED | NO |
+| P0-B defect closure basis | **MERGED** #592 → `dc221c0d` |
+| P0-A handover UNKNOWN + T10/T17 | **#591** — conflicts with main resolved; APPROVED → merge |
+| P1 end-to-end work package | After #591 MERGED |
 | Gemini / ZDR / device / Play | OWNER_GATE |
 
 ## Remaining OWNER_GATE
 
-- Dual-identity APPROVED → merge #591/#592
 - Play Customer listing / device smoke / Gemini / ZDR

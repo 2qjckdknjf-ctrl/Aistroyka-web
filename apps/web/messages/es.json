@@ -4187,7 +4187,12 @@
     "completenessRequirement_wp_inspection": "Lista de inspección antes de cubrir los trabajos",
     "completenessMissing_wp_inspection": "¿Se ha completado la lista de inspección antes de cubrir esta zona húmeda?",
     "completenessRequirement_wp_signoff": "Documento de aprobación del revisor cualificado",
-    "completenessMissing_wp_signoff": "¿Qué revisor cualificado aprobó los trabajos y en qué versión del documento?"
+    "completenessMissing_wp_signoff": "¿Qué revisor cualificado aprobó los trabajos y en qué versión del documento?",
+    "defectClosureBasis_cancelled": "Anulado (abierto por error)",
+    "defectClosureBasis_duplicate": "Duplicado de otro bloqueo",
+    "defectClosureBasis_permitted_deviation": "Desviación permitida",
+    "defectClosureReasonRequired": "Motivo del cierre anticipado (obligatorio)",
+    "defectReopenNoteRequired": "Nota de reapertura (obligatoria)"
   },
   "governancePage": {
     "listSubtitle": "Gobernanza y escalaciones entre proyectos activos.",

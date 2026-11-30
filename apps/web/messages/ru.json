@@ -4212,7 +4212,12 @@
     "completenessRequirement_wp_inspection": "Лист осмотра до закрытия работ последующими слоями",
     "completenessMissing_wp_inspection": "Заполнен ли лист осмотра этой мокрой зоны до закрытия последующими слоями?",
     "completenessRequirement_wp_signoff": "Документ приёмки квалифицированным специалистом",
-    "completenessMissing_wp_signoff": "Какой квалифицированный специалист принял работы и в какой версии документа это зафиксировано?"
+    "completenessMissing_wp_signoff": "Какой квалифицированный специалист принял работы и в какой версии документа это зафиксировано?",
+    "defectClosureBasis_cancelled": "Отмена (ошибочное замечание)",
+    "defectClosureBasis_duplicate": "Дубль другого blocker",
+    "defectClosureBasis_permitted_deviation": "Допустимое отклонение",
+    "defectClosureReasonRequired": "Причина раннего закрытия (обязательно)",
+    "defectReopenNoteRequired": "Примечание к повторному открытию (обязательно)"
   },
   "governancePage": {
     "listSubtitle": "Кросс-проектное управление и эскалации по активным проектам.",

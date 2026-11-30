@@ -1,5 +1,16 @@
 export type DefectStatus = "open" | "in_progress" | "ready_for_verification" | "resolved" | "closed";
 
+/**
+ * Why a defect reached `closed` (or was dismissed early).
+ * `verified_fix` is only valid from `resolved` → `closed`.
+ * Early close from open/in_progress requires cancelled | duplicate | permitted_deviation.
+ */
+export type DefectClosureBasis =
+  | "verified_fix"
+  | "cancelled"
+  | "duplicate"
+  | "permitted_deviation";
+
 /** Optional punch-list severity tier (commercial / operational; not internal finance). */
 export type DefectSeverity = "low" | "medium" | "high" | "critical";
 

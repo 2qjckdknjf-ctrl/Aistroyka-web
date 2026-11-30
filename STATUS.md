@@ -2,7 +2,7 @@
 
 ## Plan-exec Dubai P0 + T10/T17 — 2026-11-30
 
-Weekly plan (#579): **#591** ready-for-review — P0-A UNKNOWN + T10/T17 applicable completion act. **#592** ready-for-review — defect closure basis (+ Bugbot reopen/note fix). Unit PASS; dual-identity APPROVED/merge still open. Evidence under `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
+Weekly plan (#579): **#592** MERGED (`dc221c0d`) — defect closure basis + Bugbot reopen/note fix. **#591** — P0-A UNKNOWN + T10/T17 applicable completion act; conflict with main resolved; dual-identity APPROVED → merge in progress. Evidence under `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
 
 ## Mode B distribution — 2026-11-29
 
