@@ -44,6 +44,12 @@ describe("Cabinet visibility / dashboard stability policy (source asserts)", () 
     expect(subSrc).toContain("tenantId && hasDashboardAccess");
   });
 
+  it("subscribe page sends self-serve Business to checkout, not contact", () => {
+    const subSrc = readFileSync(join(__dirname, "app/[locale]/(public)/subscribe/page.tsx"), "utf8");
+    expect(subSrc).not.toContain("contact?plan=business");
+    expect(subSrc).toContain("publicPlan.checkoutEnabled");
+  });
+
   it("guest access to dashboard sends user to localized login preserving next path", () => {
     expect(middlewareSrc).toContain('loginUrl.searchParams.set("next", nextTarget)');
     expect(middlewareSrc).toContain("pathnameForLoc}${request.nextUrl.search}");

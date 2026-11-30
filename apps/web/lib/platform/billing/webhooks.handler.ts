@@ -41,6 +41,13 @@ type SubscriptionPriceItem = {
 };
 
 /**
+ * Statuses the dashboard gate treats as a live subscription.
+ * A paid entitlements tier grants cabinet access on its own, so it must
+ * not be stored for canceled, incomplete, or other non-access statuses.
+ */
+const ACCESS_GRANTING_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
+
+/**
  * Resolve legacy entitlements tier from the first mapped plan price on the subscription.
  * Never returns FREE for a paid/mapped price. Unmapped → null (skip entitlements write).
  */
@@ -66,6 +73,21 @@ export function resolveTierFromSubscriptionItems(
   return null;
 }
 
+/**
+ * Persist a paid tier only while the subscription grants access.
+ * Canceled and incomplete (and any other non-access status) downgrade to FREE
+ * so the cabinet gate follows billing status. Unmapped prices return null.
+ */
+export function entitlementsTierForSubscriptionStatus(
+  status: string,
+  mappedTier: string | null
+): string | null {
+  if (!mappedTier) return null;
+  return ACCESS_GRANTING_SUBSCRIPTION_STATUSES.has(status.trim().toLowerCase())
+    ? mappedTier
+    : "FREE";
+}
+
 /** Apply subscription updated: sync billing_customers and entitlements. */
 export async function handleSubscriptionUpdated(
   supabase: SupabaseClient,
@@ -81,7 +103,10 @@ export async function handleSubscriptionUpdated(
   const tenantId = await resolveTenantByStripeCustomer(supabase, subscription.customer as string);
   if (!tenantId) return;
   const planId = subscription.items?.data?.[0]?.price?.id ?? "";
-  const tier = resolveTierFromSubscriptionItems(subscription.items?.data);
+  const tier = entitlementsTierForSubscriptionStatus(
+    subscription.status,
+    resolveTierFromSubscriptionItems(subscription.items?.data)
+  );
   await supabase.from("billing_customers").upsert(
     {
       tenant_id: tenantId,
@@ -98,6 +123,7 @@ export async function handleSubscriptionUpdated(
     { onConflict: "tenant_id" }
   );
   // Fail closed on mapping: never write FREE for an unmapped paid price.
+  // Non-access statuses (canceled, incomplete, …) still write FREE for a mapped price.
   if (tier) {
     await upsertEntitlements(supabase, { tenant_id: tenantId, tier });
   }

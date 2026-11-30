@@ -41,7 +41,7 @@ export const AI_OVERAGE_100 = {
   photos: 100,
 } as const;
 
-/** Annual discount marketed as −17% (charge 10× monthly). */
+/** Annual list math is 10× monthly. Checkout sells the monthly cycle. */
 export const ANNUAL_MONTHS_CHARGED = 10;
 
 export const COMMERCIAL_PACKAGES: readonly CommercialPackage[] = [
