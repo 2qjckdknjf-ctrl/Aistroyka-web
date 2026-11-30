@@ -24,9 +24,17 @@ export interface HandoverBlocker {
   href: string | null;
 }
 
+/** READY only when every required source is available and blockers are empty. */
+export type HandoverReadinessOutcome = "READY" | "BLOCKED" | "UNKNOWN";
+
 export interface HandoverReadinessResult {
+  /** True only when outcome is READY. Kept for existing UI/API consumers. */
   ready: boolean;
   blockers: HandoverBlocker[];
+  /** Explicit readiness outcome; UNKNOWN means a required source failed. */
+  outcome: HandoverReadinessOutcome;
+  /** ISO timestamp when readiness was evaluated. */
+  checkedAt: string;
 }
 
 export interface ProjectHandoverEventRow {

@@ -11,29 +11,42 @@ vi.mock("@/lib/domain/defects/defects.repository", () => ({
   countBlockingOpen: vi.fn(),
 }));
 
-function buildSupabaseMock() {
-  const chainIn = {
+function buildSupabaseMock(opts?: {
+  docsError?: boolean;
+  coError?: boolean;
+  discError?: boolean;
+  reqError?: boolean;
+}) {
+  const ok = { count: 0, error: null };
+  const fail = { count: null, error: { message: "source failed" } };
+  const chainIn = (error: boolean) => ({
     select: () => ({
       eq: () => ({
         eq: () => ({
-          in: () => Promise.resolve({ count: 0, error: null }),
+          in: () => Promise.resolve(error ? fail : ok),
         }),
       }),
     }),
-  };
-  const chain4eq = {
+  });
+  const chain4eq = (error: boolean) => ({
     select: () => ({
       eq: () => ({
         eq: () => ({
           eq: () => ({
-            eq: () => Promise.resolve({ count: 0, error: null }),
+            eq: () => Promise.resolve(error ? fail : ok),
           }),
         }),
       }),
     }),
-  };
+  });
   return {
-    from: (name: string) => (name === "project_client_requests" ? chain4eq : chainIn),
+    from: (name: string) => {
+      if (name === "project_client_requests") return chain4eq(Boolean(opts?.reqError));
+      if (name === "project_documents") return chainIn(Boolean(opts?.docsError));
+      if (name === "project_change_orders") return chainIn(Boolean(opts?.coError));
+      if (name === "project_stakeholder_discussions") return chainIn(Boolean(opts?.discError));
+      return chainIn(false);
+    },
   };
 }
 
@@ -56,6 +69,8 @@ describe("computeHandoverReadiness", () => {
     expect(b?.count).toBe(2);
     expect(b?.href).toContain("tab=defects");
     expect(r.ready).toBe(false);
+    expect(r.outcome).toBe("BLOCKED");
+    expect(r.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
   it("is ready when no blockers including defects", async () => {
@@ -63,6 +78,35 @@ describe("computeHandoverReadiness", () => {
     const supabase = buildSupabaseMock() as never;
     const r = await computeHandoverReadiness(supabase, "p1", "t1");
     expect(r.ready).toBe(true);
+    expect(r.outcome).toBe("READY");
     expect(r.blockers).toHaveLength(0);
+  });
+
+  it("T01: defect count source failure yields UNKNOWN, not READY/zero blockers", async () => {
+    vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(null);
+    const supabase = buildSupabaseMock() as never;
+    const r = await computeHandoverReadiness(supabase, "p1", "t1");
+    expect(r.ready).toBe(false);
+    expect(r.outcome).toBe("UNKNOWN");
+    const b = r.blockers.find((x) => x.code === "blocking_punch_defects_unavailable");
+    expect(b).toBeDefined();
+    expect(b?.severity).toBe("blocking");
+  });
+
+  it("T01: documents count source failure yields UNKNOWN", async () => {
+    vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
+    const supabase = buildSupabaseMock({ docsError: true }) as never;
+    const r = await computeHandoverReadiness(supabase, "p1", "t1");
+    expect(r.ready).toBe(false);
+    expect(r.outcome).toBe("UNKNOWN");
+    expect(r.blockers.some((x) => x.code === "documents_status_unavailable")).toBe(true);
+  });
+
+  it("keeps BLOCKED when defects exist and sources are available", async () => {
+    vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(1);
+    const supabase = buildSupabaseMock() as never;
+    const r = await computeHandoverReadiness(supabase, "p1", "t1");
+    expect(r.outcome).toBe("BLOCKED");
+    expect(r.ready).toBe(false);
   });
 });

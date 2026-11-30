@@ -544,7 +544,17 @@
     "readinessBlocker_pending_client_requests_title": "Открытые запросы заказчика",
     "readinessBlocker_pending_client_requests_detail": "У заказчика есть открытые запросы, требующие действия.",
     "readinessBlocker_blocking_punch_defects_title": "Блокирующие пункты дефектной ведомости",
-    "readinessBlocker_blocking_punch_defects_detail": "Открытые дефекты с пометкой «блокируют передачу» нужно закрыть или снять пометку."
+    "readinessBlocker_blocking_punch_defects_detail": "Открытые дефекты с пометкой «блокируют передачу» нужно закрыть или снять пометку.",
+    "readinessBlocker_blocking_punch_defects_unavailable_title": "Список блокирующих дефектов недоступен",
+    "readinessBlocker_blocking_punch_defects_unavailable_detail": "Не удалось проверить открытые блокирующие дефекты; сдача невозможна, пока источник недоступен.",
+    "readinessBlocker_documents_status_unavailable_title": "Статус документов недоступен",
+    "readinessBlocker_documents_status_unavailable_detail": "Не удалось проверить готовность документов; сдача невозможна, пока источник недоступен.",
+    "readinessBlocker_change_orders_status_unavailable_title": "Статус изменений недоступен",
+    "readinessBlocker_change_orders_status_unavailable_detail": "Не удалось проверить change orders; сдача невозможна, пока источник недоступен.",
+    "readinessBlocker_discussions_status_unavailable_title": "Статус обсуждений недоступен",
+    "readinessBlocker_discussions_status_unavailable_detail": "Не удалось проверить обсуждения; сдача невозможна, пока источник недоступен.",
+    "readinessBlocker_client_requests_status_unavailable_title": "Статус запросов клиента недоступен",
+    "readinessBlocker_client_requests_status_unavailable_detail": "Не удалось проверить запросы клиента; сдача невозможна, пока источник недоступен."
   },
   "dailyDigest": {
     "mgrHeadline_project": "Ежедневный контроль — {projectName}",

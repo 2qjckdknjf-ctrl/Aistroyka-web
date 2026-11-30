@@ -544,7 +544,17 @@
     "readinessBlocker_pending_client_requests_title": "Pending client requests",
     "readinessBlocker_pending_client_requests_detail": "The client still has open requests that require action.",
     "readinessBlocker_blocking_punch_defects_title": "Blocking punch list items",
-    "readinessBlocker_blocking_punch_defects_detail": "Open defects marked as blocking handover must be cleared or reclassified."
+    "readinessBlocker_blocking_punch_defects_detail": "Open defects marked as blocking handover must be cleared or reclassified.",
+    "readinessBlocker_blocking_punch_defects_unavailable_title": "Blocking punch list unavailable",
+    "readinessBlocker_blocking_punch_defects_unavailable_detail": "Could not verify open blocking defects; handover cannot proceed until the source is available.",
+    "readinessBlocker_documents_status_unavailable_title": "Document status unavailable",
+    "readinessBlocker_documents_status_unavailable_detail": "Could not verify document readiness; handover cannot proceed until the source is available.",
+    "readinessBlocker_change_orders_status_unavailable_title": "Change order status unavailable",
+    "readinessBlocker_change_orders_status_unavailable_detail": "Could not verify change orders; handover cannot proceed until the source is available.",
+    "readinessBlocker_discussions_status_unavailable_title": "Discussion status unavailable",
+    "readinessBlocker_discussions_status_unavailable_detail": "Could not verify stakeholder discussions; handover cannot proceed until the source is available.",
+    "readinessBlocker_client_requests_status_unavailable_title": "Client request status unavailable",
+    "readinessBlocker_client_requests_status_unavailable_detail": "Could not verify client requests; handover cannot proceed until the source is available."
   },
   "dailyDigest": {
     "mgrHeadline_project": "Daily control — {projectName}",

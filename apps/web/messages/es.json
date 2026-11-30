@@ -544,7 +544,17 @@
     "readinessBlocker_pending_client_requests_title": "Solicitudes del cliente pendientes",
     "readinessBlocker_pending_client_requests_detail": "El cliente tiene solicitudes abiertas que requieren acción.",
     "readinessBlocker_blocking_punch_defects_title": "Pendientes que bloquean la entrega",
-    "readinessBlocker_blocking_punch_defects_detail": "Debes cerrar o reclasificar defectos abiertos marcados como bloqueantes."
+    "readinessBlocker_blocking_punch_defects_detail": "Debes cerrar o reclasificar defectos abiertos marcados como bloqueantes.",
+    "readinessBlocker_blocking_punch_defects_unavailable_title": "Lista de pendientes bloqueantes no disponible",
+    "readinessBlocker_blocking_punch_defects_unavailable_detail": "No se pudo verificar defectos bloqueantes abiertos; la entrega no puede continuar hasta que la fuente esté disponible.",
+    "readinessBlocker_documents_status_unavailable_title": "Estado de documentos no disponible",
+    "readinessBlocker_documents_status_unavailable_detail": "No se pudo verificar la documentación; la entrega no puede continuar hasta que la fuente esté disponible.",
+    "readinessBlocker_change_orders_status_unavailable_title": "Estado de órdenes de cambio no disponible",
+    "readinessBlocker_change_orders_status_unavailable_detail": "No se pudo verificar las órdenes de cambio; la entrega no puede continuar hasta que la fuente esté disponible.",
+    "readinessBlocker_discussions_status_unavailable_title": "Estado de discusiones no disponible",
+    "readinessBlocker_discussions_status_unavailable_detail": "No se pudo verificar las discusiones; la entrega no puede continuar hasta que la fuente esté disponible.",
+    "readinessBlocker_client_requests_status_unavailable_title": "Estado de solicitudes del cliente no disponible",
+    "readinessBlocker_client_requests_status_unavailable_detail": "No se pudo verificar las solicitudes del cliente; la entrega no puede continuar hasta que la fuente esté disponible."
   },
   "dailyDigest": {
     "mgrHeadline_project": "Control diario — {projectName}",

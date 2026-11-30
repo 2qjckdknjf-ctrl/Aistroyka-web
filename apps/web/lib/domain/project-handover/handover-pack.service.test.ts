@@ -132,7 +132,12 @@ describe("handover-pack.service", () => {
   it("manager pack falls back when portal view missing", async () => {
     vi.mocked(handoverPolicy.canManageProjectHandover).mockResolvedValue(true);
     vi.mocked(projectRepo.getById).mockResolvedValue({ id: "p1", name: "Tower", tenant_id: "t1" } as never);
-    vi.mocked(handoverReadiness.computeHandoverReadiness).mockResolvedValue({ ready: false, blockers: [] });
+    vi.mocked(handoverReadiness.computeHandoverReadiness).mockResolvedValue({
+      ready: false,
+      outcome: "BLOCKED",
+      checkedAt: "2026-11-30T00:00:00.000Z",
+      blockers: [],
+    });
     vi.mocked(clientPortal.getClientProjectView).mockResolvedValue({ data: null, error: "no portal" });
     vi.mocked(defectsService.listDefects).mockResolvedValue({ data: [], error: "" });
     vi.mocked(summaryRepo.getProjectSummary).mockResolvedValue({

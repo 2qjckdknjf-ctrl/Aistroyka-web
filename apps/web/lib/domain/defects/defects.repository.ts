@@ -109,11 +109,16 @@ export async function updateDefect(
   return !error;
 }
 
+/**
+ * Count open blocking punch defects.
+ * Returns `null` when the required source query fails — callers must treat that as
+ * UNAVAILABLE (not zero blockers).
+ */
 export async function countBlockingOpen(
   supabase: SupabaseClient,
   projectId: string,
   tenantId: string
-): Promise<number> {
+): Promise<number | null> {
   const { count, error } = await supabase
     .from("project_defects")
     .select("id", { count: "exact", head: true })
@@ -121,7 +126,7 @@ export async function countBlockingOpen(
     .eq("tenant_id", tenantId)
     .eq("is_blocking", true)
     .in("status", ["open", "in_progress", "ready_for_verification"]);
-  if (error) return 0;
+  if (error) return null;
   return count ?? 0;
 }
 

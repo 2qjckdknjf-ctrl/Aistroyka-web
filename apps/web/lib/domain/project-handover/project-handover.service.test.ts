@@ -36,7 +36,38 @@ describe("project-handover.service", () => {
     } as never);
     vi.mocked(readiness.computeHandoverReadiness).mockResolvedValue({
       ready: false,
+      outcome: "BLOCKED",
+      checkedAt: "2026-11-30T00:00:00.000Z",
       blockers: [{ code: "x", severity: "blocking", title: "T", detail: "d", count: 1, href: null }],
+    });
+    const r = await transitionHandover(supabase, ctx, "p1", "handover_ready", null);
+    expect(r.ok).toBe(false);
+    expect(r.error).toContain("blocked");
+    expect(repo.updateHandover).not.toHaveBeenCalled();
+  });
+
+  it("transitionHandover rejects UNKNOWN readiness (required source unavailable)", async () => {
+    vi.mocked(policy.canManageProjectHandover).mockResolvedValue(true);
+    vi.mocked(repo.getByProject).mockResolvedValue({
+      id: "h1",
+      project_id: "p1",
+      tenant_id: "t1",
+      status: "in_progress",
+    } as never);
+    vi.mocked(readiness.computeHandoverReadiness).mockResolvedValue({
+      ready: false,
+      outcome: "UNKNOWN",
+      checkedAt: "2026-11-30T00:00:00.000Z",
+      blockers: [
+        {
+          code: "blocking_punch_defects_unavailable",
+          severity: "blocking",
+          title: "Blocking punch list unavailable",
+          detail: "source failed",
+          count: 0,
+          href: null,
+        },
+      ],
     });
     const r = await transitionHandover(supabase, ctx, "p1", "handover_ready", null);
     expect(r.ok).toBe(false);
@@ -52,7 +83,12 @@ describe("project-handover.service", () => {
       tenant_id: "t1",
       status: "in_progress",
     } as never);
-    vi.mocked(readiness.computeHandoverReadiness).mockResolvedValue({ ready: true, blockers: [] });
+    vi.mocked(readiness.computeHandoverReadiness).mockResolvedValue({
+      ready: true,
+      outcome: "READY",
+      checkedAt: "2026-11-30T00:00:00.000Z",
+      blockers: [],
+    });
     vi.mocked(repo.updateHandover).mockResolvedValue(true);
     vi.mocked(repo.insertEvent).mockResolvedValue({} as never);
     const r = await transitionHandover(supabase, ctx, "p1", "handover_ready", null);

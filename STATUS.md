@@ -1,5 +1,9 @@
 # STATUS — AISTROYKA
 
+## Plan-exec P0-A handover readiness — 2026-11-30
+
+Weekly plan (#579 Dubai extension): required-source query failure no longer maps to zero blockers. Branch `fix/handover-readiness-error-unknown` — `countBlockingOpen` → `null` on error; readiness `outcome` READY/BLOCKED/UNKNOWN; T01 + READY/BLOCKED unit PASS. Evidence: `docs/reports/plan-exec-delta-2026-11-30/HANDOVER_READINESS_ERROR_UNKNOWN_2026-11-30.md`. T10/T17 + P0-B defect closure + device/Play/Gemini remain open.
+
 ## Mode B distribution — 2026-11-29
 
 Staging/prod `buildStamp.sha7=221f388`. iOS W/M/C UITest login smoke PASS; TestFlight build `2026112901` upload + ASC **VALID** (3 apps). Android AAB `versionCode=2026112901` Play internal **draft** for Worker+Manager; Customer Play package **NOT_FOUND** (create listing). Evidence: `docs/reports/plan-exec-delta-2026-11-29/MODE_B_UPLOAD_2026-11-29.md`. Device smoke / Play completed / Android Customer Play listing OWNER_GATE.
