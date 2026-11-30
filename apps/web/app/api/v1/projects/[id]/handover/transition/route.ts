@@ -11,9 +11,14 @@ import {
   TenantForbiddenError,
 } from "@/lib/tenant";
 import { transitionHandover } from "@/lib/domain/project-handover/project-handover.service";
-import type { ProjectHandoverStatus } from "@/lib/domain/project-handover/project-handover.types";
+import type {
+  HandoverReadinessOutcome,
+  ProjectHandoverStatus,
+} from "@/lib/domain/project-handover/project-handover.types";
 
 export const dynamic = "force-dynamic";
+
+const OUTCOMES: readonly HandoverReadinessOutcome[] = ["READY", "BLOCKED", "UNKNOWN"];
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id: projectId } = await context.params;
@@ -43,9 +48,38 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const toStatus = body.to_status as ProjectHandoverStatus;
   const note = typeof body.note === "string" ? body.note : null;
 
+  const rawOutcome = typeof body.expected_outcome === "string" ? body.expected_outcome : null;
+  const rawCheckedAt = typeof body.expected_checked_at === "string" ? body.expected_checked_at : null;
+  let expectedReadiness: { checkedAt: string; outcome: HandoverReadinessOutcome } | null = null;
+  if (rawOutcome || rawCheckedAt) {
+    if (!rawOutcome || !(OUTCOMES as readonly string[]).includes(rawOutcome)) {
+      return NextResponse.json({ error: "Invalid expected_outcome" }, { status: 400 });
+    }
+    if (!rawCheckedAt || Number.isNaN(Date.parse(rawCheckedAt))) {
+      return NextResponse.json({ error: "Invalid expected_checked_at" }, { status: 400 });
+    }
+    expectedReadiness = {
+      checkedAt: rawCheckedAt,
+      outcome: rawOutcome as HandoverReadinessOutcome,
+    };
+  }
+
   const supabase = await createClientFromRequest(request);
-  const { ok, error } = await transitionHandover(supabase, ctx, projectId, toStatus, note);
+  const { ok, error, code, readiness } = await transitionHandover(
+    supabase,
+    ctx,
+    projectId,
+    toStatus,
+    note,
+    expectedReadiness
+  );
   if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
+  if (!ok && code === "STALE_READINESS") {
+    return NextResponse.json(
+      { error: error || "Stale readiness", code, readiness: readiness ?? null },
+      { status: 409 }
+    );
+  }
   if (!ok) return NextResponse.json({ error: error || "Transition failed" }, { status: 400 });
   return NextResponse.json({ ok: true });
 }

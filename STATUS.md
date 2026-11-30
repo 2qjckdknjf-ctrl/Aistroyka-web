@@ -1,8 +1,8 @@
 # STATUS — AISTROYKA
 
-## Plan-exec Dubai P0 MERGED + T09 — 2026-11-30
+## Plan-exec Dubai — 2026-11-30
 
-**#592** MERGED `dc221c0d` (defect closure). **#591** MERGED `7def2c1c` (handover UNKNOWN + T10/T17). Next: T09 physicalReady≠handover on `fix/handover-readiness-freshness-t09`. Evidence `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
+MERGED: #592 P0-B, #591 P0-A+T10/T17, #593 T09 (`5d466f97`). Next Draft: T11 stale readiness on `fix/handover-readiness-stale-t11`. Evidence `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
 
 ## Mode B distribution — 2026-11-29
 

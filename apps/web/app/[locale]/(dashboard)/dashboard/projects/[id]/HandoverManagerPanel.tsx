@@ -19,7 +19,13 @@ type Blocker = {
 
 type ManagerPayload = {
   handover: { id: string; status: string; handover_notes: string | null; handed_over_at: string | null; completed_at: string | null };
-  readiness: { ready: boolean; physicalReady?: boolean; blockers: Blocker[] };
+  readiness: {
+    ready: boolean;
+    physicalReady?: boolean;
+    outcome?: "READY" | "BLOCKED" | "UNKNOWN";
+    checkedAt?: string;
+    blockers: Blocker[];
+  };
 };
 
 async function fetchHandover(projectId: string): Promise<ManagerPayload> {
@@ -46,14 +52,27 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
 
   const transition = useMutation({
     mutationFn: async (to_status: string) => {
+      const current = q.data?.readiness;
+      const body: Record<string, string | null> = {
+        to_status,
+        note: note.trim() || null,
+      };
+      // T11: bind transition to the readiness version the manager last loaded.
+      if (current?.outcome && current.checkedAt) {
+        body.expected_outcome = current.outcome;
+        body.expected_checked_at = current.checkedAt;
+      }
       const res = await fetch(`/api/v1/projects/${projectId}/handover/transition`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ to_status, note: note.trim() || null }),
+        body: JSON.stringify(body),
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
+        if (res.status === 409) {
+          await queryClient.invalidateQueries({ queryKey: ["project-handover", projectId] });
+        }
         throw new Error((j as { error?: string }).error ?? "Transition failed");
       }
       return res.json();
