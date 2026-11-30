@@ -11,10 +11,18 @@ import type {
   HandoverReadinessOutcome,
   HandoverReadinessResult,
 } from "./project-handover.types";
+import {
+  PROJECT_HANDOVER_APPLICABLE_PROTOCOLS,
+  blockersForApplicableProtocol,
+} from "./handover-applicable-protocols";
 
 const BLOCKING_CHANGE_ORDER_STATUSES = ["draft", "proposed", "under_review", "approved"] as const;
 
-const BLOCKING_DOCUMENT_STATUSES = ["draft", "uploaded", "under_review", "rejected", "changes_requested"] as const;
+/**
+ * T10: optional WIP `draft` documents (including task/zone-scoped drafts) do not
+ * block project-level handover. Submitted/rejected/in-review docs still do.
+ */
+const BLOCKING_DOCUMENT_STATUSES = ["uploaded", "under_review", "rejected", "changes_requested"] as const;
 
 const OPEN_DISCUSSION_STATUSES = ["open", "awaiting_stakeholder", "awaiting_manager"] as const;
 
@@ -231,6 +239,31 @@ export async function computeHandoverReadinessFromSummary(
       count: blockingDefects,
       href: `${base}?tab=defects`,
     });
+  }
+
+  // T17: required protocols from the applicable checklist — including never-created rows.
+  for (const protocol of PROJECT_HANDOVER_APPLICABLE_PROTOCOLS) {
+    const [totalRes, acceptedRes] = await Promise.all([
+      supabase
+        .from("project_documents")
+        .select("id", { count: "exact", head: true })
+        .eq("project_id", projectId)
+        .eq("tenant_id", tenantId)
+        .eq("type", protocol.documentType) as PromiseLike<HeadCountResult>,
+      supabase
+        .from("project_documents")
+        .select("id", { count: "exact", head: true })
+        .eq("project_id", projectId)
+        .eq("tenant_id", tenantId)
+        .eq("type", protocol.documentType)
+        .in("status", [...protocol.acceptingStatuses]) as PromiseLike<HeadCountResult>,
+    ]);
+
+    const total = totalRes.error ? null : (totalRes.count ?? 0);
+    const accepted = acceptedRes.error ? null : (acceptedRes.count ?? 0);
+    blockers.push(
+      ...blockersForApplicableProtocol(protocol, { total, accepted }, `${base}?tab=documents`)
+    );
   }
 
   const outcome = resolveOutcome(blockers);

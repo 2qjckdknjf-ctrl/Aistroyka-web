@@ -554,7 +554,13 @@
     "readinessBlocker_discussions_status_unavailable_title": "Stato discussioni non disponibile",
     "readinessBlocker_discussions_status_unavailable_detail": "Impossibile verificare le discussioni; il passaggio non può procedere finché la fonte non è disponibile.",
     "readinessBlocker_client_requests_status_unavailable_title": "Stato richieste cliente non disponibile",
-    "readinessBlocker_client_requests_status_unavailable_detail": "Impossibile verificare le richieste del cliente; il passaggio non può procedere finché la fonte non è disponibile."
+    "readinessBlocker_client_requests_status_unavailable_detail": "Impossibile verificare le richieste del cliente; il passaggio non può procedere finché la fonte non è disponibile.",
+    "readinessBlocker_required_protocol_never_created_title": "Manca il verbale di completamento obbligatorio",
+    "readinessBlocker_required_protocol_never_created_detail": "Il verbale non esiste ancora; l'assenza è rilevata dall'elenco applicabile, non dai documenti aperti.",
+    "readinessBlocker_required_protocol_not_accepted_title": "Manca il verbale di completamento obbligatorio",
+    "readinessBlocker_required_protocol_not_accepted_detail": "Esiste un verbale ma nessuno è approvato o archiviato; il passaggio non può procedere.",
+    "readinessBlocker_required_protocol_never_created_unavailable_title": "Stato del protocollo obbligatorio non disponibile",
+    "readinessBlocker_required_protocol_never_created_unavailable_detail": "Impossibile verificare il verbale obbligatorio; il passaggio non può procedere finché la fonte non è disponibile."
   },
   "dailyDigest": {
     "mgrHeadline_project": "Controllo quotidiano — {projectName}",

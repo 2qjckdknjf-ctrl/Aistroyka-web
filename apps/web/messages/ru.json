@@ -554,7 +554,13 @@
     "readinessBlocker_discussions_status_unavailable_title": "Статус обсуждений недоступен",
     "readinessBlocker_discussions_status_unavailable_detail": "Не удалось проверить обсуждения; сдача невозможна, пока источник недоступен.",
     "readinessBlocker_client_requests_status_unavailable_title": "Статус запросов клиента недоступен",
-    "readinessBlocker_client_requests_status_unavailable_detail": "Не удалось проверить запросы клиента; сдача невозможна, пока источник недоступен."
+    "readinessBlocker_client_requests_status_unavailable_detail": "Не удалось проверить запросы клиента; сдача невозможна, пока источник недоступен.",
+    "readinessBlocker_required_protocol_never_created_title": "Нет обязательного акта сдачи",
+    "readinessBlocker_required_protocol_never_created_detail": "Акт ещё не создан; отсутствие выявлено по применимому перечню, а не по числу открытых документов.",
+    "readinessBlocker_required_protocol_not_accepted_title": "Нет обязательного акта сдачи",
+    "readinessBlocker_required_protocol_not_accepted_detail": "Акт есть, но ни один не утверждён и не в архиве; сдача невозможна.",
+    "readinessBlocker_required_protocol_never_created_unavailable_title": "Статус обязательного протокола недоступен",
+    "readinessBlocker_required_protocol_never_created_unavailable_detail": "Не удалось проверить обязательный акт сдачи; сдача невозможна, пока источник недоступен."
   },
   "dailyDigest": {
     "mgrHeadline_project": "Ежедневный контроль — {projectName}",

@@ -1,29 +1,20 @@
 # Autonomous progress — AISTROYKA
 
-**Updated:** 2026-11-30 (P0-A handover error→UNKNOWN)  
+**Updated:** 2026-11-30 (T10/T17 + Bugbot)  
 **Main tip (observed):** `7f322857` (#590)  
-**Branch:** `fix/handover-readiness-error-unknown`
-
-## Plan source
-
-Draft PR #579 weekly AI / Dubai 2026-11-30: next assignment = `countBlockingOpen` / `computeHandoverReadiness` error-to-zero → UNKNOWN (T01).
+**Branches:** #591 readiness (+T10/T17), #592 defect closure
 
 ## Reality check
 
 | Item | Status |
 |---|---|
-| Customer iOS native cabinet #589 | MERGED |
-| Worker shift on Today #588 | MERGED |
-| Android Customer cabinet #590 | MERGED |
-| Supabase Customer Auth redirect URLs | LIVE |
-| Customer TestFlight `2026112906` | UPLOAD → ASC VALID |
-| P0-A handover required-source UNKNOWN | THIS SLICE (CODE_PRESENT, unit PASS) |
-| P0-B defect premature `closed` | NEXT independent slice |
-| T10/T17 applicable checklist | NOT in this PR (gate remains PARTIAL) |
-| Gemini / ZDR / device / Play completed | OWNER_GATE |
+| P0-A handover UNKNOWN | Draft **#591** CI PASS |
+| T10/T17 applicable protocols | Stacked on #591 — CODE_PRESENT, unit PASS |
+| P0-B defect closure basis | Draft **#592** + Bugbot fix pushed CI pending |
+| Independent APPROVED / MERGED | NO |
+| Gemini / ZDR / device / Play | OWNER_GATE |
 
 ## Remaining OWNER_GATE
 
-- Play Customer listing / draft→completed
-- Physical device smoke on Customer `2026112906`
-- Gemini video key / ZDR declaration
+- Dual-identity APPROVED → merge #591/#592
+- Play Customer listing / device smoke / Gemini / ZDR

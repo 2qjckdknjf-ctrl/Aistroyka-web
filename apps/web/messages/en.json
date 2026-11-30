@@ -554,7 +554,13 @@
     "readinessBlocker_discussions_status_unavailable_title": "Discussion status unavailable",
     "readinessBlocker_discussions_status_unavailable_detail": "Could not verify stakeholder discussions; handover cannot proceed until the source is available.",
     "readinessBlocker_client_requests_status_unavailable_title": "Client request status unavailable",
-    "readinessBlocker_client_requests_status_unavailable_detail": "Could not verify client requests; handover cannot proceed until the source is available."
+    "readinessBlocker_client_requests_status_unavailable_detail": "Could not verify client requests; handover cannot proceed until the source is available.",
+    "readinessBlocker_required_protocol_never_created_title": "Required completion act missing",
+    "readinessBlocker_required_protocol_never_created_detail": "No completion act exists yet; absence is detected from the applicable checklist, not from open-document counts.",
+    "readinessBlocker_required_protocol_not_accepted_title": "Required completion act missing",
+    "readinessBlocker_required_protocol_not_accepted_detail": "A completion act exists but none is approved or archived; handover cannot proceed.",
+    "readinessBlocker_required_protocol_never_created_unavailable_title": "Required protocol status unavailable",
+    "readinessBlocker_required_protocol_never_created_unavailable_detail": "Could not verify the required completion act; handover cannot proceed until the source is available."
   },
   "dailyDigest": {
     "mgrHeadline_project": "Daily control — {projectName}",

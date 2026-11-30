@@ -16,14 +16,28 @@ function buildSupabaseMock(opts?: {
   coError?: boolean;
   discError?: boolean;
   reqError?: boolean;
+  /** Total act rows (any status). */
+  actTotal?: number;
+  /** Accepted act rows. */
+  actAccepted?: number;
+  actError?: boolean;
 }) {
-  const ok = { count: 0, error: null };
+  const ok = (count = 0) => ({ count, error: null });
   const fail = { count: null, error: { message: "source failed" } };
-  const chainIn = (error: boolean) => ({
+  const actTotal = opts?.actTotal ?? 1;
+  const actAccepted = opts?.actAccepted ?? 1;
+
+  const chainIn = (error: boolean, count = 0) => ({
     select: () => ({
       eq: () => ({
         eq: () => ({
-          in: () => Promise.resolve(error ? fail : ok),
+          in: () => Promise.resolve(error ? fail : ok(count)),
+          // Protocol queries: .eq("type", …) then optional .in(status)
+          eq: () => ({
+            then: (onFulfilled: (v: unknown) => unknown) =>
+              Promise.resolve(opts?.actError ? fail : ok(actTotal)).then(onFulfilled),
+            in: () => Promise.resolve(opts?.actError ? fail : ok(actAccepted)),
+          }),
         }),
       }),
     }),
@@ -33,7 +47,7 @@ function buildSupabaseMock(opts?: {
       eq: () => ({
         eq: () => ({
           eq: () => ({
-            eq: () => Promise.resolve(error ? fail : ok),
+            eq: () => Promise.resolve(error ? fail : ok(0)),
           }),
         }),
       }),
@@ -73,9 +87,9 @@ describe("computeHandoverReadiness", () => {
     expect(r.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
-  it("is ready when no blockers including defects", async () => {
+  it("is ready when no blockers including defects and required protocol accepted", async () => {
     vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
-    const supabase = buildSupabaseMock() as never;
+    const supabase = buildSupabaseMock({ actTotal: 1, actAccepted: 1 }) as never;
     const r = await computeHandoverReadiness(supabase, "p1", "t1");
     expect(r.ready).toBe(true);
     expect(r.outcome).toBe("READY");
@@ -108,5 +122,24 @@ describe("computeHandoverReadiness", () => {
     const r = await computeHandoverReadiness(supabase, "p1", "t1");
     expect(r.outcome).toBe("BLOCKED");
     expect(r.ready).toBe(false);
+  });
+
+  it("T17: never-created required act blocks even when open-document count is zero", async () => {
+    vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
+    const supabase = buildSupabaseMock({ actTotal: 0, actAccepted: 0 }) as never;
+    const r = await computeHandoverReadiness(supabase, "p1", "t1");
+    expect(r.ready).toBe(false);
+    expect(r.outcome).toBe("BLOCKED");
+    expect(r.blockers.some((x) => x.code === "required_protocol_never_created")).toBe(true);
+    expect(r.blockers.some((x) => x.code === "documents_not_final")).toBe(false);
+  });
+
+  it("T10: draft-only WIP does not emit documents_not_final (drafts excluded from open blockers)", async () => {
+    vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
+    // Blocking-status count stays 0; accepted act present → READY
+    const supabase = buildSupabaseMock({ actTotal: 1, actAccepted: 1 }) as never;
+    const r = await computeHandoverReadiness(supabase, "p1", "t1");
+    expect(r.blockers.some((x) => x.code === "documents_not_final")).toBe(false);
+    expect(r.ready).toBe(true);
   });
 });
