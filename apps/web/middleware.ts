@@ -20,9 +20,20 @@ import { matchesPathPrefix } from "@/lib/routing/matches-path-prefix";
 import {
   apexRedirectUrlFromWww,
   localePrefixRedirectFromBrokenNotFound,
+  localePrefixRedirectUrl,
+  resolvePreferredPublicLocale,
 } from "@/lib/seo/public-host-redirect";
+import { applySecurityHeadersToResponse } from "@/lib/security-headers";
 
 const intlMiddleware = createIntlMiddleware(routing);
+
+function withPageSecurityHeaders(res: NextResponse): NextResponse {
+  // Middleware redirects never hit next.config headers(); attach page profile once.
+  applySecurityHeadersToResponse(res, "page", {
+    isProduction: process.env.NODE_ENV === "production",
+  });
+  return res;
+}
 
 const PROTECTED_PREFIXES = ["/dashboard", "/portal", "/projects", "/billing", "/admin", "/portfolio", "/subscribe"];
 const AUTH_PREFIXES = ["/login", "/register", "/forgot-password"];
@@ -85,8 +96,31 @@ export async function middleware(request: NextRequest) {
       href: request.url,
     });
     if (apexTarget) {
-      const redir = NextResponse.redirect(apexTarget, 301);
+      const redir = withPageSecurityHeaders(NextResponse.redirect(apexTarget, 301));
       redir.headers.set("X-Aistroyka-Host-Routing", "www_to_apex");
+      return applyHostProfileHeader(redir, request);
+    }
+  }
+
+  // Explicit locale-prefix redirect: OpenNext often fails to emit a real 3xx for
+  // locale-less paths (ends as 404 + Location which crawlers ignore).
+  if (!pathname.startsWith("/api/")) {
+    const preferredLocale = resolvePreferredPublicLocale({
+      cookieHeader: request.headers.get("cookie"),
+      acceptLanguage: request.headers.get("accept-language"),
+      locales: routing.locales,
+      defaultLocale: routing.defaultLocale,
+    });
+    const localeTarget = localePrefixRedirectUrl({
+      requestHref: request.url,
+      pathname,
+      search: request.nextUrl.search,
+      locale: preferredLocale,
+    });
+    if (localeTarget) {
+      const redir = withPageSecurityHeaders(NextResponse.redirect(localeTarget, 308));
+      redir.cookies.set("NEXT_LOCALE", preferredLocale, { path: "/", sameSite: "lax" });
+      redir.headers.set("X-Auth-Redirect", "locale-prefix");
       return applyHostProfileHeader(redir, request);
     }
   }
@@ -178,7 +212,7 @@ export async function middleware(request: NextRequest) {
     requestHref: request.url,
   });
   if (localeFixTarget) {
-    const redir = NextResponse.redirect(localeFixTarget, 308);
+    const redir = withPageSecurityHeaders(NextResponse.redirect(localeFixTarget, 308));
     mergeSupabaseSessionIntoResponse(sessionResponse, redir);
     redir.headers.set("X-Auth-Redirect", "locale-prefix");
     return applyHostProfileHeader(redir, request);
