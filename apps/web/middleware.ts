@@ -17,6 +17,10 @@ import {
   stakeholderGateUnavailableResponse,
 } from "@/lib/tenant/stakeholder-dashboard-paths";
 import { matchesPathPrefix } from "@/lib/routing/matches-path-prefix";
+import {
+  apexRedirectUrlFromWww,
+  localePrefixRedirectFromBrokenNotFound,
+} from "@/lib/seo/public-host-redirect";
 
 const intlMiddleware = createIntlMiddleware(routing);
 
@@ -73,6 +77,19 @@ export async function middleware(request: NextRequest) {
   const pathWithoutLocEarly = pathWithoutLocale(pathname).path;
   const isPlatformAdminPage = isPlatformAdminPagePath(pathWithoutLocEarly);
   const isPlatformAdminApi = isPlatformAdminApiPath(pathname);
+
+  // www → apex before any page work (API paths stay host-agnostic below).
+  if (!pathname.startsWith("/api/")) {
+    const apexTarget = apexRedirectUrlFromWww({
+      host: request.headers.get("host"),
+      href: request.url,
+    });
+    if (apexTarget) {
+      const redir = NextResponse.redirect(apexTarget, 301);
+      redir.headers.set("X-Aistroyka-Host-Routing", "www_to_apex");
+      return applyHostProfileHeader(redir, request);
+    }
+  }
 
   if (pathname.startsWith("/api/v1")) {
     const forbidden = checkLiteAllowList(pathname, request.method, request.headers.get("x-client"));
@@ -152,6 +169,20 @@ export async function middleware(request: NextRequest) {
   }
 
   const res = await intlMiddleware(requestWithPath);
+
+  // OpenNext/next-intl can emit 404 + Location for locale-less public paths;
+  // promote to a real 308 so crawlers follow the locale prefix.
+  const localeFixTarget = localePrefixRedirectFromBrokenNotFound({
+    status: res.status,
+    location: res.headers.get("location"),
+    requestHref: request.url,
+  });
+  if (localeFixTarget) {
+    const redir = NextResponse.redirect(localeFixTarget, 308);
+    mergeSupabaseSessionIntoResponse(sessionResponse, redir);
+    redir.headers.set("X-Auth-Redirect", "locale-prefix");
+    return applyHostProfileHeader(redir, request);
+  }
 
   const pathnameForLoc = request.nextUrl.pathname;
   const { path: pathWithoutLoc, locale } = pathWithoutLocale(pathnameForLoc);

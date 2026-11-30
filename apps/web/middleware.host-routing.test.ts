@@ -76,6 +76,35 @@ describe("middleware admin host routing", () => {
     expect(mockIntlMiddleware).toHaveBeenCalled();
   });
 
+  it("301 redirects www public host to apex before intl", async () => {
+    const req = new NextRequest("https://www.aistroyka.ai/ru/features?x=1", {
+      headers: { host: "www.aistroyka.ai" },
+    });
+    const res = await middleware(req);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://aistroyka.ai/ru/features?x=1");
+    expect(res.headers.get("X-Aistroyka-Host-Routing")).toBe("www_to_apex");
+    expect(mockIntlMiddleware).not.toHaveBeenCalled();
+    expect(mockUpdateSession).not.toHaveBeenCalled();
+  });
+
+  it("promotes intl 404 + locale Location to 308 locale prefix redirect", async () => {
+    mockIntlMiddleware.mockResolvedValueOnce(
+      new NextResponse(null, {
+        status: 404,
+        headers: { location: "/ru/features" },
+      })
+    );
+    const req = new NextRequest("https://aistroyka.ai/features", {
+      headers: { host: "aistroyka.ai" },
+    });
+    const res = await middleware(req);
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe("https://aistroyka.ai/ru/features");
+    expect(res.headers.get("X-Auth-Redirect")).toBe("locale-prefix");
+    expect(mockIntlMiddleware).toHaveBeenCalled();
+  });
+
   it("keeps public host /ru/platform-admin compatibility during transition", async () => {
     mockUpdateSession.mockResolvedValueOnce({
       response: NextResponse.next(),
