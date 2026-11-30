@@ -1,16 +1,14 @@
 # Autonomous progress — AISTROYKA
 
-**Updated:** 2026-11-30 (T11 after #593 MERGED)  
-**Main tip (observed):** `5d466f97` (#593)  
-**Branch:** `fix/handover-readiness-stale-t11`
+**Updated:** 2026-11-30 (T15 after #595 MERGED)  
+**Main tip (observed):** `0319468d` (#595)  
+**Branch:** `fix/handover-protocol-revoked-t15`
 
 ## Reality check
 
 | Item | Status |
 |---|---|
-| #592 P0-B | MERGED |
-| #591 P0-A + T10/T17 | MERGED |
-| #593 T09 | MERGED `5d466f97` |
-| T11 stale readiness | THIS SLICE |
-| T15 revoke / P1 package | NEXT |
+| #595 T11 | **MERGED** `0319468d` |
+| T15 protocol revoke | THIS SLICE |
+| P1 end-to-end work package | NEXT after T15 merge |
 | Gemini / ZDR / device / Play | OWNER_GATE |

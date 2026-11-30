@@ -21,21 +21,29 @@ function buildSupabaseMock(opts?: {
   /** Accepted act rows. */
   actAccepted?: number;
   actError?: boolean;
+  /** Historical approved events for acts. */
+  priorApprovedEvents?: number;
 }) {
   const ok = (count = 0) => ({ count, error: null });
   const fail = { count: null, error: { message: "source failed" } };
   const actTotal = opts?.actTotal ?? 1;
   const actAccepted = opts?.actAccepted ?? 1;
+  const priorApproved = opts?.priorApprovedEvents ?? (actAccepted > 0 ? 1 : 0);
+  const actIds = Array.from({ length: actTotal }, (_, i) => ({ id: `act-${i + 1}` }));
 
   const chainIn = (error: boolean, count = 0) => ({
     select: () => ({
       eq: () => ({
         eq: () => ({
           in: () => Promise.resolve(error ? fail : ok(count)),
-          // Protocol queries: .eq("type", …) then optional .in(status)
+          // Protocol queries: .eq("type", …) then optional .in(status) or await for id list
           eq: () => ({
             then: (onFulfilled: (v: unknown) => unknown) =>
-              Promise.resolve(opts?.actError ? fail : ok(actTotal)).then(onFulfilled),
+              Promise.resolve(
+                opts?.actError
+                  ? { data: null, error: { message: "fail" }, count: null }
+                  : { data: actIds, error: null, count: actTotal }
+              ).then(onFulfilled),
             in: () => Promise.resolve(opts?.actError ? fail : ok(actAccepted)),
           }),
         }),
@@ -53,12 +61,22 @@ function buildSupabaseMock(opts?: {
       }),
     }),
   });
+  const eventsChain = {
+    select: () => ({
+      eq: () => ({
+        eq: () => ({
+          in: () => Promise.resolve(ok(priorApproved)),
+        }),
+      }),
+    }),
+  };
   return {
     from: (name: string) => {
       if (name === "project_client_requests") return chain4eq(Boolean(opts?.reqError));
       if (name === "project_documents") return chainIn(Boolean(opts?.docsError));
       if (name === "project_change_orders") return chainIn(Boolean(opts?.coError));
       if (name === "project_stakeholder_discussions") return chainIn(Boolean(opts?.discError));
+      if (name === "project_document_events") return eventsChain;
       return chainIn(false);
     },
   };
@@ -126,7 +144,7 @@ describe("computeHandoverReadiness", () => {
 
   it("T17: never-created required act blocks even when open-document count is zero", async () => {
     vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
-    const supabase = buildSupabaseMock({ actTotal: 0, actAccepted: 0 }) as never;
+    const supabase = buildSupabaseMock({ actTotal: 0, actAccepted: 0, priorApprovedEvents: 0 }) as never;
     const r = await computeHandoverReadiness(supabase, "p1", "t1");
     expect(r.ready).toBe(false);
     expect(r.outcome).toBe("BLOCKED");
@@ -136,7 +154,6 @@ describe("computeHandoverReadiness", () => {
 
   it("T10: draft-only WIP does not emit documents_not_final (drafts excluded from open blockers)", async () => {
     vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
-    // Blocking-status count stays 0; accepted act present → READY
     const supabase = buildSupabaseMock({ actTotal: 1, actAccepted: 1 }) as never;
     const r = await computeHandoverReadiness(supabase, "p1", "t1");
     expect(r.blockers.some((x) => x.code === "documents_not_final")).toBe(false);
@@ -145,7 +162,7 @@ describe("computeHandoverReadiness", () => {
 
   it("T09: physicalReady can be true while handover stays BLOCKED without required inspection/protocol", async () => {
     vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
-    const supabase = buildSupabaseMock({ actTotal: 0, actAccepted: 0 }) as never;
+    const supabase = buildSupabaseMock({ actTotal: 0, actAccepted: 0, priorApprovedEvents: 0 }) as never;
     const r = await computeHandoverReadiness(supabase, "p1", "t1");
     expect(r.physicalReady).toBe(true);
     expect(r.ready).toBe(false);
@@ -164,5 +181,18 @@ describe("computeHandoverReadiness", () => {
     const r = await computeHandoverReadiness(supabase, "p1", "t1");
     expect(r.physicalReady).toBe(false);
     expect(r.ready).toBe(false);
+  });
+
+  it("T15: revoked prior acceptance blocks with required_protocol_revoked", async () => {
+    vi.mocked(defectRepo.countBlockingOpen).mockResolvedValue(0);
+    const supabase = buildSupabaseMock({
+      actTotal: 1,
+      actAccepted: 0,
+      priorApprovedEvents: 1,
+    }) as never;
+    const r = await computeHandoverReadiness(supabase, "p1", "t1");
+    expect(r.ready).toBe(false);
+    expect(r.outcome).toBe("BLOCKED");
+    expect(r.blockers.some((x) => x.code === "required_protocol_revoked")).toBe(true);
   });
 });

@@ -560,7 +560,9 @@
     "readinessBlocker_required_protocol_not_accepted_title": "Нет обязательного акта сдачи",
     "readinessBlocker_required_protocol_not_accepted_detail": "Акт есть, но ни один не утверждён и не в архиве; сдача невозможна.",
     "readinessBlocker_required_protocol_never_created_unavailable_title": "Статус обязательного протокола недоступен",
-    "readinessBlocker_required_protocol_never_created_unavailable_detail": "Не удалось проверить обязательный акт сдачи; сдача невозможна, пока источник недоступен."
+    "readinessBlocker_required_protocol_never_created_unavailable_detail": "Не удалось проверить обязательный акт сдачи; сдача невозможна, пока источник недоступен.",
+    "readinessBlocker_required_protocol_revoked_title": "Обязательный акт сдачи отозван",
+    "readinessBlocker_required_protocol_revoked_detail": "Ранее принятый акт сдачи отозван; зависимый допуск больше не подтверждён."
   },
   "dailyDigest": {
     "mgrHeadline_project": "Ежедневный контроль — {projectName}",

@@ -33,6 +33,14 @@ describe("document.policy", () => {
     expect(validateDocumentStatusTransition("rejected", "archived")).toEqual({ ok: true });
   });
 
+  it("T15: allows approved -> under_review revoke", () => {
+    expect(validateDocumentStatusTransition("approved", "under_review")).toEqual({ ok: true });
+  });
+
+  it("rejects rejected -> under_review", () => {
+    expect(validateDocumentStatusTransition("rejected", "under_review").ok).toBe(false);
+  });
+
   it("allows draft -> archived", () => {
     expect(validateDocumentStatusTransition("draft", "archived")).toEqual({ ok: true });
   });

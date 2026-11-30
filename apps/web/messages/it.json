@@ -560,7 +560,9 @@
     "readinessBlocker_required_protocol_not_accepted_title": "Manca il verbale di completamento obbligatorio",
     "readinessBlocker_required_protocol_not_accepted_detail": "Esiste un verbale ma nessuno è approvato o archiviato; il passaggio non può procedere.",
     "readinessBlocker_required_protocol_never_created_unavailable_title": "Stato del protocollo obbligatorio non disponibile",
-    "readinessBlocker_required_protocol_never_created_unavailable_detail": "Impossibile verificare il verbale obbligatorio; il passaggio non può procedere finché la fonte non è disponibile."
+    "readinessBlocker_required_protocol_never_created_unavailable_detail": "Impossibile verificare il verbale obbligatorio; il passaggio non può procedere finché la fonte non è disponibile.",
+    "readinessBlocker_required_protocol_revoked_title": "Verbale di completamento obbligatorio revocato",
+    "readinessBlocker_required_protocol_revoked_detail": "Un verbale precedentemente accettato è stato revocato; l'autorizzazione al passaggio non è più confermata."
   },
   "dailyDigest": {
     "mgrHeadline_project": "Controllo quotidiano — {projectName}",

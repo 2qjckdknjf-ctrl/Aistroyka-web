@@ -560,7 +560,9 @@
     "readinessBlocker_required_protocol_not_accepted_title": "Falta el acta de finalización obligatoria",
     "readinessBlocker_required_protocol_not_accepted_detail": "Existe un acta pero ninguna está aprobada o archivada; la entrega no puede continuar.",
     "readinessBlocker_required_protocol_never_created_unavailable_title": "Estado del protocolo obligatorio no disponible",
-    "readinessBlocker_required_protocol_never_created_unavailable_detail": "No se pudo verificar el acta obligatoria; la entrega no puede continuar hasta que la fuente esté disponible."
+    "readinessBlocker_required_protocol_never_created_unavailable_detail": "No se pudo verificar el acta obligatoria; la entrega no puede continuar hasta que la fuente esté disponible.",
+    "readinessBlocker_required_protocol_revoked_title": "Acta de finalización obligatoria revocada",
+    "readinessBlocker_required_protocol_revoked_detail": "Se revocó un acta previamente aceptada; la autorización de entrega ya no está confirmada."
   },
   "dailyDigest": {
     "mgrHeadline_project": "Control diario — {projectName}",
