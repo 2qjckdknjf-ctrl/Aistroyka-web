@@ -35,6 +35,13 @@ export function formatDuplicateClosureNote(primaryDefectId: string, reason: stri
   return `[duplicate:${primaryDefectId.trim()}] ${reason.trim()}`;
 }
 
+/** T16: encode prior closed/verified defect id on a recurrence open event. */
+export function formatRecurrenceOpenNote(priorDefectId: string, detail?: string | null): string {
+  const base = `[recurrence:${priorDefectId.trim()}]`;
+  const d = detail?.trim() ?? "";
+  return d.length > 0 ? `${base} ${d}` : base;
+}
+
 /**
  * Validate a status change. Early close and reopen require an explicit basis / note
  * (enforced by the service); this helper only answers graph + basis pairing.

@@ -296,9 +296,64 @@ describe("defects.service", () => {
       expect.objectContaining({
         from_status: "closed",
         to_status: "open",
-        note: "[reopen] Regression found on site",
+        note: "[recurrence:d1] [reopen] Regression found on site",
       })
     );
+  });
+
+  it("links new defect to prior closed card (T16 recurrence_of)", async () => {
+    const priorId = "44444444-4444-4444-8444-444444444444";
+    vi.mocked(policy.canManageDefects).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: priorId,
+      project_id: "p1",
+      status: "closed",
+      resolution_note: "[verified_fix] sealed",
+      resolved_at: "2026-01-01",
+    } as never);
+    vi.mocked(repo.insertDefect).mockResolvedValue({
+      id: "d-new",
+      title: "Leak again",
+      status: "open",
+      is_blocking: true,
+      due_date: null,
+      updated_at: "2026-02-01",
+    } as never);
+    vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
+
+    const r = await createDefectManager(supabase, ctx, "p1", {
+      title: "Leak again",
+      is_blocking: true,
+      recurrence_of: priorId,
+    });
+    expect(r.error).toBe("");
+    expect(repo.insertEvent).toHaveBeenCalledWith(
+      supabase,
+      expect.objectContaining({
+        defect_id: "d-new",
+        note: `[recurrence:${priorId}] post-handover recurrence`,
+      })
+    );
+  });
+
+  it("rejects recurrence_of pointing at never-closed defect (T16)", async () => {
+    const priorId = "55555555-5555-4555-8555-555555555555";
+    vi.mocked(policy.canManageDefects).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: priorId,
+      project_id: "p1",
+      status: "open",
+      resolution_note: null,
+      resolved_at: null,
+    } as never);
+
+    const r = await createDefectManager(supabase, ctx, "p1", {
+      title: "Related?",
+      recurrence_of: priorId,
+    });
+    expect(r.data).toBeNull();
+    expect(r.error).toMatch(/previously closed or resolved/i);
+    expect(repo.insertDefect).not.toHaveBeenCalled();
   });
 
   it("preserves distinct internal note on early close event", async () => {
