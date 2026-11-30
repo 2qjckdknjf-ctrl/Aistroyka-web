@@ -1,25 +1,25 @@
 /**
  * Public marketing pricing catalog.
  *
- * Amounts come from the live Stripe products already provisioned for AISTROYKA
- * (Starter €49/mo, mid-tier €149/mo). Checkout still resolves Stripe Price IDs
- * from env (`STRIPE_PRICE_STARTER` / `STRIPE_PRICE_BUSINESS`); this file is the
- * only place public UI may read a list price.
+ * Locked amounts (EUR net, 2026-11-30): Starter €89, Team €349, Business €1 290.
+ * Checkout resolves Stripe Price IDs from env (`STRIPE_PRICE_CLIENT_PERSONAL_*` /
+ * `STRIPE_PRICE_TEAM_CONTRACTOR_*` / `STRIPE_PRICE_BUSINESS_OPERATIONS_*`, with
+ * legacy `STRIPE_PRICE_STARTER` / `STRIPE_PRICE_BUSINESS` fallbacks).
  *
  * Mapping:
  * - Public Starter → checkout `starter`
- * - Public Pro (recommended) → checkout `business` (existing mid-tier SKU / PRO)
- * - Public Business has no distinct Stripe SKU yet (PHASE12) → sales/pilot
+ * - Public Team (recommended) → checkout `team`
+ * - Public Business → checkout `business`
  * - Enterprise is sales-led; never show a fixed public list price
  */
 
-export const PUBLIC_PLAN_IDS = ["starter", "pro", "business", "enterprise"] as const;
+export const PUBLIC_PLAN_IDS = ["starter", "team", "business", "enterprise"] as const;
 export type PublicPlanId = (typeof PUBLIC_PLAN_IDS)[number];
 
-export const SELF_SERVE_PLAN_IDS = ["starter", "pro"] as const;
+export const SELF_SERVE_PLAN_IDS = ["starter", "team", "business"] as const;
 export type SelfServePlanId = (typeof SELF_SERVE_PLAN_IDS)[number];
 
-export const STRIPE_CHECKOUT_PLAN_KEYS = ["starter", "business"] as const;
+export const STRIPE_CHECKOUT_PLAN_KEYS = ["starter", "team", "business"] as const;
 export type StripeCheckoutPlanKey = (typeof STRIPE_CHECKOUT_PLAN_KEYS)[number];
 
 export type PricingCurrency = "EUR";
@@ -41,7 +41,7 @@ export type SelfServePlan = PlanBase & {
 };
 
 export type SalesLedPlan = PlanBase & {
-  id: "business" | "enterprise";
+  id: "enterprise";
   monthlyAmount: null;
   checkoutPlanKey: null;
   checkoutEnabled: false;
@@ -55,18 +55,18 @@ const CATALOG: Record<PublicPlanId, PublicPlan> = {
     name: "Starter",
     currency: "EUR",
     billingUnit: "month",
-    monthlyAmount: 49,
+    monthlyAmount: 89,
     checkoutPlanKey: "starter",
     checkoutEnabled: true,
     recommended: false,
   },
-  pro: {
-    id: "pro",
-    name: "Pro",
+  team: {
+    id: "team",
+    name: "Team",
     currency: "EUR",
     billingUnit: "month",
-    monthlyAmount: 149,
-    checkoutPlanKey: "business",
+    monthlyAmount: 349,
+    checkoutPlanKey: "team",
     checkoutEnabled: true,
     recommended: true,
   },
@@ -75,9 +75,9 @@ const CATALOG: Record<PublicPlanId, PublicPlan> = {
     name: "Business",
     currency: "EUR",
     billingUnit: "month",
-    monthlyAmount: null,
-    checkoutPlanKey: null,
-    checkoutEnabled: false,
+    monthlyAmount: 1290,
+    checkoutPlanKey: "business",
+    checkoutEnabled: true,
     recommended: false,
   },
   enterprise: {
@@ -112,10 +112,11 @@ export function getSelfServePlan(id: SelfServePlanId): SelfServePlan {
   return plan;
 }
 
-/** Server-side lookup. Ignores client-supplied amounts. */
+/** Server-side lookup. Ignores client-supplied amounts. Accepts legacy `pro` → team. */
 export function lookupPublicPlan(raw: unknown): PublicPlan | null {
   if (typeof raw !== "string") return null;
   const id = raw.trim().toLowerCase();
+  if (id === "pro") return CATALOG.team;
   if (!isPublicPlanId(id)) return null;
   return CATALOG[id];
 }

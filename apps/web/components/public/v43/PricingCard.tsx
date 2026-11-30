@@ -32,10 +32,8 @@ export function PricingCard({
   const plan = getPublicPlan(planId);
   const formatted = plan.checkoutEnabled ? formatPlanPrice(plan, locale) : null;
   const href = plan.checkoutEnabled
-    ? `/subscribe?plan=${plan.id}`
-    : planId === "enterprise"
-      ? "/pricing/enterprise"
-      : "/contact?plan=business";
+    ? `/register?next=${encodeURIComponent(`/subscribe?plan=${plan.id}`)}`
+    : "/pricing/enterprise";
   const cta = formatted
     ? buildPaidPlanCtaText({
         chooseLabel,

@@ -68,11 +68,8 @@ export default async function DashboardLayout({
       const admin = getAdminClient();
       if (admin) {
         const subscriptionState = await getActiveSubscriptionStateForUser(admin, user.id);
-        if (
-          isDashboardSubscriptionGateEnforced() &&
-          subscriptionState.tenantId &&
-          !subscriptionState.hasDashboardAccess
-        ) {
+        // No tenant and unpaid tenants both fail closed → plan picker (no free access).
+        if (isDashboardSubscriptionGateEnforced() && !subscriptionState.hasDashboardAccess) {
           subscribeRedirect = `/${locale}/subscribe?dashboard_access=require_subscription`;
         }
       }

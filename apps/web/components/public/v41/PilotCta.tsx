@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { V41PilotButton } from "./V41PilotButton";
+import { PUBLIC_CTA_HREFS } from "../PublicHeroCTA";
 
 export type PilotCtaCopy = {
   eyebrow: string;
@@ -21,9 +21,13 @@ export function PilotCta({ copy }: { copy: PilotCtaCopy }) {
           <p>{copy.lead}</p>
         </div>
         <div className="v41-pilot-actions">
-          <V41PilotButton testId="cta.public.home.launch-pilot">
+          <Link
+            className="v41-btn v41-btn-primary"
+            href={PUBLIC_CTA_HREFS.register}
+            data-testid="cta.public.home.launch-pilot"
+          >
             {copy.launchPilot} <ArrowRight size={19} />
-          </V41PilotButton>
+          </Link>
           <Link className="v41-btn v41-btn-secondary" href="/contact">
             {copy.contact}
           </Link>

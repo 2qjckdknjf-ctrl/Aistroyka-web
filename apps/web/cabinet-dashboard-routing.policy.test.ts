@@ -33,9 +33,10 @@ describe("Cabinet visibility / dashboard stability policy (source asserts)", () 
     expect(middlewareSrc).toContain('headers.set("X-Auth-Redirect", "post-auth-entry")');
   });
 
-  it("dashboard layout gate uses hasDashboardAccess (pilot / subscription merge)", () => {
+  it("dashboard layout gate uses hasDashboardAccess without requiring tenantId first", () => {
     const layoutSrc = readFileSync(join(__dirname, "app/[locale]/(dashboard)/layout.tsx"), "utf8");
     expect(layoutSrc).toContain("!subscriptionState.hasDashboardAccess");
+    expect(layoutSrc).not.toContain("subscriptionState.tenantId &&");
   });
 
   it("subscribe page redirects dashboard-eligible users (subscription or pilot cohort)", () => {

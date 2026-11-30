@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { V41PilotButton } from "./v41/V41PilotButton";
 import { V41_ASSETS } from "./v41/v41-assets";
 import { PublicLocaleSwitcher } from "./PublicLocaleSwitcher";
+import { PUBLIC_CTA_HREFS } from "./PublicHeroCTA";
 
 const PRIMARY_NAV = [
   { href: "/platform", key: "platform" as const },
@@ -64,9 +64,13 @@ export function PublicHeader() {
         <Link href="/login" className="v41-login-link">
           {t("login")}
         </Link>
-        <V41PilotButton className="v41-btn v41-btn-primary v41-btn-compact" testId="cta.public.header.launch-pilot">
+        <Link
+          href={PUBLIC_CTA_HREFS.register}
+          className="v41-btn v41-btn-primary v41-btn-compact"
+          data-testid="cta.public.header.launch-pilot"
+        >
           {tCta("launchPilot")} <ArrowRight size={17} />
-        </V41PilotButton>
+        </Link>
         <button
           type="button"
           className="v41-icon-button v41-menu-button"
@@ -91,7 +95,13 @@ export function PublicHeader() {
           <Link href="/login" data-testid="cta.public.mobile.login" onClick={() => setMobileMenuOpen(false)}>
             {t("login")}
           </Link>
-          <V41PilotButton className="v41-btn v41-btn-primary">{tCta("launchPilot")}</V41PilotButton>
+          <Link
+            href={PUBLIC_CTA_HREFS.register}
+            className="v41-btn v41-btn-primary"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            {tCta("launchPilot")}
+          </Link>
           <PublicLocaleSwitcher compact />
         </nav>
       ) : null}
