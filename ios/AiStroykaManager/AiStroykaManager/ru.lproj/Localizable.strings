@@ -501,6 +501,16 @@
 "mgr_completeness_disclaimer" = "Внутренняя проверка доказательств подрядчика. Никогда не ставит PASS по качеству работ.";
 "mgr_completeness_no_templates" = "Нет утверждённых шаблонов для проекта.";
 "mgr_completeness_evaluate" = "Оценить инвентарь";
+"mgr_completeness_inventory" = "Какие доказательства есть по пакету";
+"mgr_completeness_kind_contract_scope" = "Договор / наряд";
+"mgr_completeness_kind_work_specification" = "Спецификация работ";
+"mgr_completeness_kind_measured_quantity" = "Измеренное количество";
+"mgr_completeness_kind_substrate_prep_record" = "Подготовка основания";
+"mgr_completeness_kind_layer_thickness_record" = "Толщина / расход слоя";
+"mgr_completeness_kind_calibrated_photo" = "Полевое фото";
+"mgr_completeness_kind_material_datasheet" = "Паспорт материала";
+"mgr_completeness_kind_inspection_checklist" = "Чеклист инспекции";
+"mgr_completeness_kind_signoff_document" = "Подпись проверяющего";
 "mgr_completeness_evaluating" = "Оценка…";
 "mgr_completeness_verdict" = "Вердикт";
 "mgr_completeness_missing_required" = "Нет обязательных";

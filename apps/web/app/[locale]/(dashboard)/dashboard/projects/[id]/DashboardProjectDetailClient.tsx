@@ -32,6 +32,7 @@ import { ProjectDecisionsPanel } from "./ProjectDecisionsPanel";
 import { DefectsProjectTab } from "./DefectsProjectTab";
 import { ChangeOrdersManagerPanel } from "./ChangeOrdersManagerPanel";
 import { HandoverManagerPanel } from "./HandoverManagerPanel";
+import { AcceptanceRecordsPanel } from "./AcceptanceRecordsPanel";
 import { ProjectReviewPackPanel } from "./ProjectReviewPackPanel";
 import { ServiceRequestsProjectTab } from "./ServiceRequestsProjectTab";
 import { ClientRequestsManagerPanel } from "./ClientRequestsManagerPanel";
@@ -383,6 +384,7 @@ export function DashboardProjectDetailClient({
         </TabPanel>
         <TabPanel id="panel-handover" selected={activeTab === "handover"} aria-labelledby="tab-handover">
           <HandoverManagerPanel projectId={projectId} />
+          <AcceptanceRecordsPanel projectId={projectId} />
         </TabPanel>
         <TabPanel id="panel-review-pack" selected={activeTab === "review-pack"} aria-labelledby="tab-review-pack">
           <ProjectReviewPackPanel projectId={projectId} />

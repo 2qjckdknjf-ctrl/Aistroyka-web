@@ -500,6 +500,16 @@
 "mgr_completeness_disclaimer" = "Comprobación interna del contratista. Nunca declara PASS de calidad.";
 "mgr_completeness_no_templates" = "No hay plantillas aprobadas para este proyecto.";
 "mgr_completeness_evaluate" = "Evaluar inventario";
+"mgr_completeness_inventory" = "Evidencia presente en este paquete";
+"mgr_completeness_kind_contract_scope" = "Alcance contractual / orden";
+"mgr_completeness_kind_work_specification" = "Especificación de obra";
+"mgr_completeness_kind_measured_quantity" = "Cantidad medida";
+"mgr_completeness_kind_substrate_prep_record" = "Preparación de soporte";
+"mgr_completeness_kind_layer_thickness_record" = "Espesor / cobertura";
+"mgr_completeness_kind_calibrated_photo" = "Foto de campo";
+"mgr_completeness_kind_material_datasheet" = "Ficha de material";
+"mgr_completeness_kind_inspection_checklist" = "Lista de inspección";
+"mgr_completeness_kind_signoff_document" = "Firma del revisor";
 "mgr_completeness_evaluating" = "Evaluando…";
 "mgr_completeness_verdict" = "Veredicto";
 "mgr_completeness_missing_required" = "Faltan obligatorios";

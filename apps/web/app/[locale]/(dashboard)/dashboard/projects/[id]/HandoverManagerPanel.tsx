@@ -136,6 +136,21 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
         </Link>
       </p>
 
+      {readiness.outcome === "UNKNOWN" ? (
+        <div className="mt-4 rounded-lg border border-aistroyka-warning/40 bg-aistroyka-warning/10 p-3">
+          <p className="text-sm font-medium text-aistroyka-warning">{tDetail("handoverOutcomeUnknown")}</p>
+          <p className="mt-1 text-sm text-aistroyka-text-secondary">{tDetail("handoverOutcomeUnknownHint")}</p>
+        </div>
+      ) : readiness.outcome === "READY" ? (
+        <p className="mt-3 text-xs font-medium uppercase tracking-wide text-aistroyka-success">
+          {tDetail("handoverOutcomeReady")}
+        </p>
+      ) : readiness.outcome === "BLOCKED" ? (
+        <p className="mt-3 text-xs font-medium uppercase tracking-wide text-aistroyka-warning">
+          {tDetail("handoverOutcomeBlocked")}
+        </p>
+      ) : null}
+
       {!readiness.ready ? (
         <div className="mt-4 rounded-lg border border-aistroyka-warning/40 bg-aistroyka-warning/10 p-3">
           <p className="text-sm font-medium text-aistroyka-warning">{tDetail("blockedResolveBeforeAdvancing")}</p>
@@ -162,6 +177,36 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
       ) : (
         <p className="mt-3 text-sm text-aistroyka-success">{tDetail("noBlockingItemsForHandover")}</p>
       )}
+
+      {(() => {
+        const protocolBlockers = readiness.blockers.filter((b) => b.code.includes("protocol") || b.code.includes("act"));
+        if (protocolBlockers.length === 0 && readiness.ready) return null;
+        return (
+          <div className="mt-4 rounded-lg border border-aistroyka-border-subtle p-3">
+            <p className="text-sm font-medium text-aistroyka-text-primary">{tDetail("handoverProtocolChecklistTitle")}</p>
+            <p className="mt-1 text-xs text-aistroyka-text-secondary">{tDetail("handoverProtocolChecklistHint")}</p>
+            {protocolBlockers.length === 0 ? (
+              <p className="mt-2 text-sm text-aistroyka-success">{tDetail("noBlockingItemsForHandover")}</p>
+            ) : (
+              <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-aistroyka-text-secondary">
+                {protocolBlockers.map((b) => (
+                  <li key={`proto-${b.code}`}>
+                    <span className="font-medium text-aistroyka-text-primary">{b.title}</span> — {b.detail}
+                    {b.href ? (
+                      <>
+                        {" "}
+                        <Link href={b.href} className="text-aistroyka-accent hover:underline">
+                          {tDetail("open")}
+                        </Link>
+                      </>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })()}
 
       {nextStatus ? (
         <div className="mt-4 space-y-2 rounded-lg border border-aistroyka-border-subtle p-3">

@@ -7,7 +7,7 @@ export const colors = {
   /** AI white — primary light element */
   aiWhite: "#FFFFFF",
   /** Construction yellow — primary accent, CTA */
-  aiYellow: "#F5C518",
+  aiYellow: "#FFC400",
   /** Soft pink — S letter accent, secondary highlight */
   aiPink: "#F29CB2",
   /** Dark background — main app background */

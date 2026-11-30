@@ -5,6 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import ai.aistroyka.shared.ApiError
 import ai.aistroyka.shared.AuthService
+import ai.aistroyka.shared.CompletenessEvidenceInventoryItemDto
+import ai.aistroyka.shared.DefectDetailDto
+import ai.aistroyka.shared.DefectListItemDto
 import ai.aistroyka.shared.GetStartedDto
 import ai.aistroyka.shared.HelpApi
 import ai.aistroyka.shared.HelpAssistantRiskSignalDto
@@ -57,6 +60,26 @@ data class ManagerUiState(
     val completenessEvaluationId: String? = null,
     val reconciliationFindings: List<ReconciliationFindingDto> = emptyList(),
     val completenessBusy: Boolean = false,
+    /** Evidence kinds the manager marked as present (same set as web). Empty = honest INSUFFICIENT_EVIDENCE. */
+    val selectedEvidenceKinds: Set<String> = emptySet(),
+    /** Phase 8 punch list (`/api/v1/projects/:id/defects`). */
+    val defects: List<DefectListItemDto> = emptyList(),
+    val selectedDefectId: String? = null,
+    val defectDetail: DefectDetailDto? = null,
+    val defectsBusy: Boolean = false,
+)
+
+/** Evidence kinds aligned with web `ProjectTradeCompletenessPanel` (order preserved). */
+val COMPLETENESS_EVIDENCE_KINDS: List<String> = listOf(
+    "contract_scope",
+    "work_specification",
+    "measured_quantity",
+    "substrate_prep_record",
+    "layer_thickness_record",
+    "calibrated_photo",
+    "material_datasheet",
+    "inspection_checklist",
+    "signoff_document",
 )
 
 class ManagerViewModel(application: Application) : AndroidViewModel(application) {
@@ -217,6 +240,7 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
                 completenessEvaluationId = null,
                 reconciliationFindings = emptyList(),
                 selectedCompletenessTemplateId = null,
+                selectedEvidenceKinds = emptySet(),
             )
         }
         loadCompletenessRecon()
@@ -224,6 +248,93 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
 
     fun selectCompletenessTemplate(id: String) {
         _state.update { it.copy(selectedCompletenessTemplateId = id) }
+    }
+
+    fun setEvidenceKindSelected(kind: String, selected: Boolean) {
+        if (kind !in COMPLETENESS_EVIDENCE_KINDS) return
+        _state.update {
+            val next = if (selected) it.selectedEvidenceKinds + kind else it.selectedEvidenceKinds - kind
+            // Inputs changed: previous verdict no longer reflects the selection.
+            it.copy(
+                selectedEvidenceKinds = next,
+                completenessEvaluation = null,
+                completenessEvaluationId = null,
+            )
+        }
+    }
+
+    fun openDefects() {
+        val projectId = _state.value.selectedProjectId
+        if (projectId.isNullOrBlank()) {
+            _state.update { it.copy(banner = app.getString(R.string.manager_completeness_need_project)) }
+            return
+        }
+        _state.update {
+            it.copy(
+                screen = "defects",
+                banner = null,
+                defects = emptyList(),
+                selectedDefectId = null,
+                defectDetail = null,
+            )
+        }
+        loadDefects()
+    }
+
+    fun loadDefects() {
+        val projectId = _state.value.selectedProjectId ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(defectsBusy = true, banner = null) }
+            try {
+                val list = ManagerApi.projectDefects(projectId)
+                _state.update { it.copy(defectsBusy = false, defects = list) }
+            } catch (e: ApiError) {
+                handleApiError(e)
+                _state.update { it.copy(defectsBusy = false) }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        defectsBusy = false,
+                        banner = e.message ?: app.getString(R.string.manager_defects_load_failed),
+                    )
+                }
+            }
+        }
+    }
+
+    fun openDefectDetail(defectId: String) {
+        val projectId = _state.value.selectedProjectId ?: return
+        _state.update {
+            it.copy(
+                screen = "defect_detail",
+                selectedDefectId = defectId,
+                defectDetail = null,
+                defectsBusy = true,
+                banner = null,
+            )
+        }
+        viewModelScope.launch {
+            try {
+                val detail = ManagerApi.defectDetail(projectId, defectId)
+                _state.update { it.copy(defectsBusy = false, defectDetail = detail) }
+            } catch (e: ApiError) {
+                handleApiError(e)
+                _state.update { it.copy(defectsBusy = false) }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        defectsBusy = false,
+                        banner = e.message ?: app.getString(R.string.manager_defects_load_failed),
+                    )
+                }
+            }
+        }
+    }
+
+    fun backToDefects() {
+        _state.update {
+            it.copy(screen = "defects", selectedDefectId = null, defectDetail = null, banner = null)
+        }
     }
 
     fun backToHome() {
@@ -242,6 +353,11 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
                 reconciliationFindings = emptyList(),
                 selectedCompletenessTemplateId = null,
                 completenessBusy = false,
+                selectedEvidenceKinds = emptySet(),
+                defects = emptyList(),
+                selectedDefectId = null,
+                defectDetail = null,
+                defectsBusy = false,
             )
         }
     }
@@ -279,13 +395,17 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
     fun evaluateSelectedCompleteness() {
         val projectId = _state.value.selectedProjectId ?: return
         val templateId = _state.value.selectedCompletenessTemplateId ?: return
+        val selectedKinds = _state.value.selectedEvidenceKinds
         viewModelScope.launch {
             _state.update { it.copy(completenessBusy = true, banner = null) }
             try {
                 val result = ManagerApi.evaluateCompleteness(
                     projectId = projectId,
                     templateId = templateId,
-                    inventory = emptyList(),
+                    // Only user-selected kinds are sent as "present"; empty stays empty (never fake PASS).
+                    inventory = COMPLETENESS_EVIDENCE_KINDS
+                        .filter { it in selectedKinds }
+                        .map { CompletenessEvidenceInventoryItemDto(evidenceKind = it, status = "present") },
                 )
                 _state.update {
                     it.copy(

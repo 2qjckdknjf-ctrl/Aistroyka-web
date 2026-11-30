@@ -91,6 +91,7 @@ fun WorkerApp() {
             try {
                 HelpApi.helpHints(
                     locale = supportedHelpLocale(),
+                    // Match iOS AppRuntime: hints/assistant use manager pack; events stay worker.
                     role = "manager",
                     getStarted = activation.getStarted,
                 )
@@ -135,6 +136,8 @@ fun WorkerApp() {
                 "login" -> WorkerLoginScreen(vm, state)
                 "report" -> WorkerReportScreen(vm, state)
                 "resubmit" -> WorkerResubmitScreen(vm, state)
+                "shift_start_safety" -> WorkerShiftStartSafetyScreen(vm, state)
+                "shift_end_photo" -> WorkerShiftEndPhotoScreen(vm, state)
                 else -> WorkerHomeScaffold(
                     vm = vm,
                     state = state,
@@ -252,14 +255,14 @@ private fun WorkerHomeScaffold(
             )
             Column(verticalArrangement = Arrangement.spacedBy(V43.space2)) {
                 V43PrimaryButton(
-                    onClick = { vm.startShift() },
+                    onClick = { vm.openShiftStartSafety() },
                     enabled = state.shiftDayId == null && !state.busy,
-                    modifier = Modifier.pilotAutomatorTag("pilot_worker_start_shift"),
+                    modifier = Modifier.pilotAutomatorTag("pilot_worker_open_shift_start"),
                 ) {
                     Text(stringResource(R.string.worker_start_shift))
                 }
                 V43SecondaryButton(
-                    onClick = { vm.endShift() },
+                    onClick = { vm.openShiftEndPhoto() },
                     enabled = state.shiftDayId != null && !state.busy,
                     modifier = Modifier.pilotAutomatorTag("pilot_worker_end_shift"),
                 ) {
