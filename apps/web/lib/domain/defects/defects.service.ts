@@ -18,6 +18,7 @@ import {
   defectTransitionAllowed,
   formatClosureResolutionNote,
   formatDuplicateClosureNote,
+  formatRecurrenceOpenNote,
   isDefectId,
 } from "./defects.transitions";
 
@@ -96,6 +97,8 @@ export async function createDefectManager(
     linked_discussion_id?: string | null;
     linked_request_id?: string | null;
     initial_status?: DefectStatus;
+    /** T16: prior closed/verified defect this card continues (same project). */
+    recurrence_of?: string | null;
   }
 ): Promise<{ data: DefectListItem | null; error: string }> {
   if (!ctx.tenantId || !ctx.userId) return { data: null, error: "Tenant required" };
@@ -108,6 +111,31 @@ export async function createDefectManager(
   if (!STATUSES.includes(status)) return { data: null, error: "Invalid status" };
   if (status !== "open" && status !== "in_progress") {
     return { data: null, error: "Create only supports open or in_progress" };
+  }
+
+  let openNote: string | null = null;
+  const recurrenceOf = input.recurrence_of?.trim() ?? "";
+  if (recurrenceOf.length > 0) {
+    if (!isDefectId(recurrenceOf)) {
+      return { data: null, error: "recurrence_of must be a valid defect id" };
+    }
+    const prior = await repo.getById(supabase, recurrenceOf, ctx.tenantId);
+    if (!prior || prior.project_id !== projectId) {
+      return { data: null, error: "Prior defect for recurrence not found in this project" };
+    }
+    // Prior must have been through a closure or verified fix so history is meaningful.
+    const priorClosed =
+      prior.status === "closed" ||
+      prior.status === "resolved" ||
+      (typeof prior.resolution_note === "string" && prior.resolution_note.length > 0) ||
+      prior.resolved_at != null;
+    if (!priorClosed) {
+      return {
+        data: null,
+        error: "recurrence_of must point at a previously closed or resolved defect",
+      };
+    }
+    openNote = formatRecurrenceOpenNote(recurrenceOf, "post-handover recurrence");
   }
 
   const row = await repo.insertDefect(supabase, {
@@ -134,7 +162,7 @@ export async function createDefectManager(
     from_status: null,
     to_status: status,
     actor_user_id: ctx.userId,
-    note: null,
+    note: openNote,
   });
 
   return {
@@ -337,7 +365,8 @@ export async function transitionDefect(
     if (reopenNote.length < 1) {
       return { ok: false, error: "Reopen requires note preserving prior closure history" };
     }
-    eventNote = `[reopen] ${reopenNote}`;
+    // T16: same-card recurrence after handover — keep lineage to this defect id in the event.
+    eventNote = formatRecurrenceOpenNote(defectId, `[reopen] ${reopenNote}`);
     // Clear live resolution so portal/detail do not show a stale closed proof on an open defect.
     // Prior closure remains in project_defect_events.
     patch.resolution_note = null;
