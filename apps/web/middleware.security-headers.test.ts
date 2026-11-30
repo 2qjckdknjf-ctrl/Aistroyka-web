@@ -121,15 +121,42 @@ describe("middleware does not own page security headers", () => {
     mockIntlMiddleware.mockResolvedValue(NextResponse.next());
   });
 
-  it("source does not import or apply page security header helpers", () => {
+  it("source keeps page headers off pass-through; redirect helper only via applySecurityHeadersToResponse", () => {
     const src = readFileSync(join(__dirname, "middleware.ts"), "utf8");
     expect(src).not.toMatch(/getPageSecurityHeaders/);
     expect(src).not.toMatch(/applyPageSecurityHeaders/);
-    expect(src).not.toMatch(/applySecurityHeadersToResponse/);
     expect(src).not.toMatch(/Content-Security-Policy/);
     expect(src).not.toMatch(/Strict-Transport-Security/);
     expect(src).toMatch(/applyApiSecurityHeadersToHeaders/);
     expect(src).toMatch(/next\.config\.js/);
+    // Canonical www/locale redirects never hit next.config headers().
+    expect(src).toMatch(/function withPageSecurityHeaders/);
+    expect(src).toMatch(/applySecurityHeadersToResponse\(res, "page"/);
+  });
+
+  it("www→apex redirect carries page security headers once", async () => {
+    const req = new NextRequest("https://www.aistroyka.ai/en", {
+      headers: { host: "www.aistroyka.ai" },
+    });
+    const res = await middleware(req);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("Location")).toBe("https://aistroyka.ai/en");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(res.headers.get("Referrer-Policy")).toBeTruthy();
+    expect(res.headers.get("Permissions-Policy")).toBeTruthy();
+    expect(res.headers.get("Content-Security-Policy")).toBeTruthy();
+  });
+
+  it("locale-prefix redirect carries page security headers once", async () => {
+    const req = new NextRequest("https://aistroyka.ai/features", {
+      headers: { host: "aistroyka.ai", "accept-language": "ru" },
+    });
+    const res = await middleware(req);
+    expect(res.status).toBe(308);
+    expect(res.headers.get("Location")).toContain("/ru/features");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("Content-Security-Policy")).toBeTruthy();
   });
 
   it("public localized page keeps host/auth headers without page security set", async () => {
