@@ -3284,6 +3284,7 @@
     "summary": "Сводка",
     "statusTransition": "Переход статуса",
     "noteOptionalAudit": "Примечание (необязательно, аудит)",
+    "changeOrderConsentSupersedeNoteRequired": "Примечание обязательно — опишите коммерческое изменение (аннулирует согласие заказчика)",
     "applyTransition": "Применить переход",
     "couldNotLoadChangeOrders": "Не удалось загрузить изменения",
     "changeOrdersClientHint": "Формальные изменения объема, сроков и стоимости, опубликованные для вас.",

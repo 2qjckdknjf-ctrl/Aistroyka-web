@@ -46,7 +46,7 @@ const NEXT: Record<string, string[]> = {
   draft: ["proposed", "archived"],
   proposed: ["under_review", "approved", "rejected", "draft", "archived"],
   under_review: ["approved", "rejected", "proposed", "archived"],
-  approved: ["implemented", "archived"],
+  approved: ["implemented", "archived", "under_review"],
   rejected: ["draft", "proposed", "archived"],
   implemented: ["archived"],
   archived: [],
@@ -108,6 +108,7 @@ export function ManagerChangeOrderDetailClient({
 
   const editable =
     d && (d.status === "draft" || d.status === "proposed" || d.status === "under_review");
+  const supersedeConsentSelected = d?.status === "approved" && toStatus === "under_review";
 
   const patchMutation = useMutation({
     mutationFn: async () => {
@@ -330,7 +331,11 @@ export function ManagerChangeOrderDetailClient({
             ))}
           </select>
           <div>
-            <label className="text-xs font-medium text-aistroyka-text-secondary">{tDetail("noteOptionalAudit")}</label>
+            <label className="text-xs font-medium text-aistroyka-text-secondary">
+              {supersedeConsentSelected
+                ? tDetail("changeOrderConsentSupersedeNoteRequired")
+                : tDetail("noteOptionalAudit")}
+            </label>
             <input
               className="mt-1 w-full rounded border border-aistroyka-border-subtle bg-aistroyka-bg-elevated p-2 text-sm"
               value={note}
@@ -341,7 +346,11 @@ export function ManagerChangeOrderDetailClient({
             type="button"
             size="sm"
             onClick={() => transitionMutation.mutate()}
-            disabled={!toStatus || transitionMutation.isPending}
+            disabled={
+              !toStatus ||
+              transitionMutation.isPending ||
+              (supersedeConsentSelected && !note.trim())
+            }
           >
             {transitionMutation.isPending ? tDetail("applying") : tDetail("applyTransition")}
           </Button>
