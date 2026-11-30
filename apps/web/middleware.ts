@@ -9,7 +9,10 @@ import { gateOwnerRequest } from "@/lib/platform-owner/middleware-owner-gate";
 import { isPlatformAdminApiPath, isPlatformAdminPagePath } from "@/lib/platform-admin/middleware-paths";
 import { resolveHostProfile } from "@/lib/platform-admin/host-policy";
 import { isAdminHostBlockedApiPath, resolveAdminHostPageRouting } from "@/lib/platform-admin/host-routing";
-import { applyApiSecurityHeadersToHeaders } from "@/lib/security-headers";
+import {
+  applyApiSecurityHeadersToHeaders,
+  applySecurityHeadersToResponse,
+} from "@/lib/security-headers";
 import { getActiveTenantRoleForUser } from "@/lib/tenant/tenant-role.server";
 import { isPortalOnlyTenantRole } from "@/lib/tenant/tenant.policy";
 import {
@@ -23,12 +26,20 @@ import {
   localePrefixRedirectUrl,
   resolvePreferredPublicLocale,
 } from "@/lib/seo/public-host-redirect";
-import { applySecurityHeadersToResponse } from "@/lib/security-headers";
 
 const intlMiddleware = createIntlMiddleware(routing);
 
+/**
+ * Page/HTML security headers (CSP, HSTS, XFO, …) are owned by
+ * `next.config.js` `headers()` for normal page responses. Do NOT set them on
+ * pass-through / auth redirects — dual owners produce Cloudflare joined
+ * duplicates (`nosniff, nosniff`) and fail production smoke.
+ *
+ * Exception: middleware-emitted host/locale canonical redirects never reach
+ * `next.config` `headers()`, so attach the page profile once via
+ * `withPageSecurityHeaders` on those responses only.
+ */
 function withPageSecurityHeaders(res: NextResponse): NextResponse {
-  // Middleware redirects never hit next.config headers(); attach page profile once.
   applySecurityHeadersToResponse(res, "page", {
     isProduction: process.env.NODE_ENV === "production",
   });
@@ -37,13 +48,6 @@ function withPageSecurityHeaders(res: NextResponse): NextResponse {
 
 const PROTECTED_PREFIXES = ["/dashboard", "/portal", "/projects", "/billing", "/admin", "/portfolio", "/subscribe"];
 const AUTH_PREFIXES = ["/login", "/register", "/forgot-password"];
-
-/**
- * Page/HTML security headers (CSP, HSTS, XFO, …) are owned solely by
- * `next.config.js` `headers()` — do NOT set them here. Dual owners produce
- * Cloudflare joined duplicates (`nosniff, nosniff`) and fail production smoke.
- * Middleware keeps API hardening, host/auth routing headers, cookies, cache.
- */
 
 function applyHostProfileHeader(res: NextResponse, request: NextRequest): NextResponse {
   res.headers.set("X-Aistroyka-Host-Profile", resolveHostProfile(request.headers.get("host")));
