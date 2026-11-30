@@ -117,6 +117,7 @@ describe("defects.service", () => {
       id: "d1",
       project_id: "p1",
       status: "ready_for_verification",
+      assigned_to: "u-other",
     } as never);
 
     const bad = await transitionDefect(supabase, ctx, "p1", "d1", "resolved", null, "");
@@ -126,6 +127,96 @@ describe("defects.service", () => {
     vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
     const ok = await transitionDefect(supabase, ctx, "p1", "d1", "resolved", null, "Fixed trim");
     expect(ok.ok).toBe(true);
+  });
+
+  it("rejects assignee self-resolve (T13 independent acceptor)", async () => {
+    vi.mocked(policy.canManageDefects).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: "d1",
+      project_id: "p1",
+      status: "ready_for_verification",
+      assigned_to: "u1",
+    } as never);
+
+    const r = await transitionDefect(supabase, ctx, "p1", "d1", "resolved", null, "I fixed it myself");
+    expect(r.ok).toBe(false);
+    expect(r.error).toMatch(/Independent acceptor/i);
+    expect(repo.updateDefect).not.toHaveBeenCalled();
+  });
+
+  it("rejects early close of critical severity (T02)", async () => {
+    vi.mocked(policy.canManageDefects).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: "d1",
+      project_id: "p1",
+      status: "open",
+      severity: "critical",
+    } as never);
+
+    const r = await transitionDefect(
+      supabase,
+      ctx,
+      "p1",
+      "d1",
+      "closed",
+      null,
+      "Cancel critical",
+      "cancelled"
+    );
+    expect(r.ok).toBe(false);
+    expect(r.error).toMatch(/Critical defects require verified_fix/i);
+    expect(repo.updateDefect).not.toHaveBeenCalled();
+  });
+
+  it("requires duplicate_of primary still open (T03)", async () => {
+    const primaryId = "11111111-1111-4111-8111-111111111111";
+    vi.mocked(policy.canManageDefects).mockResolvedValue(true);
+    vi.mocked(repo.getById).mockImplementation(async (_sb, id) => {
+      if (id === "d1") {
+        return { id: "d1", project_id: "p1", status: "open", severity: "major" } as never;
+      }
+      if (id === primaryId) {
+        return { id: primaryId, project_id: "p1", status: "in_progress" } as never;
+      }
+      return null as never;
+    });
+    vi.mocked(repo.updateDefect).mockResolvedValue(true);
+    vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
+
+    const missing = await transitionDefect(
+      supabase,
+      ctx,
+      "p1",
+      "d1",
+      "closed",
+      null,
+      "Same crack",
+      "duplicate",
+      null
+    );
+    expect(missing.ok).toBe(false);
+    expect(missing.error).toMatch(/duplicate_of/i);
+
+    const ok = await transitionDefect(
+      supabase,
+      ctx,
+      "p1",
+      "d1",
+      "closed",
+      null,
+      "Same crack",
+      "duplicate",
+      primaryId
+    );
+    expect(ok.ok).toBe(true);
+    expect(repo.updateDefect).toHaveBeenCalledWith(
+      supabase,
+      "d1",
+      "t1",
+      expect.objectContaining({
+        resolution_note: `[duplicate:${primaryId}] Same crack`,
+      })
+    );
   });
 
   it("rejects bare open→closed without closure_basis (P0-B)", async () => {
@@ -211,12 +302,17 @@ describe("defects.service", () => {
   });
 
   it("preserves distinct internal note on early close event", async () => {
+    const primaryId = "22222222-2222-4222-8222-222222222222";
     vi.mocked(policy.canManageDefects).mockResolvedValue(true);
-    vi.mocked(repo.getById).mockResolvedValue({
-      id: "d1",
-      project_id: "p1",
-      status: "in_progress",
-    } as never);
+    vi.mocked(repo.getById).mockImplementation(async (_sb, id) => {
+      if (id === "d1") {
+        return { id: "d1", project_id: "p1", status: "in_progress", severity: "minor" } as never;
+      }
+      if (id === primaryId) {
+        return { id: primaryId, project_id: "p1", status: "open" } as never;
+      }
+      return null as never;
+    });
     vi.mocked(repo.updateDefect).mockResolvedValue(true);
     vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
 
@@ -228,13 +324,14 @@ describe("defects.service", () => {
       "closed",
       "manager follow-up",
       "Wrong villa id",
-      "duplicate"
+      "duplicate",
+      primaryId
     );
     expect(r.ok).toBe(true);
     expect(repo.insertEvent).toHaveBeenCalledWith(
       supabase,
       expect.objectContaining({
-        note: "[duplicate] Wrong villa id | note: manager follow-up",
+        note: `[duplicate:${primaryId}] Wrong villa id | note: manager follow-up`,
       })
     );
   });

@@ -4219,6 +4219,7 @@
     "defectClosureBasis_duplicate": "Дубль другого blocker",
     "defectClosureBasis_permitted_deviation": "Допустимое отклонение",
     "defectClosureReasonRequired": "Причина раннего закрытия (обязательно)",
+    "defectDuplicateOfRequired": "ID основного замечания (обязательно для дубля)",
     "defectReopenNoteRequired": "Примечание к повторному открытию (обязательно)",
     "handoverPhysicalReadyNotAuthorized": "Физический прогресс выглядит завершённым, но сдача не разрешена, пока не закрыты обязательные инспекции и протоколы."
   },

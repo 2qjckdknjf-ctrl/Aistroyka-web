@@ -23,6 +23,7 @@ type Detail = {
   title: string;
   description: string | null;
   status: string;
+  severity: string | null;
   is_blocking: boolean;
   assigned_to: string | null;
   due_date: string | null;
@@ -65,6 +66,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
   const [note, setNote] = useState("");
   const [resolutionNote, setResolutionNote] = useState("");
   const [closureBasis, setClosureBasis] = useState<(typeof EARLY_CLOSE_BASES)[number]>("cancelled");
+  const [duplicateOf, setDuplicateOf] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [blocking, setBlocking] = useState(false);
@@ -82,7 +84,16 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
     setDescription(d.description ?? "");
     setBlocking(d.is_blocking);
     setDue(d.due_date ? d.due_date.slice(0, 10) : "");
-    const opts = NEXT[d.status] ?? [];
+    const opts = (NEXT[d.status] ?? []).filter((s) => {
+      if (
+        d.severity === "critical" &&
+        s === "closed" &&
+        (d.status === "open" || d.status === "in_progress")
+      ) {
+        return false;
+      }
+      return true;
+    });
     setToStatus(opts[0] ?? "");
   }, [d]);
 
@@ -121,6 +132,9 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
       if (earlyClose) {
         body.closure_basis = closureBasis;
         body.resolution_note = resolutionNote.trim() || note.trim() || "";
+        if (closureBasis === "duplicate") {
+          body.duplicate_of = duplicateOf.trim() || null;
+        }
       }
       if (toStatus === "closed" && currentStatus === "resolved") {
         body.closure_basis = "verified_fix";
@@ -144,6 +158,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
       queryClient.invalidateQueries({ queryKey: ["project-handover", projectId] });
       setNote("");
       setResolutionNote("");
+      setDuplicateOf("");
     },
   });
 
@@ -168,7 +183,13 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
   }
 
   const row = q.data!;
-  const options = NEXT[row.status] ?? [];
+  const criticalNoEarlyClose = row.severity === "critical";
+  const options = (NEXT[row.status] ?? []).filter((s) => {
+    if (criticalNoEarlyClose && s === "closed" && (row.status === "open" || row.status === "in_progress")) {
+      return false;
+    }
+    return true;
+  });
   const editable = row.status !== "closed";
   const earlyCloseSelected =
     toStatus === "closed" && (row.status === "open" || row.status === "in_progress");
@@ -178,6 +199,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
     transitionMutation.isPending ||
     (toStatus === "resolved" && !resolutionNote.trim()) ||
     (earlyCloseSelected && !(resolutionNote.trim() || note.trim())) ||
+    (earlyCloseSelected && closureBasis === "duplicate" && !duplicateOf.trim()) ||
     (reopenSelected && !note.trim());
 
   return (
@@ -249,17 +271,27 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
             ))}
           </select>
           {earlyCloseSelected ? (
-            <select
-              className="w-full max-w-md rounded border border-aistroyka-border-subtle bg-aistroyka-bg-elevated p-2 text-sm"
-              value={closureBasis}
-              onChange={(e) => setClosureBasis(e.target.value as (typeof EARLY_CLOSE_BASES)[number])}
-            >
-              {EARLY_CLOSE_BASES.map((b) => (
-                <option key={b} value={b}>
-                  {tDetail(`defectClosureBasis_${b}` as "defectClosureBasis_cancelled")}
-                </option>
-              ))}
-            </select>
+            <>
+              <select
+                className="w-full max-w-md rounded border border-aistroyka-border-subtle bg-aistroyka-bg-elevated p-2 text-sm"
+                value={closureBasis}
+                onChange={(e) => setClosureBasis(e.target.value as (typeof EARLY_CLOSE_BASES)[number])}
+              >
+                {EARLY_CLOSE_BASES.map((b) => (
+                  <option key={b} value={b}>
+                    {tDetail(`defectClosureBasis_${b}` as "defectClosureBasis_cancelled")}
+                  </option>
+                ))}
+              </select>
+              {closureBasis === "duplicate" ? (
+                <input
+                  className="w-full max-w-md rounded border border-aistroyka-border-subtle bg-aistroyka-bg-elevated p-2 text-sm"
+                  placeholder={tDetail("defectDuplicateOfRequired")}
+                  value={duplicateOf}
+                  onChange={(e) => setDuplicateOf(e.target.value)}
+                />
+              ) : null}
+            </>
           ) : null}
           {toStatus === "resolved" || earlyCloseSelected ? (
             <textarea

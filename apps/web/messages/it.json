@@ -4194,6 +4194,7 @@
     "defectClosureBasis_duplicate": "Duplicato di un altro blocco",
     "defectClosureBasis_permitted_deviation": "Deviazione consentita",
     "defectClosureReasonRequired": "Motivo della chiusura anticipata (obbligatorio)",
+    "defectDuplicateOfRequired": "ID del difetto principale (obbligatorio per duplicato)",
     "defectReopenNoteRequired": "Nota di riapertura (obbligatoria)",
     "handoverPhysicalReadyNotAuthorized": "Il progresso fisico sembra completo, ma il passaggio non è autorizzato finché non sono chiuse ispezioni e protocolli obbligatori."
   },
