@@ -84,6 +84,7 @@ export function sanitizeNextRoute(
 
 export type EntryReason =
   | "explicit_next"
+  | "default_subscribe"
   | "default_dashboard"
   | "fallback_dashboard";
 
@@ -99,10 +100,10 @@ export type ResolvePostAuthEntryResult = {
  * Used by middleware and login page for redirect target.
  *
  * - If next is valid and safe → use it (explicit_next).
- * - Otherwise → dashboard for locale (default_dashboard).
- * - Fallback → dashboard (fallback_dashboard).
+ * - Otherwise → subscribe (no free cabinet; paywall first).
+ * - Fallback → subscribe.
  *
- * Note: Orchestration/OnboardingGate runs client-side after landing.
+ * Note: Orchestration/OnboardingGate runs client-side after landing on dashboard.
  * This resolver only decides the redirect target; it does not fetch orchestration.
  */
 export function resolvePostAuthEntry(params: {
@@ -112,7 +113,7 @@ export function resolvePostAuthEntry(params: {
 }): ResolvePostAuthEntryResult {
   const { locale, next, baseUrl } = params;
   const validLocale = LOCALES.includes(locale) ? locale : DEFAULT_LOCALE;
-  const defaultPath = `/${validLocale}/dashboard`;
+  const defaultPath = `/${validLocale}/subscribe`;
 
   const sanitized = sanitizeNextRoute(next ?? null, baseUrl, locale);
   if (sanitized) {
@@ -126,8 +127,8 @@ export function resolvePostAuthEntry(params: {
 
   return {
     path: defaultPath,
-    reason: "default_dashboard",
+    reason: "default_subscribe",
     nextPreserved: false,
-    onboardingShellExpected: true,
+    onboardingShellExpected: false,
   };
 }

@@ -56,6 +56,8 @@ export function SubscribePlansClient({
         credentials: "include",
         body: JSON.stringify({
           plan_key: planKey,
+          billing_cycle: "monthly",
+          ensure_workspace: true,
           success_url: successUrl,
           cancel_url: cancelUrl,
         }),
