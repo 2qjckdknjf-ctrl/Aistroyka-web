@@ -41,7 +41,7 @@ export default async function PricingPage({ params }: Props) {
               description: t(`${id}Desc`),
               features: [t(`${id}F1`), t(`${id}F2`), t(`${id}F3`)],
               cta: t(`${id}Cta`),
-              priceLabel: t(`${id}PriceLabel`),
+              priceLabel: id === "enterprise" ? t("enterprisePriceLabel") : undefined,
               recommendedLabel: t("recommended"),
             }}
           />
