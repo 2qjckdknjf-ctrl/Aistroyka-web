@@ -26,7 +26,7 @@ describe("defaultWorkspacePlanRuntimeAdapter", () => {
       updatedAt: "2026-03-19T12:00:00Z",
     });
     const source = await defaultWorkspacePlanRuntimeAdapter.getRuntimeSource(
-      {} as SupabaseClient,
+      { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) } as unknown as SupabaseClient,
       "tenant-0"
     );
     expect(source.canonicalPlanCode).toBe("business_operations");
@@ -40,7 +40,7 @@ describe("defaultWorkspacePlanRuntimeAdapter", () => {
     vi.mocked(getWorkspaceSelectedPlanState).mockResolvedValue(null);
     vi.mocked(getTierForTenant).mockResolvedValue("FREE");
     const source = await defaultWorkspacePlanRuntimeAdapter.getRuntimeSource(
-      {} as SupabaseClient,
+      { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) } as unknown as SupabaseClient,
       "tenant-1"
     );
     expect(source.workspaceId).toBe("tenant-1");
@@ -52,7 +52,7 @@ describe("defaultWorkspacePlanRuntimeAdapter", () => {
     vi.mocked(getWorkspaceSelectedPlanState).mockResolvedValue(null);
     vi.mocked(getTierForTenant).mockResolvedValue("PRO");
     const source = await defaultWorkspacePlanRuntimeAdapter.getRuntimeSource(
-      {} as SupabaseClient,
+      { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) } as unknown as SupabaseClient,
       "tenant-2"
     );
     expect(source.legacyTier).toBe("PRO");
@@ -62,7 +62,7 @@ describe("defaultWorkspacePlanRuntimeAdapter", () => {
     vi.mocked(getWorkspaceSelectedPlanState).mockResolvedValue(null);
     vi.mocked(getTierForTenant).mockResolvedValue("ENTERPRISE");
     const source = await defaultWorkspacePlanRuntimeAdapter.getRuntimeSource(
-      {} as SupabaseClient,
+      { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) } as unknown as SupabaseClient,
       "tenant-3"
     );
     expect(source.legacyTier).toBe("ENTERPRISE");
@@ -72,7 +72,7 @@ describe("defaultWorkspacePlanRuntimeAdapter", () => {
     vi.mocked(getWorkspaceSelectedPlanState).mockResolvedValue(null);
     vi.mocked(getTierForTenant).mockResolvedValue("CUSTOM" as never);
     const source = await defaultWorkspacePlanRuntimeAdapter.getRuntimeSource(
-      {} as SupabaseClient,
+      { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) } as unknown as SupabaseClient,
       "tenant-4"
     );
     expect(source.legacyTier).toBeUndefined();

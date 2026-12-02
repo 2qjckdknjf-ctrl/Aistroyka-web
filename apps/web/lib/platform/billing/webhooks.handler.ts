@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getStripeClient } from "./stripe.client";
 import { upsertEntitlements } from "./entitlements.service";
+import { COMMERCIAL_PACKAGES } from "./commercial-packages";
 import { resolveStripePriceMapping } from "./stripe-plan-mapping";
 
 function getWebhookSecret(): string | null {
@@ -17,12 +18,12 @@ export function isWebhookConfigured(): boolean {
 }
 
 /** Verify and parse Stripe event. Returns event or null on invalid. */
-export function verifyWebhookEvent(payload: string | Buffer, signature: string | null): import("stripe").Stripe.Event | null {
+export async function verifyWebhookEvent(payload: string | Buffer, signature: string | null): Promise<import("stripe").Stripe.Event | null> {
   const stripe = getStripeClient();
   const secret = getWebhookSecret();
   if (!stripe || !secret || !signature) return null;
   try {
-    return stripe.webhooks.constructEvent(
+    return await stripe.webhooks.constructEventAsync(
       typeof payload === "string" ? payload : (payload as Buffer).toString("utf8"),
       signature,
       secret
@@ -102,7 +103,25 @@ export async function handleSubscriptionUpdated(
       ? new Date(subscription.current_period_end * 1000).toISOString() : null,
   }, { onConflict: "tenant_id" });
   if (error) throw new Error("Billing persistence failed");
-  const result = await upsertEntitlements(supabase, { tenant_id: tenantId, tier: active ? tier! : "FREE" });
+  const mapping = baseItem ? resolveStripePriceMapping({ priceId: baseItem.price.id, priceMetadataPlanCode: baseItem.price.metadata?.plan_code }) : null;
+  const plan = mapping?.kind === "plan" ? COMMERCIAL_PACKAGES.find(p => p.planCode === mapping.planCode) : null;
+  const extras = items.filter(i => resolveStripePriceMapping({ priceId: i.price.id }).kind === "extra_seat").reduce((n, i) => n + (i.quantity ?? 0), 0);
+  let seatLimit = active && typeof plan?.seatsIncluded === "number" ? plan.seatsIncluded + extras : active ? null : 0;
+  if (active && subscription.schedule && seatLimit !== null) {
+    const schedule = await stripe.subscriptionSchedules.retrieve(typeof subscription.schedule === "string" ? subscription.schedule : subscription.schedule.id);
+    for (const phase of schedule.phases.filter(p => p.start_date >= subscription.current_period_end)) {
+      let futureSeats = 0;
+      for (const item of phase.items) {
+        const mapped = resolveStripePriceMapping({ priceId: typeof item.price === "string" ? item.price : item.price.id });
+        if (mapped.kind === "plan") {
+          const future = COMMERCIAL_PACKAGES.find(p => p.planCode === mapped.planCode);
+          if (typeof future?.seatsIncluded === "number") futureSeats += future.seatsIncluded;
+        } else if (mapped.kind === "extra_seat") futureSeats += item.quantity ?? 0;
+      }
+      if (futureSeats > 0) seatLimit = Math.min(seatLimit, futureSeats);
+    }
+  }
+  const result = await upsertEntitlements(supabase, { tenant_id: tenantId, tier: active ? tier! : "FREE", max_workers: seatLimit });
   if (result.error) throw new Error("Entitlements persistence failed");
 }
 

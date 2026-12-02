@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const eventStore = admin as SupabaseClient;
   const raw = await request.text();
   const sig = request.headers.get("stripe-signature");
-  const event = verifyWebhookEvent(raw, sig);
+  const event = await verifyWebhookEvent(raw, sig);
   if (!event) return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
 
   const { data: existing, error: readError } = await eventStore.from("processed_stripe_events").select("event_id").eq("event_id", event.id).maybeSingle();

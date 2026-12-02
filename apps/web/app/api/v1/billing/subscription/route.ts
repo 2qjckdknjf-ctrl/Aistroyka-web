@@ -1,0 +1,31 @@
+import { NextResponse } from "next/server";
+import { getAdminClient } from "@/lib/supabase/admin";
+import { getTenantContextFromRequest, authorize } from "@/lib/tenant";
+import { BillingChangeError, loadManagedSubscription, manageSubscription, occupiedSeats, subscriptionSelection } from "@/lib/platform/billing/subscription-management";
+
+export const dynamic = "force-dynamic";
+async function handle(request: Request, write: boolean) {
+  if (write && request.headers.get("origin") !== new URL(request.url).origin) return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
+  const ctx = await getTenantContextFromRequest(request);
+  if (!ctx.userId || !ctx.tenantId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!authorize(ctx, "billing:admin")) return NextResponse.json({ error: "owner_required" }, { status: 403 });
+  const db = getAdminClient();
+  if (!db) return NextResponse.json({ error: "billing_unavailable" }, { status: 503 });
+  try {
+    if (write) {
+      const body = await request.json();
+      if (typeof body.plan !== "string" || typeof body.extraSeats !== "number" || (body.confirm !== undefined && typeof body.confirm !== "boolean")) throw new BillingChangeError("invalid_selection", 400);
+      return NextResponse.json(await manageSubscription(db, ctx.tenantId, body));
+    }
+    const current = await loadManagedSubscription(db, ctx.tenantId);
+    if (!current) return NextResponse.json({ subscription: null });
+    const { sub } = current;
+    const selected = subscriptionSelection(sub);
+    return NextResponse.json({ subscription: { plan: selected.plan.id, extraSeats: selected.extraSeats, seats: selected.seats, used: await occupiedSeats(db, ctx.tenantId), status: sub.status, cycle: selected.cycle, periodEnd: sub.current_period_end, changePending: Boolean(sub.schedule || sub.pending_update || sub.cancel_at_period_end) } });
+  } catch (error) {
+    if (error instanceof BillingChangeError) return NextResponse.json({ error: error.code }, { status: error.status });
+    return NextResponse.json({ error: "billing_unavailable" }, { status: 503 });
+  }
+}
+export const GET = (request: Request) => handle(request, false);
+export const POST = (request: Request) => handle(request, true);

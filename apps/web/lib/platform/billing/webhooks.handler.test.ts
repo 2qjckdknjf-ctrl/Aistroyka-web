@@ -21,7 +21,7 @@ describe("subscription reconciliation", () => {
   it("uses current Stripe status so a stale event cannot restore canceled access", async () => {
     m.retrieve.mockResolvedValue(subscription("canceled"));
     await handleSubscriptionUpdated(db().client, { id: "sub-a" });
-    expect(m.entitlements).toHaveBeenCalledWith(expect.anything(), { tenant_id: "tenant-a", tier: "FREE" });
+    expect(m.entitlements).toHaveBeenCalledWith(expect.anything(), { tenant_id: "tenant-a", tier: "FREE", max_workers: 0 });
   });
   it("propagates billing write failures for Stripe retry", async () => {
     await expect(handleSubscriptionUpdated(db("tenant-a", { code: "DB_DOWN" }).client, { id: "sub-a" })).rejects.toThrow("persistence");

@@ -21,4 +21,5 @@ npx --yes wrangler@4.149.0 deploy --env production --no-bundle \
   --config wrangler.deploy.toml --secrets-file "$secret_file" \
   --var "NEXT_PUBLIC_BUILD_SHA:$NEXT_PUBLIC_BUILD_SHA" \
   --var "NEXT_PUBLIC_BUILD_TIME:$NEXT_PUBLIC_BUILD_TIME" \
-  --var NEXT_PUBLIC_APP_ENV:production
+  --var NEXT_PUBLIC_APP_ENV:production \
+  --var STRIPE_AUTOMATIC_TAX:1

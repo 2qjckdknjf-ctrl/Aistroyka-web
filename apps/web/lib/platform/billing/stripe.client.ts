@@ -6,7 +6,7 @@
 const getSecretKey = (): string | null => {
   if (typeof process === "undefined" || !process.env) return null;
   const k = process.env.STRIPE_SECRET_KEY?.trim();
-  return k && k.startsWith("sk_") ? k : null;
+  return k && (k.startsWith("sk_") || k.startsWith("rk_")) ? k : null;
 };
 
 let stripeInstance: import("stripe").Stripe | null = null;
