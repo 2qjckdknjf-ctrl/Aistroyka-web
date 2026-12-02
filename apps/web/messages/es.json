@@ -676,6 +676,8 @@
     "openAiInsights": "Abrir información de IA →"
   },
   "auth": {
+    "paidWorkspaceNotice": "Un nuevo espacio de trabajo requiere un paquete de pago. Paga el propietario; los invitados usan las plazas de su paquete.",
+    "viewPlans": "Ver paquetes",
     "tagline": "Operaciones de obra para un piloto controlado",
     "login": "Iniciar sesión",
     "register": "Registrarse",
@@ -1814,7 +1816,7 @@
       "launchPilot": "Registrarse",
       "contactUs": "Contáctanos",
       "getPresentation": "Obtener presentación",
-      "launchPilotHref": "/register?next=/subscribe",
+      "launchPilotHref": "/pricing",
       "contactHref": "/contact",
       "presentationHref": "/contact"
     },
@@ -2099,6 +2101,7 @@
       "pricing": {
         "title": "Planes de software de construcción para una obra o una cartera",
         "eyebrow": "Precios",
+        "taxNotice": "Los precios no incluyen impuestos. Stripe muestra el impuesto aplicable y el total antes del pago.",
         "h1": "Elige el nivel de control para tu equipo",
         "lead": "Starter €89 (3 plazas), Team €349 (20 plazas), Business €1.290 (100 plazas). Sin plan gratuito: el gabinete se abre tras el pago.",
         "choose": "Elegir",
@@ -2486,6 +2489,8 @@
     "callRpc": "Llamar RPC"
   },
   "billingPage": {
+    "retryChange": "Reintentar el cambio confirmado",
+    "retryHelp": "El cambio anterior se interrumpió. Reintenta la misma solicitud; no se duplicará el cobro.",
     "title": "Facturación",
     "subtitle": "Tu suscripción, plazas del equipo y pagos.",
     "plan": "Plan",

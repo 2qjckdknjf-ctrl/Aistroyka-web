@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getStripeClient } from "./stripe.client";
+import { checkoutRequest } from "./checkout-request";
 import type { BillingCustomerRow } from "./billing.types";
 
 /** Get billing customer by tenant. */
@@ -37,6 +38,17 @@ export async function createCheckoutSession(
   if (existing?.stripe_subscription_id && ["active", "trialing", "past_due", "unpaid", "incomplete"].includes(existing.status ?? "")) {
     return { error: "Manage the existing subscription in billing" };
   }
+  // Check Stripe as well as local webhook state before issuing another checkout.
+  let customerId = existing?.stripe_customer_id;
+  if (!customerId) {
+    const customer = await stripe.customers.create({ metadata: { tenant_id: options.tenantId }, ...(options.customerEmail ? { email: options.customerEmail } : {}) }, { idempotencyKey: `billing-customer-${options.tenantId}` });
+    const saved = await supabase.from("billing_customers").upsert({ tenant_id: options.tenantId, stripe_customer_id: customer.id }, { onConflict: "tenant_id" });
+    if (saved.error) throw new Error("Billing storage unavailable");
+    customerId = customer.id;
+  }
+  for await (const subscription of stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 })) {
+    if (!["canceled", "incomplete_expired"].includes(subscription.status)) return { error: "Manage the existing subscription in billing" };
+  }
   const metadata = { tenant_id: options.tenantId, ...(options.metadata ?? {}) };
   const sessionParams: import("stripe").Stripe.Checkout.SessionCreateParams = {
     mode: "subscription",
@@ -52,13 +64,9 @@ export async function createCheckoutSession(
   if (process.env.STRIPE_AUTOMATIC_TAX === "1") {
     sessionParams.automatic_tax = { enabled: true };
   }
-  if (existing?.stripe_customer_id) {
-    sessionParams.customer = existing.stripe_customer_id;
-    sessionParams.customer_update = { address: "auto", name: "auto" };
-  } else if (options.customerEmail) {
-    sessionParams.customer_email = options.customerEmail;
-  }
-  const session = await stripe.checkout.sessions.create(sessionParams);
+  sessionParams.customer = customerId;
+  sessionParams.customer_update = { address: "auto", name: "auto" };
+  const session = await checkoutRequest(supabase, stripe, options.tenantId, sessionParams);
   const url = session.url ?? undefined;
   return { url, error: url ? "" : "No checkout URL" };
 }

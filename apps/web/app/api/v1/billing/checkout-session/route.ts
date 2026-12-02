@@ -170,18 +170,23 @@ export async function POST(request: Request) {
     return NextResponse.json(BILLING_503_BODY, { status: 503 });
   }
 
-  const result = await createCheckoutSession(admin, {
-    tenantId: ctx.tenantId,
-    successUrl,
-    cancelUrl,
-    priceId,
-    customerEmail: typeof body.customer_email === "string" ? body.customer_email : undefined,
-    metadata: {
-      plan_code: priceInput.planCode ?? "",
-      billing_cycle: priceInput.billingCycle ?? "monthly",
-      payer_user_id: ctx.userId,
-    },
-  });
+  let result;
+  try {
+    result = await createCheckoutSession(admin, {
+      tenantId: ctx.tenantId,
+      successUrl,
+      cancelUrl,
+      priceId,
+      customerEmail: typeof body.customer_email === "string" ? body.customer_email : undefined,
+      metadata: {
+        plan_code: priceInput.planCode ?? "",
+        billing_cycle: priceInput.billingCycle ?? "monthly",
+        payer_user_id: ctx.userId,
+      },
+    });
+  } catch {
+    return NextResponse.json(BILLING_503_BODY, { status: 503 });
+  }
   if (result.error && !result.url) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }

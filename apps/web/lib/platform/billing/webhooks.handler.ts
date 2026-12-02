@@ -4,6 +4,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getBillingCustomer } from "./billing.service";
 import { getStripeClient } from "./stripe.client";
 import { upsertEntitlements } from "./entitlements.service";
 import { COMMERCIAL_PACKAGES } from "./commercial-packages";
@@ -84,6 +85,13 @@ export async function handleSubscriptionUpdated(
   const tenantId = linkedTenant ?? metadataTenant;
   // Checkout can arrive after the first subscription event. Request a retry, never silently acknowledge it.
   if (!tenantId) throw new Error("Subscription tenant not linked yet");
+  const previous = await getBillingCustomer(supabase, tenantId);
+  if (previous?.stripe_subscription_id && previous.stripe_subscription_id !== subscription.id) {
+    // A replay for an old canceled subscription must not revoke its replacement.
+    const linked = await stripe.subscriptions.retrieve(previous.stripe_subscription_id);
+    if (subscription.status === "canceled" || subscription.status === "incomplete_expired" || linked.created > subscription.created) return;
+    if (["active", "trialing", "past_due", "unpaid", "incomplete"].includes(linked.status)) throw new Error("Conflicting subscriptions require reconciliation");
+  }
   const items = subscription.items.data;
   const tier = resolveTierFromSubscriptionItems(items);
   const active = subscription.status === "active" || subscription.status === "trialing";

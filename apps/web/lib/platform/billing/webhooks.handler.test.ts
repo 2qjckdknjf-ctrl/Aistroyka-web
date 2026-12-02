@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleCheckoutCompleted, handleSubscriptionUpdated } from "./webhooks.handler";
-const m = vi.hoisted(() => ({ retrieve: vi.fn(), checkout: vi.fn(), entitlements: vi.fn() }));
+const m = vi.hoisted(() => ({ retrieve: vi.fn(), checkout: vi.fn(), entitlements: vi.fn(), billing: vi.fn() }));
 vi.mock("./stripe.client", () => ({ getStripeClient: () => ({ subscriptions: { retrieve: m.retrieve }, checkout: { sessions: { retrieve: m.checkout } } }) }));
+vi.mock("./billing.service", () => ({ getBillingCustomer: m.billing }));
 vi.mock("./entitlements.service", () => ({ upsertEntitlements: m.entitlements }));
 function db(linked = "tenant-a", writeError: unknown = null) {
   const upsert = vi.fn().mockResolvedValue({ error: writeError });
@@ -11,8 +12,14 @@ function db(linked = "tenant-a", writeError: unknown = null) {
 function subscription(status = "active") {
   return { id: "sub-a", customer: "cus-a", status, metadata: { tenant_id: "tenant-a" }, items: { data: [{ price: { id: "price-a", metadata: { plan_code: "client_personal" } } }] } };
 }
-beforeEach(() => { vi.clearAllMocks(); m.retrieve.mockResolvedValue(subscription()); m.entitlements.mockResolvedValue({ error: null }); });
+beforeEach(() => { vi.clearAllMocks(); m.billing.mockResolvedValue(null); m.retrieve.mockResolvedValue(subscription()); m.entitlements.mockResolvedValue({ error: null }); });
 describe("subscription reconciliation", () => {
+  it("does not revoke a replacement when a canceled subscription is replayed", async () => {
+    m.billing.mockResolvedValue({stripe_subscription_id:"sub-new"});
+    m.retrieve.mockImplementation(async (id:string) => id === "sub-new" ? {...subscription(),id,created:200} : {...subscription("canceled"),created:100});
+    const d=db(); await handleSubscriptionUpdated(d.client,{id:"sub-old"});
+    expect(d.upsert).not.toHaveBeenCalled();expect(m.entitlements).not.toHaveBeenCalled();
+  });
   it("links subscription arriving before checkout using server metadata", async () => {
     const d = db("");
     await handleSubscriptionUpdated(d.client, { id: "sub-a" });

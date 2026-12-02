@@ -1,3 +1,15 @@
+-- Durable per-tenant serialization and retry state for the Stripe/DB operation.
+create table public.billing_change_requests (
+  tenant_id uuid primary key references public.tenants(id) on delete cascade,
+  revision text not null,
+  schedule_id text,
+  reserved_seats integer check (reserved_seats >= 0),
+  created_at timestamptz not null default now()
+);
+alter table public.billing_change_requests enable row level security;
+revoke all on public.billing_change_requests from anon, authenticated;
+grant select, insert, update, delete on public.billing_change_requests to service_role;
+
 -- Tenant-scoped billing only. Preserve unbilled/pilot workspaces; paid limits are written by verified webhooks.
 create or replace function public.enforce_paid_subscription_seats()
 returns trigger
@@ -6,6 +18,7 @@ as $$
 declare
   capacity integer;
   occupied integer;
+  reserved integer;
   workspace uuid;
 begin
   workspace := new.tenant_id;
@@ -16,6 +29,11 @@ begin
     select max_workers into capacity from public.entitlements where tenant_id = workspace;
   else
     capacity := new.max_workers;
+  end if;
+  select reserved_seats into reserved from public.billing_change_requests where tenant_id=workspace;
+  if reserved is not null then
+    capacity := least(capacity, reserved);
+    if tg_table_name = 'entitlements' then new.max_workers := capacity; end if;
   end if;
   if capacity is null then return new; end if;
   select count(*) into occupied from (
@@ -40,3 +58,15 @@ create trigger tenant_members_paid_seat_guard before insert or update of tenant_
 for each row execute function public.enforce_paid_subscription_seats();
 create trigger entitlements_paid_seat_guard before insert or update of max_workers on public.entitlements
 for each row execute function public.enforce_paid_subscription_seats();
+
+-- Persist exact Checkout parameters so simultaneous clicks cannot create two purchases.
+create table public.billing_checkout_requests (
+  tenant_id uuid primary key references public.tenants(id) on delete cascade,
+  request_id uuid not null,
+  params jsonb not null,
+  session_id text,
+  created_at timestamptz not null default now()
+);
+alter table public.billing_checkout_requests enable row level security;
+revoke all on public.billing_checkout_requests from anon, authenticated;
+grant select, insert, update, delete on public.billing_checkout_requests to service_role;

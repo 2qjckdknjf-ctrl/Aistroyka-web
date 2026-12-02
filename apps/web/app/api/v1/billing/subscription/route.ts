@@ -3,6 +3,8 @@ import { getAdminClient } from "@/lib/supabase/admin";
 import { getTenantContextFromRequest, authorize } from "@/lib/tenant";
 import { BillingChangeError, loadManagedSubscription, manageSubscription, occupiedSeats, subscriptionSelection } from "@/lib/platform/billing/subscription-management";
 
+import { getBillingChange } from "@/lib/platform/billing/billing-change-store";
+
 export const dynamic = "force-dynamic";
 async function handle(request: Request, write: boolean) {
   if (write && request.headers.get("origin") !== new URL(request.url).origin) return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
@@ -21,7 +23,10 @@ async function handle(request: Request, write: boolean) {
     if (!current) return NextResponse.json({ subscription: null });
     const { sub } = current;
     const selected = subscriptionSelection(sub);
-    return NextResponse.json({ subscription: { plan: selected.plan.id, extraSeats: selected.extraSeats, seats: selected.seats, used: await occupiedSeats(db, ctx.tenantId), status: sub.status, cycle: selected.cycle, periodEnd: sub.current_period_end, changePending: Boolean(sub.schedule || sub.pending_update || sub.cancel_at_period_end) } });
+    const operation = await getBillingChange(db, ctx.tenantId);
+    const original = operation ? JSON.parse(operation.revision) : null;
+    const retryChange = operation ? { plan: original[3], extraSeats: original[4], revision: operation.revision } : null;
+    return NextResponse.json({ subscription: { plan: selected.plan.id, extraSeats: selected.extraSeats, seats: selected.seats, used: await occupiedSeats(db, ctx.tenantId), status: sub.status, cycle: selected.cycle, periodEnd: sub.current_period_end, retryChange, changePending: Boolean(operation || sub.schedule || sub.pending_update || sub.cancel_at_period_end) } });
   } catch (error) {
     if (error instanceof BillingChangeError) return NextResponse.json({ error: error.code }, { status: error.status });
     return NextResponse.json({ error: "billing_unavailable" }, { status: 503 });

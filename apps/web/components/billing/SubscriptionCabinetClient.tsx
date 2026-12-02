@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
-type Subscription = { plan: string; extraSeats: number; seats: number; used: number; status: string; cycle: string; periodEnd: number; changePending: boolean };
+type Subscription = { plan: string; extraSeats: number; seats: number; used: number; status: string; cycle: string; periodEnd: number; changePending: boolean; retryChange?: { plan: string; extraSeats: number; revision: string } | null };
 type Quote = { revision: string; scheduled: boolean; effectiveAt: number | null; seats: number; recurringNet: number; dueNow: number; currency: string; cycle: string };
 export function SubscriptionCabinetClient() {
   const t = useTranslations("billingPage");
@@ -29,10 +29,10 @@ export function SubscriptionCabinetClient() {
   useEffect(() => { void load(); }, []);
   const money = (cents: number, currency = "eur") => new Intl.NumberFormat(locale, { style: "currency", currency }).format(cents / 100);
   const date = (timestamp: number) => new Date(timestamp * 1000).toLocaleDateString(locale);
-  async function change(confirm: boolean) {
+  async function change(confirm: boolean, retry = false) {
     setBusy(true); setError(""); setNotice("");
     try {
-      const r = await fetch("/api/v1/billing/subscription", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan, extraSeats, confirm, revision: quote?.revision }) });
+      const r = await fetch("/api/v1/billing/subscription", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(retry && sub?.retryChange ? { ...sub.retryChange, confirm: true } : { plan, extraSeats, confirm, revision: quote?.revision }) });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error);
       if (!confirm) setQuote(data);
@@ -66,6 +66,7 @@ export function SubscriptionCabinetClient() {
       </div>
       <button className={button} disabled={busy} onClick={portal}>{t("portal")}</button>
       {sub.changePending && <p role="status">{t("pending")}</p>}
+      {sub.retryChange && <div className="space-y-3"><p>{t("retryHelp")}</p><button className={button} disabled={busy} onClick={() => change(true, true)}>{t("retryChange")}</button></div>}
       <form className="space-y-5 rounded-2xl border border-aistroyka-border-subtle bg-aistroyka-surface p-6" onSubmit={e => { e.preventDefault(); void change(false); }}>
         <h2 className="text-xl font-semibold">{t("manage")}</h2><p className="text-sm text-aistroyka-text-secondary">{t("rules")}</p>
         <label className="block">{t("plan")}<select className="mt-2 block w-full rounded-lg border-aistroyka-border-subtle bg-aistroyka-surface p-3" value={plan} disabled={busy || sub.changePending} onChange={e => { setPlan(e.target.value); setQuote(null); }}>

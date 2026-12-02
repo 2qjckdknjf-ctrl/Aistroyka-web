@@ -47,6 +47,7 @@ export default async function PricingPage({ params }: Props) {
           />
         ))}
       </section>
+      <p className="v41-page text-aistroyka-text-secondary">{t("taxNotice")}</p>
       <section className="v41-page v41-section">
         <h2>{t("compareTitle")}</h2>
         <PricingComparison

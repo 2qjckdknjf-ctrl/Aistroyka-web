@@ -1,3 +1,4 @@
+import { getBillingChange, claimBillingChange, recordSchedule, finishBillingChange } from "./billing-change-store";
 import type Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getStripeClient } from "./stripe.client";
@@ -46,7 +47,24 @@ export async function manageSubscription(db: SupabaseClient, tenantId: string, i
   const current = await loadManagedSubscription(db, tenantId);
   if (!current) throw new BillingChangeError("no_subscription");
   const { stripe, sub } = current;
-  if (sub.status !== "active" || sub.pending_update || sub.schedule || sub.cancel_at_period_end) throw new BillingChangeError("subscription_change_pending");
+  const operation = input.confirm ? await getBillingChange(db, tenantId) : null;
+  const resuming = Boolean(operation && operation.revision === input.revision);
+  if (resuming) {
+    const original = JSON.parse(operation!.revision);
+    if (original[3] !== input.plan || original[4] !== input.extraSeats) throw new BillingChangeError("selection_expired");
+    const applied = subscriptionSelection(sub);
+    if (applied.plan.id === input.plan && applied.extraSeats === input.extraSeats && sub.status === "active") {
+      await finishBillingChange(db, tenantId, operation!.revision);
+      return { scheduled: false, pending: false, url: null };
+    }
+    if (sub.pending_update) {
+      const invoiceId = typeof sub.latest_invoice === "string" ? sub.latest_invoice : sub.latest_invoice?.id;
+      const invoice = invoiceId ? await stripe.invoices.retrieve(invoiceId) : null;
+      await finishBillingChange(db, tenantId, operation!.revision);
+      return { scheduled: false, pending: true, url: invoice?.hosted_invoice_url ?? null };
+    }
+  }
+  if (sub.status !== "active" || sub.pending_update || (sub.schedule && !resuming) || sub.cancel_at_period_end) throw new BillingChangeError("subscription_change_pending");
   const selected = subscriptionSelection(sub);
   const plan = COMMERCIAL_PACKAGES.find(p => p.id === input.plan && p.selfServe);
   if (!plan || typeof plan.seatsIncluded !== "number" || !Number.isInteger(input.extraSeats) || input.extraSeats < 0 || input.extraSeats > 1000) throw new BillingChangeError("invalid_selection", 400);
@@ -75,12 +93,22 @@ export async function manageSubscription(db: SupabaseClient, tenantId: string, i
   // Stable request keys make a network retry reuse the same mutation.
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([sub.id, sub.current_period_end, sub.items.data.map(i => [i.id, i.price.id, i.quantity])])));
   const key = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+  const claimed = await claimBillingChange(db, tenantId, revision, scheduled ? seats : null);
   if (scheduled) {
     // Reserve the smaller capacity before scheduling so concurrent invitations cannot consume it.
-    const reserved = await db.from("entitlements").update({ max_workers: seats }).eq("tenant_id", tenantId).eq("max_workers", selected.seats).select("tenant_id").maybeSingle();
-    if (reserved.error) throw new BillingChangeError(reserved.error.message?.includes("billing_seat_limit") ? "seats_in_use" : "billing_unavailable");
-    if (!reserved.data) throw new BillingChangeError("selection_expired");
-    const schedule = await stripe.subscriptionSchedules.create({ from_subscription: sub.id }, { idempotencyKey: `billing-schedule-${key}` });
+    const reserved = await db.from("entitlements").update({ max_workers: seats }).eq("tenant_id", tenantId).in("max_workers", [selected.seats, seats]).select("tenant_id").maybeSingle();
+    if (reserved.error || !reserved.data) {
+      // A fresh failed reservation made no Stripe mutation; allow a new selection.
+      if (!resuming) await finishBillingChange(db, tenantId, revision);
+      throw new BillingChangeError(reserved.error ? (reserved.error.message?.includes("billing_seat_limit") ? "seats_in_use" : "billing_unavailable") : "selection_expired");
+    }
+    // A previous attempt can time out after Stripe created the schedule. The durable claim
+    // was made while no schedule existed, so resume that operation rather than create another.
+    const existingId = claimed.schedule_id ?? (resuming && sub.schedule ? (typeof sub.schedule === "string" ? sub.schedule : sub.schedule.id) : null);
+    const schedule = existingId
+      ? await stripe.subscriptionSchedules.retrieve(existingId)
+      : await stripe.subscriptionSchedules.create({ from_subscription: sub.id }, { idempotencyKey: `billing-schedule-${key}` });
+    await recordSchedule(db, tenantId, revision, schedule.id);
     try {
     await stripe.subscriptionSchedules.update(schedule.id, {
       metadata: { aistroyka_change: key },
@@ -91,17 +119,15 @@ export async function manageSubscription(db: SupabaseClient, tenantId: string, i
       ],
     }, { idempotencyKey: `billing-phases-${key}` });
     } catch (error) {
-      // A timeout may mean Stripe accepted the change. Verify before attempting compensation.
+      // Retain the durable claim and reservation. The same confirmation can safely retry.
       const persisted = await stripe.subscriptionSchedules.retrieve(schedule.id);
-      if (persisted.metadata?.aistroyka_change !== key) {
-        await stripe.subscriptionSchedules.release(schedule.id);
-        await db.from("entitlements").update({ max_workers: selected.seats }).eq("tenant_id", tenantId).eq("max_workers", seats);
-        throw error;
-      }
+      if (persisted.metadata?.aistroyka_change !== key) throw error;
     }
+    await finishBillingChange(db, tenantId, revision);
     return { scheduled: true, effectiveAt: sub.current_period_end };
   }
   const updated = await stripe.subscriptions.update(sub.id, { items, payment_behavior: "pending_if_incomplete", proration_behavior: "always_invoice", expand: ["latest_invoice"] }, { idempotencyKey: `billing-change-${key}` });
+  await finishBillingChange(db, tenantId, revision);
   const invoice = typeof updated.latest_invoice === "object" ? updated.latest_invoice : null;
   return { scheduled: false, pending: Boolean(updated.pending_update), url: updated.pending_update ? invoice?.hosted_invoice_url : null };
 }

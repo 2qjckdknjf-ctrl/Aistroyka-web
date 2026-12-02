@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const db = new PGlite();
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
-await db.exec(`create role anon; create role authenticated;
+await db.exec(`create role anon; create role authenticated; create role service_role;
 create table billing_customers(tenant_id uuid primary key,stripe_subscription_id text);
 create table tenants(id uuid primary key, user_id uuid);
 create table tenant_members(tenant_id uuid, user_id uuid, role text, unique(tenant_id,user_id));
@@ -24,5 +24,9 @@ await db.query("insert into tenant_members values ($1,$2,'admin') on conflict(te
 await db.query('insert into tenants values ($1,$2)',[id(10),id(11)]);
 await db.query("insert into tenant_members values ($1,$2,'member')",[id(10),id(12)]);
 await assert.rejects(db.query('update tenant_members set tenant_id=$1 where tenant_id=$2',[id(1),id(10)]),/billing_seat_limit/);
+await db.query("insert into billing_change_requests(tenant_id,revision,reserved_seats) values ($1,'test',4)",[id(1)]);
+await db.query("update entitlements set tier='PRO',max_workers=20 where tenant_id=$1",[id(1)]);
+assert.equal((await db.query('select max_workers from entitlements where tenant_id=$1',[id(1)])).rows[0].max_workers,4);
+await assert.rejects(db.query("insert into tenant_members values ($1,$2,'member')",[id(1),id(7)]),/billing_seat_limit/);
 console.log('PASS paid seats: owner counted once, capacity, reduction, expansion, expiry, retry, unbilled preservation, tenant move');
 await db.close();
