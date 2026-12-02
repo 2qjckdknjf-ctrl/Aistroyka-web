@@ -29,7 +29,7 @@ type GateEntitlementsRow = {
 };
 
 const ACTIVE_BILLING_STATUSES = new Set(["active", "trialing"]);
-const PAID_TIERS = new Set(["PRO", "ENTERPRISE"]);
+
 
 /** Paid/trial billing OR billing-pilot workspace. Exported for tests. */
 export function dashboardAccessFromBillingAndPilot(
@@ -95,9 +95,7 @@ export async function getActiveSubscriptionStateForUser(
   const billingStatus = (billing as GateBillingRow | null)?.status?.toLowerCase() ?? null;
   const tier = (entitlements as GateEntitlementsRow | null)?.tier?.toUpperCase() ?? null;
 
-  const hasActiveSubscription =
-    (billingStatus != null && ACTIVE_BILLING_STATUSES.has(billingStatus)) ||
-    (tier != null && PAID_TIERS.has(tier));
+  const hasActiveSubscription = billingStatus != null && ACTIVE_BILLING_STATUSES.has(billingStatus);
   const inBillingPilotCohort = pilot.inCohort;
 
   return {

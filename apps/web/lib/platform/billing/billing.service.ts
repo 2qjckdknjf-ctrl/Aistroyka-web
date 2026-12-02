@@ -12,7 +12,8 @@ export async function getBillingCustomer(
     .select("*")
     .eq("tenant_id", tenantId)
     .maybeSingle();
-  if (error || !data) return null;
+  if (error) throw new Error("Billing lookup unavailable");
+  if (!data) return null;
   return data as BillingCustomerRow;
 }
 
@@ -33,22 +34,27 @@ export async function createCheckoutSession(
   const priceId = options.priceId ?? process.env.STRIPE_PRICE_ID?.trim();
   if (!priceId) return { error: "STRIPE_PRICE_ID not set" };
   const existing = await getBillingCustomer(supabase, options.tenantId);
+  if (existing?.stripe_subscription_id && ["active", "trialing", "past_due", "unpaid", "incomplete"].includes(existing.status ?? "")) {
+    return { error: "Manage the existing subscription in billing" };
+  }
+  const metadata = { tenant_id: options.tenantId, ...(options.metadata ?? {}) };
   const sessionParams: import("stripe").Stripe.Checkout.SessionCreateParams = {
     mode: "subscription",
     success_url: options.successUrl,
     cancel_url: options.cancelUrl,
     line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: options.tenantId,
-    metadata: {
-      tenant_id: options.tenantId,
-      ...(options.metadata ?? {}),
-    },
+    metadata,
+    subscription_data: { metadata },
+    billing_address_collection: "required",
+    tax_id_collection: { enabled: true },
   };
   if (process.env.STRIPE_AUTOMATIC_TAX === "1") {
     sessionParams.automatic_tax = { enabled: true };
   }
   if (existing?.stripe_customer_id) {
     sessionParams.customer = existing.stripe_customer_id;
+    sessionParams.customer_update = { address: "auto", name: "auto" };
   } else if (options.customerEmail) {
     sessionParams.customer_email = options.customerEmail;
   }

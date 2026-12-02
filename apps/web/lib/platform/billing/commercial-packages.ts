@@ -17,7 +17,7 @@ export type CommercialPackage = {
   seatsIncluded: number | "custom";
   /** Net EUR monthly list price; null = contact sales */
   priceMonthlyEur: number | null;
-  /** Net EUR annual total (monthly × 10); null = contact sales */
+  /** Net EUR annual total, matching the Stripe catalog; null = contact sales */
   priceAnnualEur: number | null;
   /** AI photo analyses included per month */
   aiPhotosMonthly: number | "custom";
@@ -51,7 +51,7 @@ export const COMMERCIAL_PACKAGES: readonly CommercialPackage[] = [
     name: "Starter",
     seatsIncluded: 3,
     priceMonthlyEur: 89,
-    priceAnnualEur: 89 * ANNUAL_MONTHS_CHARGED,
+    priceAnnualEur: 888,
     aiPhotosMonthly: 600,
     selfServe: true,
   },
@@ -61,7 +61,7 @@ export const COMMERCIAL_PACKAGES: readonly CommercialPackage[] = [
     name: "Team",
     seatsIncluded: 20,
     priceMonthlyEur: 349,
-    priceAnnualEur: 349 * ANNUAL_MONTHS_CHARGED,
+    priceAnnualEur: 3480,
     aiPhotosMonthly: 4000,
     selfServe: true,
   },
@@ -71,7 +71,7 @@ export const COMMERCIAL_PACKAGES: readonly CommercialPackage[] = [
     name: "Business",
     seatsIncluded: 100,
     priceMonthlyEur: 1290,
-    priceAnnualEur: 1290 * ANNUAL_MONTHS_CHARGED,
+    priceAnnualEur: 12840,
     aiPhotosMonthly: 15000,
     selfServe: true,
   },

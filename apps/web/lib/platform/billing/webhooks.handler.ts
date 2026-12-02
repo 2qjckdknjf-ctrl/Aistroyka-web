@@ -36,7 +36,7 @@ type SubscriptionPriceItem = {
   price?: {
     id?: string;
     metadata?: { plan_code?: string };
-    product?: string | { metadata?: { plan_code?: string } };
+    product?: string | { id?: string; metadata?: { plan_code?: string } };
   };
 };
 
@@ -66,65 +66,72 @@ export function resolveTierFromSubscriptionItems(
   return null;
 }
 
-/** Apply subscription updated: sync billing_customers and entitlements. */
+/** Refresh from Stripe so out-of-order notifications cannot restore stale access. */
 export async function handleSubscriptionUpdated(
   supabase: SupabaseClient,
-  subscription: {
-    id: string;
-    customer: string;
-    status: string;
-    items?: { data?: Array<SubscriptionPriceItem> };
-    current_period_start?: number;
-    current_period_end?: number;
-  }
+  eventSubscription: { id: string }
 ): Promise<void> {
-  const tenantId = await resolveTenantByStripeCustomer(supabase, subscription.customer as string);
-  if (!tenantId) return;
-  const planId = subscription.items?.data?.[0]?.price?.id ?? "";
-  const tier = resolveTierFromSubscriptionItems(subscription.items?.data);
-  await supabase.from("billing_customers").upsert(
-    {
-      tenant_id: tenantId,
-      stripe_subscription_id: subscription.id,
-      plan: planId || null,
-      status: subscription.status,
-      current_period_start: subscription.current_period_start
-        ? new Date(subscription.current_period_start * 1000).toISOString()
-        : null,
-      current_period_end: subscription.current_period_end
-        ? new Date(subscription.current_period_end * 1000).toISOString()
-        : null,
-    },
-    { onConflict: "tenant_id" }
-  );
-  // Fail closed on mapping: never write FREE for an unmapped paid price.
-  if (tier) {
-    await upsertEntitlements(supabase, { tenant_id: tenantId, tier });
+  const stripe = getStripeClient();
+  if (!stripe) throw new Error("Stripe unavailable");
+  const subscription = await stripe.subscriptions.retrieve(eventSubscription.id);
+  const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
+  const linkedTenant = await resolveTenantByStripeCustomer(supabase, customerId);
+  const metadataTenant = subscription.metadata?.tenant_id;
+  if (linkedTenant && metadataTenant && linkedTenant !== metadataTenant) {
+    throw new Error("Subscription tenant mismatch");
   }
+  const tenantId = linkedTenant ?? metadataTenant;
+  // Checkout can arrive after the first subscription event. Request a retry, never silently acknowledge it.
+  if (!tenantId) throw new Error("Subscription tenant not linked yet");
+  const items = subscription.items.data;
+  const tier = resolveTierFromSubscriptionItems(items);
+  const active = subscription.status === "active" || subscription.status === "trialing";
+  if (active && !tier) throw new Error("Unknown subscription price");
+  const baseItem = items.find(item => resolveStripePriceMapping({
+    priceId: item.price.id, priceMetadataPlanCode: item.price.metadata?.plan_code,
+  }).kind === "plan");
+  const { error } = await supabase.from("billing_customers").upsert({
+    tenant_id: tenantId,
+    stripe_customer_id: customerId,
+    stripe_subscription_id: subscription.id,
+    plan: baseItem?.price.id ?? null,
+    status: subscription.status,
+    current_period_start: subscription.current_period_start
+      ? new Date(subscription.current_period_start * 1000).toISOString() : null,
+    current_period_end: subscription.current_period_end
+      ? new Date(subscription.current_period_end * 1000).toISOString() : null,
+  }, { onConflict: "tenant_id" });
+  if (error) throw new Error("Billing persistence failed");
+  const result = await upsertEntitlements(supabase, { tenant_id: tenantId, tier: active ? tier! : "FREE" });
+  if (result.error) throw new Error("Entitlements persistence failed");
 }
 
 async function resolveTenantByStripeCustomer(supabase: SupabaseClient, stripeCustomerId: string): Promise<string | null> {
-  const { data } = await supabase
-    .from("billing_customers")
-    .select("tenant_id")
-    .eq("stripe_customer_id", stripeCustomerId)
-    .maybeSingle();
-  return (data as { tenant_id: string } | null)?.tenant_id ?? null;
+  const { data, error } = await supabase.from("billing_customers").select("tenant_id")
+    .eq("stripe_customer_id", stripeCustomerId).maybeSingle();
+  if (error) throw new Error("Billing lookup failed");
+  return data?.tenant_id ?? null;
 }
 
-/** Handle checkout.session.completed: link tenant to Stripe customer. */
+/** Link Checkout first, then reconcile the current subscription in the same retriable delivery. */
 export async function handleCheckoutCompleted(
   supabase: SupabaseClient,
-  session: { id: string; customer: string | null; client_reference_id: string | null }
+  eventSession: { id: string }
 ): Promise<void> {
-  const tenantId = session.client_reference_id ?? null;
-  const customerId = session.customer as string | null;
-  if (!tenantId || !customerId) return;
-  await supabase.from("billing_customers").upsert(
-    {
-      tenant_id: tenantId,
-      stripe_customer_id: customerId,
-    },
-    { onConflict: "tenant_id" }
-  );
+  const stripe = getStripeClient();
+  if (!stripe) throw new Error("Stripe unavailable");
+  const session = await stripe.checkout.sessions.retrieve(eventSession.id);
+  if (session.mode !== "subscription") return;
+  if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return;
+  const tenantId = session.client_reference_id;
+  const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
+  const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+  if (!tenantId || !customerId || !subscriptionId) throw new Error("Checkout missing billing linkage");
+  const linkedTenant = await resolveTenantByStripeCustomer(supabase, customerId);
+  if (linkedTenant && linkedTenant !== tenantId) throw new Error("Checkout tenant mismatch");
+  const { error } = await supabase.from("billing_customers").upsert({
+    tenant_id: tenantId, stripe_customer_id: customerId,
+  }, { onConflict: "tenant_id" });
+  if (error) throw new Error("Checkout persistence failed");
+  await handleSubscriptionUpdated(supabase, { id: subscriptionId });
 }

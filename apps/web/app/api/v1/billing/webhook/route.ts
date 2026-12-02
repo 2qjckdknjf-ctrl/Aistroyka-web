@@ -4,6 +4,7 @@
  */
 
 import { NextResponse } from "next/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { verifyWebhookEvent, handleSubscriptionUpdated, handleCheckoutCompleted, isWebhookConfigured } from "@/lib/platform/billing/webhooks.handler";
 import { BILLING_503_BODY } from "@/lib/platform/billing/billing-responses";
@@ -15,27 +16,21 @@ export async function POST(request: Request) {
   if (!admin || !isWebhookConfigured()) {
     return NextResponse.json(BILLING_503_BODY, { status: 503 });
   }
+  const eventStore = admin as SupabaseClient;
   const raw = await request.text();
   const sig = request.headers.get("stripe-signature");
   const event = verifyWebhookEvent(raw, sig);
   if (!event) return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
 
-  const { data: existing } = await (admin as any).from("processed_stripe_events").select("event_id").eq("event_id", event.id).maybeSingle();
-  if (existing) {
-    return NextResponse.json({ received: true });
-  }
-  const { error: insertErr } = await (admin as any).from("processed_stripe_events").insert({ event_id: event.id });
-  if (insertErr) {
-    const conflict = insertErr.code === "23505";
-    if (conflict) return NextResponse.json({ received: true });
-    return NextResponse.json({ error: "Processing failed" }, { status: 500 });
-  }
+  const { data: existing, error: readError } = await eventStore.from("processed_stripe_events").select("event_id").eq("event_id", event.id).maybeSingle();
+  if (readError) return NextResponse.json({ error: "Processing failed" }, { status: 500 });
+  if (existing) return NextResponse.json({ received: true });
 
   try {
-    if (event.type === "checkout.session.completed") {
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const session = event.data.object as { id: string; customer: string | null; client_reference_id: string | null };
       await handleCheckoutCompleted(admin, session);
-    } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.created") {
+    } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.created" || event.type === "customer.subscription.deleted") {
       const sub = event.data.object as {
         id: string;
         customer: string;
@@ -47,6 +42,11 @@ export async function POST(request: Request) {
       await handleSubscriptionUpdated(admin, sub);
     }
   } catch {
+    return NextResponse.json({ error: "Processing failed" }, { status: 500 });
+  }
+  // Mark done only after all durable writes succeed. Retryable failures must stay retryable.
+  const { error: completionError } = await eventStore.from("processed_stripe_events").insert({ event_id: event.id });
+  if (completionError && completionError.code !== "23505") {
     return NextResponse.json({ error: "Processing failed" }, { status: 500 });
   }
   return NextResponse.json({ received: true });

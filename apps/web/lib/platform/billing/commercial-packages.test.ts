@@ -14,7 +14,7 @@ describe("commercial-packages catalog", () => {
     const starter = getCommercialPackageById("starter");
     expect(starter.seatsIncluded).toBe(3);
     expect(starter.priceMonthlyEur).toBe(89);
-    expect(starter.priceAnnualEur).toBe(89 * ANNUAL_MONTHS_CHARGED);
+    expect(starter.priceAnnualEur).toBe(888);
     expect(starter.aiPhotosMonthly).toBe(600);
     expect(starter.selfServe).toBe(true);
 

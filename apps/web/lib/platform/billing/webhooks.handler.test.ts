@@ -1,0 +1,52 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { handleCheckoutCompleted, handleSubscriptionUpdated } from "./webhooks.handler";
+const m = vi.hoisted(() => ({ retrieve: vi.fn(), checkout: vi.fn(), entitlements: vi.fn() }));
+vi.mock("./stripe.client", () => ({ getStripeClient: () => ({ subscriptions: { retrieve: m.retrieve }, checkout: { sessions: { retrieve: m.checkout } } }) }));
+vi.mock("./entitlements.service", () => ({ upsertEntitlements: m.entitlements }));
+function db(linked = "tenant-a", writeError: unknown = null) {
+  const upsert = vi.fn().mockResolvedValue({ error: writeError });
+  const client = { from: vi.fn(() => ({ upsert, select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: linked ? { tenant_id: linked } : null, error: null }) }) }) })) };
+  return { client: client as any, upsert };
+}
+function subscription(status = "active") {
+  return { id: "sub-a", customer: "cus-a", status, metadata: { tenant_id: "tenant-a" }, items: { data: [{ price: { id: "price-a", metadata: { plan_code: "client_personal" } } }] } };
+}
+beforeEach(() => { vi.clearAllMocks(); m.retrieve.mockResolvedValue(subscription()); m.entitlements.mockResolvedValue({ error: null }); });
+describe("subscription reconciliation", () => {
+  it("links subscription arriving before checkout using server metadata", async () => {
+    const d = db("");
+    await handleSubscriptionUpdated(d.client, { id: "sub-a" });
+    expect(d.upsert).toHaveBeenCalledWith(expect.objectContaining({ tenant_id: "tenant-a", stripe_customer_id: "cus-a", status: "active" }), expect.anything());
+  });
+  it("uses current Stripe status so a stale event cannot restore canceled access", async () => {
+    m.retrieve.mockResolvedValue(subscription("canceled"));
+    await handleSubscriptionUpdated(db().client, { id: "sub-a" });
+    expect(m.entitlements).toHaveBeenCalledWith(expect.anything(), { tenant_id: "tenant-a", tier: "FREE" });
+  });
+  it("propagates billing write failures for Stripe retry", async () => {
+    await expect(handleSubscriptionUpdated(db("tenant-a", { code: "DB_DOWN" }).client, { id: "sub-a" })).rejects.toThrow("persistence");
+    expect(m.entitlements).not.toHaveBeenCalled();
+  });
+  it("propagates entitlement write failures for Stripe retry", async () => {
+    m.entitlements.mockResolvedValue({ error: "DB_DOWN" });
+    await expect(handleSubscriptionUpdated(db().client, { id: "sub-a" })).rejects.toThrow("Entitlements");
+  });
+  it("retries legacy subscription events until checkout establishes the link", async () => {
+    m.retrieve.mockResolvedValue({ ...subscription(), metadata: {} });
+    await expect(handleSubscriptionUpdated(db("").client, { id: "sub-a" })).rejects.toThrow("not linked yet");
+  });
+  it("rejects a conflicting tenant association", async () => {
+    await expect(handleSubscriptionUpdated(db("tenant-b").client, { id: "sub-a" })).rejects.toThrow("mismatch");
+  });
+  it("checkout reconciles paid subscription immediately", async () => {
+    m.checkout.mockResolvedValue({ mode: "subscription", payment_status: "paid", client_reference_id: "tenant-a", customer: "cus-a", subscription: "sub-a" });
+    await handleCheckoutCompleted(db().client, { id: "cs-a" });
+    expect(m.retrieve).toHaveBeenCalledWith("sub-a");
+    expect(m.entitlements).toHaveBeenCalled();
+  });
+  it("unpaid async checkout grants no entitlements", async () => {
+    m.checkout.mockResolvedValue({ mode: "subscription", payment_status: "unpaid" });
+    await handleCheckoutCompleted(db().client, { id: "cs-a" });
+    expect(m.entitlements).not.toHaveBeenCalled();
+  });
+});

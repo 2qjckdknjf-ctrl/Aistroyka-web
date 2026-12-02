@@ -55,20 +55,20 @@ function resolvePriceIdFromRequestBody(body: Record<string, unknown>): {
   planCode?: string;
   billingCycle?: BillingCyclePublic;
 } {
-  if (typeof body.price_id === "string" && body.price_id.trim().length > 0) {
-    return { priceId: body.price_id.trim() };
-  }
+  // Only server-owned package prices may be purchased through this route.
+  if (body.price_id != null) return { requestedPlanKey: "invalid", planEnvMissing: true };
 
-  if (typeof body.plan_key !== "string") return {};
+  if (typeof body.plan_key !== "string") return { requestedPlanKey: "invalid", planEnvMissing: true };
   const rawKey = body.plan_key.trim().toLowerCase();
   const packageId = PLAN_KEY_TO_CODE[rawKey];
   if (!packageId || packageId === "enterprise") {
-    return { requestedPlanKey: rawKey };
+    return { requestedPlanKey: "invalid", planEnvMissing: true };
   }
 
   const cycleRaw =
     typeof body.billing_cycle === "string" ? body.billing_cycle.trim().toLowerCase() : "monthly";
-  const billingCycle: BillingCyclePublic = cycleRaw === "annual" ? "annual" : "monthly";
+  if (cycleRaw !== "monthly" && cycleRaw !== "annual") return { requestedPlanKey: "invalid", planEnvMissing: true };
+  const billingCycle: BillingCyclePublic = cycleRaw;
   const planCode = PACKAGE_TO_PLAN_CODE[packageId];
   const envKey = stripePriceEnvKey(planCode, billingCycle);
   const envValue = process.env[envKey];
@@ -80,7 +80,7 @@ function resolvePriceIdFromRequestBody(body: Record<string, unknown>): {
         : process.env.STRIPE_PRICE_ID;
   const priceId =
     (typeof envValue === "string" && envValue.trim().length > 0 ? envValue.trim() : undefined) ??
-    (typeof legacyEnv === "string" && legacyEnv.trim().length > 0 ? legacyEnv.trim() : undefined);
+    (billingCycle === "monthly" && typeof legacyEnv === "string" && legacyEnv.trim().length > 0 ? legacyEnv.trim() : undefined);
 
   return {
     priceId,
@@ -92,6 +92,10 @@ function resolvePriceIdFromRequestBody(body: Record<string, unknown>): {
 }
 
 export async function POST(request: Request) {
+  const origin = new URL(request.url).origin;
+  if (request.headers.get("origin") !== origin) {
+    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  }
   const supabase = await createClient();
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const ensureWorkspace = body.ensure_workspace === true;
@@ -100,7 +104,7 @@ export async function POST(request: Request) {
   try {
     requireTenant(ctx);
   } catch (e) {
-    if (e instanceof TenantRequiredError && ensureWorkspace) {
+    if (e instanceof TenantRequiredError && ensureWorkspace && ctx.userId) {
       try {
         const createdId = await createTenantAndOwnerMembershipForCurrentUser(supabase, {
           name: "Workspace",
@@ -144,6 +148,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "success_url and cancel_url required" }, { status: 400 });
   }
 
+  try {
+    if ([successUrl, cancelUrl].some(value => new URL(value).origin !== origin)) {
+      return NextResponse.json({ error: "Invalid return URL" }, { status: 400 });
+    }
+  } catch {
+    return NextResponse.json({ error: "Invalid return URL" }, { status: 400 });
+  }
   const priceInput = resolvePriceIdFromRequestBody(body);
   if (priceInput.requestedPlanKey && priceInput.planEnvMissing) {
     return NextResponse.json(
