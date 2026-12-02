@@ -21,7 +21,13 @@ export default async function PricingPage({ params }: Props) {
 
   return (
     <>
-      <InternalPageHero eyebrow={t("eyebrow")} title={t("h1")} lead={t("lead")} primaryLabel={tV41("launchPilot")} />
+      <InternalPageHero
+        eyebrow={t("eyebrow")}
+        title={t("h1")}
+        lead={t("lead")}
+        primaryLabel={tV41("launchPilot")}
+        primaryHref="/register?next=/subscribe"
+      />
       <section className="v41-page v43-pricing-grid">
         {PUBLIC_PLAN_IDS.map((id) => (
           <PricingCard
@@ -44,13 +50,13 @@ export default async function PricingPage({ params }: Props) {
       <section className="v41-page v41-section">
         <h2>{t("compareTitle")}</h2>
         <PricingComparison
-          headers={[t("compareFeature"), t("starterName"), t("proName"), t("businessName"), t("enterpriseName")]}
+          headers={[t("compareFeature"), t("starterName"), t("teamName"), t("businessName"), t("enterpriseName")]}
           rows={[
-            { label: t("rowSecurity"), values: [t("starterSecurity"), t("proSecurity"), t("businessSecurity"), t("enterpriseSecurity")] },
-            { label: t("rowAnalytics"), values: [t("starterAnalytics"), t("proAnalytics"), t("businessAnalytics"), t("enterpriseAnalytics")] },
-            { label: t("rowUsers"), values: [t("starterUsers"), t("proUsers"), t("businessUsers"), t("enterpriseUsers")] },
-            { label: t("rowIntegrations"), values: [t("starterIntegrations"), t("proIntegrations"), t("businessIntegrations"), t("enterpriseIntegrations")] },
-            { label: t("rowSupport"), values: [t("starterSupport"), t("proSupport"), t("businessSupport"), t("enterpriseSupport")] },
+            { label: t("rowSecurity"), values: [t("starterSecurity"), t("teamSecurity"), t("businessSecurity"), t("enterpriseSecurity")] },
+            { label: t("rowAnalytics"), values: [t("starterAnalytics"), t("teamAnalytics"), t("businessAnalytics"), t("enterpriseAnalytics")] },
+            { label: t("rowUsers"), values: [t("starterUsers"), t("teamUsers"), t("businessUsers"), t("enterpriseUsers")] },
+            { label: t("rowIntegrations"), values: [t("starterIntegrations"), t("teamIntegrations"), t("businessIntegrations"), t("enterpriseIntegrations")] },
+            { label: t("rowSupport"), values: [t("starterSupport"), t("teamSupport"), t("businessSupport"), t("enterpriseSupport")] },
           ]}
         />
       </section>

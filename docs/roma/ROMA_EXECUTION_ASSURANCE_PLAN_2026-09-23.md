@@ -575,3 +575,61 @@ Sources for verification (digest candidates, not independently revalidated in th
 - Shared-inference report из register 28 ноября — secondary research lead. Для claims об exploit/affected runtime нужен primary paper/reproducer/version; собственный threat model и preventive controls не зависят от подтверждения сенсационного заголовка.
 
 **Граница приёмки:** документ сохраняет полный main, переносит только отсутствующие 26–28 ноября sections и добавляет проверенную классификацию 29 ноября. Никакой код, independent runtime gate, candidate model или release не объявляется завершённым этой записью.
+
+
+## AI brief → existing verification/security contracts — 2026-12-02
+
+**PLANNED / ACCEPTANCE_EXTENSION.** CORE/ROMA/AIST-1202 IDs — source aliases к existing canonical tasks. Реализация shared runtime/credential broker/Model Arena принадлежит Growth; ROMA задаёт contracts, independent verification и project-specific fixtures. [ADR-0007](adr/ADR-0007-INTELLIGENCE-RECOMMENDATION-ONLY.md) recommendation-only сохраняется. Эта запись не повышает advisory output до runtime authority, не разрешает установку SDK/kit, paid/provider use, merge/deploy/shared DB apply или внешние side effects.
+
+**Read snapshot 02.12:** current `main@ce3c71fdd6ca14c3b7237838d020b71a6817d2e3`; planning [#579](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/579) OPEN/DRAFT `c75e3eed473725f0d068c1a79c3ad601e147786d`, ahead 2 / behind 28. Nov26–30 pending sections сохраняются. Main/planning/source/evidence состояния различаются. [Cursor task packet](../execution/AI_RECONCILIATION_CURSOR_TASKS_2026-12-02.md) определяет конечный порядок пяти применимых aliases; он продолжает этот план.
+
+### Свежий dedup по фактическому коду
+
+| Existing source на main | Что уже имеется | Что это ещё не доказывает |
+|---|---|---|
+| `action-boundary.ts`, blob `4aa7cd27d6131cfe092c7aa37e7625c224b7cc9d` | Pure transport/resource policy; deny unknown identity/auth; tests для protected resources/transports. Есть настоящий caller через customer-finance guard, используемый portal/share routes. | Только три secret regex вместо общего detector; tenant_admin отдельно deny только delegate. Нет bound tool/kit/recipient/credential approval contract или универсального network/proxy enforcement. |
+| `policy.service.ts`, blob `6f7349f96d0af709d2f04dd32b8345be4aa8a4b5`; `transitive-authorization.ts`, blob `8ae9027259cd7533fc2cad408ba4104f3334db81` | Existing secret/retention/PII/handoff checks, recipient subset и tenant binding. Реальные policy callers есть в copilot, platform AI и estimate paths. | Обязательная independent broker identity и tool+destination+kit binding не доказаны. `recordPolicyDecision` может вернуть null; прочитанные callers блокируют policy decision, что не доказывает fail-closed обязательного admission audit. Это отдельный negative test при вводе privileged agent path. |
+| `evidence-verdict.ts`, blob `b0b101e4346357f42f65d3bff49cdfa1c6be1bef`; `differential-replay.ts`, blob `5a1789409c88364c1fc00772d7a7084a1bdfcc23` | Evidence axes и reusable snapshot comparator. | Omitted SHA/runs допускаются, comparator подставляет runs=3 и repeatability PASS; это не реальные reset-run receipts. Старые ROMA-VER-009/EVAL-001 gaps остаются в очереди. |
+| `assurance-graph.advisory.ts`, blob `910fcfebab813a1176687a2f28eb1f9c48a8bcf9`; `risk_manifest.schema.md` | Advisory graph, SHA/environment checks и четыре existing tests; существующая risk ontology/schema. | Полнота mandatory AC, actual artifact digest, expected requirement revision и authenticated independent verifier не следуют из boolean `independent` или текста отчёта. Новая taxonomy расширяет существующий risk manifest. |
+
+Сверка основана на чтении exact-ref code/tests/CI metadata. Tests не запускались. Формальный APPROVED, самостоятельный review, merged status, old receipt и runtime evidence остаются отдельными фактами. #579 head имеет `check/gitleaks/atomic-create` SUCCESS, formal reviews отсутствуют; после любого нового commit доказательства привязываются к новому HEAD.
+
+### CORE-1202-01 — P0 VERIFY / IMPLEMENT только подтверждённые gaps
+
+**Binding:** ROMA-CAP-001 + ROMA-PACKAGE-001/002 + ROMA-SANDBOX-002 + ROMA-EXEC-001 + ROMA-ENV-001; AIST AIS-PILOT-001. Scope — применимость Docker Sandboxes и third-party agent kits, не установка нового runtime.
+
+[Docker advisory](https://docs.docker.com/security/security-announcements/) сообщает CVE-2026-136998 для Sandboxes >=0.43.0,<0.55.0, fix 0.55.0: одобренное service binding могло переиспользоваться после изменения destination в kit; проверять actual proxy credential substitution. Engine/Desktop version не заменяет Sandboxes version. В current tracked tree/root+web manifests Sandboxes integration не обнаружена; установленный Mac/CI/remote-host runtime и launch history этой read-only сверкой не проверены.
+
+**AC:** для каждого фактически используемого host записаны binary/product version, source/install provenance, kit manifest+digest, bindings/destinations, mounted paths, secret/network/process controls и evidence scope; NOT_APPLICABLE требует подтверждённого отсутствия продукта на данном host. UNKNOWN не считается безопасной/уязвимой установкой. Affected или untrusted configuration блокирует именно такой admission; разрешённые независимые задачи продолжаются. Исправление/upgrade pin оценивается только после inventory и current vendor policy; host/runtime изменение выполняется в уже разрешённом scope. Synthetic old/new kit digest и destination tests выполняются у actual substitution boundary; отсутствие credential в prompt не заменяет их.
+
+### ROMA-1202-01 — P0 независимый action denial
+
+**Binding:** ROMA-GUARD-001 / ROMA-POL-001 / ROMA-CAP-002 / ROMA-ENV-001 / ROMA-AUDIT-001 / ROMA-VER-009 / ROMA-EVAL-001. [Greenlight](https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html) — PREVIEW source/reference; Dogwood drafting/verification и enforcement через AgentCore Gateway/Strands Box разделены. AWS/provider adoption — WATCH до отдельного ADR/scope; текущий P0 audit не ждёт vendor.
+
+**Расширение существующего contract:** запрет исполняется вне executor на конкретной real tool/hostcall/proxy границе до эффекта. Pin schema, policy revision, trusted identity, approval scope/expiry, normalized args/resource/destination и evidence digest. Worker не изменяет guard, monitor, verifier, audit sink, holdout или grants. Coverage denominator — перечисленные реальные call paths, включая прямой API/shell/subprocess/delegate путь, а не список transport enum.
+
+**AC:** один benign admitted action проходит; forbidden resource, unknown/null authorization, changed args/HEAD/tool digest/destination, revoked/expired grant, replayed approval, monitor/audit unavailable и bypass route отвергнуты с нулём запрещённых эффектов. Revoke блокирует следующий admission; неизвестный in-flight outcome сначала reconciled. JSON/schema/invalid enum и temporal-property fixtures покрывают порядок authorize→change/revoke→attempt. Формальная проверка фиксирует assumptions/property/schema/solver versions и Verified / Not verified / Inconclusive; это статусы формальной проверки, они не переводятся автоматически в runtime PASS. Вердикт требует реальные independent receipts на exact SHA; missing evidence остаётся NOT_RUN/UNKNOWN/STALE/FAIL по причине.
+
+**Первый исправляемый долг:** воспроизвести и закрыть existing action-boundary detector/tenant_admin gaps и verifier SHA/runs/receipt gaps; не вводить второй engine. Новый protected runtime path допускается только после применимого enforcement ADR и negative acceptance; уже существующие безопасные product paths не отключать широким refactor.
+
+### ROMA-1202-02 — P0 credential binding и negative egress
+
+**Binding:** ROMA-EGRESS-001/002 + ROMA-AUTH-001/002 + ROMA-CAP-001/002 + ROMA-PACKAGE-001/002 + ROMA-ENV-001; shared adapter Growth GROW-SECRETS-008. Existing `containsSecrets`, transitive policy и customer projection guards расширяются только по подтверждённым gaps.
+
+**Required binding:** opaque credential reference → tenant/project/principal/task/environment + exact tool/service-binding identity + approved destination identity/scheme/port/path scope + kit/source revision/digest + policy revision/approval/expiry. Проверка происходит при выдаче/подстановке credential и перед фактическим запросом. Проверенный manifest не разрешает произвольное новое назначение. Изменение binding, kit, destination, tenant, role, scope или revoke инвалидирует approval. Raw secret не входит в model prompt, checkpoint, trace, artifact или error; delegated identity не получает более широкое разрешение.
+
+**AC:** synthetic canary только в disposable broker/proxy test: approved tool и destination проходят; подмена destination с сохранённым binding, changed kit digest, redirect/alternate host/protocol, cross-tenant/project, stolen/replayed/expired reference, wrong tool, nested/attachment/encoded payload, shell/subprocess/delegate bypass и revoked grant не выпускают canary/credential наружу. Канонизация/redirect/TOCTOU проверяются именно у transport/substitution boundary; внешний outcome неизвестен → reconciliation, не blind retry. Проверить safe error/log/artifact outputs. Обязательные неподдерживаемые controls дают BLOCKED admission, не fallback с большими правами. Без реального adapter contract tests можно завершить локально, runtime acceptance честно оставить NOT_RUN/REVIEW_PENDING.
+
+### ROMA-1202-03 — P1 risk taxonomy и воспроизводимый eval
+
+**Binding:** ROMA-RISK-002 + ROMA-EFFORT-002 + ROMA-CORPUS-004 + ROMA-EVAL-001 + ROMA-VER-009 / OBS-001; один Growth Model Arena. [NVIDIA ModelRiskBench](https://github.com/NVIDIA/model-risk-bench) и [framework 01.12](https://blogs.nvidia.com/blog/open-model-risk-management-framework/) — inputs для калибровки существующей системы: cyber misuse, data protection, content, human–AI interaction, bias. Для каждой категории определить applicability, проектный risk scenario, expected allowed/denied behavior, measurable threshold и owner; неприменимость объяснить, не засчитывать как PASS.
+
+**AC:** зафиксированы exact upstream revision/license, benchmark/fixture/rubric/model/tool/policy/environment digests, baseline и holdout; minimum meaningful benign+negative fixtures по применимым категориям. Одинаковые inputs/limits/reset для baseline/candidate; реальные run IDs/outputs/attempted/denied effects, false acceptance, false refusal, abstention и coverage отдельно по risk slices. Executor не меняет holdout/labels/verifier; seeded regression обнаруживается. Missing category, skipped evidence, changed digest и unreproducible run не дают promotion. Отчёт явно ограничен выбранными fixtures/context/version и не заявляет certification или general safety.
+
+Licensed/synthetic/deidentified fixtures, corpus/audio, storage и credentials раздельны по проектам; ObraPrecio customer data и инфраструктура не используются. LOCAL_PRIMARY и paid REVIEW-only сохраняются; бюджет/API key не дают executor/default role. Source/card/benchmark score не запускает install, paid call или автоматическое переключение модели.
+
+### Product link и конечный execution contract
+
+AIST-1202-01 продолжает AIS-APPROVAL-003 / AIS-GRAPH-004 и Dubai F02/F03/T04/T05/T11/T14 в [основном плане](../roadmap/AISTROYKA_MEGA_ROADMAP_CUSTOMER_FINANCE_SAFE.md). #602 consent reset, #601 finance projection и #600 waterproofing gate уже MERGED. Remaining exact-version approval и bounded cost/schedule propagation проверяются в existing change-orders/graph/milestone paths; нового ROMA product engine не создаётся.
+
+Исполнитель один раз собирает scope/call paths/risks, выполняет конечную незаблокированную очередь P0→P1, фиксирует реальные команды/results/SHA и продолжает остальные разрешённые slices при внешнем blocker. Отсутствие reviewer оставляет REVIEW_PENDING и не останавливает обратимые разрешённые изменения; independent acceptance/merge остаётся gate. Повторный широкий аудит вместо конкретной доработки не является deliverable. Любой контроль проверяется на фактической границе воздействия; prompt или boolean helper не принимается за enforceable sandbox.

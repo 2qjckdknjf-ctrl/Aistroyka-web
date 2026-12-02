@@ -1,7 +1,7 @@
 import { ArrowRight, Building2, Camera, ShieldCheck, TriangleAlert } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { V41PilotButton } from "./V41PilotButton";
 import { V41_ASSETS } from "./v41-assets";
+import { PUBLIC_CTA_HREFS } from "../PublicHeroCTA";
 
 export type HomeHeroCopy = {
   eyebrow: string;
@@ -45,9 +45,13 @@ export function HomeHero({ copy }: { copy: HomeHeroCopy }) {
           </h1>
           <p className="v41-hero-lead">{copy.lead}</p>
           <div className="v41-hero-actions">
-            <V41PilotButton testId="cta.public.home.hero.launch-pilot">
+            <Link
+              className="v41-btn v41-btn-primary"
+              href={PUBLIC_CTA_HREFS.register}
+              data-testid="cta.public.home.hero.launch-pilot"
+            >
               {copy.launchPilot} <ArrowRight size={19} />
-            </V41PilotButton>
+            </Link>
             <Link className="v41-btn v41-btn-secondary" href="#platform">
               {copy.watchPlatform}
             </Link>

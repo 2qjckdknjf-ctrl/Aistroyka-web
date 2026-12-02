@@ -1,5 +1,9 @@
 # STATUS — AISTROYKA
 
+## Plan-exec Dubai — 2026-11-30
+
+MERGED through #595 T11 (`0319468d`). Next: T15 protocol revoke on `fix/handover-protocol-revoked-t15`. Evidence `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
+
 ## Mode B distribution — 2026-11-29
 
 Staging/prod `buildStamp.sha7=221f388`. iOS W/M/C UITest login smoke PASS; TestFlight build `2026112901` upload + ASC **VALID** (3 apps). Android AAB `versionCode=2026112901` Play internal **draft** for Worker+Manager; Customer Play package **NOT_FOUND** (create listing). Evidence: `docs/reports/plan-exec-delta-2026-11-29/MODE_B_UPLOAD_2026-11-29.md`. Device smoke / Play completed / Android Customer Play listing OWNER_GATE.

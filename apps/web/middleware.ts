@@ -9,7 +9,10 @@ import { gateOwnerRequest } from "@/lib/platform-owner/middleware-owner-gate";
 import { isPlatformAdminApiPath, isPlatformAdminPagePath } from "@/lib/platform-admin/middleware-paths";
 import { resolveHostProfile } from "@/lib/platform-admin/host-policy";
 import { isAdminHostBlockedApiPath, resolveAdminHostPageRouting } from "@/lib/platform-admin/host-routing";
-import { applyApiSecurityHeadersToHeaders } from "@/lib/security-headers";
+import {
+  applyApiSecurityHeadersToHeaders,
+  applySecurityHeadersToResponse,
+} from "@/lib/security-headers";
 import { getActiveTenantRoleForUser } from "@/lib/tenant/tenant-role.server";
 import { isPortalOnlyTenantRole } from "@/lib/tenant/tenant.policy";
 import {
@@ -17,18 +20,34 @@ import {
   stakeholderGateUnavailableResponse,
 } from "@/lib/tenant/stakeholder-dashboard-paths";
 import { matchesPathPrefix } from "@/lib/routing/matches-path-prefix";
+import {
+  apexRedirectUrlFromWww,
+  localePrefixRedirectFromBrokenNotFound,
+  localePrefixRedirectUrl,
+  resolvePreferredPublicLocale,
+} from "@/lib/seo/public-host-redirect";
 
 const intlMiddleware = createIntlMiddleware(routing);
 
+/**
+ * Page/HTML security headers (CSP, HSTS, XFO, …) are owned by
+ * `next.config.js` `headers()` for normal page responses. Do NOT set them on
+ * pass-through / auth redirects — dual owners produce Cloudflare joined
+ * duplicates (`nosniff, nosniff`) and fail production smoke.
+ *
+ * Exception: middleware-emitted host/locale canonical redirects never reach
+ * `next.config` `headers()`, so attach the page profile once via
+ * `withPageSecurityHeaders` on those responses only.
+ */
+function withPageSecurityHeaders(res: NextResponse): NextResponse {
+  applySecurityHeadersToResponse(res, "page", {
+    isProduction: process.env.NODE_ENV === "production",
+  });
+  return res;
+}
+
 const PROTECTED_PREFIXES = ["/dashboard", "/portal", "/projects", "/billing", "/admin", "/portfolio", "/subscribe"];
 const AUTH_PREFIXES = ["/login", "/register", "/forgot-password"];
-
-/**
- * Page/HTML security headers (CSP, HSTS, XFO, …) are owned solely by
- * `next.config.js` `headers()` — do NOT set them here. Dual owners produce
- * Cloudflare joined duplicates (`nosniff, nosniff`) and fail production smoke.
- * Middleware keeps API hardening, host/auth routing headers, cookies, cache.
- */
 
 function applyHostProfileHeader(res: NextResponse, request: NextRequest): NextResponse {
   res.headers.set("X-Aistroyka-Host-Profile", resolveHostProfile(request.headers.get("host")));
@@ -73,6 +92,42 @@ export async function middleware(request: NextRequest) {
   const pathWithoutLocEarly = pathWithoutLocale(pathname).path;
   const isPlatformAdminPage = isPlatformAdminPagePath(pathWithoutLocEarly);
   const isPlatformAdminApi = isPlatformAdminApiPath(pathname);
+
+  // www → apex before any page work (API paths stay host-agnostic below).
+  if (!pathname.startsWith("/api/")) {
+    const apexTarget = apexRedirectUrlFromWww({
+      host: request.headers.get("host"),
+      href: request.url,
+    });
+    if (apexTarget) {
+      const redir = withPageSecurityHeaders(NextResponse.redirect(apexTarget, 301));
+      redir.headers.set("X-Aistroyka-Host-Routing", "www_to_apex");
+      return applyHostProfileHeader(redir, request);
+    }
+  }
+
+  // Explicit locale-prefix redirect: OpenNext often fails to emit a real 3xx for
+  // locale-less paths (ends as 404 + Location which crawlers ignore).
+  if (!pathname.startsWith("/api/")) {
+    const preferredLocale = resolvePreferredPublicLocale({
+      cookieHeader: request.headers.get("cookie"),
+      acceptLanguage: request.headers.get("accept-language"),
+      locales: routing.locales,
+      defaultLocale: routing.defaultLocale,
+    });
+    const localeTarget = localePrefixRedirectUrl({
+      requestHref: request.url,
+      pathname,
+      search: request.nextUrl.search,
+      locale: preferredLocale,
+    });
+    if (localeTarget) {
+      const redir = withPageSecurityHeaders(NextResponse.redirect(localeTarget, 308));
+      redir.cookies.set("NEXT_LOCALE", preferredLocale, { path: "/", sameSite: "lax" });
+      redir.headers.set("X-Auth-Redirect", "locale-prefix");
+      return applyHostProfileHeader(redir, request);
+    }
+  }
 
   if (pathname.startsWith("/api/v1")) {
     const forbidden = checkLiteAllowList(pathname, request.method, request.headers.get("x-client"));
@@ -152,6 +207,20 @@ export async function middleware(request: NextRequest) {
   }
 
   const res = await intlMiddleware(requestWithPath);
+
+  // OpenNext/next-intl can emit 404 + Location for locale-less public paths;
+  // promote to a real 308 so crawlers follow the locale prefix.
+  const localeFixTarget = localePrefixRedirectFromBrokenNotFound({
+    status: res.status,
+    location: res.headers.get("location"),
+    requestHref: request.url,
+  });
+  if (localeFixTarget) {
+    const redir = withPageSecurityHeaders(NextResponse.redirect(localeFixTarget, 308));
+    mergeSupabaseSessionIntoResponse(sessionResponse, redir);
+    redir.headers.set("X-Auth-Redirect", "locale-prefix");
+    return applyHostProfileHeader(redir, request);
+  }
 
   const pathnameForLoc = request.nextUrl.pathname;
   const { path: pathWithoutLoc, locale } = pathWithoutLocale(pathnameForLoc);

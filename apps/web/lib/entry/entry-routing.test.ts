@@ -76,28 +76,28 @@ describe("resolvePostAuthEntry", () => {
     expect(r.onboardingShellExpected).toBe(true);
   });
 
-  it("returns default_dashboard when next is absent", () => {
+  it("returns default_subscribe when next is absent", () => {
     const r = resolvePostAuthEntry({ locale: "en", next: undefined, baseUrl: BASE });
-    expect(r.path).toBe("/en/dashboard");
-    expect(r.reason).toBe("default_dashboard");
+    expect(r.path).toBe("/en/subscribe");
+    expect(r.reason).toBe("default_subscribe");
     expect(r.nextPreserved).toBe(false);
   });
 
-  it("returns default_dashboard when next is invalid", () => {
+  it("returns default_subscribe when next is invalid", () => {
     const r = resolvePostAuthEntry({ locale: "en", next: "//evil.com", baseUrl: BASE });
-    expect(r.path).toBe("/en/dashboard");
-    expect(r.reason).toBe("default_dashboard");
+    expect(r.path).toBe("/en/subscribe");
+    expect(r.reason).toBe("default_subscribe");
     expect(r.nextPreserved).toBe(false);
   });
 
   it("preserves locale in resolved path", () => {
-    expect(resolvePostAuthEntry({ locale: "ru", next: undefined, baseUrl: BASE }).path).toBe("/ru/dashboard");
-    expect(resolvePostAuthEntry({ locale: "es", next: undefined, baseUrl: BASE }).path).toBe("/es/dashboard");
+    expect(resolvePostAuthEntry({ locale: "ru", next: undefined, baseUrl: BASE }).path).toBe("/ru/subscribe");
+    expect(resolvePostAuthEntry({ locale: "es", next: undefined, baseUrl: BASE }).path).toBe("/es/subscribe");
   });
 
   it("falls back to default locale for invalid locale", () => {
     const r = resolvePostAuthEntry({ locale: "xx", next: undefined, baseUrl: BASE });
-    expect(r.path).toBe("/ru/dashboard");
+    expect(r.path).toBe("/ru/subscribe");
   });
 
   it("preserves legacy deep link for dashboard-ready user", () => {

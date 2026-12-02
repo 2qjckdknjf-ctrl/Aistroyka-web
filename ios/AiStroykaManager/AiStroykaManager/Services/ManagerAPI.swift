@@ -1221,6 +1221,13 @@ struct CompletenessEvidenceInventoryItemDTO: Encodable {
     let evidenceKind: String
     let status: String
     let sourceRef: String?
+
+    /// Encode-only DTO: wire keys match web (`evidence_kind`, `status`, `source_ref`).
+    enum CodingKeys: String, CodingKey {
+        case evidenceKind = "evidence_kind"
+        case status
+        case sourceRef = "source_ref"
+    }
 }
 
 struct TradeCompletenessEvaluationDTO: Decodable {

@@ -11,9 +11,16 @@ import {
   TenantForbiddenError,
 } from "@/lib/tenant";
 import { transitionDefect } from "@/lib/domain/defects/defects.service";
-import type { DefectStatus } from "@/lib/domain/defects/defects.types";
+import type { DefectClosureBasis, DefectStatus } from "@/lib/domain/defects/defects.types";
 
 export const dynamic = "force-dynamic";
+
+const CLOSURE_BASES: readonly DefectClosureBasis[] = [
+  "verified_fix",
+  "cancelled",
+  "duplicate",
+  "permitted_deviation",
+];
 
 export async function POST(request: Request, context: { params: Promise<{ id: string; defectId: string }> }) {
   const { id: projectId, defectId } = await context.params;
@@ -43,9 +50,28 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const toStatus = body.to_status as DefectStatus;
   const note = typeof body.note === "string" ? body.note : null;
   const resolution_note = typeof body.resolution_note === "string" ? body.resolution_note : null;
+  const rawBasis = typeof body.closure_basis === "string" ? body.closure_basis : null;
+  let closure_basis: DefectClosureBasis | null = null;
+  if (rawBasis) {
+    if (!(CLOSURE_BASES as readonly string[]).includes(rawBasis)) {
+      return NextResponse.json({ error: "Invalid closure_basis" }, { status: 400 });
+    }
+    closure_basis = rawBasis as DefectClosureBasis;
+  }
+  const duplicate_of = typeof body.duplicate_of === "string" ? body.duplicate_of : null;
 
   const supabase = await createClientFromRequest(request);
-  const { ok, error } = await transitionDefect(supabase, ctx, projectId, defectId, toStatus, note, resolution_note);
+  const { ok, error } = await transitionDefect(
+    supabase,
+    ctx,
+    projectId,
+    defectId,
+    toStatus,
+    note,
+    resolution_note,
+    closure_basis,
+    duplicate_of
+  );
   if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
   if (!ok) return NextResponse.json({ error: error || "Transition failed" }, { status: 400 });
   return NextResponse.json({ ok: true });

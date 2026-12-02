@@ -27,7 +27,7 @@ export default async function AboutPage({ params }: Props) {
         lead={t("lead")}
         primaryLabel={t("platformCta")}
         primaryHref="/platform"
-        visual={<ConstructionMedia src={V41_ASSETS.hero} alt={tV41("heroAlt")} />}
+        visual={<ConstructionMedia src={V41_ASSETS.productTeam} alt={tV41("commandCenterAlt")} />}
       />
       <PilotTimeline
         title={t("pathTitle")}
@@ -55,7 +55,7 @@ export default async function AboutPage({ params }: Props) {
           <h2>{t("buildTitle")}</h2>
           <p>{t("buildLead")}</p>
         </div>
-        <ProductWindow src={V41_ASSETS.commandCenter} alt={tV41("commandCenterAlt")} />
+        <ProductWindow src={V41_ASSETS.productDashboard} alt={tV41("commandCenterAlt")} />
       </section>
       <FinalPilotCta
         copy={{

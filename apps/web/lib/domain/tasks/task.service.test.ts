@@ -12,6 +12,7 @@ import {
   getTaskForWorker,
 } from "./task.service";
 import * as reportService from "@/lib/domain/reports/report.service";
+import * as tradeCompleteness from "@/lib/domain/construction-rules/trade-completeness.service";
 
 vi.mock("@/lib/domain/task-assignments", () => ({
   getAssignedTaskIds: vi.fn().mockResolvedValue([]),
@@ -37,6 +38,11 @@ vi.mock("@/lib/domain/task-assignments/task-assignments.repository", () => ({
 vi.mock("./task.policy", () => ({
   canReadTasks: vi.fn().mockReturnValue(true),
   canManageTasks: vi.fn().mockReturnValue(true),
+}));
+
+vi.mock("@/lib/domain/construction-rules/trade-completeness.service", () => ({
+  isWetAreaCoverTask: vi.fn().mockReturnValue(false),
+  assertWaterproofingCoverAllowed: vi.fn().mockResolvedValue({ ok: true }),
 }));
 
 describe("task.service", () => {
@@ -120,6 +126,26 @@ describe("task.service", () => {
       const result = await updateTask(supabase, ctx, "task1", { title: "T2" });
       expect(result.error).toBe("");
       expect(result.data).toEqual(task);
+    });
+    it("T06: blocks done for wet-area cover when waterproofing gate fails", async () => {
+      vi.clearAllMocks();
+      vi.mocked(taskPolicy.canManageTasks).mockReturnValue(true);
+      vi.mocked(taskRepo.getById).mockResolvedValue({
+        id: "task1",
+        title: "Tile over membrane",
+        project_id: "p1",
+        status: "in_progress",
+      } as any);
+      vi.mocked(tradeCompleteness.isWetAreaCoverTask).mockReturnValue(true);
+      vi.mocked(tradeCompleteness.assertWaterproofingCoverAllowed).mockResolvedValue({
+        ok: false,
+        error: "Wet-area covering blocked",
+        code: "WATERPROOFING_COVER_BLOCKED",
+      });
+      const result = await updateTask(supabase, ctx, "task1", { status: "done" });
+      expect(result.data).toBeNull();
+      expect(result.error).toMatch(/Wet-area covering blocked/);
+      expect(taskRepo.update).not.toHaveBeenCalled();
     });
   });
 

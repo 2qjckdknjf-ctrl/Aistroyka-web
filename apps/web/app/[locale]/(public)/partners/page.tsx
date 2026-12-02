@@ -29,7 +29,7 @@ export default async function PartnersPage({ params }: Props) {
         primaryLabel={t("becomeCta")}
         secondaryHref="/contact"
         secondaryLabel={t("discussCta")}
-        visual={<ConstructionMedia src={V41_ASSETS.hero} alt={tV41("heroAlt")} />}
+        visual={<ConstructionMedia src={V41_ASSETS.productPortal} alt={tV41("commandCenterAlt")} />}
       />
       <section className="v41-page v43-partner-grid">
         {types.map((key) => (

@@ -284,14 +284,24 @@ export function DashboardTasksClient({
   };
 
   const patchStatus = (taskId: string, status: string) => {
+    setError(null);
     fetch(`/api/v1/tasks/${taskId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({ status }),
     })
-      .then((r) => (r.ok ? fetchTasks() : Promise.reject()))
-      .catch(() => {});
+      .then(async (r) => {
+        if (r.ok) {
+          fetchTasks();
+          return;
+        }
+        const j = (await r.json().catch(() => ({}))) as { error?: string };
+        throw new Error(j.error ?? tDetail("taskStatusUpdateFailed"));
+      })
+      .catch((e) => {
+        setError(e instanceof Error ? e.message : tDetail("taskStatusUpdateFailed"));
+      });
   };
 
   const exportCsv = () => {

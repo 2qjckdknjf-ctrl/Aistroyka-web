@@ -64,6 +64,7 @@ export function DashboardTaskDetailClient({
   const [workers, setWorkers] = useState<{ user_id: string }[]>([]);
   const [assigningWorkerId, setAssigningWorkerId] = useState("");
   const [savingPriority, setSavingPriority] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const activeTaskIdRef = useRef(taskId);
   activeTaskIdRef.current = taskId;
 
@@ -155,14 +156,24 @@ export function DashboardTaskDetailClient({
   };
 
   const patchStatus = (status: string) => {
+    setActionError(null);
     fetch(`/api/v1/tasks/${taskId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({ status }),
     })
-      .then((r) => (r.ok ? fetchTask() : Promise.reject()))
-      .catch(() => {});
+      .then(async (r) => {
+        if (r.ok) {
+          fetchTask();
+          return;
+        }
+        const j = (await r.json().catch(() => ({}))) as { error?: string };
+        throw new Error(j.error ?? tDetail("taskStatusUpdateFailed"));
+      })
+      .catch((e) => {
+        setActionError(e instanceof Error ? e.message : tDetail("taskStatusUpdateFailed"));
+      });
   };
 
   const openEdit = () => {
@@ -253,6 +264,11 @@ export function DashboardTaskDetailClient({
             </Button>
           </div>
         </div>
+        {actionError ? (
+          <p className="text-sm text-aistroyka-error" role="alert">
+            {actionError}
+          </p>
+        ) : null}
         {task.description ? (
           <p className="text-aistroyka-body text-aistroyka-text-secondary whitespace-pre-wrap">{task.description}</p>
         ) : null}

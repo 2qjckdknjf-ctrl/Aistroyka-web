@@ -21,6 +21,32 @@ struct ProjectCompletenessReconView: View {
     @State private var isLoading = true
     @State private var isEvaluating = false
     @State private var errorMessage: String?
+    @State private var selectedEvidenceKinds: Set<String> = []
+
+    /// Same evidence kinds as web `ProjectTradeCompletenessPanel` (order preserved).
+    static let evidenceKinds: [String] = [
+        "contract_scope",
+        "work_specification",
+        "measured_quantity",
+        "substrate_prep_record",
+        "layer_thickness_record",
+        "calibrated_photo",
+        "material_datasheet",
+        "inspection_checklist",
+        "signoff_document",
+    ]
+
+    private func evidenceBinding(for kind: String) -> Binding<Bool> {
+        Binding(
+            get: { selectedEvidenceKinds.contains(kind) },
+            set: { isOn in
+                if isOn { selectedEvidenceKinds.insert(kind) } else { selectedEvidenceKinds.remove(kind) }
+                // Inputs changed: previous verdict no longer reflects selection.
+                evaluation = nil
+                evaluationId = nil
+            }
+        )
+    }
 
     var body: some View {
         Group {
@@ -96,6 +122,22 @@ struct ProjectCompletenessReconView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("pilot_manager_completeness_template_\(template.id)")
                 }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(NSLocalizedString("mgr_completeness_inventory", comment: ""))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(ManagerV43.textPrimary)
+                    ForEach(Self.evidenceKinds, id: \.self) { kind in
+                        Toggle(isOn: evidenceBinding(for: kind)) {
+                            Text(NSLocalizedString("mgr_completeness_kind_\(kind)", comment: ""))
+                                .font(.system(size: 14))
+                                .foregroundStyle(ManagerV43.textSecondary)
+                        }
+                        .tint(ManagerV43.yellow)
+                        .accessibilityIdentifier("pilot_manager_completeness_evidence_\(kind)")
+                    }
+                }
+                .accessibilityElement(children: .contain)
 
                 Button {
                     Task { await evaluateSelected() }
@@ -239,11 +281,15 @@ struct ProjectCompletenessReconView: View {
         isEvaluating = true
         defer { isEvaluating = false }
         do {
-            // Empty inventory → explicit INSUFFICIENT_EVIDENCE / questions (never fake PASS).
+            // Only user-selected kinds are sent as "present". Empty selection → explicit
+            // INSUFFICIENT_EVIDENCE / questions (never fake PASS).
+            let inventory = Self.evidenceKinds
+                .filter { selectedEvidenceKinds.contains($0) }
+                .map { CompletenessEvidenceInventoryItemDTO(evidenceKind: $0, status: "present", sourceRef: nil) }
             let result = try await ManagerAPI.evaluateCompleteness(
                 projectId: projectId,
                 templateId: templateId,
-                inventory: []
+                inventory: inventory
             )
             evaluation = result.evaluation
             evaluationId = result.evaluationId

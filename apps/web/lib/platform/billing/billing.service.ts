@@ -19,7 +19,14 @@ export async function getBillingCustomer(
 /** Create Stripe checkout session (subscription). Returns url or error. Requires Stripe configured. */
 export async function createCheckoutSession(
   supabase: SupabaseClient,
-  options: { tenantId: string; successUrl: string; cancelUrl: string; priceId?: string; customerEmail?: string }
+  options: {
+    tenantId: string;
+    successUrl: string;
+    cancelUrl: string;
+    priceId?: string;
+    customerEmail?: string;
+    metadata?: Record<string, string>;
+  }
 ): Promise<{ url?: string; error: string }> {
   const stripe = getStripeClient();
   if (!stripe) return { error: "Billing not configured" };
@@ -32,7 +39,14 @@ export async function createCheckoutSession(
     cancel_url: options.cancelUrl,
     line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: options.tenantId,
+    metadata: {
+      tenant_id: options.tenantId,
+      ...(options.metadata ?? {}),
+    },
   };
+  if (process.env.STRIPE_AUTOMATIC_TAX === "1") {
+    sessionParams.automatic_tax = { enabled: true };
+  }
   if (existing?.stripe_customer_id) {
     sessionParams.customer = existing.stripe_customer_id;
   } else if (options.customerEmail) {

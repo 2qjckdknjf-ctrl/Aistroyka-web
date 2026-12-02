@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getStripeClient } from "./stripe.client";
 import { upsertEntitlements } from "./entitlements.service";
+import { resolveStripePriceMapping } from "./stripe-plan-mapping";
 
 function getWebhookSecret(): string | null {
   return process.env.STRIPE_WEBHOOK_SECRET?.trim() ?? null;
@@ -31,23 +32,56 @@ export function verifyWebhookEvent(payload: string | Buffer, signature: string |
   }
 }
 
-/** Map Stripe plan/price to tier. */
-function planToTier(planId: string): string {
-  const p = planId.toLowerCase();
-  if (p.includes("enterprise")) return "ENTERPRISE";
-  if (p.includes("pro")) return "PRO";
-  return "FREE";
+type SubscriptionPriceItem = {
+  price?: {
+    id?: string;
+    metadata?: { plan_code?: string };
+    product?: string | { metadata?: { plan_code?: string } };
+  };
+};
+
+/**
+ * Resolve legacy entitlements tier from the first mapped plan price on the subscription.
+ * Never returns FREE for a paid/mapped price. Unmapped → null (skip entitlements write).
+ */
+export function resolveTierFromSubscriptionItems(
+  items: Array<SubscriptionPriceItem> | undefined
+): string | null {
+  if (!items?.length) return null;
+  for (const item of items) {
+    const price = item.price;
+    const productMeta =
+      price?.product && typeof price.product === "object"
+        ? price.product.metadata?.plan_code
+        : null;
+    const mapped = resolveStripePriceMapping({
+      priceId: price?.id,
+      priceMetadataPlanCode: price?.metadata?.plan_code,
+      productMetadataPlanCode: productMeta,
+    });
+    if (mapped.kind === "plan") return mapped.legacyTier;
+    // Skip add-on line items; keep looking for base plan.
+    if (mapped.kind === "extra_seat" || mapped.kind === "ai_overage") continue;
+  }
+  return null;
 }
 
 /** Apply subscription updated: sync billing_customers and entitlements. */
 export async function handleSubscriptionUpdated(
   supabase: SupabaseClient,
-  subscription: { id: string; customer: string; status: string; items?: { data?: Array<{ price?: { id?: string } }> }; current_period_start?: number; current_period_end?: number }
+  subscription: {
+    id: string;
+    customer: string;
+    status: string;
+    items?: { data?: Array<SubscriptionPriceItem> };
+    current_period_start?: number;
+    current_period_end?: number;
+  }
 ): Promise<void> {
   const tenantId = await resolveTenantByStripeCustomer(supabase, subscription.customer as string);
   if (!tenantId) return;
   const planId = subscription.items?.data?.[0]?.price?.id ?? "";
-  const tier = planToTier(planId);
+  const tier = resolveTierFromSubscriptionItems(subscription.items?.data);
   await supabase.from("billing_customers").upsert(
     {
       tenant_id: tenantId,
@@ -63,7 +97,10 @@ export async function handleSubscriptionUpdated(
     },
     { onConflict: "tenant_id" }
   );
-  await upsertEntitlements(supabase, { tenant_id: tenantId, tier });
+  // Fail closed on mapping: never write FREE for an unmapped paid price.
+  if (tier) {
+    await upsertEntitlements(supabase, { tenant_id: tenantId, tier });
+  }
 }
 
 async function resolveTenantByStripeCustomer(supabase: SupabaseClient, stripeCustomerId: string): Promise<string | null> {

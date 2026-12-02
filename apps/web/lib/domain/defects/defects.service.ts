@@ -7,12 +7,20 @@ import {
   canReportDefectAsStakeholder,
 } from "./defects.policy";
 import type {
+  DefectClosureBasis,
   DefectEventRow,
   DefectListItem,
   DefectPublicDetail,
   DefectRow,
   DefectStatus,
 } from "./defects.types";
+import {
+  defectTransitionAllowed,
+  formatClosureResolutionNote,
+  formatDuplicateClosureNote,
+  formatRecurrenceOpenNote,
+  isDefectId,
+} from "./defects.transitions";
 
 const STATUSES: DefectStatus[] = [
   "open",
@@ -21,18 +29,6 @@ const STATUSES: DefectStatus[] = [
   "resolved",
   "closed",
 ];
-
-const TRANSITIONS: Record<DefectStatus, DefectStatus[]> = {
-  open: ["in_progress", "closed"],
-  in_progress: ["ready_for_verification", "open", "closed"],
-  ready_for_verification: ["resolved", "in_progress"],
-  resolved: ["closed"],
-  closed: [],
-};
-
-function allowed(from: DefectStatus, to: DefectStatus): boolean {
-  return TRANSITIONS[from]?.includes(to) ?? false;
-}
 
 function toPublicDetail(row: DefectRow): DefectPublicDetail {
   return {
@@ -101,6 +97,8 @@ export async function createDefectManager(
     linked_discussion_id?: string | null;
     linked_request_id?: string | null;
     initial_status?: DefectStatus;
+    /** T16: prior closed/verified defect this card continues (same project). */
+    recurrence_of?: string | null;
   }
 ): Promise<{ data: DefectListItem | null; error: string }> {
   if (!ctx.tenantId || !ctx.userId) return { data: null, error: "Tenant required" };
@@ -113,6 +111,31 @@ export async function createDefectManager(
   if (!STATUSES.includes(status)) return { data: null, error: "Invalid status" };
   if (status !== "open" && status !== "in_progress") {
     return { data: null, error: "Create only supports open or in_progress" };
+  }
+
+  let openNote: string | null = null;
+  const recurrenceOf = input.recurrence_of?.trim() ?? "";
+  if (recurrenceOf.length > 0) {
+    if (!isDefectId(recurrenceOf)) {
+      return { data: null, error: "recurrence_of must be a valid defect id" };
+    }
+    const prior = await repo.getById(supabase, recurrenceOf, ctx.tenantId);
+    if (!prior || prior.project_id !== projectId) {
+      return { data: null, error: "Prior defect for recurrence not found in this project" };
+    }
+    // Prior must have been through a closure or verified fix so history is meaningful.
+    const priorClosed =
+      prior.status === "closed" ||
+      prior.status === "resolved" ||
+      (typeof prior.resolution_note === "string" && prior.resolution_note.length > 0) ||
+      prior.resolved_at != null;
+    if (!priorClosed) {
+      return {
+        data: null,
+        error: "recurrence_of must point at a previously closed or resolved defect",
+      };
+    }
+    openNote = formatRecurrenceOpenNote(recurrenceOf, "post-handover recurrence");
   }
 
   const row = await repo.insertDefect(supabase, {
@@ -139,7 +162,7 @@ export async function createDefectManager(
     from_status: null,
     to_status: status,
     actor_user_id: ctx.userId,
-    note: null,
+    note: openNote,
   });
 
   return {
@@ -248,7 +271,9 @@ export async function transitionDefect(
   defectId: string,
   toStatus: DefectStatus,
   note?: string | null,
-  resolutionNote?: string | null
+  resolutionNote?: string | null,
+  closureBasis?: DefectClosureBasis | null,
+  duplicateOf?: string | null
 ): Promise<{ ok: boolean; error: string }> {
   if (!ctx.tenantId || !ctx.userId) return { ok: false, error: "Tenant required" };
   if (!(await canManageDefects(supabase, ctx, projectId))) {
@@ -257,10 +282,22 @@ export async function transitionDefect(
   const row = await repo.getById(supabase, defectId, ctx.tenantId);
   if (!row || row.project_id !== projectId) return { ok: false, error: "Not found" };
   if (!STATUSES.includes(toStatus)) return { ok: false, error: "Invalid status" };
-  if (!allowed(row.status, toStatus)) return { ok: false, error: "Transition not allowed" };
+
+  const gate = defectTransitionAllowed(row.status, toStatus, closureBasis ?? null);
+  if (!gate.ok) return { ok: false, error: gate.error };
 
   const patch: Parameters<typeof repo.updateDefect>[3] = { status: toStatus };
   const now = new Date().toISOString();
+  let eventNote = note?.trim() || null;
+
+  // T13: assignee (executor) cannot self-accept verification/resolution.
+  if (toStatus === "resolved" && row.assigned_to && row.assigned_to === ctx.userId) {
+    return {
+      ok: false,
+      error: "Independent acceptor required — assignee cannot resolve their own defect",
+    };
+  }
+
   if (toStatus === "resolved") {
     const rn = resolutionNote?.trim() ?? "";
     if (rn.length < 1) return { ok: false, error: "Resolution note required" };
@@ -268,8 +305,73 @@ export async function transitionDefect(
     patch.resolved_at = now;
     patch.resolved_by = ctx.userId;
   }
+
+  if (toStatus === "closed" && (row.status === "open" || row.status === "in_progress")) {
+    // T02: critical defects cannot skip the verification path.
+    if (row.severity === "critical") {
+      return {
+        ok: false,
+        error: "Critical defects require verified_fix via ready_for_verification → resolved → closed",
+      };
+    }
+    const reason = (resolutionNote ?? note)?.trim() ?? "";
+    if (reason.length < 1) {
+      return { ok: false, error: "Early close requires resolution_note (or note) with a concrete basis" };
+    }
+    const basis = closureBasis as DefectClosureBasis;
+
+    let tagged = formatClosureResolutionNote(basis, reason);
+    if (basis === "duplicate") {
+      const primaryId = duplicateOf?.trim() ?? "";
+      if (!isDefectId(primaryId) || primaryId === defectId) {
+        return {
+          ok: false,
+          error: "duplicate closure requires duplicate_of pointing at a different primary defect id",
+        };
+      }
+      const primary = await repo.getById(supabase, primaryId, ctx.tenantId);
+      if (!primary || primary.project_id !== projectId) {
+        return { ok: false, error: "Primary defect for duplicate not found in this project" };
+      }
+      // T03: primary blocker must remain active so handover stays blocked by the real item.
+      if (["resolved", "closed"].includes(primary.status)) {
+        return {
+          ok: false,
+          error: "Primary defect must still be open/in progress — duplicate cannot point at a closed item",
+        };
+      }
+      tagged = formatDuplicateClosureNote(primaryId, reason);
+    }
+
+    patch.resolution_note = tagged;
+    patch.resolved_at = now;
+    patch.resolved_by = ctx.userId;
+    // Keep optional internal note when it differs from the required reason.
+    const internal = note?.trim() || "";
+    eventNote =
+      internal.length > 0 && internal !== reason ? `${tagged} | note: ${internal}` : tagged;
+  }
+
   if (toStatus === "closed" && row.status === "resolved") {
-    /* keep resolution fields */
+    /* keep existing resolution fields; optional verified_fix tag in event */
+    if (closureBasis === "verified_fix" || closureBasis == null) {
+      const tag = "[verified_fix]";
+      eventNote = eventNote ? `${tag} ${eventNote}` : tag;
+    }
+  }
+
+  if (row.status === "closed" && toStatus === "open") {
+    const reopenNote = note?.trim() ?? "";
+    if (reopenNote.length < 1) {
+      return { ok: false, error: "Reopen requires note preserving prior closure history" };
+    }
+    // T16: same-card recurrence after handover — keep lineage to this defect id in the event.
+    eventNote = formatRecurrenceOpenNote(defectId, `[reopen] ${reopenNote}`);
+    // Clear live resolution so portal/detail do not show a stale closed proof on an open defect.
+    // Prior closure remains in project_defect_events.
+    patch.resolution_note = null;
+    patch.resolved_at = null;
+    patch.resolved_by = null;
   }
 
   const ok = await repo.updateDefect(supabase, defectId, ctx.tenantId, patch);
@@ -282,7 +384,7 @@ export async function transitionDefect(
     from_status: row.status,
     to_status: toStatus,
     actor_user_id: ctx.userId,
-    note: note ?? null,
+    note: eventNote,
   });
 
   return { ok: true, error: "" };

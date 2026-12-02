@@ -162,6 +162,7 @@ export async function updateDocument(
       action = "document_review";
     else if (statusFrom === "changes_requested" && (statusTo === "uploaded" || statusTo === "under_review"))
       action = "document_resubmit";
+    else if (statusFrom === "approved" && statusTo === "under_review") action = "document_revoke";
     else if (statusTo === "archived") action = "document_archive";
 
     if (action) {

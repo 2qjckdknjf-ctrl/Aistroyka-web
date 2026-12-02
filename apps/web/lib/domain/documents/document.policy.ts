@@ -50,12 +50,18 @@ export function validateDocumentStatusTransition(
     return { ok: false, reason: "invalid_status_transition" };
   }
 
-  // approved/rejected -> archived only
-  if (from === "approved" || from === "rejected") {
+  // approved → archived (keep) or under_review (T15 revoke / reopen for re-acceptance)
+  if (from === "approved") {
+    if (to === "archived") return { ok: true };
+    if (to === "under_review") return { ok: true };
+    return { ok: false, reason: "invalid_status_transition" };
+  }
+
+  // rejected → archived only
+  if (from === "rejected") {
     if (to === "archived") return { ok: true };
     return { ok: false, reason: "invalid_status_transition" };
   }
 
   return { ok: false, reason: "invalid_status_transition" };
 }
-

@@ -15,7 +15,7 @@ const requireCjs = createRequire(import.meta.url);
 const cjs = requireCjs("./security-headers.js") as typeof import("./security-headers");
 
 describe("security header ownership + TS/CJS parity", () => {
-  it("next.config.js is the sole page-header owner via getPageSecurityHeaders", () => {
+  it("next.config.js owns page headers for pages; middleware only on canonical redirects", () => {
     const nextConfig = readFileSync(join(__dirname, "../next.config.js"), "utf8");
     const middleware = readFileSync(join(__dirname, "../middleware.ts"), "utf8");
 
@@ -23,11 +23,15 @@ describe("security header ownership + TS/CJS parity", () => {
     expect(nextConfig).toMatch(/source:\s*"\/:path\*"/);
     expect(nextConfig).toMatch(/Strict-Transport-Security/);
 
+    // Middleware must not call getPageSecurityHeaders directly (avoids dual
+    // ownership on pass-through). Canonical redirects use applySecurityHeadersToResponse.
     expect(middleware).not.toMatch(/getPageSecurityHeaders/);
     expect(middleware).not.toMatch(/applyPageSecurityHeaders/);
     expect(middleware).not.toMatch(/Content-Security-Policy/);
     expect(middleware).not.toMatch(/Strict-Transport-Security/);
     expect(middleware).toMatch(/applyApiSecurityHeadersToHeaders/);
+    expect(middleware).toMatch(/function withPageSecurityHeaders/);
+    expect(middleware).toMatch(/applySecurityHeadersToResponse\(res, "page"/);
   });
 
   it("worker-bootstrap API fallback sets API keys with Headers.set (no CSP)", () => {

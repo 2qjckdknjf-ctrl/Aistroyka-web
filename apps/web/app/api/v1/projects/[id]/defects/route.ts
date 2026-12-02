@@ -17,8 +17,16 @@ import {
 } from "@/lib/domain/defects/defects.service";
 import { canManageDefects, canReportDefectAsStakeholder } from "@/lib/domain/defects/defects.policy";
 import type { DefectStatus } from "@/lib/domain/defects/defects.types";
+import { getAdminClient } from "@/lib/supabase/admin";
+import {
+  getCachedResponse,
+  storeResponse,
+  IDEMPOTENCY_HEADER,
+} from "@/lib/platform/idempotency/idempotency.service";
 
 export const dynamic = "force-dynamic";
+
+const POST_ROUTE_KEY = "POST /api/v1/projects/:id/defects";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id: projectId } = await context.params;
@@ -62,6 +70,17 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     throw e;
   }
 
+  // T12: replay of the same create request returns one result (no double punch item).
+  const idempotencyKey = request.headers.get(IDEMPOTENCY_HEADER)?.trim();
+  const routeKey = `${POST_ROUTE_KEY}:${projectId}`;
+  if (idempotencyKey && ctx.tenantId && ctx.userId) {
+    const admin = getAdminClient();
+    if (admin) {
+      const cached = await getCachedResponse(admin, idempotencyKey, ctx.tenantId, ctx.userId, routeKey);
+      if (cached) return NextResponse.json(cached.response as object, { status: cached.statusCode });
+    }
+  }
+
   let body: Record<string, unknown> = {};
   try {
     body = await request.json();
@@ -83,10 +102,18 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       linked_discussion_id: typeof body.linked_discussion_id === "string" ? body.linked_discussion_id : null,
       linked_request_id: typeof body.linked_request_id === "string" ? body.linked_request_id : null,
       initial_status: body.initial_status as DefectStatus | undefined,
+      recurrence_of: typeof body.recurrence_of === "string" ? body.recurrence_of : null,
     });
     if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
     if (!data) return NextResponse.json({ error: error || "Create failed" }, { status: 400 });
-    return NextResponse.json({ data });
+    const payload = { data };
+    if (idempotencyKey && ctx.tenantId && ctx.userId) {
+      const adminClient = getAdminClient();
+      if (adminClient) {
+        await storeResponse(adminClient, idempotencyKey, ctx.tenantId, ctx.userId, routeKey, payload, 200);
+      }
+    }
+    return NextResponse.json(payload);
   }
 
   if (await canReportDefectAsStakeholder(supabase, ctx, projectId)) {
@@ -97,7 +124,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     });
     if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
     if (!data) return NextResponse.json({ error: error || "Create failed" }, { status: 400 });
-    return NextResponse.json({ data });
+    const payload = { data };
+    if (idempotencyKey && ctx.tenantId && ctx.userId) {
+      const adminClient = getAdminClient();
+      if (adminClient) {
+        await storeResponse(adminClient, idempotencyKey, ctx.tenantId, ctx.userId, routeKey, payload, 200);
+      }
+    }
+    return NextResponse.json(payload);
   }
 
   return NextResponse.json({ error: "Insufficient rights" }, { status: 403 });

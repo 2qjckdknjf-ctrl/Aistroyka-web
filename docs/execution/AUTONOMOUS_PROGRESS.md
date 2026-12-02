@@ -1,22 +1,14 @@
 # Autonomous progress — AISTROYKA
 
-**Updated:** 2026-11-29 (Customer native cabinet continuation)  
-**Main tip (observed):** `ecf1e867` (#588 after #589)  
-**Branch:** `feature/android-customer-cabinet-parity`
+**Updated:** 2026-11-30 (T15 after #595 MERGED)  
+**Main tip (observed):** `0319468d` (#595)  
+**Branch:** `fix/handover-protocol-revoked-t15`
 
 ## Reality check
 
 | Item | Status |
 |---|---|
-| Customer iOS native cabinet #589 | MERGED |
-| Worker shift on Today #588 | MERGED |
-| Supabase Customer Auth redirect URLs | LIVE (customer callback true) |
-| Customer TestFlight `2026112906` | UPLOAD SUCCEEDED → ASC VALID |
-| Android Customer Projects/Actions/Profile | THIS SLICE |
-| Gemini / ZDR / device / Play completed | OWNER_GATE |
-
-## Remaining OWNER_GATE
-
-- Play Customer listing / draft→completed
-- Physical device smoke on Customer `2026112906`
-- Gemini video key / ZDR declaration
+| #595 T11 | **MERGED** `0319468d` |
+| T15 protocol revoke | THIS SLICE |
+| P1 end-to-end work package | NEXT after T15 merge |
+| Gemini / ZDR / device / Play | OWNER_GATE |

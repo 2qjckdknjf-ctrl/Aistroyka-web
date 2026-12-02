@@ -76,6 +76,33 @@ describe("middleware admin host routing", () => {
     expect(mockIntlMiddleware).toHaveBeenCalled();
   });
 
+  it("301 redirects www public host to apex before intl with page security headers", async () => {
+    const req = new NextRequest("https://www.aistroyka.ai/ru/features?x=1", {
+      headers: { host: "www.aistroyka.ai" },
+    });
+    const res = await middleware(req);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://aistroyka.ai/ru/features?x=1");
+    expect(res.headers.get("X-Aistroyka-Host-Routing")).toBe("www_to_apex");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("content-security-policy")).toBeTruthy();
+    expect(mockIntlMiddleware).not.toHaveBeenCalled();
+    expect(mockUpdateSession).not.toHaveBeenCalled();
+  });
+
+  it("308 redirects locale-less public paths before intl", async () => {
+    const req = new NextRequest("https://aistroyka.ai/features?x=1", {
+      headers: { host: "aistroyka.ai", "accept-language": "ru" },
+    });
+    const res = await middleware(req);
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe("https://aistroyka.ai/ru/features?x=1");
+    expect(res.headers.get("X-Auth-Redirect")).toBe("locale-prefix");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(mockIntlMiddleware).not.toHaveBeenCalled();
+    expect(mockUpdateSession).not.toHaveBeenCalled();
+  });
+
   it("keeps public host /ru/platform-admin compatibility during transition", async () => {
     mockUpdateSession.mockResolvedValueOnce({
       response: NextResponse.next(),

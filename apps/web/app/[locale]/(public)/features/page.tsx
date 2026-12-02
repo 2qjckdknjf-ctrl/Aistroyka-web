@@ -13,7 +13,7 @@ const STAGES = [
     id: "planning",
     n: "01",
     kind: "product" as const,
-    asset: "commandCenter" as const,
+    asset: "productDashboard" as const,
     objectPosition: "50% 12%",
   },
   {
@@ -26,8 +26,8 @@ const STAGES = [
     id: "control",
     n: "03",
     kind: "product" as const,
-    asset: "commandCenter" as const,
-    objectPosition: "50% 88%",
+    asset: "productTasks" as const,
+    objectPosition: "50% 20%",
   },
   {
     id: "ai",

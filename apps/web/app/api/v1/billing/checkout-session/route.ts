@@ -1,68 +1,150 @@
 /**
  * POST /api/v1/billing/checkout-session — create Stripe checkout session (billing_admin).
- * Body: { success_url, cancel_url, price_id?, customer_email? }.
+ * Body: {
+ *   success_url, cancel_url,
+ *   plan_key?: starter|team|business,
+ *   billing_cycle?: monthly|annual,
+ *   price_id?,
+ *   ensure_workspace?: boolean,
+ *   customer_email?
+ * }
  */
 
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminClient } from "@/lib/supabase/admin";
-import { getTenantContextFromRequest, requireTenant, TenantRequiredError, authorize } from "@/lib/tenant";
+import {
+  getTenantContextFromRequest,
+  requireTenant,
+  TenantRequiredError,
+  authorize,
+} from "@/lib/tenant";
 import { createCheckoutSession, isStripeConfigured } from "@/lib/platform/billing";
 import { BILLING_503_BODY } from "@/lib/platform/billing/billing-responses";
 import { emitAudit } from "@/lib/observability/audit.service";
+import { createTenantAndOwnerMembershipForCurrentUser } from "@/lib/api/engine";
+import {
+  stripePriceEnvKey,
+  type BillingCyclePublic,
+  type CommercialPackageId,
+} from "@/lib/platform/billing/commercial-packages";
 
 export const dynamic = "force-dynamic";
 
-const PLAN_PRICE_ENV_KEYS = {
-  starter: "STRIPE_PRICE_STARTER",
-  business: "STRIPE_PRICE_BUSINESS",
-  enterprise: "STRIPE_PRICE_ENTERPRISE",
-} as const;
+const PLAN_KEY_TO_CODE: Record<string, CommercialPackageId> = {
+  starter: "starter",
+  team: "team",
+  business: "business",
+  // legacy aliases
+  pro: "team",
+  client_personal: "starter",
+  team_contractor: "team",
+  business_operations: "business",
+};
 
-type CheckoutPlanKey = keyof typeof PLAN_PRICE_ENV_KEYS;
+const PACKAGE_TO_PLAN_CODE = {
+  starter: "client_personal",
+  team: "team_contractor",
+  business: "business_operations",
+} as const;
 
 function resolvePriceIdFromRequestBody(body: Record<string, unknown>): {
   priceId?: string;
   requestedPlanKey?: string;
   planEnvMissing?: boolean;
+  planCode?: string;
+  billingCycle?: BillingCyclePublic;
 } {
   if (typeof body.price_id === "string" && body.price_id.trim().length > 0) {
     return { priceId: body.price_id.trim() };
   }
 
   if (typeof body.plan_key !== "string") return {};
-  const planKey = body.plan_key.trim().toLowerCase() as CheckoutPlanKey;
-  const envKey = PLAN_PRICE_ENV_KEYS[planKey];
-  if (!envKey) return { requestedPlanKey: planKey };
+  const rawKey = body.plan_key.trim().toLowerCase();
+  const packageId = PLAN_KEY_TO_CODE[rawKey];
+  if (!packageId || packageId === "enterprise") {
+    return { requestedPlanKey: rawKey };
+  }
+
+  const cycleRaw =
+    typeof body.billing_cycle === "string" ? body.billing_cycle.trim().toLowerCase() : "monthly";
+  const billingCycle: BillingCyclePublic = cycleRaw === "annual" ? "annual" : "monthly";
+  const planCode = PACKAGE_TO_PLAN_CODE[packageId];
+  const envKey = stripePriceEnvKey(planCode, billingCycle);
   const envValue = process.env[envKey];
-  const priceId = typeof envValue === "string" && envValue.trim().length > 0 ? envValue.trim() : undefined;
+  const legacyEnv =
+    packageId === "starter"
+      ? process.env.STRIPE_PRICE_STARTER
+      : packageId === "business"
+        ? process.env.STRIPE_PRICE_BUSINESS
+        : process.env.STRIPE_PRICE_ID;
+  const priceId =
+    (typeof envValue === "string" && envValue.trim().length > 0 ? envValue.trim() : undefined) ??
+    (typeof legacyEnv === "string" && legacyEnv.trim().length > 0 ? legacyEnv.trim() : undefined);
+
   return {
     priceId,
-    requestedPlanKey: planKey,
+    requestedPlanKey: packageId,
     planEnvMissing: !priceId,
+    planCode,
+    billingCycle,
   };
 }
 
 export async function POST(request: Request) {
-  const ctx = await getTenantContextFromRequest(request);
+  const supabase = await createClient();
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const ensureWorkspace = body.ensure_workspace === true;
+
+  let ctx = await getTenantContextFromRequest(request);
   try {
     requireTenant(ctx);
   } catch (e) {
-    if (e instanceof TenantRequiredError) {
+    if (e instanceof TenantRequiredError && ensureWorkspace) {
+      try {
+        const createdId = await createTenantAndOwnerMembershipForCurrentUser(supabase, {
+          name: "Workspace",
+        });
+        if (!createdId) {
+          return NextResponse.json({ error: "Unable to create workspace" }, { status: 400 });
+        }
+        if (!ctx.userId) {
+          return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        ctx = {
+          tenantId: createdId,
+          userId: ctx.userId,
+          role: "owner",
+          subscriptionTier: ctx.subscriptionTier ?? "none",
+          clientProfile: ctx.clientProfile,
+          traceId: ctx.traceId,
+        };
+        try {
+          requireTenant(ctx);
+        } catch {
+          return NextResponse.json({ error: "Workspace required" }, { status: 401 });
+        }
+      } catch {
+        return NextResponse.json({ error: "Unable to create workspace" }, { status: 400 });
+      }
+    } else if (e instanceof TenantRequiredError) {
       return NextResponse.json({ error: e.message }, { status: 401 });
+    } else {
+      throw e;
     }
-    throw e;
   }
+
   if (!authorize(ctx, "billing:admin")) {
     return NextResponse.json({ error: "Insufficient rights" }, { status: 403 });
   }
-  const body = await request.json().catch(() => ({}));
+
   const successUrl = typeof body.success_url === "string" ? body.success_url.trim() : "";
   const cancelUrl = typeof body.cancel_url === "string" ? body.cancel_url.trim() : "";
   if (!successUrl || !cancelUrl) {
     return NextResponse.json({ error: "success_url and cancel_url required" }, { status: 400 });
   }
-  const priceInput = resolvePriceIdFromRequestBody(body as Record<string, unknown>);
+
+  const priceInput = resolvePriceIdFromRequestBody(body);
   if (priceInput.requestedPlanKey && priceInput.planEnvMissing) {
     return NextResponse.json(
       {
@@ -76,12 +158,18 @@ export async function POST(request: Request) {
   if (!admin || !isStripeConfigured()) {
     return NextResponse.json(BILLING_503_BODY, { status: 503 });
   }
+
   const result = await createCheckoutSession(admin, {
     tenantId: ctx.tenantId,
     successUrl,
     cancelUrl,
     priceId,
     customerEmail: typeof body.customer_email === "string" ? body.customer_email : undefined,
+    metadata: {
+      plan_code: priceInput.planCode ?? "",
+      billing_cycle: priceInput.billingCycle ?? "monthly",
+      payer_user_id: ctx.userId,
+    },
   });
   if (result.error && !result.url) {
     return NextResponse.json({ error: result.error }, { status: 400 });
@@ -92,7 +180,11 @@ export async function POST(request: Request) {
     action: "checkout_session_create",
     resource_type: "billing",
     resource_id: "",
-    details: { has_url: !!result.url },
+    details: {
+      has_url: !!result.url,
+      plan_key: priceInput.requestedPlanKey ?? null,
+      billing_cycle: priceInput.billingCycle ?? null,
+    },
   });
   return NextResponse.json({ url: result.url });
 }
