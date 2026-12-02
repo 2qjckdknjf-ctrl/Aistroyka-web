@@ -53,27 +53,27 @@ export function SubscriptionCabinetClient() {
   const button = "rounded-xl bg-aistroyka-accent px-5 py-3 font-semibold text-slate-950 disabled:opacity-50";
   return <section className="mx-auto w-full max-w-3xl space-y-6 px-4 py-10 sm:px-6">
     <Link href="/dashboard" className="text-sm underline">{t("back")}</Link>
-    <h1 className="text-3xl font-bold">{t("title")}</h1><p className="text-slate-500">{t("subtitle")}</p>
+    <h1 className="text-3xl font-bold">{t("title")}</h1><p className="text-aistroyka-text-secondary">{t("subtitle")}</p>
     {loading && <p role="status">{t("loading")}</p>}
     {error && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-900">{t.has(`errors.${error}`) ? t(`errors.${error}`) : t("errors.billing_unavailable")}</p>}
-    {notice && <p role="status" className="rounded-xl border p-4">{notice}</p>}
-    {!loading && !error && !sub && <div className="space-y-4 rounded-2xl border p-6"><p>{t("emptySubtitle")}</p><Link href="/subscribe" className={button}>{t("choose")}</Link></div>}
+    {notice && <p role="status" className="rounded-xl border border-aistroyka-border-subtle p-4">{notice}</p>}
+    {!loading && !error && !sub && <div className="space-y-4 rounded-2xl border border-aistroyka-border-subtle bg-aistroyka-surface p-6"><p>{t("emptySubtitle")}</p><Link href="/subscribe" className={`${button} inline-block !text-slate-950`}>{t("choose")}</Link></div>}
     {sub && <>
-      <div className="grid gap-4 rounded-2xl border p-6 sm:grid-cols-2">
-        <p><span className="block text-sm text-slate-500">{t("plan")}</span><strong>{sub.plan === "starter" ? "Starter" : sub.plan === "team" ? "Team" : "Business"}</strong></p>
-        <p><span className="block text-sm text-slate-500">{t("status")}</span>{t.has(`states.${sub.status}`) ? t(`states.${sub.status}`) : sub.status}</p>
+      <div className="grid gap-4 rounded-2xl border border-aistroyka-border-subtle bg-aistroyka-surface p-6 sm:grid-cols-2">
+        <p><span className="block text-sm text-aistroyka-text-secondary">{t("plan")}</span><strong>{sub.plan === "starter" ? "Starter" : sub.plan === "team" ? "Team" : "Business"}</strong></p>
+        <p><span className="block text-sm text-aistroyka-text-secondary">{t("status")}</span>{t.has(`states.${sub.status}`) ? t(`states.${sub.status}`) : sub.status}</p>
         <p>{t("seats", { used: sub.used, total: sub.seats })}</p><p>{t("periodEnd")}: {date(sub.periodEnd)}</p>
       </div>
       <button className={button} disabled={busy} onClick={portal}>{t("portal")}</button>
       {sub.changePending && <p role="status">{t("pending")}</p>}
-      <form className="space-y-5 rounded-2xl border p-6" onSubmit={e => { e.preventDefault(); void change(false); }}>
-        <h2 className="text-xl font-semibold">{t("manage")}</h2><p className="text-sm text-slate-500">{t("rules")}</p>
-        <label className="block">{t("plan")}<select className="mt-2 block w-full rounded-lg border bg-transparent p-3" value={plan} disabled={busy || sub.changePending} onChange={e => { setPlan(e.target.value); setQuote(null); }}>
+      <form className="space-y-5 rounded-2xl border border-aistroyka-border-subtle bg-aistroyka-surface p-6" onSubmit={e => { e.preventDefault(); void change(false); }}>
+        <h2 className="text-xl font-semibold">{t("manage")}</h2><p className="text-sm text-aistroyka-text-secondary">{t("rules")}</p>
+        <label className="block">{t("plan")}<select className="mt-2 block w-full rounded-lg border-aistroyka-border-subtle bg-aistroyka-surface p-3" value={plan} disabled={busy || sub.changePending} onChange={e => { setPlan(e.target.value); setQuote(null); }}>
           <option value="starter">Starter · 3</option><option value="team">Team · 20</option><option value="business">Business · 100</option>
         </select></label>
-        <label className="block">{t("extraSeats")}<input type="number" min="0" max="1000" step="1" required className="mt-2 block w-full rounded-lg border bg-transparent p-3" value={extraSeats} disabled={busy || sub.changePending} onChange={e => { setExtraSeats(e.target.valueAsNumber); setQuote(null); }}/></label>
+        <label className="block">{t("extraSeats")}<input type="number" min="0" max="1000" step="1" required className="mt-2 block w-full rounded-lg border-aistroyka-border-subtle bg-aistroyka-surface p-3" value={extraSeats} disabled={busy || sub.changePending} onChange={e => { setExtraSeats(e.target.valueAsNumber); setQuote(null); }}/></label>
         <button type="submit" className={button} disabled={busy || sub.changePending || sub.status !== "active"}>{busy ? t("loading") : t("preview")}</button>
-        {quote && <div className="space-y-3 rounded-xl border p-4" aria-live="polite">
+        {quote && <div className="space-y-3 rounded-xl border border-aistroyka-border-subtle p-4" aria-live="polite">
           <p>{t("recurring", { amount: money(quote.recurringNet), cycle: t(quote.cycle === "annual" ? "annual" : "monthly") })}</p>
           <p>{quote.scheduled ? t("effective", { date: date(quote.effectiveAt!) }) : t("dueNow", { amount: money(quote.dueNow) })}</p>
           <p className="text-sm">{t("confirmHelp")}</p>
