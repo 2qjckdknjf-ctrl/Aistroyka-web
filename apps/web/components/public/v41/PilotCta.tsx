@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { PUBLIC_CTA_HREFS } from "../PublicHeroCTA";
+import { PUBLIC_CTA_HREFS } from "@/lib/public/public-cta-hrefs";
 
 export type PilotCtaCopy = {
   eyebrow: string;

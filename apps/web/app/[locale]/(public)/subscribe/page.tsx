@@ -22,9 +22,6 @@ export default async function SubscribePage({ params, searchParams }: Props) {
   if (publicPlan?.id === "enterprise") {
     redirect(enterpriseDetailPath(locale));
   }
-  if (publicPlan?.id === "business") {
-    redirect(`/${locale}/contact?plan=business`);
-  }
 
   const supabase = await createClient();
   const user = await getSessionUser(supabase);
