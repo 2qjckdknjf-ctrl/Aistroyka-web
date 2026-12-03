@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo/public-page-metadata";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -17,10 +18,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: t("title") };
   }
   const titleKey = slug as (typeof CASE_SLUGS)[number];
-  return {
+  return publicPageMetadata({
+    locale,
+    pathAfterLocale: `/cases/${slug}`,
     title: t(titleKey),
     description: t("metaDescription"),
-  };
+  });
 }
 
 export default async function CaseSlugPage({ params }: Props) {

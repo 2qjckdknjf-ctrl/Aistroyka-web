@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo/public-page-metadata";
 import { routing } from "@/i18n/routing";
 import { SimpleMarketingPage } from "@/components/public/v43";
 
@@ -11,7 +12,12 @@ const PHASES = ["phase1", "phase2", "phase3", "phase4", "phase5", "phase6"] as c
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "public.implementation" });
-  return { title: t("title"), description: t("metaDescription") };
+  return publicPageMetadata({
+    locale,
+    pathAfterLocale: "/implementation",
+    title: t("title"),
+    description: t("metaDescription") ,
+  });
 }
 
 export default async function ImplementationPage({ params }: Props) {
