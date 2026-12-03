@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo/public-page-metadata";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { V41_ASSETS } from "@/components/public/v41";
@@ -12,7 +13,12 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "public.v43.enterprise" });
-  return { title: t("title"), description: t("lead") };
+  return publicPageMetadata({
+    locale,
+    pathAfterLocale: "/pricing/enterprise",
+    title: t("title"),
+    description: t("lead") ,
+  });
 }
 
 export default async function EnterprisePlanPage({ params }: Props) {

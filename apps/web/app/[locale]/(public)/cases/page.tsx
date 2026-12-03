@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo/public-page-metadata";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { SimpleMarketingPage } from "@/components/public/v43";
@@ -12,10 +13,12 @@ const CASE_SLUGS = ["residential", "commercial", "infrastructure", "renovation"]
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "public.cases" });
-  return {
+  return publicPageMetadata({
+    locale,
+    pathAfterLocale: "/cases",
     title: t("title"),
     description: t("metaDescription"),
-  };
+  });
 }
 
 export default async function CasesPage({ params }: Props) {

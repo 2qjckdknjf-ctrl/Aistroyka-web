@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo/public-page-metadata";
 import { routing } from "@/i18n/routing";
 import { SimpleMarketingPage } from "@/components/public/v43";
 
@@ -11,7 +12,12 @@ const AVAILABLE = ["av1", "av2", "av3", "av4", "av5", "av6", "av7"] as const;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "public.api" });
-  return { title: t("title"), description: t("metaDescription") };
+  return publicPageMetadata({
+    locale,
+    pathAfterLocale: "/api",
+    title: t("title"),
+    description: t("metaDescription") ,
+  });
 }
 
 export default async function ApiPage({ params }: Props) {
