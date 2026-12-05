@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleCheckoutCompleted, handleSubscriptionUpdated } from "./webhooks.handler";
-const m = vi.hoisted(() => ({ retrieve: vi.fn(), checkout: vi.fn(), entitlements: vi.fn(), billing: vi.fn() }));
+const m = vi.hoisted(() => ({ retrieve: vi.fn(), checkout: vi.fn(), entitlements: vi.fn(), billing: vi.fn(), credit: vi.fn() }));
 vi.mock("./stripe.client", () => ({ getStripeClient: () => ({ subscriptions: { retrieve: m.retrieve }, checkout: { sessions: { retrieve: m.checkout } } }) }));
 vi.mock("./billing.service", () => ({ getBillingCustomer: m.billing }));
 vi.mock("./entitlements.service", () => ({ upsertEntitlements: m.entitlements }));
+vi.mock("./ai-overage", async () => {
+  const actual = await vi.importActual<typeof import("./ai-overage")>("./ai-overage");
+  return { ...actual, creditAiOveragePack: m.credit };
+});
 function db(linked = "tenant-a", writeError: unknown = null) {
   const upsert = vi.fn().mockResolvedValue({ error: writeError });
   const client = { from: vi.fn(() => ({ upsert, select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: linked ? { tenant_id: linked } : null, error: null }) }) }) })) };
@@ -12,7 +16,13 @@ function db(linked = "tenant-a", writeError: unknown = null) {
 function subscription(status = "active") {
   return { id: "sub-a", customer: "cus-a", status, metadata: { tenant_id: "tenant-a" }, items: { data: [{ price: { id: "price-a", metadata: { plan_code: "client_personal" } } }] } };
 }
-beforeEach(() => { vi.clearAllMocks(); m.billing.mockResolvedValue(null); m.retrieve.mockResolvedValue(subscription()); m.entitlements.mockResolvedValue({ error: null }); });
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.billing.mockResolvedValue(null);
+  m.retrieve.mockResolvedValue(subscription());
+  m.entitlements.mockResolvedValue({ error: null });
+  m.credit.mockResolvedValue({ credited: true });
+});
 describe("subscription reconciliation", () => {
   it("does not revoke a replacement when a canceled subscription is replayed", async () => {
     m.billing.mockResolvedValue({stripe_subscription_id:"sub-new"});
@@ -54,6 +64,23 @@ describe("subscription reconciliation", () => {
   it("unpaid async checkout grants no entitlements", async () => {
     m.checkout.mockResolvedValue({ mode: "subscription", payment_status: "unpaid" });
     await handleCheckoutCompleted(db().client, { id: "cs-a" });
+    expect(m.entitlements).not.toHaveBeenCalled();
+  });
+  it("credits AI overage packs from one-time payment checkout", async () => {
+    m.checkout.mockResolvedValue({
+      id: "cs-overage",
+      mode: "payment",
+      payment_status: "paid",
+      client_reference_id: "tenant-a",
+      customer: "cus-a",
+      metadata: { sku: "ai_overage_100", tenant_id: "tenant-a" },
+      line_items: { data: [{ price: { id: "price_overage" } }] },
+    });
+    await handleCheckoutCompleted(db().client, { id: "cs-overage" });
+    expect(m.credit).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ tenantId: "tenant-a", checkoutSessionId: "cs-overage", photos: 100 })
+    );
     expect(m.entitlements).not.toHaveBeenCalled();
   });
 });

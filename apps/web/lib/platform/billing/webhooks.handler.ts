@@ -7,7 +7,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBillingCustomer } from "./billing.service";
 import { getStripeClient } from "./stripe.client";
 import { upsertEntitlements } from "./entitlements.service";
-import { COMMERCIAL_PACKAGES } from "./commercial-packages";
+import { AI_OVERAGE_100, COMMERCIAL_PACKAGES } from "./commercial-packages";
+import { creditAiOveragePack, isAiOverageCheckoutSession } from "./ai-overage";
 import { resolveStripePriceMapping } from "./stripe-plan-mapping";
 
 function getWebhookSecret(): string | null {
@@ -147,9 +148,31 @@ export async function handleCheckoutCompleted(
 ): Promise<void> {
   const stripe = getStripeClient();
   if (!stripe) throw new Error("Stripe unavailable");
-  const session = await stripe.checkout.sessions.retrieve(eventSession.id);
-  if (session.mode !== "subscription") return;
+  const session = await stripe.checkout.sessions.retrieve(eventSession.id, {
+    expand: ["line_items.data.price"],
+  });
   if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return;
+
+  if (session.mode === "payment" && isAiOverageCheckoutSession(session)) {
+    const tenantId = session.client_reference_id ?? session.metadata?.tenant_id ?? null;
+    const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
+    if (!tenantId || !customerId) throw new Error("Checkout missing billing linkage");
+    const linkedTenant = await resolveTenantByStripeCustomer(supabase, customerId);
+    if (linkedTenant && linkedTenant !== tenantId) throw new Error("Checkout tenant mismatch");
+    const priceId =
+      typeof session.line_items?.data?.[0]?.price === "string"
+        ? session.line_items.data[0].price
+        : session.line_items?.data?.[0]?.price?.id;
+    await creditAiOveragePack(supabase, {
+      tenantId,
+      checkoutSessionId: session.id,
+      photos: AI_OVERAGE_100.photos,
+      stripePriceId: priceId ?? null,
+    });
+    return;
+  }
+
+  if (session.mode !== "subscription") return;
   const tenantId = session.client_reference_id;
   const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
   const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;

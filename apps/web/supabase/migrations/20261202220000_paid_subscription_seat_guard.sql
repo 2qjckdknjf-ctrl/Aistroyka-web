@@ -70,3 +70,18 @@ create table public.billing_checkout_requests (
 alter table public.billing_checkout_requests enable row level security;
 revoke all on public.billing_checkout_requests from anon, authenticated;
 grant select, insert, update, delete on public.billing_checkout_requests to service_role;
+
+-- One-time AI overage packs (€9 / 100 analyses). Idempotent on Stripe checkout session.
+create table public.billing_ai_overage_credits (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null references public.tenants(id) on delete cascade,
+  checkout_session_id text not null,
+  photos integer not null check (photos > 0),
+  stripe_price_id text,
+  created_at timestamptz not null default now(),
+  unique (checkout_session_id)
+);
+create index billing_ai_overage_credits_tenant_idx on public.billing_ai_overage_credits (tenant_id);
+alter table public.billing_ai_overage_credits enable row level security;
+revoke all on public.billing_ai_overage_credits from anon, authenticated;
+grant select, insert, update, delete on public.billing_ai_overage_credits to service_role;

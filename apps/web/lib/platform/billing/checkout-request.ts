@@ -27,6 +27,11 @@ export async function checkoutRequest(db: SupabaseClient, stripe: Stripe, tenant
   if (request?.session_id) {
     const session = await stripe.checkout.sessions.retrieve(request.session_id);
     if (session.status === "complete") {
+      const mode = request.params.mode ?? session.mode;
+      if (mode === "payment") {
+        // One-time AI overage (and similar) sessions do not create a subscription.
+        throw new Error("Payment is being synchronized; open billing");
+      }
       const id = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
       if (!id) throw new Error("Payment is being synchronized; open billing");
       const subscription = await stripe.subscriptions.retrieve(id);

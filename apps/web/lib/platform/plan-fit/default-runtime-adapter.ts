@@ -7,6 +7,7 @@
 
 import { resolveStripePriceMapping } from "../billing/stripe-plan-mapping";
 import { COMMERCIAL_PACKAGES, EXTRA_SEAT } from "../billing/commercial-packages";
+import { sumAiOverageCredits } from "../billing/ai-overage";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getWorkspaceSelectedPlanState } from "./persistence/workspace-plan-state.repository";
 import { getTierForTenant } from "../subscription/subscription.service";
@@ -38,9 +39,13 @@ export const defaultWorkspacePlanRuntimeAdapter: WorkspacePlanRuntimeAdapter = {
       if (mapped.kind === "plan" && plan && typeof plan.seatsIncluded === "number" && typeof plan.aiPhotosMonthly === "number") {
         const { data: entitlements } = await supabase.from("entitlements").select("max_workers").eq("tenant_id", workspaceId).maybeSingle();
         const seats = entitlements?.max_workers ?? plan.seatsIncluded;
+        const overagePhotos = await sumAiOverageCredits(supabase, workspaceId);
         return { workspaceId, canonicalPlanCode: mapped.planCode, overrides: { limits: {
           maxUsers: seats, maxActiveMobileWorkers: seats,
-          maxMonthlyAiRequests: plan.aiPhotosMonthly + Math.max(0, seats - plan.seatsIncluded) * EXTRA_SEAT.aiPhotosPerUnit,
+          maxMonthlyAiRequests:
+            plan.aiPhotosMonthly +
+            Math.max(0, seats - plan.seatsIncluded) * EXTRA_SEAT.aiPhotosPerUnit +
+            overagePhotos,
         } }, _meta: { source: "tenant_billing" } };
       }
     }

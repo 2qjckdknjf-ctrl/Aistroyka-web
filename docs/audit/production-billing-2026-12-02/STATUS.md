@@ -86,3 +86,12 @@
 - Полная локальная проверка до последних небольших изменений auth/error handling: 3450 тестов / 562 файла PASS; OpenNext build PASS. После последних изменений требуется CI текущего HEAD. Целевые billing/auth проверки: 267 PASS.
 - В Stripe через браузер найден существующий restricted sandbox key; новый ключ не создавался. Системный диалог TextEdit не разрешает сохранить его (Save disabled), управление Terminal инструментом запрещено. Запрошено одно ручное действие: сохранить тестовый ключ в `/tmp/aistroyka-stripe-sandbox.txt`, не отправляя его в чат. Ключ пока не подключён и его права ещё не проверены.
 - Новая миграция также включает служебные `billing_change_requests` и `billing_checkout_requests`, RLS enabled, доступ только service_role. Миграция НЕ применена. Production НЕ обновлён. Полный hosted sandbox E2E остаётся обязательным перед выпуском.
+
+## Wave H — AI overage (2026-12-05)
+
+- Checkout принимает серверный `plan_key=ai_overage_100` (one-time payment) только при активной подписке.
+- Webhook `checkout.session.completed` в режиме `payment` пишет идемпотентный кредит в `billing_ai_overage_credits` (+100 анализов).
+- Runtime plan-fit добавляет сумму overage к `maxMonthlyAiRequests`.
+- Кабинет `/billing` показывает AI quota и CTA «Купить 100 AI-анализов · €9» (en/ru/es/it).
+- Целевые тесты ai-overage + webhook overage path PASS; `I18N_CHECK_ALL=1` PASS.
+- Миграция по-прежнему НЕ применена на hosted; live credit path ждёт apply + hosted E2E.

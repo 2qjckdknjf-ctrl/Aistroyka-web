@@ -3,7 +3,20 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
-type Subscription = { plan: string; extraSeats: number; seats: number; used: number; status: string; cycle: string; periodEnd: number; changePending: boolean; retryChange?: { plan: string; extraSeats: number; revision: string } | null };
+type Subscription = {
+  plan: string;
+  extraSeats: number;
+  seats: number;
+  used: number;
+  status: string;
+  cycle: string;
+  periodEnd: number;
+  changePending: boolean;
+  aiIncluded?: number;
+  aiOverage?: number;
+  aiTotal?: number;
+  retryChange?: { plan: string; extraSeats: number; revision: string } | null;
+};
 type Quote = { revision: string; scheduled: boolean; effectiveAt: number | null; seats: number; recurringNet: number; dueNow: number; currency: string; cycle: string };
 export function SubscriptionCabinetClient() {
   const t = useTranslations("billingPage");
@@ -50,6 +63,27 @@ export function SubscriptionCabinetClient() {
       window.location.assign(data.url);
     } catch { setError("billing_unavailable"); setBusy(false); }
   }
+  async function buyAiOverage() {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const origin = window.location.origin;
+      const r = await fetch("/api/v1/billing/checkout-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan_key: "ai_overage_100",
+          success_url: `${origin}/${locale}/billing?ai=ok`,
+          cancel_url: `${origin}/${locale}/billing?ai=cancel`,
+        }),
+      });
+      const data = await r.json();
+      if (!r.ok || !data.url) throw new Error(typeof data.error === "string" ? data.error : "billing_unavailable");
+      window.location.assign(data.url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "billing_unavailable");
+      setBusy(false);
+    }
+  }
   const button = "rounded-xl bg-aistroyka-accent px-5 py-3 font-semibold text-slate-950 disabled:opacity-50";
   return <section className="mx-auto w-full max-w-3xl space-y-6 px-4 py-10 sm:px-6">
     <Link href="/dashboard" className="text-sm underline">{t("back")}</Link>
@@ -63,8 +97,16 @@ export function SubscriptionCabinetClient() {
         <p><span className="block text-sm text-aistroyka-text-secondary">{t("plan")}</span><strong>{sub.plan === "starter" ? "Starter" : sub.plan === "team" ? "Team" : "Business"}</strong></p>
         <p><span className="block text-sm text-aistroyka-text-secondary">{t("status")}</span>{t.has(`states.${sub.status}`) ? t(`states.${sub.status}`) : sub.status}</p>
         <p>{t("seats", { used: sub.used, total: sub.seats })}</p><p>{t("periodEnd")}: {date(sub.periodEnd)}</p>
+        <p className="sm:col-span-2">{t("aiQuota", { included: sub.aiIncluded ?? 0, overage: sub.aiOverage ?? 0, total: sub.aiTotal ?? 0 })}</p>
       </div>
       <button className={button} disabled={busy} onClick={portal}>{t("portal")}</button>
+      <div className="space-y-3 rounded-2xl border border-aistroyka-border-subtle bg-aistroyka-surface p-6">
+        <h2 className="text-xl font-semibold">{t("aiPackTitle")}</h2>
+        <p className="text-sm text-aistroyka-text-secondary">{t("aiPackHelp")}</p>
+        <button type="button" className={button} disabled={busy || !["active", "trialing"].includes(sub.status)} onClick={() => void buyAiOverage()}>
+          {busy ? t("loading") : t("aiPackBuy")}
+        </button>
+      </div>
       {sub.changePending && <p role="status">{t("pending")}</p>}
       {sub.retryChange && <div className="space-y-3"><p>{t("retryHelp")}</p><button className={button} disabled={busy} onClick={() => change(true, true)}>{t("retryChange")}</button></div>}
       <form className="space-y-5 rounded-2xl border border-aistroyka-border-subtle bg-aistroyka-surface p-6" onSubmit={e => { e.preventDefault(); void change(false); }}>

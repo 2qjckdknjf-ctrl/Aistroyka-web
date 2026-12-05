@@ -20,6 +20,7 @@ import {
   authorize,
 } from "@/lib/tenant";
 import { createCheckoutSession, isStripeConfigured } from "@/lib/platform/billing";
+import { createAiOverageCheckoutSession, resolveAiOveragePriceId } from "@/lib/platform/billing/ai-overage";
 import { BILLING_503_BODY } from "@/lib/platform/billing/billing-responses";
 import { emitAudit } from "@/lib/observability/audit.service";
 import { createTenantAndOwnerMembershipForCurrentUser } from "@/lib/api/engine";
@@ -54,12 +55,22 @@ function resolvePriceIdFromRequestBody(body: Record<string, unknown>): {
   planEnvMissing?: boolean;
   planCode?: string;
   billingCycle?: BillingCyclePublic;
+  kind?: "plan" | "ai_overage";
 } {
   // Only server-owned package prices may be purchased through this route.
   if (body.price_id != null) return { requestedPlanKey: "invalid", planEnvMissing: true };
 
   if (typeof body.plan_key !== "string") return { requestedPlanKey: "invalid", planEnvMissing: true };
   const rawKey = body.plan_key.trim().toLowerCase();
+  if (rawKey === "ai_overage_100" || rawKey === "ai_overage") {
+    const priceId = resolveAiOveragePriceId() ?? undefined;
+    return {
+      priceId,
+      requestedPlanKey: "ai_overage_100",
+      planEnvMissing: !priceId,
+      kind: "ai_overage",
+    };
+  }
   const packageId = PLAN_KEY_TO_CODE[rawKey];
   if (!packageId || packageId === "enterprise") {
     return { requestedPlanKey: "invalid", planEnvMissing: true };
@@ -88,6 +99,7 @@ function resolvePriceIdFromRequestBody(body: Record<string, unknown>): {
     planEnvMissing: !priceId,
     planCode,
     billingCycle,
+    kind: "plan",
   };
 }
 
@@ -172,18 +184,28 @@ export async function POST(request: Request) {
 
   let result;
   try {
-    result = await createCheckoutSession(admin, {
-      tenantId: ctx.tenantId,
-      successUrl,
-      cancelUrl,
-      priceId,
-      customerEmail: typeof body.customer_email === "string" ? body.customer_email : undefined,
-      metadata: {
-        plan_code: priceInput.planCode ?? "",
-        billing_cycle: priceInput.billingCycle ?? "monthly",
-        payer_user_id: ctx.userId,
-      },
-    });
+    if (priceInput.kind === "ai_overage") {
+      result = await createAiOverageCheckoutSession(admin, {
+        tenantId: ctx.tenantId,
+        successUrl,
+        cancelUrl,
+        customerEmail: typeof body.customer_email === "string" ? body.customer_email : undefined,
+        payerUserId: ctx.userId,
+      });
+    } else {
+      result = await createCheckoutSession(admin, {
+        tenantId: ctx.tenantId,
+        successUrl,
+        cancelUrl,
+        priceId,
+        customerEmail: typeof body.customer_email === "string" ? body.customer_email : undefined,
+        metadata: {
+          plan_code: priceInput.planCode ?? "",
+          billing_cycle: priceInput.billingCycle ?? "monthly",
+          payer_user_id: ctx.userId,
+        },
+      });
+    }
   } catch {
     return NextResponse.json(BILLING_503_BODY, { status: 503 });
   }
