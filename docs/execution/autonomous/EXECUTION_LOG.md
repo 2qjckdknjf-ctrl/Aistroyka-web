@@ -13,3 +13,10 @@
 - Pushed Wave H + main merge on PR #607 (`ce0af74d`).
 - Finished mobile subscription gate; opened PR #609 (`c0ea122e`).
 - Android shared unit tests PASS. Remaining: non-author review, migration apply, hosted E2E, device/sim smoke.
+
+## 2026-12-05T13:55:00Z
+
+- Pushed billing fixes `a084536f` then CI SQL auth-stub `216e8d02` on #607; dual-identity APPROVED; required CI PASS.
+- Pushed Android ON_RESUME recheck `6fca5185` on #609; APPROVED; CI PASS including iOS UI smoke.
+- Implemented iOS scenePhase recheck parity (Shared gate + W/M/C) for #609 — push next.
+- Merge/migration/E2E remain owner/external gates.
