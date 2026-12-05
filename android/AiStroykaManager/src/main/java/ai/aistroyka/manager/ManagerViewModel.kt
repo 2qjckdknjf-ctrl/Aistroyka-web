@@ -134,6 +134,21 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
         openUrl(_state.value.choosePlanUrl)
     }
 
+    /** Recheck after returning from website Checkout / login→subscribe. */
+    fun recheckSubscriptionAccess() {
+        if (_state.value.screen != "subscription_required" || _state.value.busy) return
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, banner = null) }
+            val allowed = refreshBillingAccess()
+            if (!allowed) {
+                _state.update { it.copy(busy = false, screen = "subscription_required") }
+                return@launch
+            }
+            _state.update { it.copy(screen = "home", busy = false) }
+            refreshBootstrap()
+        }
+    }
+
     fun openRegisterOnWebsite() {
         openUrl(_state.value.registerUrl.ifBlank { BillingWebsiteUrls.registerAndSubscribe() })
     }

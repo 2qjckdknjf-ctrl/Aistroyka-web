@@ -138,6 +138,16 @@ private fun CustomerBottomBar(selected: String, onSelect: (String) -> Unit) {
 @Composable
 private fun SubscriptionRequiredScreen(vm: CustomerViewModel) {
     val state by vm.state.collectAsState()
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                vm.recheckSubscriptionAccess()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val ctaRes = if (state.gateUsesRegisterCta) {
         R.string.customer_subscription_register_and_pay
     } else {

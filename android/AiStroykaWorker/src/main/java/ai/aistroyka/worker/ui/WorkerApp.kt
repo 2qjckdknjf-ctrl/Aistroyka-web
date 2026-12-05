@@ -490,6 +490,16 @@ private fun WorkerLoginScreen(vm: WorkerViewModel, state: WorkerUiState) {
 @Composable
 private fun WorkerSubscriptionRequiredScreen(vm: WorkerViewModel) {
     val state by vm.state.collectAsState()
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                vm.recheckSubscriptionAccess()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val ctaRes = if (state.gateUsesRegisterCta) {
         R.string.worker_subscription_register_and_pay
     } else {
