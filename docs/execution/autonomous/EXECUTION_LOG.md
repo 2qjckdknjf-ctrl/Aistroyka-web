@@ -20,3 +20,9 @@
 - Pushed Android ON_RESUME recheck `6fca5185` on #609; APPROVED; CI PASS including iOS UI smoke.
 - Implemented iOS scenePhase recheck parity (Shared gate + W/M/C) for #609 — push next.
 - Merge/migration/E2E remain owner/external gates.
+
+## 2026-12-05T14:05:00Z
+
+- #609 iOS scenePhase resume recheck pushed (`b0698838`); APPROVED; required `check` PASS (UI smoke still running, not required).
+- #607 Codex/security P1s: tier+pack AI budget sync, preserve budget on subscription upsert, checkout occupied-seat validation, entitlements before billing_customers (`85632e43`); APPROVED; required `check` PASS.
+- Remaining external: owner merge go-ahead, migration apply (fresh history), hosted Checkout E2E, TestFlight.
