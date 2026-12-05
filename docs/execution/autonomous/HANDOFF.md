@@ -1,13 +1,14 @@
 # HANDOFF
 
-**Updated:** 2026-12-05T14:00:00Z
+**Updated:** 2026-12-05T14:40:00Z
 
 | Field | Value |
 |---|---|
 | Goal | Subscription monetization wave |
-| Active | Await CI on #607 `85632e43` / #609 `b0698838`; owner merge + migration + E2E |
-| Last result | #607 P1s: AI pack budget = tier+packs, preserve on sync, seat-check checkout, entitlements before billing. #609 iOS+Android resume recheck. Both APPROVED |
+| Active | Owner merge go-ahead for #607/#609; migration apply; hosted E2E |
+| Last result | #607/#609 APPROVED + required CI green. New fix in flight: rebase AI budget on tier change, session-scoped checkout release, billing-read fail-open |
 | Branch/worktree | `/Users/alex/Projects/AISTROYKA-pr607` (#607), `/Users/alex/Projects/AISTROYKA-mobile-subscription-gate` (#609) |
-| Next | Confirm CI green; owner merge go-ahead; fresh migration history + apply; hosted Checkout E2E |
+| Next | Push/CI/re-APPROVE latest #607 billing gate fixes; owner: merge both PRs; refresh Supabase access token → migration preflight → apply; hosted Checkout E2E |
 | Blockers | See BLOCKERS.md |
-| Tests | billing vitest 28/28; Worker iOS build OK for gate; prior #607/#609 checks green on previous HEADs |
+| Tests | `bunx vitest run` billing + subscription-gate → 30/30 PASS |
+| Commands | `cd apps/web && bunx vitest run lib/platform/billing/` |

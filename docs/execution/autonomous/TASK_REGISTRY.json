@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T09:50:51Z",
+  "updated": "2026-12-05T14:40:00Z",
   "active_pr": 607,
   "tasks": [
     {
@@ -7,6 +7,7 @@
       "title": "Paid checkout + package/seat management",
       "priority": "P0",
       "status": "IMPLEMENTED_UNVERIFIED",
+      "note": "APPROVED + required check PASS; awaiting owner merge",
       "pr": 607
     },
     {
@@ -15,27 +16,33 @@
       "priority": "P1",
       "status": "IMPLEMENTED_UNVERIFIED",
       "pr": 607,
-      "commit": "ce0af74d"
+      "note": "tier+pack budget sync on subscription reconcile"
     },
     {
       "id": "SUB-MOBILE-GATE",
       "title": "iOS/Android subscription required gate",
       "priority": "P1",
       "status": "IMPLEMENTED_UNVERIFIED",
-      "note": "local dirty in AISTROYKA-mobile-subscription-gate",
       "pr": 609,
-      "commit": "c0ea122e"
+      "commit": "b0698838",
+      "note": "APPROVED + check + UI smoke PASS; resume recheck iOS+Android"
     },
     {
       "id": "SUB-HOSTED-E2E",
-      "title": "Hosted sandbox register\u2192pay\u2192webhook",
+      "title": "Hosted sandbox register→pay→webhook",
       "priority": "P0",
       "status": "BLOCKED",
       "blocker": "B-607-E2E"
+    },
+    {
+      "id": "SUB-MIG-APPLY",
+      "title": "Apply seat/overage migration after receipts preflight",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "blocker": "B-607-MIG",
+      "note": "SUPABASE_ACCESS_TOKEN in env returns 401 Invalid access token"
     }
   ],
-  "active_prs": [
-    607,
-    609
-  ]
+  "active_prs": [607, 609],
+  "ready_for_owner_merge": [607, 609]
 }

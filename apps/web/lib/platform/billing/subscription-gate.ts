@@ -82,7 +82,7 @@ export async function getActiveSubscriptionStateForUser(
     };
   }
 
-  const [{ data: billing }, { data: entitlements }, pilot] = await Promise.all([
+  const [billingResult, entitlementsResult, pilot] = await Promise.all([
     supabase
       .from("billing_customers")
       .select("status")
@@ -92,8 +92,19 @@ export async function getActiveSubscriptionStateForUser(
     getWorkspacePilotStatus(supabase, tenantId),
   ]);
 
-  const billingStatus = (billing as GateBillingRow | null)?.status?.toLowerCase() ?? null;
-  const tier = (entitlements as GateEntitlementsRow | null)?.tier?.toUpperCase() ?? null;
+  // Propagate transport/DB failures so dashboard layout can fail-open.
+  // A missing row (null data, no error) still means inactive / unpaid.
+  if (billingResult.error) {
+    throw new Error("Billing lookup unavailable");
+  }
+  if (entitlementsResult.error) {
+    throw new Error("Entitlements lookup unavailable");
+  }
+
+  const billing = billingResult.data as GateBillingRow | null;
+  const entitlements = entitlementsResult.data as GateEntitlementsRow | null;
+  const billingStatus = billing?.status?.toLowerCase() ?? null;
+  const tier = entitlements?.tier?.toUpperCase() ?? null;
 
   const hasActiveSubscription = billingStatus != null && ACTIVE_BILLING_STATUSES.has(billingStatus);
   const inBillingPilotCohort = pilot.inCohort;

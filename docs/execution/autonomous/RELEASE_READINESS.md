@@ -1,16 +1,16 @@
 # RELEASE_READINESS — subscription wave
 
-**Verdict:** READY_FOR_OWNER_ACTION (code PRs open; not merge/deploy ready)
+**Updated:** 2026-12-05T14:40:00Z
+**Verdict:** READY_FOR_OWNER_ACTION
 
-| Gate | Status |
-|---|---|
-| Catalog + Stripe prices | DONE (live catalog documented; staging secrets set earlier) |
-| Web checkout + seat management (#607) | IMPLEMENTED_UNVERIFIED — CI/review pending |
-| AI overage Wave H (#607) | IMPLEMENTED_UNVERIFIED — needs migration apply |
-| Mobile paywall Wave I (#609) | IMPLEMENTED_UNVERIFIED — needs CI + sim smoke |
-| Non-author review | BLOCKED |
-| Hosted E2E | BLOCKED_EXTERNAL |
-| Staging/prod promote of #607 SHA | NOT STARTED |
-| Migration apply | NOT APPLIED |
-
-Do not claim live paid GA until hosted E2E + migration + approved merge + staging-proven deploy.
+| Gate | Status | Evidence |
+|---|---|---|
+| Code #607 checkout/seats/overage | READY (pending latest push CI) | PR #607 APPROVED; local billing+gate vitest 30/30 |
+| Code #609 mobile gate | READY | PR #609 APPROVED; check+UI smoke PASS |
+| Required CI | PASS on prior HEADs | GitHub `check` SUCCESS |
+| Non-author review | PASS | `6262265-cpu` APPROVED |
+| Merge to main | BLOCKED | Needs explicit owner go-ahead |
+| DB migration apply | BLOCKED | Invalid/stale SUPABASE_ACCESS_TOKEN (401) |
+| Hosted Checkout E2E | BLOCKED | Sandbox/E2E access |
+| Production secrets/tax | BLOCKED | CF 10215 |
+| Mobile TestFlight with gate | BLOCKED | Owner Mode B upload |

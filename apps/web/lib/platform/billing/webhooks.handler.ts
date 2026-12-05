@@ -8,7 +8,11 @@ import { countOccupiedSeats, getBillingCustomer } from "./billing.service";
 import { getStripeClient } from "./stripe.client";
 import { upsertEntitlements } from "./entitlements.service";
 import { AI_OVERAGE_100, COMMERCIAL_PACKAGES } from "./commercial-packages";
-import { creditAiOveragePack, isAiOverageCheckoutSession } from "./ai-overage";
+import {
+  creditAiOveragePack,
+  isAiOverageCheckoutSession,
+  syncAiBudgetFromOveragePacks,
+} from "./ai-overage";
 import { resolveStripePriceMapping } from "./stripe-plan-mapping";
 
 function getWebhookSecret(): string | null {
@@ -124,8 +128,16 @@ export async function handleSubscriptionUpdated(
   }
   // Entitlements before paid billing_customers so a seat rejection cannot leave
   // active billing without a stored capacity.
-  const result = await upsertEntitlements(supabase, { tenant_id: tenantId, tier: active ? tier! : "FREE", max_workers: seatLimit });
+  const nextTier = active ? tier! : "FREE";
+  const result = await upsertEntitlements(supabase, {
+    tenant_id: tenantId,
+    tier: nextTier,
+    max_workers: seatLimit,
+  });
   if (result.error) throw new Error("Entitlements persistence failed");
+  // Rebase stored AI budget to current tier default + purchased pack top-ups
+  // (upgrade to ENTERPRISE, cancel→FREE, or downgrade must not keep a stale base).
+  await syncAiBudgetFromOveragePacks(supabase, tenantId);
   const { error } = await supabase.from("billing_customers").upsert({
     tenant_id: tenantId,
     stripe_customer_id: customerId,
@@ -190,6 +202,10 @@ export async function handleCheckoutCompleted(
   }, { onConflict: "tenant_id" });
   if (error) throw new Error("Checkout persistence failed");
   await handleSubscriptionUpdated(supabase, { id: subscriptionId });
-  // Release the durable checkout slot so AI-pack / later purchases can start.
-  await supabase.from("billing_checkout_requests").delete().eq("tenant_id", tenantId);
+  // Release only this completed Checkout session — do not wipe a newer in-flight slot.
+  await supabase
+    .from("billing_checkout_requests")
+    .delete()
+    .eq("tenant_id", tenantId)
+    .eq("session_id", eventSession.id);
 }

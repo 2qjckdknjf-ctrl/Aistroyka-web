@@ -26,3 +26,10 @@
 - #609 iOS scenePhase resume recheck pushed (`b0698838`); APPROVED; required `check` PASS (UI smoke still running, not required).
 - #607 Codex/security P1s: tier+pack AI budget sync, preserve budget on subscription upsert, checkout occupied-seat validation, entitlements before billing_customers (`85632e43`); APPROVED; required `check` PASS.
 - Remaining external: owner merge go-ahead, migration apply (fresh history), hosted Checkout E2E, TestFlight.
+
+## 2026-12-05T14:40:00Z
+
+- Confirmed #607/#609 APPROVED + required CI green; UI smoke PASS on #609.
+- Migration history export via Management API: HTTP 401 Invalid access token (blocker B-607-MIG).
+- Fixed Codex/security residuals: rebase AI budget on tier change via syncAiBudgetFromOveragePacks after subscription upsert; session-scoped checkout slot delete; billing read errors throw for dashboard fail-open.
+- Local vitest billing+gate 30/30 PASS. Awaiting push/CI/re-APPROVE; merge still owner-gated.

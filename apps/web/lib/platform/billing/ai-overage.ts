@@ -100,8 +100,12 @@ export async function creditAiOveragePack(
 
   await syncAiBudgetFromOveragePacks(supabase, input.tenantId);
 
-  // Free the durable checkout slot so the next pack/plan change can start.
-  await supabase.from("billing_checkout_requests").delete().eq("tenant_id", input.tenantId);
+  // Free only this completed payment slot — do not wipe a newer in-flight checkout.
+  await supabase
+    .from("billing_checkout_requests")
+    .delete()
+    .eq("tenant_id", input.tenantId)
+    .eq("session_id", input.checkoutSessionId);
 
   return { credited };
 }

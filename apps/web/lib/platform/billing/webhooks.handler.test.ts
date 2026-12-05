@@ -7,17 +7,23 @@ const m = vi.hoisted(() => ({
   billing: vi.fn(),
   credit: vi.fn(),
   seats: vi.fn(),
+  syncBudget: vi.fn(),
 }));
 vi.mock("./stripe.client", () => ({ getStripeClient: () => ({ subscriptions: { retrieve: m.retrieve }, checkout: { sessions: { retrieve: m.checkout } } }) }));
 vi.mock("./billing.service", () => ({ getBillingCustomer: m.billing, countOccupiedSeats: m.seats }));
 vi.mock("./entitlements.service", () => ({ upsertEntitlements: m.entitlements }));
 vi.mock("./ai-overage", async () => {
   const actual = await vi.importActual<typeof import("./ai-overage")>("./ai-overage");
-  return { ...actual, creditAiOveragePack: m.credit };
+  return {
+    ...actual,
+    creditAiOveragePack: m.credit,
+    syncAiBudgetFromOveragePacks: m.syncBudget,
+  };
 });
 function db(linked = "tenant-a", writeError: unknown = null) {
   const upsert = vi.fn().mockResolvedValue({ error: writeError });
-  const del = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
+  const delEq = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
+  const del = vi.fn().mockReturnValue({ eq: delEq });
   const client = {
     from: vi.fn((table: string) => {
       if (table === "billing_checkout_requests") return { delete: del };
@@ -43,6 +49,7 @@ beforeEach(() => {
   m.entitlements.mockResolvedValue({ error: null });
   m.credit.mockResolvedValue({ credited: true });
   m.seats.mockResolvedValue(1);
+  m.syncBudget.mockResolvedValue(50);
 });
 describe("subscription reconciliation", () => {
   it("does not revoke a replacement when a canceled subscription is replayed", async () => {
@@ -60,6 +67,7 @@ describe("subscription reconciliation", () => {
     m.retrieve.mockResolvedValue(subscription("canceled"));
     await handleSubscriptionUpdated(db().client, { id: "sub-a" });
     expect(m.entitlements).toHaveBeenCalledWith(expect.anything(), { tenant_id: "tenant-a", tier: "FREE", max_workers: 0 });
+    expect(m.syncBudget).toHaveBeenCalled();
   });
   it("propagates billing write failures for Stripe retry", async () => {
     await expect(handleSubscriptionUpdated(db("tenant-a", { code: "DB_DOWN" }).client, { id: "sub-a" })).rejects.toThrow("persistence");

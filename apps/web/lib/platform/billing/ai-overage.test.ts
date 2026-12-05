@@ -56,7 +56,9 @@ describe("ai overage helpers", () => {
       .mockResolvedValueOnce({ error: null })
       .mockResolvedValueOnce({ error: { code: "23505" } });
     const upsert = vi.fn().mockResolvedValue({ error: null });
-    const del = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
+    const delSession = vi.fn().mockResolvedValue({ error: null });
+    const delTenant = vi.fn().mockReturnValue({ eq: delSession });
+    const del = vi.fn().mockReturnValue({ eq: delTenant });
     let photoRows = [{ photos: 100 }];
     const supabase = {
       from: (table: string) => {
