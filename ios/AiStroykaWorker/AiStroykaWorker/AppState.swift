@@ -31,6 +31,16 @@ final class AppState: ObservableObject {
         Task { await refreshSessionState() }
     }
 
+    /// Recheck after returning from website Checkout / login→subscribe.
+    func recheckSubscriptionAccess() {
+        guard isLoggedIn, !hasSubscriptionAccess, !isCheckingAccess else { return }
+        Task {
+            isCheckingAccess = true
+            defer { isCheckingAccess = false }
+            await refreshSubscriptionAccess()
+        }
+    }
+
     /// Live E2E: wait until Supabase session is visible to SwiftUI after programmatic sign-in.
     func checkSessionAndWait(maxAttempts: Int = 40) async {
         bootstrapAuthError = nil

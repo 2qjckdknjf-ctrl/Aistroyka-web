@@ -43,7 +43,8 @@ struct ManagerRootView: View {
                     accessibilityId: "manager_subscription_required",
                     onSignOut: {
                         Task { await sessionState.signOut() }
-                    }
+                    },
+                    onRecheckAccess: { sessionState.recheckSubscriptionAccess() }
                 )
             } else if !sessionState.isAuthorizedRole {
                 if ManagerUITestLaunchHooks.isE2EEnabled {

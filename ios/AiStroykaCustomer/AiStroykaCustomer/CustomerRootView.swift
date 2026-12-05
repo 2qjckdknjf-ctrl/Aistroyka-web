@@ -28,7 +28,8 @@ struct CustomerRootView: View {
                     accessibilityId: "customer_subscription_required",
                     onSignOut: {
                         Task { await sessionState.signOut() }
-                    }
+                    },
+                    onRecheckAccess: { sessionState.recheckSubscriptionAccess() }
                 )
             } else if sessionState.sessionCheckFailed {
                 CustomerStatusView(

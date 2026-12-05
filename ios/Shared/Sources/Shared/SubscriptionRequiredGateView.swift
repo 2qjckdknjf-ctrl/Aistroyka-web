@@ -7,12 +7,16 @@ import SwiftUI
 
 /// Blocking screen: native apps are free to install; org plan is purchased on the website.
 public struct SubscriptionRequiredGateView: View {
+    @Environment(\.scenePhase) private var scenePhase
+
     public let title: String
     public let bodyText: String
     public let choosePlanTitle: String
     public let signOutTitle: String
     public let choosePlanURL: URL
     public let onSignOut: () -> Void
+    /// Called when the app returns to foreground after website Checkout / login→subscribe.
+    public let onRecheckAccess: (() -> Void)?
     public let accessibilityId: String
 
     public init(
@@ -22,7 +26,8 @@ public struct SubscriptionRequiredGateView: View {
         signOutTitle: String,
         choosePlanURL: URL,
         accessibilityId: String = "subscription_required",
-        onSignOut: @escaping () -> Void
+        onSignOut: @escaping () -> Void,
+        onRecheckAccess: (() -> Void)? = nil
     ) {
         self.title = title
         self.bodyText = bodyText
@@ -31,6 +36,7 @@ public struct SubscriptionRequiredGateView: View {
         self.choosePlanURL = choosePlanURL
         self.accessibilityId = accessibilityId
         self.onSignOut = onSignOut
+        self.onRecheckAccess = onRecheckAccess
     }
 
     public var body: some View {
@@ -62,5 +68,10 @@ public struct SubscriptionRequiredGateView: View {
         }
         .padding()
         .accessibilityIdentifier(accessibilityId)
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                onRecheckAccess?()
+            }
+        }
     }
 }

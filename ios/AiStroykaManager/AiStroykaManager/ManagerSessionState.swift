@@ -291,6 +291,16 @@ final class ManagerSessionState: ObservableObject {
         subscriptionGateUsesRegisterCTA = false
     }
 
+    /// Recheck after returning from website Checkout / login→subscribe.
+    func recheckSubscriptionAccess() {
+        guard isLoggedIn, !hasSubscriptionAccess, !isCheckingSession else { return }
+        Task {
+            isCheckingSession = true
+            defer { isCheckingSession = false }
+            await refreshSubscriptionAccess()
+        }
+    }
+
     private func refreshSubscriptionAccess() async {
         do {
             let status = try await BillingAccessService.fetchStatus()

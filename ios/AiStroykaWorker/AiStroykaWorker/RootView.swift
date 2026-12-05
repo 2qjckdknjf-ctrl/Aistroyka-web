@@ -39,7 +39,8 @@ struct RootView: View {
                     choosePlanURL: appState.choosePlanURL
                         ?? BillingWebsiteURLs.registerAndSubscribe(),
                     accessibilityId: "worker_subscription_required",
-                    onSignOut: { appState.logout() }
+                    onSignOut: { appState.logout() },
+                    onRecheckAccess: { appState.recheckSubscriptionAccess() }
                 )
             } else if appState.isLoggedIn {
                 if UITestLaunchHooks.isE2EEnabled,
