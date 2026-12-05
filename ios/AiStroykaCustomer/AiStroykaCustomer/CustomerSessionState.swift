@@ -114,9 +114,8 @@ final class CustomerSessionState: ObservableObject {
             choosePlanURL = BillingWebsiteURLs.resolveChoosePlan(from: status)
             subscriptionGateUsesRegisterCTA = status.reason == "plan_required"
         } catch {
-            hasSubscriptionAccess = false
-            choosePlanURL = BillingWebsiteURLs.registerAndSubscribe()
-            subscriptionGateUsesRegisterCTA = true
+            // Offline, 5xx, and auth transport failures are not an unpaid plan.
+            // Leave access unchanged so /me still runs and a blip can offer Retry.
         }
     }
 }

@@ -182,16 +182,9 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
             }
             status.allowed
         } catch (_: Exception) {
-            val locale = Locale.getDefault().language.ifBlank { "en" }
-            val fallback = BillingWebsiteUrls.registerAndSubscribe(locale)
-            _state.update {
-                it.copy(
-                    choosePlanUrl = fallback,
-                    registerUrl = fallback,
-                    gateUsesRegisterCta = true,
-                )
-            }
-            false
+            // Offline, 5xx, and auth transport failures are not an unpaid plan.
+            // A restored session must still reach home and drain the offline queue.
+            true
         }
     }
 

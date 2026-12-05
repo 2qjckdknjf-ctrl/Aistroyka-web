@@ -66,9 +66,8 @@ final class AppState: ObservableObject {
             choosePlanURL = BillingWebsiteURLs.resolveChoosePlan(from: status)
             subscriptionGateUsesRegisterCTA = status.reason == "plan_required"
         } catch {
-            hasSubscriptionAccess = false
-            choosePlanURL = BillingWebsiteURLs.registerAndSubscribe()
-            subscriptionGateUsesRegisterCTA = true
+            // Offline and server errors are not an unpaid plan. Keep access so a
+            // signed-in worker still reaches home, push registration, and the queue.
         }
     }
     

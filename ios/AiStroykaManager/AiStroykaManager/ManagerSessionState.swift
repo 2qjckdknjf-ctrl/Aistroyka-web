@@ -298,9 +298,8 @@ final class ManagerSessionState: ObservableObject {
             choosePlanURL = BillingWebsiteURLs.resolveChoosePlan(from: status)
             subscriptionGateUsesRegisterCTA = status.reason == "plan_required"
         } catch {
-            hasSubscriptionAccess = false
-            choosePlanURL = BillingWebsiteURLs.registerAndSubscribe()
-            subscriptionGateUsesRegisterCTA = true
+            // Offline and server errors are not an unpaid plan. Keep access so a
+            // signed-in session can continue into the role check and retry.
         }
     }
 

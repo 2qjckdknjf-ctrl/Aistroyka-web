@@ -5,7 +5,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { createClient, getSessionUser } from "@/lib/supabase/server";
+import { createClientFromRequest, getSessionUser, ServiceRoleForbiddenError } from "@/lib/supabase/server";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getActiveSubscriptionStateForUser } from "@/lib/platform/billing/subscription-gate";
 import { routing } from "@/i18n/routing";
@@ -13,7 +13,16 @@ import { routing } from "@/i18n/routing";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const supabase = await createClient();
+  // Native apps send Authorization: Bearer and do not share the website cookie jar.
+  let supabase: Awaited<ReturnType<typeof createClientFromRequest>>;
+  try {
+    supabase = await createClientFromRequest(request);
+  } catch (error) {
+    if (error instanceof ServiceRoleForbiddenError) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+    throw error;
+  }
   const user = await getSessionUser(supabase);
   if (!user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
