@@ -1,7 +1,7 @@
 import { ArrowRight, Building2, Camera, ShieldCheck, TriangleAlert } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { V41_ASSETS } from "./v41-assets";
-import { PUBLIC_CTA_HREFS } from "../PublicHeroCTA";
+import { PUBLIC_CTA_HREFS } from "@/lib/public/public-cta-hrefs";
 
 export type HomeHeroCopy = {
   eyebrow: string;

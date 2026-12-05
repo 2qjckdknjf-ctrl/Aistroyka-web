@@ -5,6 +5,9 @@
  * Conflict handling and safe default applied in service layer.
  */
 
+import { resolveStripePriceMapping } from "../billing/stripe-plan-mapping";
+import { COMMERCIAL_PACKAGES, EXTRA_SEAT } from "../billing/commercial-packages";
+import { sumAiOverageCredits } from "../billing/ai-overage";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getWorkspaceSelectedPlanState } from "./persistence/workspace-plan-state.repository";
 import { getTierForTenant } from "../subscription/subscription.service";
@@ -28,6 +31,24 @@ export const defaultWorkspacePlanRuntimeAdapter: WorkspacePlanRuntimeAdapter = {
     supabase: SupabaseClient,
     workspaceId: string
   ): Promise<WorkspacePlanRuntimeSource> {
+    // A verified, tenant-scoped paid subscription outranks an onboarding recommendation.
+    const { data: billing } = await supabase.from("billing_customers").select("plan, status").eq("tenant_id", workspaceId).maybeSingle();
+    if (billing && ["active", "trialing"].includes(billing.status ?? "")) {
+      const mapped = resolveStripePriceMapping({ priceId: billing.plan });
+      const plan = mapped.kind === "plan" ? COMMERCIAL_PACKAGES.find(p => p.planCode === mapped.planCode) : null;
+      if (mapped.kind === "plan" && plan && typeof plan.seatsIncluded === "number" && typeof plan.aiPhotosMonthly === "number") {
+        const { data: entitlements } = await supabase.from("entitlements").select("max_workers").eq("tenant_id", workspaceId).maybeSingle();
+        const seats = entitlements?.max_workers ?? plan.seatsIncluded;
+        const overagePhotos = await sumAiOverageCredits(supabase, workspaceId);
+        return { workspaceId, canonicalPlanCode: mapped.planCode, overrides: { limits: {
+          maxUsers: seats, maxActiveMobileWorkers: seats,
+          maxMonthlyAiRequests:
+            plan.aiPhotosMonthly +
+            Math.max(0, seats - plan.seatsIncluded) * EXTRA_SEAT.aiPhotosPerUnit +
+            overagePhotos,
+        } }, _meta: { source: "tenant_billing" } };
+      }
+    }
     const persisted = await getWorkspaceSelectedPlanState(supabase, workspaceId);
     if (persisted) {
       return {
