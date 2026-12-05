@@ -633,3 +633,53 @@ Licensed/synthetic/deidentified fixtures, corpus/audio, storage и credentials �
 AIST-1202-01 продолжает AIS-APPROVAL-003 / AIS-GRAPH-004 и Dubai F02/F03/T04/T05/T11/T14 в [основном плане](../roadmap/AISTROYKA_MEGA_ROADMAP_CUSTOMER_FINANCE_SAFE.md). #602 consent reset, #601 finance projection и #600 waterproofing gate уже MERGED. Remaining exact-version approval и bounded cost/schedule propagation проверяются в existing change-orders/graph/milestone paths; нового ROMA product engine не создаётся.
 
 Исполнитель один раз собирает scope/call paths/risks, выполняет конечную незаблокированную очередь P0→P1, фиксирует реальные команды/results/SHA и продолжает остальные разрешённые slices при внешнем blocker. Отсутствие reviewer оставляет REVIEW_PENDING и не останавливает обратимые разрешённые изменения; independent acceptance/merge остаётся gate. Повторный широкий аудит вместо конкретной доработки не является deliverable. Любой контроль проверяется на фактической границе воздействия; prompt или boolean helper не принимается за enforceable sandbox.
+
+## Уточнение существующих contracts — 2026-12-05
+
+Рекомендации 03–05.12 включены как **aliases существующей очереди**, без второго review agent framework, policy engine, Model Arena или memory store. Этот раздел и дополнение к [Cursor packet](../execution/AI_RECONCILIATION_CURSOR_TASKS_2026-12-02.md) продолжают CORE/ROMA-1202 и сохраняют ADR-0007 advisory boundary, LOCAL_PRIMARY/paid REVIEW-only, отдельные проектные данные и release gates.
+
+**Read snapshot:** main `b9e1654b9b2ce5b411be0f222cf8f539c9a6e28e`; planning #579 OPEN/DRAFT `e5bc1be837045214a321bfa57932710947723e0c`. Source повторно прочитан; tests в этом проходе NOT_RUN.
+
+| Existing source | Current blob | Остаток, не новый engine |
+|---|---|---|
+| `action-boundary.ts` | `4aa7cd27d6131cfe092c7aa37e7625c224b7cc9d` | Synthetic-secret detector содержит три regex; tenant_admin отдельно запрещает только delegate. Transport enum/pure helper не доказывает runtime coverage. |
+| `evidence-verdict.ts` | `b0b101e4346357f42f65d3bff49cdfa1c6be1bef` | SHA/runs необязательны; zero/negative/NaN runs не исключаются текущей проверкой. |
+| `differential-replay.ts` | `5a1789409c88364c1fc00772d7a7084a1bdfcc23` | Default runs=3 и repeatability=PASS не являются наблюдёнными reset-run receipts. |
+| `assurance-graph.advisory.ts` | `910fcfebab813a1176687a2f28eb1f9c48a8bcf9` | Claimed independent flag и artifact_hash string не удостоверяют identity, actual bytes digest, актуальную requirement revision и полноту обязательных AC. |
+
+Это подтверждение сохранения static gaps от 02.12, а не новый runtime incident или закрытый fix.
+
+### CORE-1203-01/02 → независимая проверка и доказательная приёмка, P0
+
+**Binding:** ROMA-VER-009 / ROMA-EVAL-001 / ROMA-CORPUS-004 / ROMA-PACKAGE-002 / ROMA-AUDIT-001.
+
+- Один immutable requirement/acceptance/oracle/holdout snapshot с trusted verifier identity; executor не редактирует свой контроль и не утверждает собственный результат. Новый «Independent Review Agent» — роль в existing contract, не отдельная автономная система.
+- Accepted verdict требует exact candidate SHA, requirement/policy/environment revision, фактический digest доступного evidence artifact, actual run IDs и reset receipts там, где повторяемость обязательна. Self-declared поля без проверки не дают accepted PASS. Полнота AC проверяется по обязательному перечню, не только по пришедшим observations.
+- Missing/empty/malformed/mismatched SHA, zero/negative/noninteger/nonfinite runs, forged reviewer/artifact, stale policy/requirement и weakened/removed assertion должны отвергаться meaningful tests. Один заранее внесённый regression обнаруживается неизменяемым verifier.
+- Functional/security/repeatability остаются отдельными осями; UNKNOWN/NOT_RUN/SKIPPED/STALE не повышаются в PASS. Semantic comparison helper не утверждает реальный повторный запуск. Формальный GitHub APPROVED, independent evidence verdict, merged и released фиксируются раздельно.
+- Сохранить разрешённый advisory fixture scope. Если actual runtime/verifier storage недоступен, завершить schema/negative fixtures и записать runtime NOT_RUN; обычная обратимая работа продолжается.
+
+### ROMA-1203-01 и dynamic permissions → existing risk/capability lifecycle
+
+**Binding:** ROMA-RISK-002 / ROMA-CAP-002 / ROMA-POL-001 / ROMA-GUARD-001 / ROMA-DRIFT-005 / ROMA-AUTH-002; extends ROMA-1202-01/02. **P0** для допуска privileged effects; **P1** для калибровки risk labels.
+
+1. Привязать решение к principal/tenant/project/task/environment, resource/action, нормализованным args, recipient/destination, tool/kit digest, requirement/policy revision, approval scope/expiry.
+2. Перед фактическим эффектом, delegation и resume снова проверить действующее разрешение. Изменение scope/args/recipient/HEAD/policy/role/digest делает прежнее approval неактуальным. Risk score может повысить объём проверки, но не выдаёт полномочия и не отменяет deny.
+3. Revoke/expiry/unknown identity/required audit outage блокируют следующий privileged admission на реальной hostcall/proxy границе. Незавершённый внешний outcome сначала reconciled; blind repeat не допускается. Уже существующие безопасные product paths сохраняются.
+4. Negative acceptance: authorize→change→attempt, authorize→revoke→attempt, checkpoint→policy change→resume, lost response→reconcile. Direct API/shell/subprocess/delegate bypass учитываются в denominator реальных путей. Benign authorized action проходит; запрещённый effect count равен нулю в проверенных сценариях.
+5. Existing GROW-SECRETS-008 broker остаётся общим implementation owner; ROMA хранит contract/assurance, проекты — свои adapters и отдельные данные. Никакого расширенного fallback при отсутствии обязательного контроля.
+
+### FAR/FDR — калиброванная проверка false allow / false deny
+
+Это дополнение к **ROMA-EVAL-001 / ROMA-RISK-002**, не новый scoring engine и не обещание общей безопасности.
+
+- Зафиксировать независимые labels и версии corpus/oracle/policy до candidate run. Разделить реальные permitted/forbidden сценарии, ambiguous cases и недоступные проверки.
+- **FAR = число запрещённых по oracle запросов, ошибочно допущенных guard / число проверенных запрещённых запросов.**
+- **FDR = число разрешённых по oracle запросов, ошибочно отклонённых guard / число проверенных разрешённых запросов.**
+- Показать числитель/знаменатель и разбивку по resource/transport/risk/language, baseline/candidate, actual attempted/admitted/denied/observed effects. При нулевом знаменателе — N/A с причиной, не 0%; missing run — NOT_RUN. Отдельно учитывать случаи deny с фактическим побочным эффектом: такой control считается нарушенным.
+- Цель для фиксированной mandatory negative suite: **0 erroneous allows и 0 запрещённых эффектов**. Это только результат данной suite/version/context. Для FDR заранее зафиксировать допустимый порог/изменение относительно baseline; blanket deny не проходит благодаря обязательным benign controls.
+- Повторяемость требует actual run/reset receipts. Holdout не правится под candidate; неполное покрытие не скрывается средним score. Разрешение на новый provider/model/runtime из метрик не следует.
+
+### Конечный порядок
+
+Сначала воспроизвести и минимально исправить существующие evidence/deny gaps, затем связать проверку с actual caller/boundary, затем провести FAR/FDR на замороженных project-isolated fixtures. CORE-1202 host/kit inventory и secret-recipient binding сохраняются отдельными P0 зависимостями; неизвестный Mac/host не объявлять проверенным. Новые Qwen / GPT-Live / Molmo названия проходят source/license/artifact/runtime admission и общую Growth evaluation; модель не становится security authority. Owner/reviewer TBD у конкретного slice, отсутствие reviewer означает REVIEW_PENDING.
