@@ -17,6 +17,10 @@ final class ManagerSessionState: ObservableObject {
     /// Live E2E: block tab shell until programmatic sign-in + token are ready (avoids 401 on first API load).
     @Published var isE2EBootstrapping = false
     @Published var signedInEmail: String?
+    /// Paid org / pilot access. Apps are free; product requires a website plan.
+    @Published var hasSubscriptionAccess = true
+    @Published var choosePlanURL: URL?
+    @Published var subscriptionGateUsesRegisterCTA = false
     private var sessionCheckTask: Task<Void, Never>?
     private var sessionCheckSequence = 0
     private var unauthorizedObserver: NSObjectProtocol?
@@ -181,10 +185,25 @@ final class ManagerSessionState: ObservableObject {
             canRetryRoleCheck = false
             roleFailureMessage = nil
             signedInEmail = nil
+            hasSubscriptionAccess = true
+            choosePlanURL = nil
+            subscriptionGateUsesRegisterCTA = false
             isCheckingSession = false
             return
         }
         signedInEmail = session.user.email
+
+        await refreshSubscriptionAccess()
+        guard sequence == sessionCheckSequence else { return }
+        if !hasSubscriptionAccess {
+            isLoggedIn = true
+            isAuthorizedRole = false
+            canRetryRoleCheck = false
+            roleFailureMessage = nil
+            authErrorMessage = nil
+            isCheckingSession = false
+            return
+        }
 
         let roleCheck = await fetchRoleCheckResult()
         guard sequence == sessionCheckSequence else { return }
@@ -267,6 +286,22 @@ final class ManagerSessionState: ObservableObject {
         canRetryRoleCheck = false
         roleFailureMessage = nil
         authErrorMessage = nil
+        hasSubscriptionAccess = true
+        choosePlanURL = nil
+        subscriptionGateUsesRegisterCTA = false
+    }
+
+    private func refreshSubscriptionAccess() async {
+        do {
+            let status = try await BillingAccessService.fetchStatus()
+            hasSubscriptionAccess = status.allowed
+            choosePlanURL = BillingWebsiteURLs.resolveChoosePlan(from: status)
+            subscriptionGateUsesRegisterCTA = status.reason == "plan_required"
+        } catch {
+            hasSubscriptionAccess = false
+            choosePlanURL = BillingWebsiteURLs.registerAndSubscribe()
+            subscriptionGateUsesRegisterCTA = true
+        }
     }
 
     func clearAuthError() {
@@ -300,5 +335,8 @@ final class ManagerSessionState: ObservableObject {
         canRetryRoleCheck = false
         roleFailureMessage = nil
         authErrorMessage = NSLocalizedString("mgr_err_session_expired", comment: "")
+        hasSubscriptionAccess = true
+        choosePlanURL = nil
+        subscriptionGateUsesRegisterCTA = false
     }
 }

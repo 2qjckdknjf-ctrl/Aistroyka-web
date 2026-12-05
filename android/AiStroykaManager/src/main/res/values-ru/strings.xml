@@ -135,4 +135,10 @@
     <string name="manager_defect_status_ready_for_verification">Готов к проверке</string>
     <string name="manager_defect_status_resolved">Устранён</string>
     <string name="manager_defect_status_closed">Закрыт</string>
+    <string name="manager_subscription_required_title">Выберите пакет</string>
+    <string name="manager_subscription_required_body">Приложение бесплатное для установки. Зарегистрируйтесь на сайте и купите платный пакет для вашей организации.</string>
+    <string name="manager_subscription_choose_plan">Открыть тарифы на сайте</string>
+    <string name="manager_subscription_register_and_pay">Регистрация и оплата на сайте</string>
+    <string name="manager_login_no_invite_hint">Скачали из магазина без аккаунта? Зарегистрируйтесь на сайте и оплатите пакет.</string>
+    <string name="manager_login_register_on_website">Регистрация и оплата на сайте</string>
 </resources>

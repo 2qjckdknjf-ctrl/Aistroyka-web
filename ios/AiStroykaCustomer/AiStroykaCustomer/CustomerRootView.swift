@@ -12,6 +12,24 @@ struct CustomerRootView: View {
                     .accessibilityIdentifier("pilot_customer_checking_session")
             } else if !sessionState.isLoggedIn {
                 CustomerLoginView()
+            } else if !sessionState.hasSubscriptionAccess {
+                SubscriptionRequiredGateView(
+                    title: NSLocalizedString("cust_subscription_required_title", comment: ""),
+                    bodyText: NSLocalizedString("cust_subscription_required_body", comment: ""),
+                    choosePlanTitle: NSLocalizedString(
+                        sessionState.subscriptionGateUsesRegisterCTA
+                            ? "cust_subscription_register_and_pay"
+                            : "cust_subscription_choose_plan",
+                        comment: ""
+                    ),
+                    signOutTitle: NSLocalizedString("cust_sign_out", comment: ""),
+                    choosePlanURL: sessionState.choosePlanURL
+                        ?? BillingWebsiteURLs.registerAndSubscribe(),
+                    accessibilityId: "customer_subscription_required",
+                    onSignOut: {
+                        Task { await sessionState.signOut() }
+                    }
+                )
             } else if sessionState.sessionCheckFailed {
                 CustomerStatusView(
                     kind: .error,

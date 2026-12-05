@@ -15,6 +15,11 @@ final class AppState: ObservableObject {
     @Published var bootstrapAuthError: String?
     /// Live E2E: block home until programmatic sign-in finishes.
     @Published var isE2EBootstrapping = false
+    @Published var isCheckingAccess = false
+    /// Paid org / pilot access. Apps are free; product requires a website plan.
+    @Published var hasSubscriptionAccess = true
+    @Published var choosePlanURL: URL?
+    @Published var subscriptionGateUsesRegisterCTA = false
 
     private let auth: AuthService
     
@@ -31,15 +36,40 @@ final class AppState: ObservableObject {
         bootstrapAuthError = nil
         for _ in 0..<maxAttempts {
             await refreshSessionState()
-            if isLoggedIn { return }
+            if isLoggedIn, hasSubscriptionAccess { return }
             try? await Task.sleep(nanoseconds: 500_000_000)
         }
     }
 
     private func refreshSessionState() async {
         let session = await auth.currentSession()
-        isLoggedIn = session != nil
-        currentUser = session?.user.email
+        guard let session else {
+            isLoggedIn = false
+            currentUser = nil
+            hasSubscriptionAccess = true
+            choosePlanURL = nil
+            subscriptionGateUsesRegisterCTA = false
+            isCheckingAccess = false
+            return
+        }
+        isLoggedIn = true
+        currentUser = session.user.email
+        isCheckingAccess = true
+        defer { isCheckingAccess = false }
+        await refreshSubscriptionAccess()
+    }
+
+    private func refreshSubscriptionAccess() async {
+        do {
+            let status = try await BillingAccessService.fetchStatus()
+            hasSubscriptionAccess = status.allowed
+            choosePlanURL = BillingWebsiteURLs.resolveChoosePlan(from: status)
+            subscriptionGateUsesRegisterCTA = status.reason == "plan_required"
+        } catch {
+            hasSubscriptionAccess = false
+            choosePlanURL = BillingWebsiteURLs.registerAndSubscribe()
+            subscriptionGateUsesRegisterCTA = true
+        }
     }
     
     func logout() {
@@ -51,6 +81,9 @@ final class AppState: ObservableObject {
             AppStateStoreManager.shared.clearSessionScopedCache()
             isLoggedIn = false
             currentUser = nil
+            hasSubscriptionAccess = true
+            choosePlanURL = nil
+            subscriptionGateUsesRegisterCTA = false
         }
     }
 }

@@ -45,7 +45,11 @@ export async function GET(request: Request) {
     tenantId: state.tenantId,
     billingStatus: state.billingStatus,
     tier: state.tier,
-    choosePlanUrl: `${appOrigin}/${locale}/subscribe`,
+    // Native apps open these in the system browser (no shared cookies with Bearer).
+    // Unpaid users with an account must hit login→subscribe; cold installs use register.
+    choosePlanUrl: state.tenantId
+      ? `${appOrigin}/${locale}/login?next=${encodeURIComponent(`/${locale}/subscribe`)}`
+      : `${appOrigin}/${locale}/register?next=/subscribe`,
     registerUrl: `${appOrigin}/${locale}/register?next=/subscribe`,
   });
 }

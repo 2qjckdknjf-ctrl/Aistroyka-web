@@ -22,6 +22,25 @@ struct RootView: View {
                     onLeaveProject: {}
                 )
                 .environmentObject(appState)
+            } else if appState.isLoggedIn, appState.isCheckingAccess {
+                ProgressView(NSLocalizedString("worker_checking_session", comment: ""))
+                    .accessibilityIdentifier("pilot_worker_checking_session")
+            } else if appState.isLoggedIn, !appState.hasSubscriptionAccess {
+                SubscriptionRequiredGateView(
+                    title: NSLocalizedString("worker_subscription_required_title", comment: ""),
+                    bodyText: NSLocalizedString("worker_subscription_required_body", comment: ""),
+                    choosePlanTitle: NSLocalizedString(
+                        appState.subscriptionGateUsesRegisterCTA
+                            ? "worker_subscription_register_and_pay"
+                            : "worker_subscription_choose_plan",
+                        comment: ""
+                    ),
+                    signOutTitle: NSLocalizedString("worker_sign_out", comment: ""),
+                    choosePlanURL: appState.choosePlanURL
+                        ?? BillingWebsiteURLs.registerAndSubscribe(),
+                    accessibilityId: "worker_subscription_required",
+                    onSignOut: { appState.logout() }
+                )
             } else if appState.isLoggedIn {
                 if UITestLaunchHooks.isE2EEnabled,
                    UITestLaunchHooks.e2eOpenReportDraft,
@@ -58,7 +77,7 @@ struct RootView: View {
                 } else {
                     appState.checkSession()
                 }
-                if appState.isLoggedIn { PushRegistrationService.registerIfNeeded() }
+                if appState.isLoggedIn, appState.hasSubscriptionAccess { PushRegistrationService.registerIfNeeded() }
             }
         }
         .overlay(alignment: .topLeading) {
@@ -74,7 +93,10 @@ struct RootView: View {
             appState.logout()
         }
         .onChange(of: appState.isLoggedIn) { loggedIn in
-            if loggedIn { PushRegistrationService.registerIfNeeded() }
+            if loggedIn, appState.hasSubscriptionAccess { PushRegistrationService.registerIfNeeded() }
+        }
+        .onChange(of: appState.hasSubscriptionAccess) { allowed in
+            if appState.isLoggedIn, allowed { PushRegistrationService.registerIfNeeded() }
         }
     }
 

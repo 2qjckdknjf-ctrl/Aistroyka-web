@@ -2,15 +2,18 @@ package ai.aistroyka.worker
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.Network
-import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import ai.aistroyka.shared.ApiError
 import ai.aistroyka.shared.AuthService
+import ai.aistroyka.shared.BillingAccessApi
+import ai.aistroyka.shared.BillingWebsiteUrls
 import ai.aistroyka.shared.DeviceContext
 import ai.aistroyka.shared.ProjectDto
 import ai.aistroyka.shared.PushRegistrationService
@@ -33,6 +36,7 @@ import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.UUID
 
 data class WorkerUiState(
@@ -66,6 +70,9 @@ data class WorkerUiState(
     val submitMessage: String? = null,
     val doneMessage: String? = null,
     val offlineQueuePending: Int = 0,
+    val choosePlanUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
+    val registerUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
+    val gateUsesRegisterCta: Boolean = true,
 )
 
 class WorkerViewModel(application: Application) : AndroidViewModel(application) {
@@ -143,13 +150,65 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     init {
         registerNetworkCallback()
         if (SessionStore.hasSession()) {
-            _state.update { it.copy(screen = "home", banner = null) }
-            refreshBootstrap()
-            PushRegistrationService.registerIfNeeded()
-            queueExecutor.clearAuthPause()
-            drainOfflineQueue()
+            viewModelScope.launch {
+                val allowed = refreshBillingAccess()
+                if (!allowed) {
+                    _state.update { it.copy(screen = "subscription_required", busy = false, banner = null) }
+                } else {
+                    _state.update { it.copy(screen = "home", banner = null) }
+                    refreshBootstrap()
+                    PushRegistrationService.registerIfNeeded()
+                    queueExecutor.clearAuthPause()
+                    drainOfflineQueue()
+                }
+            }
         }
         refreshQueuePending()
+    }
+
+    private suspend fun refreshBillingAccess(): Boolean {
+        return try {
+            val locale = Locale.getDefault().language.ifBlank { "en" }
+            val status = BillingAccessApi.fetchStatus(locale)
+            val planUrl = BillingWebsiteUrls.resolveChoosePlan(status, locale)
+            val registerUrl = status.registerUrl?.takeIf { it.isNotBlank() }
+                ?: BillingWebsiteUrls.registerAndSubscribe(locale)
+            _state.update {
+                it.copy(
+                    choosePlanUrl = planUrl,
+                    registerUrl = registerUrl,
+                    gateUsesRegisterCta = status.reason == "plan_required",
+                )
+            }
+            status.allowed
+        } catch (_: Exception) {
+            val locale = Locale.getDefault().language.ifBlank { "en" }
+            val fallback = BillingWebsiteUrls.registerAndSubscribe(locale)
+            _state.update {
+                it.copy(
+                    choosePlanUrl = fallback,
+                    registerUrl = fallback,
+                    gateUsesRegisterCta = true,
+                )
+            }
+            false
+        }
+    }
+
+    fun openChoosePlan() {
+        openUrl(_state.value.choosePlanUrl)
+    }
+
+    fun openRegisterOnWebsite() {
+        openUrl(_state.value.registerUrl.ifBlank { BillingWebsiteUrls.registerAndSubscribe() })
+    }
+
+    private fun openUrl(url: String) {
+        runCatching {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            app.startActivity(intent)
+        }
     }
 
     override fun onCleared() {
@@ -172,6 +231,11 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
             _state.update { it.copy(busy = true, banner = null) }
             try {
                 AuthService.signIn(email, password)
+                val allowed = refreshBillingAccess()
+                if (!allowed) {
+                    _state.update { it.copy(busy = false, screen = "subscription_required") }
+                    return@launch
+                }
                 _state.update { it.copy(screen = "home", busy = false) }
                 refreshBootstrap()
                 PushRegistrationService.registerIfNeeded()

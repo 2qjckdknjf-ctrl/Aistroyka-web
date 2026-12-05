@@ -125,4 +125,10 @@
     <string name="worker_pipeline_saved_after">Salvato (dopo).</string>
     <string name="worker_pipeline_queued_offline">Salvato in locale — sincronizza quando online.</string>
     <string name="worker_pipeline_failed">Fallito</string>
+    <string name="worker_subscription_required_title">Scegli un piano</string>
+    <string name="worker_subscription_required_body">L’app è gratuita. L’organizzazione ha bisogno di un piano attivo: registrati sul sito o accedi dopo che l’azienda ha pagato.</string>
+    <string name="worker_subscription_choose_plan">Apri i piani sul sito</string>
+    <string name="worker_subscription_register_and_pay">Registrati e abbonati sul sito</string>
+    <string name="worker_login_no_invite_hint">Scaricata dallo store senza account? Registrati sul sito e paga un piano.</string>
+    <string name="worker_login_register_on_website">Registrati e abbonati sul sito</string>
 </resources>
