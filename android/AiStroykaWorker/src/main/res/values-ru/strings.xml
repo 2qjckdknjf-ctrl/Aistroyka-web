@@ -125,4 +125,10 @@
     <string name="worker_pipeline_saved_after">Сохранено (после).</string>
     <string name="worker_pipeline_queued_offline">Сохранено локально — синхронизируется при сети.</string>
     <string name="worker_pipeline_failed">Сбой</string>
+    <string name="worker_subscription_required_title">Выберите пакет</string>
+    <string name="worker_subscription_required_body">Приложение бесплатное. Организации нужен активный пакет — зарегистрируйтесь и оплатите на сайте или войдите после оплаты компанией.</string>
+    <string name="worker_subscription_choose_plan">Открыть тарифы на сайте</string>
+    <string name="worker_subscription_register_and_pay">Регистрация и оплата на сайте</string>
+    <string name="worker_login_no_invite_hint">Скачали из магазина без аккаунта? Зарегистрируйтесь на сайте и оплатите пакет.</string>
+    <string name="worker_login_register_on_website">Регистрация и оплата на сайте</string>
 </resources>

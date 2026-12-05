@@ -519,3 +519,9 @@
 "mgr_recon_section" = "Registro findings";
 "mgr_recon_disclaimer" = "Findings di riconciliazione. Non modifica i preventivi.";
 "mgr_recon_empty" = "Ancora nessun finding di riconciliazione.";
+"mgr_subscription_required_title" = "Scegli un piano";
+"mgr_subscription_required_body" = "L’app è gratuita. Registrati sul sito e acquista un piano a pagamento per la tua organizzazione.";
+"mgr_subscription_choose_plan" = "Apri i piani sul sito";
+"mgr_subscription_register_and_pay" = "Registrati e abbonati sul sito";
+"mgr_login_no_invite_hint" = "Scaricata dallo store senza account? Registrati sul sito e paga un piano.";
+"mgr_login_register_on_website" = "Registrati e abbonati sul sito";

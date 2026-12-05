@@ -134,6 +134,7 @@ fun WorkerApp() {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when (state.screen) {
                 "login" -> WorkerLoginScreen(vm, state)
+                "subscription_required" -> WorkerSubscriptionRequiredScreen(vm)
                 "report" -> WorkerReportScreen(vm, state)
                 "resubmit" -> WorkerResubmitScreen(vm, state)
                 "shift_start_safety" -> WorkerShiftStartSafetyScreen(vm, state)
@@ -149,7 +150,7 @@ fun WorkerApp() {
                 )
             }
 
-            if (showGuide && state.screen != "login") {
+            if (showGuide && state.screen != "login" && state.screen != "subscription_required") {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -470,7 +471,70 @@ private fun WorkerLoginScreen(vm: WorkerViewModel, state: WorkerUiState) {
                 ) {
                     Text(stringResource(R.string.action_sign_in))
                 }
+                Text(
+                    text = stringResource(R.string.worker_login_no_invite_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = V43.textSecondary,
+                )
+                TextButton(
+                    onClick = { vm.openRegisterOnWebsite() },
+                    modifier = Modifier.pilotAutomatorTag("pilot_worker_register_website"),
+                ) {
+                    Text(stringResource(R.string.worker_login_register_on_website))
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun WorkerSubscriptionRequiredScreen(vm: WorkerViewModel) {
+    val state by vm.state.collectAsState()
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                vm.recheckSubscriptionAccess()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val ctaRes = if (state.gateUsesRegisterCta) {
+        R.string.worker_subscription_register_and_pay
+    } else {
+        R.string.worker_subscription_choose_plan
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(V43.screenX)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.worker_subscription_required_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = V43.textPrimary,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.worker_subscription_required_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = V43.textSecondary,
+        )
+        Spacer(Modifier.height(20.dp))
+        V43PrimaryButton(
+            onClick = { vm.openChoosePlan() },
+            enabled = true,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(ctaRes))
+        }
+        Spacer(Modifier.height(12.dp))
+        TextButton(onClick = { vm.logout() }) {
+            Text(stringResource(R.string.action_sign_out))
         }
     }
 }

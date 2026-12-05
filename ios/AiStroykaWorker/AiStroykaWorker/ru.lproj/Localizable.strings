@@ -357,3 +357,10 @@
 "wrk_v43_ai_done" = "Проверки ИИ завершены";
 "wrk_v43_ai_failed" = "Проверки ИИ не прошли";
 "wrk_v43_ai_jobs_fmt" = "Проанализировано %d из %d фото";
+"worker_checking_session" = "Проверка сессии…";
+"worker_subscription_required_title" = "Выберите пакет";
+"worker_subscription_required_body" = "Приложение бесплатное. Организации нужен активный пакет — зарегистрируйтесь и оплатите на сайте или войдите после оплаты компанией.";
+"worker_subscription_choose_plan" = "Открыть тарифы на сайте";
+"worker_subscription_register_and_pay" = "Регистрация и оплата на сайте";
+"worker_login_no_invite_hint" = "Скачали из магазина без аккаунта? Зарегистрируйтесь на сайте и оплатите пакет.";
+"worker_login_register_on_website" = "Регистрация и оплата на сайте";

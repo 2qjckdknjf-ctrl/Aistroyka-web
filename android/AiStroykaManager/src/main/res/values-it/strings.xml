@@ -135,4 +135,10 @@
     <string name="manager_defect_status_ready_for_verification">Pronto per la verifica</string>
     <string name="manager_defect_status_resolved">Risolto</string>
     <string name="manager_defect_status_closed">Chiuso</string>
+    <string name="manager_subscription_required_title">Scegli un piano</string>
+    <string name="manager_subscription_required_body">L’app è gratuita. Registrati sul sito e acquista un piano a pagamento per la tua organizzazione.</string>
+    <string name="manager_subscription_choose_plan">Apri i piani sul sito</string>
+    <string name="manager_subscription_register_and_pay">Registrati e abbonati sul sito</string>
+    <string name="manager_login_no_invite_hint">Scaricata dallo store senza account? Registrati sul sito e paga un piano.</string>
+    <string name="manager_login_register_on_website">Registrati e abbonati sul sito</string>
 </resources>

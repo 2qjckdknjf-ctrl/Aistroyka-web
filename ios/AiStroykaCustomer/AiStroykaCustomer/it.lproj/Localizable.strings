@@ -163,3 +163,10 @@
 "cust_profile_what_you_see_body" = "Project progress, shared documents, published photos, estimates and change orders sent for your approval. Internal contractor costs and margins stay hidden.";
 "cust_profile_native_hint" = "How this app works";
 "cust_profile_native_hint_body" = "Use Projects for your sites, Actions for pending approvals, and Intake for new requests. You need a portal invite from the contractor before projects appear.";
+
+"cust_subscription_required_title" = "Scegli un piano";
+"cust_subscription_required_body" = "L’app è gratuita. Registrati sul sito e acquista un piano, oppure apri il link di invito del tuo appaltatore.";
+"cust_subscription_choose_plan" = "Apri i piani sul sito";
+"cust_subscription_register_and_pay" = "Registrati e abbonati sul sito";
+"cust_login_no_invite_hint" = "Hai scaricato l’app senza invito? Registrati sul sito e paga l’abbonamento, oppure chiedi al tuo appaltatore un link al portale.";
+"cust_login_register_on_website" = "Registrati e abbonati sul sito";

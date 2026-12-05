@@ -357,3 +357,10 @@
 "wrk_v43_ai_done" = "Comprobaciones IA finalizadas";
 "wrk_v43_ai_failed" = "Fallaron las comprobaciones IA";
 "wrk_v43_ai_jobs_fmt" = "%d de %d fotos analizadas";
+"worker_checking_session" = "Comprobando sesión…";
+"worker_subscription_required_title" = "Elija un plan";
+"worker_subscription_required_body" = "La app es gratuita. Su organización necesita un plan activo: regístrese en el sitio o inicie sesión cuando la empresa haya pagado.";
+"worker_subscription_choose_plan" = "Abrir planes en la web";
+"worker_subscription_register_and_pay" = "Registrarse y suscribirse en la web";
+"worker_login_no_invite_hint" = "¿Descargó de la tienda sin cuenta? Regístrese en el sitio y pague un plan.";
+"worker_login_register_on_website" = "Registrarse y suscribirse en la web";

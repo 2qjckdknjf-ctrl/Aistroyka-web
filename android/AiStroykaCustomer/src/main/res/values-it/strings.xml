@@ -62,4 +62,10 @@
     <string name="customer_profile_what_you_see_body">Avanzamento, documenti condivisi, foto pubblicate, preventivi e varianti. I costi interni restano nascosti.</string>
     <string name="customer_profile_native_hint">Come funziona</string>
     <string name="customer_profile_native_hint_body">Usa Progetti e Azioni. Serve un invito dal contractor.</string>
+    <string name="customer_subscription_required_title">Scegli un piano</string>
+    <string name="customer_subscription_required_body">L’app è gratuita. Registrati sul sito e acquista un piano, oppure apri il link di invito del tuo appaltatore.</string>
+    <string name="customer_subscription_choose_plan">Apri i piani sul sito</string>
+    <string name="customer_subscription_register_and_pay">Registrati e abbonati sul sito</string>
+    <string name="customer_login_no_invite_hint">Hai scaricato l’app senza invito? Registrati sul sito e paga l’abbonamento, oppure chiedi al tuo appaltatore un link al portale.</string>
+    <string name="customer_login_register_on_website">Registrati e abbonati sul sito</string>
 </resources>
