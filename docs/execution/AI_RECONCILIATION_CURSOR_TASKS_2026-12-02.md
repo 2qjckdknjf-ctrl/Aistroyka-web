@@ -113,3 +113,43 @@ bun run --cwd apps/web test lib/domain/change-orders/change-orders.service.test.
 Работать по конечной очереди P0→P1 и довести все разрешённые незаблокированные slices до reviewable patch/evidence. Внешний blocker документировать один раз и продолжить независимую работу. Отсутствие reviewer означает REVIEW_PENDING, а не запрет на обратимые разрешённые изменения. После исчерпания очереди обновить existing `docs/execution/AUTONOMOUS_PROGRESS.md`: branch/SHA/PR, что изменено, реальные команды/results, regression evidence, что осталось NOT_RUN/BLOCKED/REVIEW_PENDING и один конкретный следующий шаг. Existing requirement IDs и source aliases сохраняются.
 
 Готовность к merge требует независимого review, actual required checks на финальном exact HEAD и действующего разрешения на защищённое объединение. Self-review/subagent verdict не formal GitHub APPROVED. Merge, production deploy, shared DB apply, paid operations, публикация/отправка сообщений и live trading не разрешаются этим пакетом. Повторно не спрашивать разрешение на уже разрешённые reversible tasks; недоступный gate запрашивать только после полной подготовки конкретного проверяемого результата.
+
+## Дополнение 2026-12-05 — завершить существующую очередь по свежим доказательствам
+
+Это продолжение пунктов0–5, а не новый автономный framework. Сначала прочитай актуальные #579 canonical plans и этот packet через exact refs, затем current implementation/AGENTS. Новые CORE/AIST/ROMA-1203 aliases сведи к существующим IDs в одной evidence table; не повторяй landed #600/#601/#602/#608, image persist/review, Graph revoke, final-transcript index и Finding Ledger.
+
+### A. Свежая база и ограниченный write-set
+
+Read snapshot main b9e1654b9b2ce5b411be0f222cf8f539c9a6e28e; #579 planning e5bc1be837045214a321bfa57932710947723e0c; #607 billing96f75ccf022baea92c244a0b798be508d00c873b. Обнови их перед работой. Main/planning/implementation/deployed refs различай. Не помещай product code в docs planning PR. Сохрани dirty work и current checkout; работай от доказанной подходящей базы в отдельном bounded implementation slice.
+
+### B. P0 existing verifier + action boundary
+
+CORE-1203-01/02 → ROMA-VER-009/EVAL-001/CORPUS-004/PACKAGE-002/AUDIT-001. Current code blobs action-boundary4aa7cd27, evidence-verdictb0b101e4, differential-replay5a178940 и assurance-graph910fcfeb сохраняют gaps02.12.
+
+1. Добавь meaningful failing cases для missing/invalid SHA, zero/negative/nonfinite/noninteger runs, forged/changed artifact/reviewer, неполного mandatory AC, stale requirement revision и weakened oracle. Исправь smallest existing functions/callers; не создавай второй evidence aggregator.
+2. Убери подмену real repeatability default values: actual reset-run IDs/receipts и outputs обязательны там, где contract требует повторяемость; comparison helper сам не делает three runs.
+3. Свяжи accepted evidence с exact candidate source/environment/requirement/policy и фактическими artifact bytes. Independent verifier identity берётся из trusted boundary; executor не редактирует holdout/oracle/guard и не утверждает себя.
+4. ROMA-1203-01/dynamic permissions продолжает CAP/POL/GUARD/RISK: reevaluate actual action после args/recipient/tool digest/HEAD/role/policy/expiry/revoke и resume; unknown external outcome сначала reconcile. Benign allow и zero forbidden effect проверяются на реальном пути, не enum/helper.
+
+### C. P0 consent и billing acceptance
+
+AIST-1202-01: на current /respond и repository воспроизведи stale/offline/concurrent decision. Route без expected revision/digest и update без CAS — static findings. Минимальный version-bound atomic fix должен сохранять #602 reset, immutable audit/history и customer projection. Не закрывай full consent gate по одному unit test.
+
+#607: не строй повторный billing engine и не повторяй Starter/Team API proof. Целевой сценарий: **испанский Business CTA→email confirmation с сохранённым Business→Stripe Sandbox Checkout→подписанный webhook→Business cabinet на 100 мест**; Enterprise остаётся Contact. В той же сессии проверить кабинет на 390 px. Сначала pinned source/schema/deployment, изолированная БД, seat migration receipt, Stripe test mode и разрешённый signed-webhook endpoint. Затем negative retry/duplicate-webhook/revoke/foreign-tenant/seat-limit acceptance. Не запускать staging workflow на main с веткой #607 только в ref-параметре: .github/workflows/deploy-cloudflare-prod.yml при событии workflow_run использует head_sha staging-запуска, а не переданный staging ref. Без нужного hosted authority заверши local harness/contract и сохрани точный NOT_RUN, продолжая независимые P1. Этот packet не разрешает live charge, production deploy, cutover или shared DB apply.
+
+### D. FAR/FDR в existing eval
+
+Зафиксируй независимые allowed/forbidden labels, exact corpus/oracle/policy и thresholds до запуска. FAR = forbidden admitted / tested forbidden; FDR = allowed denied / tested allowed. Публикуй numerator/denominator по resource/transport/risk/language, baseline/candidate и observed effect counts. N=0 → N/A, отсутствующий запуск → NOT_RUN. Mandatory negative corpus target: zero erroneous allows и zero forbidden effects; benign controls исключают blanket deny. FDR threshold/допустимая регрессия фиксируется заранее. Нельзя называть 0/N гарантией безопасности вне этой suite. Seeded regression должен быть обнаружен unchanged verifier.
+
+### E. P1 видеодоказательства, план/факт и голос
+
+- AIST-1203-01 → EVID/VISION: один реальный путь media/timecode/zone→finding→human correction→published proof. Покрыть stale/wrong-room/blur/duplicate/no-coverage, retry, revoke/search/export/AI context. Original evidence и review version сохраняются; технический PASS из model score не выдаётся.
+- AIST-1203-02 → GRAPH/SPATIAL/RECON: одна drawing revision и measured zone, supported mismatch отдельно от unknown; source correction/revoke инвалидирует linked data. Не выводи completion из missing coverage, dimensions из uncalibrated imagery и customer finance из internal calculations.
+- Worker Voice 05.12 → STREAM-010/CLIENT-005A: photo+dictation→draft→clarification→exact confirmation→server ACK/read-back. Synthetic/recorded RU/ES/EN/noise cases, numbers/units/recipient correctness, interrupt/cancel/offline/resume и zero duplicate reports. Current STT/index переиспользуется. «GPT-Live» остаётся SOURCE_VERIFICATION_REQUIRED до официального model/API/source gate; не выдумывай SDK/model ID и не включай paid provider.
+- Doka requirements добавь к existing MATERIAL-008 read/draft/receipt/lot contracts; реальный purchase slice отдельно. Data Connect docs не являются пользовательским API grant.
+
+### F. P2 candidates и завершение
+
+Molmo3 и Qwen candidate оцениваются через существующую Growth методику на отдельных AIST fixtures после provenance/license/runtime gate; не ставь models во все repos и не меняй provider/default по новости. Spatial truth подтверждён независимыми измерениями, safety authority у trusted policy.
+
+Для каждого slice зафиксируй actual commands/results, base/candidate/runtime SHA, allowed source/fixture, expected/actual, run/artifact hashes и reviewer. Unit/local/CI/hosted/device/release — разные evidence fields. App tests только для реально затронутого behavior; docs-only update не требует фиктивных product runs. Independent review отсутствует → REVIEW_PENDING; не запрашивай разрешение на каждую обычную обратимую работу. Закончи доступную конечную очередь, оставь конкретные внешние gates и actual next action, не бесконечный повторный аудит.
