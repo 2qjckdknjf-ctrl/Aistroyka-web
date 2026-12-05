@@ -7,3 +7,9 @@
 - Merged `origin/main` into PR branch (no force push).
 - Implemented Wave H: `ai-overage.ts`, migration table, webhook payment mode, checkout plan_key, cabinet CTA, runtime adapter credits, i18n×4.
 - Tests: targeted PASS.
+
+## 2026-12-05T09:50:51Z
+
+- Pushed Wave H + main merge on PR #607 (`ce0af74d`).
+- Finished mobile subscription gate; opened PR #609 (`c0ea122e`).
+- Android shared unit tests PASS. Remaining: non-author review, migration apply, hosted E2E, device/sim smoke.

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T09:49:34Z",
+  "updated": "2026-12-05T09:50:51Z",
   "active_pr": 607,
   "tasks": [
     {
@@ -14,14 +14,17 @@
       "title": "AI overage pack purchase + credit + cabinet CTA",
       "priority": "P1",
       "status": "IMPLEMENTED_UNVERIFIED",
-      "pr": 607
+      "pr": 607,
+      "commit": "ce0af74d"
     },
     {
       "id": "SUB-MOBILE-GATE",
       "title": "iOS/Android subscription required gate",
       "priority": "P1",
-      "status": "PARTIAL",
-      "note": "local dirty in AISTROYKA-mobile-subscription-gate"
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "note": "local dirty in AISTROYKA-mobile-subscription-gate",
+      "pr": 609,
+      "commit": "c0ea122e"
     },
     {
       "id": "SUB-HOSTED-E2E",
@@ -30,5 +33,9 @@
       "status": "BLOCKED",
       "blocker": "B-607-E2E"
     }
+  ],
+  "active_prs": [
+    607,
+    609
   ]
 }
