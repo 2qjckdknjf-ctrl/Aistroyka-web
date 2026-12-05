@@ -10,8 +10,21 @@ vi.mock("./ai-overage", async () => {
 });
 function db(linked = "tenant-a", writeError: unknown = null) {
   const upsert = vi.fn().mockResolvedValue({ error: writeError });
-  const client = { from: vi.fn(() => ({ upsert, select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: linked ? { tenant_id: linked } : null, error: null }) }) }) })) };
-  return { client: client as any, upsert };
+  const del = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
+  const client = {
+    from: vi.fn((table: string) => {
+      if (table === "billing_checkout_requests") return { delete: del };
+      return {
+        upsert,
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({ data: linked ? { tenant_id: linked } : null, error: null }),
+          }),
+        }),
+      };
+    }),
+  };
+  return { client: client as any, upsert, del };
 }
 function subscription(status = "active") {
   return { id: "sub-a", customer: "cus-a", status, metadata: { tenant_id: "tenant-a" }, items: { data: [{ price: { id: "price-a", metadata: { plan_code: "client_personal" } } }] } };

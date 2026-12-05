@@ -35,7 +35,13 @@ begin
     capacity := least(capacity, reserved);
     if tg_table_name = 'entitlements' then new.max_workers := capacity; end if;
   end if;
-  if capacity is null then return new; end if;
+  if capacity is null then
+    -- Paid workspaces without a seat limit must fail closed for membership growth.
+    if tg_table_name = 'tenant_members' then
+      raise exception 'billing_seat_limit' using errcode = 'P0001';
+    end if;
+    return new;
+  end if;
   select count(*) into occupied from (
     select user_id from public.tenant_members where tenant_id = workspace
     union select user_id from public.tenants where id = workspace and user_id is not null
@@ -85,3 +91,13 @@ create index billing_ai_overage_credits_tenant_idx on public.billing_ai_overage_
 alter table public.billing_ai_overage_credits enable row level security;
 revoke all on public.billing_ai_overage_credits from anon, authenticated;
 grant select, insert, update, delete on public.billing_ai_overage_credits to service_role;
+-- Tenant members may read their own purchased pack totals for plan-fit surfaces.
+grant select on public.billing_ai_overage_credits to authenticated;
+create policy billing_ai_overage_credits_tenant_select
+  on public.billing_ai_overage_credits
+  for select
+  to authenticated
+  using (
+    tenant_id in (select tm.tenant_id from public.tenant_members tm where tm.user_id = auth.uid())
+    or tenant_id in (select t.id from public.tenants t where t.user_id = auth.uid())
+  );

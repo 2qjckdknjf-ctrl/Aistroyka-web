@@ -26,24 +26,34 @@ export async function checkoutRequest(db: SupabaseClient, stripe: Stripe, tenant
   }
   if (request?.session_id) {
     const session = await stripe.checkout.sessions.retrieve(request.session_id);
-    if (session.status === "complete") {
-      const mode = request.params.mode ?? session.mode;
-      if (mode === "payment") {
-        // One-time AI overage (and similar) sessions do not create a subscription.
-        throw new Error("Payment is being synchronized; open billing");
-      }
-      const id = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
-      if (!id) throw new Error("Payment is being synchronized; open billing");
-      const subscription = await stripe.subscriptions.retrieve(id);
-      if (!["canceled", "incomplete_expired"].includes(subscription.status)) throw new Error("Payment is being synchronized; open billing");
-    }
     const samePrice = request.params.line_items?.[0]?.price === params.line_items?.[0]?.price;
-    if (session.status === "open" && samePrice) return session;
-    // Expiration and payment race safely at Stripe: a completed session cannot be expired.
-    if (session.status === "open") await stripe.checkout.sessions.expire(session.id);
-    const removed = await db.from("billing_checkout_requests").delete().eq("tenant_id", tenantId).eq("request_id", request.request_id);
-    if (removed.error) throw new Error("Checkout storage unavailable");
-    request = null;
+    const sameMode = (request.params.mode ?? session.mode) === params.mode;
+    if (session.status === "complete") {
+      // Completed subscription/AI-pack checkouts must not permanently block the next purchase.
+      // Same price+mode while Stripe is still reconciling stays retry-safe; anything else is released.
+      if (samePrice && sameMode) {
+        const mode = request.params.mode ?? session.mode;
+        if (mode === "payment") {
+          throw new Error("Payment is being synchronized; open billing");
+        }
+        const id = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+        if (!id) throw new Error("Payment is being synchronized; open billing");
+        const subscription = await stripe.subscriptions.retrieve(id);
+        if (!["canceled", "incomplete_expired"].includes(subscription.status)) {
+          throw new Error("Payment is being synchronized; open billing");
+        }
+      }
+      const released = await db.from("billing_checkout_requests").delete().eq("tenant_id", tenantId).eq("request_id", request.request_id);
+      if (released.error) throw new Error("Checkout storage unavailable");
+      request = null;
+    } else {
+      if (session.status === "open" && samePrice && sameMode) return session;
+      // Expiration and payment race safely at Stripe: a completed session cannot be expired.
+      if (session.status === "open") await stripe.checkout.sessions.expire(session.id);
+      const removed = await db.from("billing_checkout_requests").delete().eq("tenant_id", tenantId).eq("request_id", request.request_id);
+      if (removed.error) throw new Error("Checkout storage unavailable");
+      request = null;
+    }
   }
   if (!request) {
     const requestId = crypto.randomUUID();

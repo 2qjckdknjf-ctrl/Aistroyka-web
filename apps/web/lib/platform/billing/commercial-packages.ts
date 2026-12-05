@@ -39,6 +39,11 @@ export const AI_OVERAGE_100 = {
   code: "ai_overage_100" as const,
   priceEur: 9,
   photos: 100,
+  /**
+   * USD budget top-up applied to legacy `entitlements.ai_budget_usd` / checkQuota.
+   * Keeps the USD gate aligned with photo-pack purchases until usage is fully photo-metered.
+   */
+  budgetUsd: 9,
 } as const;
 
 /** Annual discount marketed as −17% (charge 10× monthly). */

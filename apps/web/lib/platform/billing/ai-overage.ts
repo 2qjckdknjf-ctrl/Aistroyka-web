@@ -49,6 +49,31 @@ export async function creditAiOveragePack(
     if (error.code === "23505") return { credited: false };
     throw new Error("AI overage persistence failed");
   }
+
+  // Keep legacy USD checkQuota in sync with purchased packs.
+  const { data: entitlements, error: readError } = await supabase
+    .from("entitlements")
+    .select("tier, ai_budget_usd")
+    .eq("tenant_id", input.tenantId)
+    .maybeSingle();
+  if (readError) throw new Error("AI overage budget lookup failed");
+  const currentBudget =
+    entitlements?.ai_budget_usd != null ? Number(entitlements.ai_budget_usd) : null;
+  const nextBudget = (currentBudget ?? 0) + AI_OVERAGE_100.budgetUsd;
+  const { error: budgetError } = await supabase.from("entitlements").upsert(
+    {
+      tenant_id: input.tenantId,
+      tier: entitlements?.tier ?? "PRO",
+      ai_budget_usd: nextBudget,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "tenant_id" }
+  );
+  if (budgetError) throw new Error("AI overage budget persistence failed");
+
+  // Free the durable checkout slot so the next pack/plan change can start.
+  await supabase.from("billing_checkout_requests").delete().eq("tenant_id", input.tenantId);
+
   return { credited: true };
 }
 

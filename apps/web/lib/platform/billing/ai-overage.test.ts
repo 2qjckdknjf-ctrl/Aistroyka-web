@@ -42,10 +42,32 @@ describe("ai overage helpers", () => {
       .fn()
       .mockResolvedValueOnce({ error: null })
       .mockResolvedValueOnce({ error: { code: "23505" } });
-    const supabase = { from: () => ({ insert }) } as any;
+    const upsert = vi.fn().mockResolvedValue({ error: null });
+    const del = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
+    const supabase = {
+      from: (table: string) => {
+        if (table === "billing_ai_overage_credits") return { insert };
+        if (table === "entitlements") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: { tier: "PRO", ai_budget_usd: 10 }, error: null }),
+              }),
+            }),
+            upsert,
+          };
+        }
+        if (table === "billing_checkout_requests") return { delete: del };
+        return {};
+      },
+    } as any;
     expect(await creditAiOveragePack(supabase, { tenantId: "t1", checkoutSessionId: "cs1" })).toEqual({
       credited: true,
     });
+    expect(upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ tenant_id: "t1", ai_budget_usd: 19 }),
+      expect.anything()
+    );
     expect(await creditAiOveragePack(supabase, { tenantId: "t1", checkoutSessionId: "cs1" })).toEqual({
       credited: false,
     });

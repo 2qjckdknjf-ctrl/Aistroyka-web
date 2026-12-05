@@ -184,4 +184,6 @@ export async function handleCheckoutCompleted(
   }, { onConflict: "tenant_id" });
   if (error) throw new Error("Checkout persistence failed");
   await handleSubscriptionUpdated(supabase, { id: subscriptionId });
+  // Release the durable checkout slot so AI-pack / later purchases can start.
+  await supabase.from("billing_checkout_requests").delete().eq("tenant_id", tenantId);
 }
