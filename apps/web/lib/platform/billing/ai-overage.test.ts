@@ -6,6 +6,19 @@ import {
   sumAiOverageCredits,
 } from "./ai-overage";
 
+vi.mock("../subscription/limits", () => ({
+  getLimitsForTier: (tier: string) => ({
+    tier,
+    monthly_ai_budget_usd: tier === "PRO" ? 50 : tier === "ENTERPRISE" ? 500 : 5,
+    per_minute_rate_limit_tenant: 10,
+    per_minute_rate_limit_ip: 5,
+    max_projects: 20,
+    max_workers: 15,
+    storage_limit_gb: 10,
+  }),
+  DEFAULT_TIER: "FREE",
+}));
+
 describe("ai overage helpers", () => {
   beforeEach(() => {
     vi.unstubAllEnvs();
@@ -37,21 +50,35 @@ describe("ai overage helpers", () => {
     expect(await sumAiOverageCredits(supabase, "tenant-a")).toBe(200);
   });
 
-  it("credits once and treats duplicate session inserts as no-ops", async () => {
+  it("credits pack on top of tier budget and finishes interrupted duplicate deliveries", async () => {
     const insert = vi
       .fn()
       .mockResolvedValueOnce({ error: null })
       .mockResolvedValueOnce({ error: { code: "23505" } });
     const upsert = vi.fn().mockResolvedValue({ error: null });
     const del = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
+    let photoRows = [{ photos: 100 }];
     const supabase = {
       from: (table: string) => {
-        if (table === "billing_ai_overage_credits") return { insert };
+        if (table === "billing_ai_overage_credits") {
+          return {
+            insert: async (row: { photos: number }) => {
+              const result = await insert(row);
+              if (!result.error) photoRows = [...photoRows.filter(Boolean), { photos: row.photos }];
+              // After first insert mock above already seeded; keep sum stable for sync.
+              photoRows = [{ photos: 100 }];
+              return result;
+            },
+            select: () => ({
+              eq: async () => ({ data: photoRows, error: null }),
+            }),
+          };
+        }
         if (table === "entitlements") {
           return {
             select: () => ({
               eq: () => ({
-                maybeSingle: async () => ({ data: { tier: "PRO", ai_budget_usd: 10 }, error: null }),
+                maybeSingle: async () => ({ data: { tier: "PRO", ai_budget_usd: null }, error: null }),
               }),
             }),
             upsert,
@@ -65,11 +92,14 @@ describe("ai overage helpers", () => {
       credited: true,
     });
     expect(upsert).toHaveBeenCalledWith(
-      expect.objectContaining({ tenant_id: "t1", ai_budget_usd: 19 }),
+      expect.objectContaining({ tenant_id: "t1", ai_budget_usd: 59 }),
       expect.anything()
     );
     expect(await creditAiOveragePack(supabase, { tenantId: "t1", checkoutSessionId: "cs1" })).toEqual({
       credited: false,
     });
+    // Duplicate delivery still syncs budget and releases the checkout slot.
+    expect(upsert).toHaveBeenCalledTimes(2);
+    expect(del).toHaveBeenCalled();
   });
 });

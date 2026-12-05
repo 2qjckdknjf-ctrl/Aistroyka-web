@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getStripeClient } from "./stripe.client";
 import { checkoutRequest } from "./checkout-request";
 import type { BillingCustomerRow } from "./billing.types";
+import { COMMERCIAL_PACKAGES } from "./commercial-packages";
+import { resolveStripePriceMapping } from "./stripe-plan-mapping";
 
 /** Get billing customer by tenant. */
 export async function getBillingCustomer(
@@ -16,6 +18,31 @@ export async function getBillingCustomer(
   if (error) throw new Error("Billing lookup unavailable");
   if (!data) return null;
   return data as BillingCustomerRow;
+}
+
+/** Occupied seats: unique tenant owner + members (same rule as seat trigger). */
+export async function countOccupiedSeats(
+  supabase: SupabaseClient,
+  tenantId: string
+): Promise<number> {
+  const [members, tenant] = await Promise.all([
+    supabase.from("tenant_members").select("user_id").eq("tenant_id", tenantId),
+    supabase.from("tenants").select("user_id").eq("id", tenantId).maybeSingle(),
+  ]);
+  if (members.error || tenant.error) throw new Error("Billing lookup unavailable");
+  const users = new Set((members.data ?? []).map((m) => m.user_id));
+  if (tenant.data?.user_id) users.add(tenant.data.user_id);
+  return users.size;
+}
+
+function seatsIncludedForCheckout(priceId: string, metadata?: Record<string, string>): number | null {
+  const mapped = resolveStripePriceMapping({
+    priceId,
+    priceMetadataPlanCode: metadata?.plan_code,
+  });
+  if (mapped.kind !== "plan") return null;
+  const plan = COMMERCIAL_PACKAGES.find((p) => p.planCode === mapped.planCode);
+  return typeof plan?.seatsIncluded === "number" ? plan.seatsIncluded : null;
 }
 
 /** Create Stripe checkout session (subscription). Returns url or error. Requires Stripe configured. */
@@ -37,6 +64,15 @@ export async function createCheckoutSession(
   const existing = await getBillingCustomer(supabase, options.tenantId);
   if (existing?.stripe_subscription_id && ["active", "trialing", "past_due", "unpaid", "incomplete"].includes(existing.status ?? "")) {
     return { error: "Manage the existing subscription in billing" };
+  }
+  const seatsIncluded = seatsIncludedForCheckout(priceId, options.metadata);
+  if (seatsIncluded != null) {
+    const occupied = await countOccupiedSeats(supabase, options.tenantId);
+    if (occupied > seatsIncluded) {
+      return {
+        error: `Workspace has ${occupied} members; selected plan includes ${seatsIncluded} seats. Remove members or choose a larger plan.`,
+      };
+    }
   }
   // Check Stripe as well as local webhook state before issuing another checkout.
   let customerId = existing?.stripe_customer_id;

@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleCheckoutCompleted, handleSubscriptionUpdated } from "./webhooks.handler";
-const m = vi.hoisted(() => ({ retrieve: vi.fn(), checkout: vi.fn(), entitlements: vi.fn(), billing: vi.fn(), credit: vi.fn() }));
+const m = vi.hoisted(() => ({
+  retrieve: vi.fn(),
+  checkout: vi.fn(),
+  entitlements: vi.fn(),
+  billing: vi.fn(),
+  credit: vi.fn(),
+  seats: vi.fn(),
+}));
 vi.mock("./stripe.client", () => ({ getStripeClient: () => ({ subscriptions: { retrieve: m.retrieve }, checkout: { sessions: { retrieve: m.checkout } } }) }));
-vi.mock("./billing.service", () => ({ getBillingCustomer: m.billing }));
+vi.mock("./billing.service", () => ({ getBillingCustomer: m.billing, countOccupiedSeats: m.seats }));
 vi.mock("./entitlements.service", () => ({ upsertEntitlements: m.entitlements }));
 vi.mock("./ai-overage", async () => {
   const actual = await vi.importActual<typeof import("./ai-overage")>("./ai-overage");
@@ -35,6 +42,7 @@ beforeEach(() => {
   m.retrieve.mockResolvedValue(subscription());
   m.entitlements.mockResolvedValue({ error: null });
   m.credit.mockResolvedValue({ credited: true });
+  m.seats.mockResolvedValue(1);
 });
 describe("subscription reconciliation", () => {
   it("does not revoke a replacement when a canceled subscription is replayed", async () => {
@@ -55,11 +63,18 @@ describe("subscription reconciliation", () => {
   });
   it("propagates billing write failures for Stripe retry", async () => {
     await expect(handleSubscriptionUpdated(db("tenant-a", { code: "DB_DOWN" }).client, { id: "sub-a" })).rejects.toThrow("persistence");
-    expect(m.entitlements).not.toHaveBeenCalled();
+    expect(m.entitlements).toHaveBeenCalled();
   });
   it("propagates entitlement write failures for Stripe retry", async () => {
     m.entitlements.mockResolvedValue({ error: "DB_DOWN" });
-    await expect(handleSubscriptionUpdated(db().client, { id: "sub-a" })).rejects.toThrow("Entitlements");
+    const d = db();
+    await expect(handleSubscriptionUpdated(d.client, { id: "sub-a" })).rejects.toThrow("Entitlements");
+    expect(d.upsert).not.toHaveBeenCalled();
+  });
+  it("rejects active sync when occupied seats exceed the purchased package", async () => {
+    m.seats.mockResolvedValue(99);
+    await expect(handleSubscriptionUpdated(db().client, { id: "sub-a" })).rejects.toThrow("billing_seat_limit");
+    expect(m.entitlements).not.toHaveBeenCalled();
   });
   it("retries legacy subscription events until checkout establishes the link", async () => {
     m.retrieve.mockResolvedValue({ ...subscription(), metadata: {} });

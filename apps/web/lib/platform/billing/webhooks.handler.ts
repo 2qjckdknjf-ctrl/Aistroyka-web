@@ -4,7 +4,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getBillingCustomer } from "./billing.service";
+import { countOccupiedSeats, getBillingCustomer } from "./billing.service";
 import { getStripeClient } from "./stripe.client";
 import { upsertEntitlements } from "./entitlements.service";
 import { AI_OVERAGE_100, COMMERCIAL_PACKAGES } from "./commercial-packages";
@@ -100,18 +100,6 @@ export async function handleSubscriptionUpdated(
   const baseItem = items.find(item => resolveStripePriceMapping({
     priceId: item.price.id, priceMetadataPlanCode: item.price.metadata?.plan_code,
   }).kind === "plan");
-  const { error } = await supabase.from("billing_customers").upsert({
-    tenant_id: tenantId,
-    stripe_customer_id: customerId,
-    stripe_subscription_id: subscription.id,
-    plan: baseItem?.price.id ?? null,
-    status: subscription.status,
-    current_period_start: subscription.current_period_start
-      ? new Date(subscription.current_period_start * 1000).toISOString() : null,
-    current_period_end: subscription.current_period_end
-      ? new Date(subscription.current_period_end * 1000).toISOString() : null,
-  }, { onConflict: "tenant_id" });
-  if (error) throw new Error("Billing persistence failed");
   const mapping = baseItem ? resolveStripePriceMapping({ priceId: baseItem.price.id, priceMetadataPlanCode: baseItem.price.metadata?.plan_code }) : null;
   const plan = mapping?.kind === "plan" ? COMMERCIAL_PACKAGES.find(p => p.planCode === mapping.planCode) : null;
   const extras = items.filter(i => resolveStripePriceMapping({ priceId: i.price.id }).kind === "extra_seat").reduce((n, i) => n + (i.quantity ?? 0), 0);
@@ -130,8 +118,26 @@ export async function handleSubscriptionUpdated(
       if (futureSeats > 0) seatLimit = Math.min(seatLimit, futureSeats);
     }
   }
+  if (active && seatLimit != null) {
+    const occupied = await countOccupiedSeats(supabase, tenantId);
+    if (occupied > seatLimit) throw new Error("billing_seat_limit");
+  }
+  // Entitlements before paid billing_customers so a seat rejection cannot leave
+  // active billing without a stored capacity.
   const result = await upsertEntitlements(supabase, { tenant_id: tenantId, tier: active ? tier! : "FREE", max_workers: seatLimit });
   if (result.error) throw new Error("Entitlements persistence failed");
+  const { error } = await supabase.from("billing_customers").upsert({
+    tenant_id: tenantId,
+    stripe_customer_id: customerId,
+    stripe_subscription_id: subscription.id,
+    plan: baseItem?.price.id ?? null,
+    status: subscription.status,
+    current_period_start: subscription.current_period_start
+      ? new Date(subscription.current_period_start * 1000).toISOString() : null,
+    current_period_end: subscription.current_period_end
+      ? new Date(subscription.current_period_end * 1000).toISOString() : null,
+  }, { onConflict: "tenant_id" });
+  if (error) throw new Error("Billing persistence failed");
 }
 
 async function resolveTenantByStripeCustomer(supabase: SupabaseClient, stripeCustomerId: string): Promise<string | null> {
