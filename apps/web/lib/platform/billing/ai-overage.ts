@@ -60,7 +60,7 @@ export type SyncAiBudgetOptions = {
   /** ISO period start from the Stripe event (preferred over DB read). */
   periodStart?: string | null;
   /** Authoritative tier from the same reconciliation (avoids stale reads). */
-  tier?: SubscriptionTier;
+  tier?: string | null;
 };
 
 /**
@@ -73,18 +73,17 @@ export async function syncAiBudgetFromOveragePacks(
   tenantId: string,
   options?: SyncAiBudgetOptions
 ): Promise<number> {
-  let tier = options?.tier;
-  if (!tier) {
+  let tierSource: string | null | undefined = options?.tier;
+  if (tierSource == null || tierSource === "") {
     const { data: entitlements, error: readError } = await supabase
       .from("entitlements")
       .select("tier")
       .eq("tenant_id", tenantId)
       .maybeSingle();
     if (readError) throw new Error("AI overage budget lookup failed");
-    tier = normalizeTier(entitlements?.tier);
-  } else {
-    tier = normalizeTier(tier);
+    tierSource = entitlements?.tier;
   }
+  const tier: SubscriptionTier = normalizeTier(tierSource);
 
   const tierBase = getLimitsForTier(tier).monthly_ai_budget_usd;
   const photos = await sumAiOverageCredits(supabase, tenantId, options?.periodStart);
