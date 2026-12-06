@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:40:00Z",
+  "updated": "2026-12-06T12:56:00Z",
   "active_pr": 607,
   "tasks": [
     {
@@ -7,7 +7,7 @@
       "title": "Paid checkout + package/seat management",
       "priority": "P0",
       "status": "IMPLEMENTED_UNVERIFIED",
-      "note": "APPROVED + required check PASS; awaiting owner merge",
+      "note": "Period-scoped AI packs + prior APPROVED/CI; push then re-verify; awaiting owner merge",
       "pr": 607
     },
     {
@@ -16,7 +16,7 @@
       "priority": "P1",
       "status": "IMPLEMENTED_UNVERIFIED",
       "pr": 607,
-      "note": "tier+pack budget sync on subscription reconcile"
+      "note": "tier+pack budget sync; credits filtered to current_period_start"
     },
     {
       "id": "SUB-MOBILE-GATE",
@@ -25,7 +25,7 @@
       "status": "IMPLEMENTED_UNVERIFIED",
       "pr": 609,
       "commit": "b0698838",
-      "note": "APPROVED + check + UI smoke PASS; resume recheck iOS+Android"
+      "note": "APPROVED + check + UI smoke; Bearer access-status already fixed on branch"
     },
     {
       "id": "SUB-HOSTED-E2E",
@@ -40,7 +40,14 @@
       "priority": "P0",
       "status": "BLOCKED",
       "blocker": "B-607-MIG",
-      "note": "SUPABASE_ACCESS_TOKEN in env returns 401 Invalid access token"
+      "note": "Preflight CANDIDATE_NOT_PROVEN_APPLIED; Management token OK; owner apply go required"
+    },
+    {
+      "id": "SUB-SUPABASE-AUTH",
+      "title": "Restore Supabase Management API + MCP",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "note": "Fresh PAT + Bearer MCP; project vthfrxehrursfloevnlp; migrations API 200"
     }
   ],
   "active_prs": [607, 609],

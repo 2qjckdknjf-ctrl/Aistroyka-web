@@ -17,15 +17,26 @@ export function resolveAiOveragePriceId(): string | null {
   return id || null;
 }
 
-/** Sum of paid overage packs for a tenant (photo analyses). */
+/** Sum of paid overage packs for the tenant's current subscription period. */
 export async function sumAiOverageCredits(
   supabase: SupabaseClient,
   tenantId: string
 ): Promise<number> {
-  const { data, error } = await supabase
+  const { data: billing, error: billingError } = await supabase
+    .from("billing_customers")
+    .select("current_period_start")
+    .eq("tenant_id", tenantId)
+    .maybeSingle();
+  if (billingError) throw new Error("AI overage lookup unavailable");
+
+  let query = supabase
     .from("billing_ai_overage_credits")
     .select("photos")
     .eq("tenant_id", tenantId);
+  if (billing?.current_period_start) {
+    query = query.gte("created_at", billing.current_period_start);
+  }
+  const { data, error } = await query;
   if (error) throw new Error("AI overage lookup unavailable");
   return (data ?? []).reduce((n, row) => n + (Number(row.photos) || 0), 0);
 }

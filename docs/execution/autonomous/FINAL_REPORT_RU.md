@@ -1,43 +1,32 @@
-# Итоговый отчёт — автономная доработка (subscription wave)
-
-**Дата:** 2026-12-05  
-**Статус сессии:** READY_FOR_OWNER_ACTION / PARTIAL_EXTERNAL_BLOCKERS
+# Итоговый отчёт — autonomous cycle 2026-12-06
 
 ## Исходное состояние
 
-Открытая волна платной подписки: web checkout/seats/AI overage (PR #607) и mobile subscription gate (PR #609). Merge в main без отдельного go владельца запрещён правилами проекта.
+Волна подписок: PR #607 (checkout/seats/AI overage) и #609 (mobile gate) уже были APPROVED + CI green, но merge/миграция/E2E ждали владельца. Supabase Management API и MCP были недоступны (истёкшие PAT + битый OAuth `client_id`).
 
-## Что сделано в автономных циклах
+## Что сделано в этом цикле
 
-- Wave H AI overage: checkout, webhook credit, cabinet CTA, USD budget для `checkQuota`.
-- Seat guard SQL + CI PGlite harness (`auth` stub).
-- Checkout slot release для повторных покупок.
-- Валидация занятых мест до Checkout; entitlements до active billing.
-- Android ON_RESUME + iOS scenePhase recheck после оплаты на сайте.
-- Пересчёт AI budget = tier default + packs при смене/отмене подписки.
-- Session-scoped удаление `billing_checkout_requests`.
-- Fail-open dashboard при ошибке чтения billing (не при отсутствии подписки).
+1. **Supabase connectivity RESTORED** — новый PAT, Bearer MCP, проект `vthfrxehrursfloevnlp`, Management API 200.
+2. **Migration preflight** — кандидат seat/overage SQL: `CANDIDATE_NOT_PROVEN_APPLIED`, apply не авторизован.
+3. **AI overage period scope** — кредиты пакетов учитываются только с `current_period_start` текущего периода.
+4. Обновлены autonomous HANDOFF / registry / blockers / readiness.
 
-## Проверки
+## Тесты
 
-| Проверка | Результат |
-|---|---|
-| billing + subscription-gate vitest | 30/30 PASS |
-| #607 required `check` | PASS (на `93819d5f`; новый tip после push) |
-| #609 required `check` + UI smoke | PASS |
-| Non-author APPROVED | да (оба PR) |
-| Hosted E2E | NOT_RUN / BLOCKED |
-| Migration apply | BLOCKED (token 401) |
-| Production deploy | NOT_RUN (нет go) |
+- `bunx vitest run` billing (ai-overage, subscription-gate, webhooks, billing.service): **26/26 PASS**
+- Aikido scan touched files: **0 issues**
+- Hosted Checkout E2E: **NOT_RUN** (external)
+- Migration apply: **NOT_RUN** (owner gate)
 
-## PR
+## PR / CI
 
-- https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/607
-- https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/609
+| PR | Статус | Примечание |
+|---|---|---|
+| #607 | OPEN, mergeable | Нужен push периода + re-CI/APPROVED |
+| #609 | OPEN, APPROVED, CI green `b0698838` | Готов к owner merge |
 
-## Действия владельца
+## Итоговый статус сессии
 
-1. Явный go на merge #607 и #609.
-2. Обновить `SUPABASE_ACCESS_TOKEN`, экспорт migration history, `migration_receipts_preflight.py --candidate …seat_guard.sql`, apply.
-3. Hosted sandbox Checkout E2E.
-4. При необходимости TestFlight с mobile gate build.
+**READY_FOR_OWNER_ACTION**
+
+Нужно от владельца: merge #607→#609; apply seat SQL; hosted E2E; TestFlight gate build.

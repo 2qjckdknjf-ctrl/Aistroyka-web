@@ -39,15 +39,34 @@ describe("ai overage helpers", () => {
     expect(isAiOverageCheckoutSession({ mode: "subscription", metadata: { sku: "ai_overage_100" } })).toBe(false);
   });
 
-  it("sums purchased photo credits", async () => {
+  it("sums purchased photo credits for the current period only", async () => {
+    const gte = vi.fn(async () => ({ data: [{ photos: 100 }], error: null }));
     const supabase = {
-      from: () => ({
-        select: () => ({
-          eq: async () => ({ data: [{ photos: 100 }, { photos: 100 }], error: null }),
-        }),
-      }),
+      from: (table: string) => {
+        if (table === "billing_customers") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({
+                  data: { current_period_start: "2026-12-01T00:00:00.000Z" },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === "billing_ai_overage_credits") {
+          return {
+            select: () => ({
+              eq: () => ({ gte }),
+            }),
+          };
+        }
+        return {};
+      },
     } as any;
-    expect(await sumAiOverageCredits(supabase, "tenant-a")).toBe(200);
+    expect(await sumAiOverageCredits(supabase, "tenant-a")).toBe(100);
+    expect(gte).toHaveBeenCalledWith("created_at", "2026-12-01T00:00:00.000Z");
   });
 
   it("credits pack on top of tier budget and finishes interrupted duplicate deliveries", async () => {
@@ -62,6 +81,15 @@ describe("ai overage helpers", () => {
     let photoRows = [{ photos: 100 }];
     const supabase = {
       from: (table: string) => {
+        if (table === "billing_customers") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: { current_period_start: null }, error: null }),
+              }),
+            }),
+          };
+        }
         if (table === "billing_ai_overage_credits") {
           return {
             insert: async (row: { photos: number }) => {

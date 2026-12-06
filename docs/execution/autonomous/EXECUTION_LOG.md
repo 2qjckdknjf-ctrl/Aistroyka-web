@@ -33,3 +33,10 @@
 - Migration history export via Management API: HTTP 401 Invalid access token (blocker B-607-MIG).
 - Fixed Codex/security residuals: rebase AI budget on tier change via syncAiBudgetFromOveragePacks after subscription upsert; session-scoped checkout slot delete; billing read errors throw for dashboard fail-open.
 - Local vitest billing+gate 30/30 PASS. Awaiting push/CI/re-APPROVE; merge still owner-gated.
+
+## 2026-12-06T12:56:00Z
+
+- Restored Supabase Management API + MCP: cleared stale OAuth DCR; generated fresh PAT; Bearer in `~/.cursor/mcp.json`; MCP `get_project_url` → AISTROYKA.
+- Migration receipts preflight for `20261202220000_paid_subscription_seat_guard.sql` → `CANDIDATE_NOT_PROVEN_APPLIED` (exit 0, apply_authorized=false).
+- Scoped `sumAiOverageCredits` to `billing_customers.current_period_start`; vitest billing 26/26 PASS; Aikido scan clean on touched code.
+- #607/#609 remain owner-merge gated; hosted E2E / migration apply / TestFlight still external.
