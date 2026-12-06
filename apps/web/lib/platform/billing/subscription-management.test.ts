@@ -34,6 +34,18 @@ describe("subscription changes", () => {
   expect(m.update).toHaveBeenCalledWith("sub_a",expect.objectContaining({ payment_behavior:"pending_if_incomplete",proration_behavior:"always_invoice",items: [{id:"si_a",price:"price_team",quantity:1},{price:"price_extra",quantity:2}] }),expect.anything());
   expect(result).toMatchObject({ pending: true, url:"https://invoice.stripe.com/test" });
  });
+ it("uses distinct Stripe idempotency keys for different target selections", async () => {
+  const quoteA = await manageSubscription(db(),"tenant-a",{plan:"team",extraSeats:0});
+  await manageSubscription(db(),"tenant-a",{plan:"team",extraSeats:0,confirm:true,revision:quoteA.revision});
+  const keyA = m.update.mock.calls[0][2].idempotencyKey as string;
+  m.update.mockClear();
+  const quoteB = await manageSubscription(db(),"tenant-a",{plan:"team",extraSeats:1});
+  await manageSubscription(db(),"tenant-a",{plan:"team",extraSeats:1,confirm:true,revision:quoteB.revision});
+  const keyB = m.update.mock.calls[0][2].idempotencyKey as string;
+  expect(keyA).toMatch(/^billing-change-/);
+  expect(keyB).toMatch(/^billing-change-/);
+  expect(keyA).not.toEqual(keyB);
+ });
  it("recovers an applied expansion after the response was lost without charging again", async () => {
   const input = {plan:"team",extraSeats:0};
   const quote = await manageSubscription(db(),"tenant-a",input);

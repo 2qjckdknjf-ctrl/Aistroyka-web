@@ -49,3 +49,14 @@
   - checkout-slot delete failures throw for Stripe retry
   - GET /billing/subscription returns non-self-serve status so Enterprise keeps portal
 - Vitest billing 27/27 PASS; Aikido clean.
+
+## 2026-12-07T00:40:00Z
+
+- Triaged open #607/#609 review threads: most FIXED_IN_HEAD (seats, pack sync, period scope, session-scoped checkout release, Enterprise portal, overage RLS SELECT).
+- Landed remaining real #607 residuals:
+  - Stripe subscription-change idempotency keys include target plan/extraSeats/revision
+  - Subscription checkout webhook fail-closed on checkout-slot release errors
+  - Added GET `/billing/subscription` route tests (Enterprise `selfServe:false`)
+- Refreshed migration history export (220 remote) + preflight → still `CANDIDATE_NOT_PROVEN_APPLIED`
+- Independent ungated P0/P1 outside merge/migrate/E2E/TestFlight gates: NONE
+- Aikido scan clean on touched files; targeted vitest PASS

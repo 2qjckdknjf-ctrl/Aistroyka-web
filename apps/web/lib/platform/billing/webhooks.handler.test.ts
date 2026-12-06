@@ -101,6 +101,33 @@ describe("subscription reconciliation", () => {
     expect(m.retrieve).toHaveBeenCalledWith("sub-a");
     expect(m.entitlements).toHaveBeenCalled();
   });
+  it("propagates checkout-slot release failures for Stripe retry", async () => {
+    m.checkout.mockResolvedValue({
+      mode: "subscription",
+      payment_status: "paid",
+      client_reference_id: "tenant-a",
+      customer: "cus-a",
+      subscription: "sub-a",
+    });
+    const delEq = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: { message: "DB_DOWN" } }) });
+    const del = vi.fn().mockReturnValue({ eq: delEq });
+    const client = {
+      from: vi.fn((table: string) => {
+        if (table === "billing_checkout_requests") return { delete: del };
+        return {
+          upsert: vi.fn().mockResolvedValue({ error: null }),
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { tenant_id: "tenant-a" }, error: null }),
+            }),
+          }),
+        };
+      }),
+    };
+    await expect(handleCheckoutCompleted(client as any, { id: "cs-a" })).rejects.toThrow(
+      "Checkout slot release failed"
+    );
+  });
   it("unpaid async checkout grants no entitlements", async () => {
     m.checkout.mockResolvedValue({ mode: "subscription", payment_status: "unpaid" });
     await handleCheckoutCompleted(db().client, { id: "cs-a" });

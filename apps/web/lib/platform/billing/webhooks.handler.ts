@@ -208,9 +208,10 @@ export async function handleCheckoutCompleted(
   if (error) throw new Error("Checkout persistence failed");
   await handleSubscriptionUpdated(supabase, { id: subscriptionId });
   // Release only this completed Checkout session — do not wipe a newer in-flight slot.
-  await supabase
+  const { error: releaseError } = await supabase
     .from("billing_checkout_requests")
     .delete()
     .eq("tenant_id", tenantId)
     .eq("session_id", eventSession.id);
+  if (releaseError) throw new Error("Checkout slot release failed");
 }

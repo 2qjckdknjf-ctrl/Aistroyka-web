@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T12:56:00Z",
+  "updated": "2026-12-07T00:40:00Z",
   "active_pr": 607,
   "tasks": [
     {
@@ -7,7 +7,7 @@
       "title": "Paid checkout + package/seat management",
       "priority": "P0",
       "status": "IMPLEMENTED_UNVERIFIED",
-      "note": "Period-scoped AI packs + prior APPROVED/CI; push then re-verify; awaiting owner merge",
+      "note": "Residual: idempotency key includes target selection; checkout release fail-closed; Enterprise GET tests. Awaiting owner merge after re-APPROVE",
       "pr": 607
     },
     {
@@ -16,7 +16,14 @@
       "priority": "P1",
       "status": "IMPLEMENTED_UNVERIFIED",
       "pr": 607,
-      "note": "tier+pack budget sync; credits filtered to current_period_start"
+      "note": "Period-scoped credits + update-only budget sync already on HEAD"
+    },
+    {
+      "id": "SUB-607-RESIDUALS",
+      "title": "Triage unresolved #607/#609 review findings",
+      "priority": "P1",
+      "status": "IMPLEMENTED",
+      "note": "Most threads FIXED_IN_HEAD; remaining real items patched 2026-12-07; independent non-gated P0/P1 = NONE"
     },
     {
       "id": "SUB-MOBILE-GATE",
@@ -40,7 +47,7 @@
       "priority": "P0",
       "status": "BLOCKED",
       "blocker": "B-607-MIG",
-      "note": "Preflight CANDIDATE_NOT_PROVEN_APPLIED; Management token OK; owner apply go required"
+      "note": "Preflight 2026-12-07 CANDIDATE_NOT_PROVEN_APPLIED; Management token OK; owner apply go required"
     },
     {
       "id": "SUB-SUPABASE-AUTH",
@@ -51,5 +58,6 @@
     }
   ],
   "active_prs": [607, 609],
-  "ready_for_owner_merge": [607, 609]
+  "ready_for_owner_merge": [607, 609],
+  "independent_ungated_p0_p1": "NONE"
 }

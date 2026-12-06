@@ -91,8 +91,22 @@ export async function manageSubscription(db: SupabaseClient, tenantId: string, i
   }
   if (input.revision !== revision) throw new BillingChangeError("selection_expired");
   // Stable request keys make a network retry reuse the same mutation.
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([sub.id, sub.current_period_end, sub.items.data.map(i => [i.id, i.price.id, i.quantity])])));
-  const key = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+  // Include target plan/seats so a failed pending update cannot collide with a
+  // different selection under the same Stripe idempotency key.
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(
+      JSON.stringify([
+        sub.id,
+        sub.current_period_end,
+        sub.items.data.map((i) => [i.id, i.price.id, i.quantity]),
+        input.plan,
+        input.extraSeats,
+        revision,
+      ])
+    )
+  );
+  const key = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
   const claimed = await claimBillingChange(db, tenantId, revision, scheduled ? seats : null);
   if (scheduled) {
     // Reserve the smaller capacity before scheduling so concurrent invitations cannot consume it.
