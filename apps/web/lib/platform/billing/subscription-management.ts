@@ -1,4 +1,10 @@
-import { getBillingChange, claimBillingChange, recordSchedule, finishBillingChange } from "./billing-change-store";
+import {
+  getBillingChange,
+  claimBillingChange,
+  recordSchedule,
+  finishBillingChange,
+  retireStaleBillingChange,
+} from "./billing-change-store";
 import type Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getStripeClient } from "./stripe.client";
@@ -47,6 +53,8 @@ export async function manageSubscription(db: SupabaseClient, tenantId: string, i
   const current = await loadManagedSubscription(db, tenantId);
   if (!current) throw new BillingChangeError("no_subscription");
   const { stripe, sub } = current;
+  // Period renewal invalidates durable claims bound to the previous period end.
+  if (!input.confirm) await retireStaleBillingChange(db, tenantId, sub.current_period_end);
   const operation = input.confirm ? await getBillingChange(db, tenantId) : null;
   const resuming = Boolean(operation && operation.revision === input.revision);
   if (resuming) {

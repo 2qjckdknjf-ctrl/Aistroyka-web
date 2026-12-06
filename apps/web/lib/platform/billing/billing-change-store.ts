@@ -20,3 +20,24 @@ export async function finishBillingChange(db: SupabaseClient, tenantId: string, 
   const r = await db.from("billing_change_requests").delete().eq("tenant_id",tenantId).eq("revision",revision);
   if(r.error) throw new Error("Billing change storage unavailable");
 }
+
+/**
+ * Drop durable claims whose revision was bound to a previous Stripe period.
+ * Without this, a failed confirm before renewal leaves changePending forever
+ * because retry recomputes revision with the new current_period_end.
+ */
+export async function retireStaleBillingChange(
+  db: SupabaseClient,
+  tenantId: string,
+  currentPeriodEnd: number
+): Promise<void> {
+  const change = await getBillingChange(db, tenantId);
+  if (!change) return;
+  try {
+    const original = JSON.parse(change.revision);
+    if (!Array.isArray(original) || original[1] === currentPeriodEnd) return;
+  } catch {
+    // Malformed revision cannot be resumed — clear the slot.
+  }
+  await finishBillingChange(db, tenantId, change.revision);
+}

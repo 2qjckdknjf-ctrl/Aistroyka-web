@@ -41,6 +41,7 @@ vi.mock("@/lib/platform/billing/commercial-packages", () => ({
 }));
 vi.mock("@/lib/platform/billing/billing-change-store", () => ({
   getBillingChange: m.getBillingChange,
+  retireStaleBillingChange: vi.fn().mockResolvedValue(undefined),
 }));
 
 import { GET } from "./route";

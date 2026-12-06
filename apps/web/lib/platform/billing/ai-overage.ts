@@ -91,17 +91,34 @@ export async function syncAiBudgetFromOveragePacks(
     (photos / AI_OVERAGE_100.photos) * AI_OVERAGE_100.budgetUsd;
   const nextBudget = tierBase + packTopUp;
 
-  const { data: updated, error: budgetError } = await supabase
-    .from("entitlements")
-    .update({
-      ai_budget_usd: nextBudget,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("tenant_id", tenantId)
-    .select("tenant_id");
-  if (budgetError) throw new Error("AI overage budget persistence failed");
-  if (!updated?.length) {
-    throw new Error("AI overage budget persistence failed");
+  const writeBudget = async (budget: number) => {
+    const { data: updated, error: budgetError } = await supabase
+      .from("entitlements")
+      .update({
+        ai_budget_usd: budget,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("tenant_id", tenantId)
+      .select("tenant_id");
+    if (budgetError || !updated?.length) {
+      throw new Error("AI overage budget persistence failed");
+    }
+  };
+
+  await writeBudget(nextBudget);
+
+  // Concurrent subscription + pack webhooks can interleave read/write. One
+  // immediate re-sum closes the common lost-update window without a DB RPC.
+  const photosAgain = await sumAiOverageCredits(
+    supabase,
+    tenantId,
+    options?.periodStart
+  );
+  if (photosAgain !== photos) {
+    const reconciled =
+      tierBase + (photosAgain / AI_OVERAGE_100.photos) * AI_OVERAGE_100.budgetUsd;
+    await writeBudget(reconciled);
+    return reconciled;
   }
   return nextBudget;
 }

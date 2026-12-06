@@ -10,6 +10,27 @@ alter table public.billing_change_requests enable row level security;
 revoke all on public.billing_change_requests from anon, authenticated;
 grant select, insert, update, delete on public.billing_change_requests to service_role;
 
+-- Backfill null seat capacities for already-paid workspaces before the guard
+-- activates. Legacy webhook upserts often stored tier only; limitsFromEntitlements
+-- previously filled max_workers at read time. Without this, the trigger would
+-- reject every new member until the next subscription event rewrites capacity.
+update public.entitlements e
+set
+  max_workers = case upper(coalesce(e.tier, ''))
+    when 'PRO' then 15
+    when 'ENTERPRISE' then 200
+    when 'FREE' then 2
+    else e.max_workers
+  end,
+  updated_at = now()
+where e.max_workers is null
+  and exists (
+    select 1
+    from public.billing_customers bc
+    where bc.tenant_id = e.tenant_id
+      and bc.stripe_subscription_id is not null
+  );
+
 -- Tenant-scoped billing only. Preserve unbilled/pilot workspaces; paid limits are written by verified webhooks.
 create or replace function public.enforce_paid_subscription_seats()
 returns trigger

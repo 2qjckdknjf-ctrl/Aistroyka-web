@@ -128,12 +128,19 @@ export async function handleSubscriptionUpdated(
   }
   // Entitlements before paid billing_customers so a seat rejection cannot leave
   // active billing without a stored capacity.
+  // Active Enterprise / custom prices have no catalog seat mapping — omit
+  // max_workers so negotiated capacity is not wiped to null.
   const nextTier = active ? tier! : "FREE";
-  const result = await upsertEntitlements(supabase, {
+  const entitlementPatch: {
+    tenant_id: string;
+    tier: string;
+    max_workers?: number | null;
+  } = {
     tenant_id: tenantId,
     tier: nextTier,
-    max_workers: seatLimit,
-  });
+  };
+  if (seatLimit !== null) entitlementPatch.max_workers = seatLimit;
+  const result = await upsertEntitlements(supabase, entitlementPatch);
   if (result.error) throw new Error("Entitlements persistence failed");
   // Rebase AI budget using the incoming Stripe period + authoritative tier before
   // billing_customers advances (otherwise sumAiOverageCredits reads the old period).

@@ -19,7 +19,8 @@ function RegisterForm() {
   const searchParams = useSearchParams();
   const t = useTranslations("auth");
   const locale = useLocale();
-  const next = toSafeRelativePath(searchParams?.get("next"), "/subscribe");
+  // Default post-signup destination is cabinet onboarding, not forced subscribe.
+  const next = toSafeRelativePath(searchParams?.get("next"), "/dashboard");
   const loginHref = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

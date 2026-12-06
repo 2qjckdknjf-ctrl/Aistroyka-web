@@ -88,6 +88,30 @@ describe("subscription reconciliation", () => {
     await expect(handleSubscriptionUpdated(db().client, { id: "sub-a" })).rejects.toThrow("billing_seat_limit");
     expect(m.entitlements).not.toHaveBeenCalled();
   });
+  it("preserves negotiated seat capacity for Enterprise custom seats", async () => {
+    m.retrieve.mockResolvedValue({
+      ...subscription(),
+      items: {
+        data: [
+          {
+            price: {
+              id: "price_enterprise_custom",
+              metadata: { plan_code: "enterprise" },
+            },
+          },
+        ],
+      },
+    });
+    await handleSubscriptionUpdated(db().client, { id: "sub-a" });
+    expect(m.entitlements).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        tenant_id: "tenant-a",
+        tier: "ENTERPRISE",
+      })
+    );
+    expect(m.entitlements.mock.calls[0][1]).not.toHaveProperty("max_workers");
+  });
   it("retries legacy subscription events until checkout establishes the link", async () => {
     m.retrieve.mockResolvedValue({ ...subscription(), metadata: {} });
     await expect(handleSubscriptionUpdated(db("").client, { id: "sub-a" })).rejects.toThrow("not linked yet");

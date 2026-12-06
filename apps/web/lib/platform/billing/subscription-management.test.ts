@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { manageSubscription, subscriptionSelection } from "./subscription-management";
-vi.mock("./billing-change-store", () => ({ getBillingChange: (...args: unknown[]) => m.operation(...args), claimBillingChange: async () => ({schedule_id:null}), recordSchedule: async () => {}, finishBillingChange: (...args: unknown[]) => m.finish(...args) }));
+vi.mock("./billing-change-store", () => ({
+  getBillingChange: (...args: unknown[]) => m.operation(...args),
+  claimBillingChange: async () => ({ schedule_id: null }),
+  recordSchedule: async () => {},
+  finishBillingChange: (...args: unknown[]) => m.finish(...args),
+  retireStaleBillingChange: async () => {},
+}));
 const m = vi.hoisted(() => ({ retrieve: vi.fn(), price: vi.fn(), upcoming: vi.fn(), update: vi.fn(), createSchedule: vi.fn(), updateSchedule: vi.fn(), billing: vi.fn(), reserve: vi.fn(), operation: vi.fn(), finish: vi.fn(), retrieveSchedule: vi.fn() }));
 vi.mock("./stripe.client", () => ({ getStripeClient: () => ({ subscriptions: { retrieve: m.retrieve, update: m.update }, prices: { retrieve: m.price }, invoices: { retrieveUpcoming: m.upcoming }, subscriptionSchedules: { retrieve: m.retrieveSchedule, create: m.createSchedule, update: m.updateSchedule } }) }));
 vi.mock("./billing.service", () => ({ getBillingCustomer: m.billing }));

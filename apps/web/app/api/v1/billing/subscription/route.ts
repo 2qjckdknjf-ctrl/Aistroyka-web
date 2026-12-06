@@ -5,7 +5,7 @@ import { BillingChangeError, loadManagedSubscription, manageSubscription, occupi
 import { EXTRA_SEAT } from "@/lib/platform/billing/commercial-packages";
 import { sumAiOverageCredits } from "@/lib/platform/billing/ai-overage";
 
-import { getBillingChange } from "@/lib/platform/billing/billing-change-store";
+import { getBillingChange, retireStaleBillingChange } from "@/lib/platform/billing/billing-change-store";
 
 export const dynamic = "force-dynamic";
 async function handle(request: Request, write: boolean) {
@@ -24,6 +24,7 @@ async function handle(request: Request, write: boolean) {
     const current = await loadManagedSubscription(db, ctx.tenantId);
     if (!current) return NextResponse.json({ subscription: null });
     const { sub } = current;
+    await retireStaleBillingChange(db, ctx.tenantId, sub.current_period_end);
     const operation = await getBillingChange(db, ctx.tenantId);
     const original = operation ? JSON.parse(operation.revision) : null;
     const retryChange = operation ? { plan: original[3], extraSeats: original[4], revision: operation.revision } : null;
