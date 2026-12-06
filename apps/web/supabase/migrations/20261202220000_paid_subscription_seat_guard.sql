@@ -15,14 +15,12 @@ grant select, insert, update, delete on public.billing_change_requests to servic
 -- previously filled max_workers at read time. Without this, the trigger would
 -- reject every new member until the next subscription event rewrites capacity.
 update public.entitlements e
-set
-  max_workers = case upper(coalesce(e.tier, ''))
-    when 'PRO' then 15
-    when 'ENTERPRISE' then 200
-    when 'FREE' then 2
-    else e.max_workers
-  end,
-  updated_at = now()
+set max_workers = case upper(coalesce(e.tier, ''))
+  when 'PRO' then 15
+  when 'ENTERPRISE' then 200
+  when 'FREE' then 2
+  else e.max_workers
+end
 where e.max_workers is null
   and exists (
     select 1
