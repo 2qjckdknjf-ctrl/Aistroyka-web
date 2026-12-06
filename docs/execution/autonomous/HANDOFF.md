@@ -1,31 +1,24 @@
 # HANDOFF
 
-**Updated:** 2026-12-07T00:40:00Z
+**Updated:** 2026-12-07T00:46:00Z
 
 | Field | Value |
 |---|---|
 | Goal | Subscription monetization wave |
 | Active | Owner merge go-ahead for #607/#609; owner apply seat SQL; hosted E2E |
-| Last result | #607 residual hardening: Stripe idempotency keys include target selection; subscription checkout-slot release fail-closed; Enterprise portal GET route tests. Migration preflight refreshed 2026-12-07 still `CANDIDATE_NOT_PROVEN_APPLIED`. #609 unchanged owner-gated. Independent non-gated P0/P1: **NONE** beyond this residual. |
+| Last result | #607 tip `963cee79` APPROVED (re-verify CI). Residuals closed: Enterprise seat preserve, paid capacity backfill, stale change retirement, AI budget re-sum, register→`/dashboard`. Migration preflight 2026-12-07 still `CANDIDATE_NOT_PROVEN_APPLIED`. #609 ready. Independent ungated P0/P1: **NONE**. |
 | Branch/worktree | `/Users/alex/Projects/AISTROYKA-pr607` (#607), `/Users/alex/Projects/AISTROYKA-mobile-subscription-gate` (#609) |
-| Next | Owner: merge #607→#609; apply `20261202220000_paid_subscription_seat_guard.sql`; hosted Checkout E2E; TestFlight gate build |
+| Next | Owner: merge #607→#609; apply `20261202220000_paid_subscription_seat_guard.sql`; hosted Checkout E2E; TestFlight |
 | Blockers | See BLOCKERS.md |
-| Tests | `bunx vitest run app/api/v1/billing/subscription/route.test.ts lib/platform/billing/{subscription-management,webhooks.handler,checkout-request}.test.ts` → PASS; Aikido scan clean on touched files |
-| Commands | `cd apps/web && bunx vitest run lib/platform/billing/ app/api/v1/billing/subscription/route.test.ts && bunx tsc --noEmit` |
+| Tests | billing vitest **62/62 PASS**; Aikido clean |
+| Commands | `cd apps/web && bunx vitest run lib/platform/billing/ app/api/v1/billing/subscription/route.test.ts` |
 
-## Review residual triage (2026-12-07)
+## Accepted residual
 
-Most open GitHub threads on #607 are **FIXED_IN_HEAD** (seat check, pack sync update-only, period-scoped credits, checkout session-scoped delete, preserve `ai_budget_usd`, Enterprise `selfServe:false`, authenticated SELECT on overage credits). Still-real fix landed this cycle:
-
-- Stripe change idempotency key now includes plan/extraSeats/revision (avoids colliding different selections).
-- Subscription checkout webhook now fails closed if slot release fails.
-- Route coverage for Enterprise portal GET.
+- Security review on subscription-gate fail-open during DB outage: intentional vs unpaid fail-closed; product prefers cabinet availability under lookup errors (pilot). Left open on #607.
 
 ## Do not repeat
 
-- Catalog lock A–G already in #606/#607.
-- Stripe live prices already created.
-- Dual-identity approve: author `2qjckdknjf-ctrl` → reviewer `6262265-cpu` via `GITHUB_REVIEWER_TOKEN` from main-clean `.env.local`.
-- Do not merge protected main without explicit owner go-ahead.
-- Do not apply hosted migrations without explicit owner go-ahead.
-- Supabase MCP OAuth Authenticate button is broken (dead DCR client_id); use PAT + Bearer.
+- Dual-identity approve: author `2qjckdknjf-ctrl` → reviewer `6262265-cpu` via `GITHUB_REVIEWER_TOKEN`.
+- No merge/migrate/TestFlight without explicit owner go-ahead.
+- Supabase MCP OAuth Authenticate is broken; use PAT + Bearer.

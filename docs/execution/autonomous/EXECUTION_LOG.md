@@ -60,3 +60,15 @@
 - Refreshed migration history export (220 remote) + preflight → still `CANDIDATE_NOT_PROVEN_APPLIED`
 - Independent ungated P0/P1 outside merge/migrate/E2E/TestFlight gates: NONE
 - Aikido scan clean on touched files; targeted vitest PASS
+
+## 2026-12-07T00:46:00Z
+
+- Closed remaining real #607 review residuals on tip `963cee79`:
+  - Preserve Enterprise custom `max_workers` (omit null writes)
+  - Backfill paid `max_workers` before seat-guard trigger in migration
+  - Retire stale period-bound `billing_change_requests`
+  - Re-sum AI budget after concurrent webhook race
+  - Register default destination `/dashboard` (not `/subscribe`)
+- Resolved FIXED_IN_HEAD review threads; 1 security fail-open thread left accepted.
+- Billing vitest 62/62 PASS; dual-identity APPROVED; CI pending on tip.
+- Independent ungated P0/P1: NONE. Owner merge/migrate/E2E/TestFlight remain.
