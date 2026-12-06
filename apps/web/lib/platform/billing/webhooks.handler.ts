@@ -135,17 +135,22 @@ export async function handleSubscriptionUpdated(
     max_workers: seatLimit,
   });
   if (result.error) throw new Error("Entitlements persistence failed");
-  // Rebase stored AI budget to current tier default + purchased pack top-ups
-  // (upgrade to ENTERPRISE, cancel→FREE, or downgrade must not keep a stale base).
-  await syncAiBudgetFromOveragePacks(supabase, tenantId);
+  // Rebase AI budget using the incoming Stripe period + authoritative tier before
+  // billing_customers advances (otherwise sumAiOverageCredits reads the old period).
+  const periodStart = subscription.current_period_start
+    ? new Date(subscription.current_period_start * 1000).toISOString()
+    : null;
+  await syncAiBudgetFromOveragePacks(supabase, tenantId, {
+    periodStart,
+    tier: nextTier,
+  });
   const { error } = await supabase.from("billing_customers").upsert({
     tenant_id: tenantId,
     stripe_customer_id: customerId,
     stripe_subscription_id: subscription.id,
     plan: baseItem?.price.id ?? null,
     status: subscription.status,
-    current_period_start: subscription.current_period_start
-      ? new Date(subscription.current_period_start * 1000).toISOString() : null,
+    current_period_start: periodStart,
     current_period_end: subscription.current_period_end
       ? new Date(subscription.current_period_end * 1000).toISOString() : null,
   }, { onConflict: "tenant_id" });

@@ -1,14 +1,14 @@
 # HANDOFF
 
-**Updated:** 2026-12-06T12:56:00Z
+**Updated:** 2026-12-06T13:17:00Z
 
 | Field | Value |
 |---|---|
 | Goal | Subscription monetization wave |
 | Active | Owner merge go-ahead for #607/#609; owner apply seat SQL after preflight; hosted E2E |
-| Last result | Supabase Management/MCP restored. Migration preflight ready. #607 `790ee648` APPROVED + CI check PASS (period-scoped AI packs). #609 `b0698838` APPROVED + CI/UI smoke PASS |
+| Last result | Residual #607 billing races fixed (budget update-only, period sync, portal for Enterprise, checkout release throw). Awaiting CI+re-APPROVE then owner merge |
 | Branch/worktree | `/Users/alex/Projects/AISTROYKA-pr607` (#607), `/Users/alex/Projects/AISTROYKA-mobile-subscription-gate` (#609) |
-| Next | Owner: merge #607 then #609; apply `20261202220000_paid_subscription_seat_guard.sql`; hosted Checkout E2E; TestFlight gate build |
+| Next | CI+APPROVED on latest #607 tip; owner merge #607→#609; apply seat SQL; hosted E2E |
 | Blockers | See BLOCKERS.md |
 | Tests | `bunx vitest run lib/platform/billing/` → 26/26 PASS (ai-overage + gate + webhooks + billing.service) |
 | Commands | `cd apps/web && bunx vitest run lib/platform/billing/` |

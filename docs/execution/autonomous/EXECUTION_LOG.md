@@ -40,3 +40,12 @@
 - Migration receipts preflight for `20261202220000_paid_subscription_seat_guard.sql` → `CANDIDATE_NOT_PROVEN_APPLIED` (exit 0, apply_authorized=false).
 - Scoped `sumAiOverageCredits` to `billing_customers.current_period_start`; vitest billing 26/26 PASS; Aikido scan clean on touched code.
 - #607/#609 remain owner-merge gated; hosted E2E / migration apply / TestFlight still external.
+
+## 2026-12-06T13:17:00Z
+
+- Continued autonomous protocol: #607/#609 still owner-merge gated; fixed residual review/security on #607:
+  - syncAiBudget updates `ai_budget_usd` only (no tier rewrite race)
+  - webhook passes incoming periodStart + authoritative tier into budget sync
+  - checkout-slot delete failures throw for Stripe retry
+  - GET /billing/subscription returns non-self-serve status so Enterprise keeps portal
+- Vitest billing 27/27 PASS; Aikido clean.

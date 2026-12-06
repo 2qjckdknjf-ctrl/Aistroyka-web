@@ -74,7 +74,11 @@ describe("ai overage helpers", () => {
       .fn()
       .mockResolvedValueOnce({ error: null })
       .mockResolvedValueOnce({ error: { code: "23505" } });
-    const upsert = vi.fn().mockResolvedValue({ error: null });
+    const update = vi.fn().mockReturnValue({
+      eq: () => ({
+        select: async () => ({ data: [{ tenant_id: "t1" }], error: null }),
+      }),
+    });
     const delSession = vi.fn().mockResolvedValue({ error: null });
     const delTenant = vi.fn().mockReturnValue({ eq: delSession });
     const del = vi.fn().mockReturnValue({ eq: delTenant });
@@ -111,7 +115,7 @@ describe("ai overage helpers", () => {
                 maybeSingle: async () => ({ data: { tier: "PRO", ai_budget_usd: null }, error: null }),
               }),
             }),
-            upsert,
+            update,
           };
         }
         if (table === "billing_checkout_requests") return { delete: del };
@@ -121,15 +125,65 @@ describe("ai overage helpers", () => {
     expect(await creditAiOveragePack(supabase, { tenantId: "t1", checkoutSessionId: "cs1" })).toEqual({
       credited: true,
     });
-    expect(upsert).toHaveBeenCalledWith(
-      expect.objectContaining({ tenant_id: "t1", ai_budget_usd: 59 }),
-      expect.anything()
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ ai_budget_usd: 59 })
     );
     expect(await creditAiOveragePack(supabase, { tenantId: "t1", checkoutSessionId: "cs1" })).toEqual({
       credited: false,
     });
     // Duplicate delivery still syncs budget and releases the checkout slot.
-    expect(upsert).toHaveBeenCalledTimes(2);
+    expect(update).toHaveBeenCalledTimes(2);
     expect(del).toHaveBeenCalled();
+  });
+
+  it("throws when checkout-slot deletion fails so Stripe can retry", async () => {
+    const supabase = {
+      from: (table: string) => {
+        if (table === "billing_ai_overage_credits") {
+          return {
+            insert: async () => ({ error: { code: "23505" } }),
+            select: () => ({
+              eq: async () => ({ data: [{ photos: 100 }], error: null }),
+            }),
+          };
+        }
+        if (table === "billing_customers") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: { current_period_start: null }, error: null }),
+              }),
+            }),
+          };
+        }
+        if (table === "entitlements") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: { tier: "PRO" }, error: null }),
+              }),
+            }),
+            update: () => ({
+              eq: () => ({
+                select: async () => ({ data: [{ tenant_id: "t1" }], error: null }),
+              }),
+            }),
+          };
+        }
+        if (table === "billing_checkout_requests") {
+          return {
+            delete: () => ({
+              eq: () => ({
+                eq: async () => ({ error: { message: "db_down" } }),
+              }),
+            }),
+          };
+        }
+        return {};
+      },
+    } as any;
+    await expect(
+      creditAiOveragePack(supabase, { tenantId: "t1", checkoutSessionId: "cs1" })
+    ).rejects.toThrow("checkout release");
   });
 });

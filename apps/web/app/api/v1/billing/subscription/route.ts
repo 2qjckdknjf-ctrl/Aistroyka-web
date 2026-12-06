@@ -24,30 +24,57 @@ async function handle(request: Request, write: boolean) {
     const current = await loadManagedSubscription(db, ctx.tenantId);
     if (!current) return NextResponse.json({ subscription: null });
     const { sub } = current;
-    const selected = subscriptionSelection(sub);
     const operation = await getBillingChange(db, ctx.tenantId);
     const original = operation ? JSON.parse(operation.revision) : null;
     const retryChange = operation ? { plan: original[3], extraSeats: original[4], revision: operation.revision } : null;
     const overagePhotos = await sumAiOverageCredits(db, ctx.tenantId);
-    const includedAi =
-      (typeof selected.plan.aiPhotosMonthly === "number" ? selected.plan.aiPhotosMonthly : 0) +
-      selected.extraSeats * EXTRA_SEAT.aiPhotosPerUnit;
-    return NextResponse.json({
-      subscription: {
-        plan: selected.plan.id,
-        extraSeats: selected.extraSeats,
-        seats: selected.seats,
-        used: await occupiedSeats(db, ctx.tenantId),
-        status: sub.status,
-        cycle: selected.cycle,
-        periodEnd: sub.current_period_end,
-        retryChange,
-        changePending: Boolean(operation || sub.schedule || sub.pending_update || sub.cancel_at_period_end),
-        aiIncluded: includedAi,
-        aiOverage: overagePhotos,
-        aiTotal: includedAi + overagePhotos,
-      },
-    });
+    const used = await occupiedSeats(db, ctx.tenantId);
+    const changePending = Boolean(operation || sub.schedule || sub.pending_update || sub.cancel_at_period_end);
+    try {
+      const selected = subscriptionSelection(sub);
+      const includedAi =
+        (typeof selected.plan.aiPhotosMonthly === "number" ? selected.plan.aiPhotosMonthly : 0) +
+        selected.extraSeats * EXTRA_SEAT.aiPhotosPerUnit;
+      return NextResponse.json({
+        subscription: {
+          plan: selected.plan.id,
+          extraSeats: selected.extraSeats,
+          seats: selected.seats,
+          used,
+          status: sub.status,
+          cycle: selected.cycle,
+          periodEnd: sub.current_period_end,
+          retryChange,
+          changePending,
+          selfServe: true,
+          aiIncluded: includedAi,
+          aiOverage: overagePhotos,
+          aiTotal: includedAi + overagePhotos,
+        },
+      });
+    } catch (error) {
+      // Enterprise / custom seats: still return status so the cabinet can open the portal.
+      if (error instanceof BillingChangeError && error.code === "unsupported_subscription") {
+        return NextResponse.json({
+          subscription: {
+            plan: "business",
+            extraSeats: 0,
+            seats: used,
+            used,
+            status: sub.status,
+            cycle: "monthly",
+            periodEnd: sub.current_period_end,
+            retryChange: null,
+            changePending,
+            selfServe: false,
+            aiIncluded: 0,
+            aiOverage: overagePhotos,
+            aiTotal: overagePhotos,
+          },
+        });
+      }
+      throw error;
+    }
   } catch (error) {
     if (error instanceof BillingChangeError) return NextResponse.json({ error: error.code }, { status: error.status });
     return NextResponse.json({ error: "billing_unavailable" }, { status: 503 });

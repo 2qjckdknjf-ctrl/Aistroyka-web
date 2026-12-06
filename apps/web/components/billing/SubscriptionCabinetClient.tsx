@@ -12,6 +12,8 @@ type Subscription = {
   cycle: string;
   periodEnd: number;
   changePending: boolean;
+  /** False for Enterprise/custom seats — portal still available. */
+  selfServe?: boolean;
   aiIncluded?: number;
   aiOverage?: number;
   aiTotal?: number;
@@ -108,8 +110,8 @@ export function SubscriptionCabinetClient() {
         </button>
       </div>
       {sub.changePending && <p role="status">{t("pending")}</p>}
-      {sub.retryChange && <div className="space-y-3"><p>{t("retryHelp")}</p><button className={button} disabled={busy} onClick={() => change(true, true)}>{t("retryChange")}</button></div>}
-      <form className="space-y-5 rounded-2xl border border-aistroyka-border-subtle bg-aistroyka-surface p-6" onSubmit={e => { e.preventDefault(); void change(false); }}>
+      {sub.retryChange && sub.selfServe !== false && <div className="space-y-3"><p>{t("retryHelp")}</p><button className={button} disabled={busy} onClick={() => change(true, true)}>{t("retryChange")}</button></div>}
+      {sub.selfServe !== false && <form className="space-y-5 rounded-2xl border border-aistroyka-border-subtle bg-aistroyka-surface p-6" onSubmit={e => { e.preventDefault(); void change(false); }}>
         <h2 className="text-xl font-semibold">{t("manage")}</h2><p className="text-sm text-aistroyka-text-secondary">{t("rules")}</p>
         <label className="block">{t("plan")}<select className="mt-2 block w-full rounded-lg border-aistroyka-border-subtle bg-aistroyka-surface p-3" value={plan} disabled={busy || sub.changePending} onChange={e => { setPlan(e.target.value); setQuote(null); }}>
           <option value="starter">Starter · 3</option><option value="team">Team · 20</option><option value="business">Business · 100</option>
@@ -122,7 +124,7 @@ export function SubscriptionCabinetClient() {
           <p className="text-sm">{t("confirmHelp")}</p>
           <button type="button" className={button} disabled={busy} onClick={() => change(true)}>{t("confirm")}</button>
         </div>}
-      </form>
+      </form>}
     </>}
   </section>;
 }

@@ -17,24 +17,33 @@ export function resolveAiOveragePriceId(): string | null {
   return id || null;
 }
 
-/** Sum of paid overage packs for the tenant's current subscription period. */
+/**
+ * Sum of paid overage packs for the tenant's current subscription period.
+ * Pass `periodStart` when the caller already knows the period (e.g. Stripe
+ * webhook) so we do not read a stale billing_customers.current_period_start.
+ */
 export async function sumAiOverageCredits(
   supabase: SupabaseClient,
-  tenantId: string
+  tenantId: string,
+  periodStart?: string | null
 ): Promise<number> {
-  const { data: billing, error: billingError } = await supabase
-    .from("billing_customers")
-    .select("current_period_start")
-    .eq("tenant_id", tenantId)
-    .maybeSingle();
-  if (billingError) throw new Error("AI overage lookup unavailable");
+  let start = periodStart;
+  if (start === undefined) {
+    const { data: billing, error: billingError } = await supabase
+      .from("billing_customers")
+      .select("current_period_start")
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    if (billingError) throw new Error("AI overage lookup unavailable");
+    start = billing?.current_period_start ?? null;
+  }
 
   let query = supabase
     .from("billing_ai_overage_credits")
     .select("photos")
     .eq("tenant_id", tenantId);
-  if (billing?.current_period_start) {
-    query = query.gte("created_at", billing.current_period_start);
+  if (start) {
+    query = query.gte("created_at", start);
   }
   const { data, error } = await query;
   if (error) throw new Error("AI overage lookup unavailable");
@@ -47,38 +56,54 @@ function normalizeTier(raw: string | null | undefined): SubscriptionTier {
   return DEFAULT_TIER;
 }
 
+export type SyncAiBudgetOptions = {
+  /** ISO period start from the Stripe event (preferred over DB read). */
+  periodStart?: string | null;
+  /** Authoritative tier from the same reconciliation (avoids stale reads). */
+  tier?: SubscriptionTier;
+};
+
 /**
  * Effective USD budget for checkQuota: tier default + purchased pack top-ups.
- * Idempotent — safe to call again after a partial webhook failure.
+ * Updates ai_budget_usd only — never rewrites entitlements.tier (pack webhooks
+ * must not race-restore a paid tier after cancel).
  */
 export async function syncAiBudgetFromOveragePacks(
   supabase: SupabaseClient,
-  tenantId: string
+  tenantId: string,
+  options?: SyncAiBudgetOptions
 ): Promise<number> {
-  const { data: entitlements, error: readError } = await supabase
-    .from("entitlements")
-    .select("tier, ai_budget_usd")
-    .eq("tenant_id", tenantId)
-    .maybeSingle();
-  if (readError) throw new Error("AI overage budget lookup failed");
+  let tier = options?.tier;
+  if (!tier) {
+    const { data: entitlements, error: readError } = await supabase
+      .from("entitlements")
+      .select("tier")
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    if (readError) throw new Error("AI overage budget lookup failed");
+    tier = normalizeTier(entitlements?.tier);
+  } else {
+    tier = normalizeTier(tier);
+  }
 
-  const tier = normalizeTier(entitlements?.tier);
   const tierBase = getLimitsForTier(tier).monthly_ai_budget_usd;
-  const photos = await sumAiOverageCredits(supabase, tenantId);
+  const photos = await sumAiOverageCredits(supabase, tenantId, options?.periodStart);
   const packTopUp =
     (photos / AI_OVERAGE_100.photos) * AI_OVERAGE_100.budgetUsd;
   const nextBudget = tierBase + packTopUp;
 
-  const { error: budgetError } = await supabase.from("entitlements").upsert(
-    {
-      tenant_id: tenantId,
-      tier,
+  const { data: updated, error: budgetError } = await supabase
+    .from("entitlements")
+    .update({
       ai_budget_usd: nextBudget,
       updated_at: new Date().toISOString(),
-    },
-    { onConflict: "tenant_id" }
-  );
+    })
+    .eq("tenant_id", tenantId)
+    .select("tenant_id");
   if (budgetError) throw new Error("AI overage budget persistence failed");
+  if (!updated?.length) {
+    throw new Error("AI overage budget persistence failed");
+  }
   return nextBudget;
 }
 
@@ -112,11 +137,12 @@ export async function creditAiOveragePack(
   await syncAiBudgetFromOveragePacks(supabase, input.tenantId);
 
   // Free only this completed payment slot — do not wipe a newer in-flight checkout.
-  await supabase
+  const { error: releaseError } = await supabase
     .from("billing_checkout_requests")
     .delete()
     .eq("tenant_id", input.tenantId)
     .eq("session_id", input.checkoutSessionId);
+  if (releaseError) throw new Error("AI overage checkout release failed");
 
   return { credited };
 }

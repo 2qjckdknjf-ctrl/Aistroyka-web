@@ -67,7 +67,11 @@ describe("subscription reconciliation", () => {
     m.retrieve.mockResolvedValue(subscription("canceled"));
     await handleSubscriptionUpdated(db().client, { id: "sub-a" });
     expect(m.entitlements).toHaveBeenCalledWith(expect.anything(), { tenant_id: "tenant-a", tier: "FREE", max_workers: 0 });
-    expect(m.syncBudget).toHaveBeenCalled();
+    expect(m.syncBudget).toHaveBeenCalledWith(
+      expect.anything(),
+      "tenant-a",
+      expect.objectContaining({ tier: "FREE" })
+    );
   });
   it("propagates billing write failures for Stripe retry", async () => {
     await expect(handleSubscriptionUpdated(db("tenant-a", { code: "DB_DOWN" }).client, { id: "sub-a" })).rejects.toThrow("persistence");
