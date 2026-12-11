@@ -5,10 +5,12 @@ import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { useRouter } from "@/i18n/navigation";
 import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { Input, Button, Alert } from "@/components/ui";
 import { AuthProviderButtons } from "@/components/auth/AuthProviderButtons";
+
+import { toSafeRelativePath } from "@/lib/auth/password-recovery";
 
 const SIGN_UP_TIMEOUT_MS = 15_000;
 
@@ -16,7 +18,9 @@ function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations("auth");
-  const next = searchParams?.get("next");
+  const locale = useLocale();
+  // Default post-signup destination is cabinet onboarding, not forced subscribe.
+  const next = toSafeRelativePath(searchParams?.get("next"), "/dashboard");
   const loginHref = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,7 +35,9 @@ function RegisterForm() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const signUpPromise = supabase.auth.signUp({ email, password });
+      const localizedNext = /^\/(ru|en|es|it)(?=\/|$)/.test(next) ? next : `/${locale}${next}`;
+      const emailRedirectTo = `${window.location.origin}/api/auth/callback?callback=${encodeURIComponent(`/${locale}/dashboard`)}&next=${encodeURIComponent(localizedNext)}`;
+      const signUpPromise = supabase.auth.signUp({ email, password, options: { emailRedirectTo } });
       const timeoutPromise = new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error("timeout")), SIGN_UP_TIMEOUT_MS)
       );
@@ -52,7 +58,7 @@ function RegisterForm() {
         return;
       }
       if (signUpResult.data.session) {
-        const nextPath = next && next.startsWith("/") ? next : "/dashboard";
+        const nextPath = next;
         router.push(nextPath);
         return;
       }
@@ -77,9 +83,10 @@ function RegisterForm() {
             <h1 className="text-aistroyka-title2 font-bold tracking-tight text-aistroyka-text-primary sm:text-aistroyka-title">{t("register")}</h1>
             <p className="mt-aistroyka-1 text-aistroyka-subheadline text-aistroyka-text-secondary">{t("tagline")}</p>
           </div>
+          <p className="mb-5 text-sm text-aistroyka-text-secondary">{t("paidWorkspaceNotice")} <Link href="/pricing" className="underline">{t("viewPlans")}</Link></p>
           <AuthProviderButtons
             mode="register"
-            nextPath={next ?? "/dashboard"}
+            nextPath={next}
             onContinueEmail={() => {
               document.getElementById("email-register-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
             }}

@@ -27,6 +27,11 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const returnUrl = url.searchParams.get("return_url")?.trim() ?? "";
   if (!returnUrl) return NextResponse.json({ error: "return_url required" }, { status: 400 });
+  try {
+    if (new URL(returnUrl).origin !== url.origin) throw new Error();
+  } catch {
+    return NextResponse.json({ error: "Invalid return URL" }, { status: 400 });
+  }
   const admin = getAdminClient();
   if (!admin || !isStripeConfigured()) {
     return NextResponse.json(BILLING_503_BODY, { status: 503 });

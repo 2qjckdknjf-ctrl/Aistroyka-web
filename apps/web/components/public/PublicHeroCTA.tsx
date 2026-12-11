@@ -2,13 +2,7 @@
 
 import { GlassLink } from "@/components/design/liquid-glass";
 
-/** Canonical public marketing CTA routes — aligned with `public.cta.*Href` i18n keys. */
-export const PUBLIC_CTA_HREFS = {
-  launchPilot: "/register?next=/subscribe",
-  register: "/register?next=/subscribe",
-  contact: "/contact",
-  presentation: "/contact",
-} as const;
+import { PUBLIC_CTA_HREFS } from "@/lib/public/public-cta-hrefs";
 
 export type PublicCtaLabels = {
   primaryLabel: string;

@@ -78,6 +78,8 @@ jobs:
           sql_test_dir="$RUNNER_TEMP/aistroyka-sql-contracts"
           mkdir -p "$sql_test_dir"
           npm install --prefix "$sql_test_dir" --ignore-scripts --no-audit --no-fund --package-lock=false @electric-sql/pglite@0.5.8
+          cp scripts/ops/verify_billing_seats_postgres.mjs "$sql_test_dir/billing-seats.mjs"
+          node "$sql_test_dir/billing-seats.mjs" "$GITHUB_WORKSPACE"
           cp scripts/ops/verify_session_analysis_postgres.mjs "$sql_test_dir/session.mjs"
           cp scripts/ops/verify_media_analysis_rls_postgres.mjs "$sql_test_dir/media.mjs"
           cp scripts/ops/verify_published_evidence_guard_postgres.mjs "$sql_test_dir/evidence.mjs"

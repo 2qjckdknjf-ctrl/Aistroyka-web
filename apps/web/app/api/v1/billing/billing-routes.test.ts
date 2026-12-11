@@ -21,7 +21,7 @@ describe("webhook verification", () => {
 
   it("verifyWebhookEvent returns null when signature missing", async () => {
     const { verifyWebhookEvent } = await import("@/lib/platform/billing/webhooks.handler");
-    const result = verifyWebhookEvent("{}", null);
+    const result = await verifyWebhookEvent("{}", null);
     expect(result).toBeNull();
   });
 
@@ -29,7 +29,7 @@ describe("webhook verification", () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "");
     vi.stubEnv("STRIPE_WEBHOOK_SECRET", "");
     const { verifyWebhookEvent } = await import("@/lib/platform/billing/webhooks.handler");
-    const result = verifyWebhookEvent("", "sig");
+    const result = await verifyWebhookEvent("", "sig");
     expect(result).toBeNull();
   });
 });
