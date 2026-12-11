@@ -1,19 +1,20 @@
 # HANDOFF
 
-**Updated:** 2026-12-12T00:10:00Z
+**Updated:** 2026-12-12T00:35:00Z
 
 | Field | Value |
 |---|---|
-| Goal | Subscription monetization wave |
-| Active | Unblock GitHub Actions billing lock; then merge #609 + staging/prod deploy |
-| Last result | #607 **MERGED** `0ae99bec`. Seat/overage SQL **APPLIED** live as remote `20261211230744`. #609 tip `3d45955f` APPROVED+MERGEABLE but **CI blocked**: Actions account locked (billing). Staging/prod still `buildStamp.sha7=b9e1654` (deploy failed same lock). |
-| Branch/worktree | main has #607; `/Users/alex/Projects/AISTROYKA-mobile-subscription-gate` (#609); docs receipt branch `docs/seat-guard-apply-receipt-2026-12-12` |
-| Next | Owner: fix GitHub Actions billing lock → re-run CI → merge #609 → staging verify → production promote. Hosted E2E + TestFlight after deploy. |
-| Blockers | `B-GHA-BILLING` Actions account locked; `B-MERGE-609` waiting on `check`; deploy staging/prod blocked |
-| Tests | Migration objects verified via SQL; #609 Android unit tests PASS earlier; required GHA NOT_RUN/FAIL empty-runner |
-| Commands | After billing unlock: `gh pr checks 609`; `gh pr merge 609 --merge` |
+| Goal | Subscription monetization wave + unblock release path |
+| Active | **Owner: unlock GitHub Actions billing** (account locked). Then CI → merge #609/#610/#611 → staging → prod. |
+| Last result | #607 MERGED `0ae99bec`. Seat SQL APPLIED remote `20261211230744` (re-verified). Actions still locked (annotation confirmed 2026-12-12). Opened security PR **#611** (`cross-spawn@7.1.1`, `minimatch@11.0.10`). #609/#610 APPROVED but CI cannot start. Live `buildStamp.sha7` still `b9e1654`. |
+| Branch/worktree | `docs/seat-guard-apply-receipt-2026-12-12` (#610); mobile #609; `fix/deps-cross-spawn-minimatch-2026-12-12` (#611) |
+| Next | Fix GitHub billing → re-run checks → merge #609 then #610/#611 → staging health `sha7=0ae99be`+ → production promote → hosted E2E / TestFlight |
+| Blockers | `B-GHA-BILLING` (Actions account locked due to billing issue) |
+| Tests | Migration SQL re-verified; npm lock validate PASS; nested trees resolve patched versions; GHA NOT_RUN/empty-fail |
+| Commands | After unlock: `gh pr checks 609 && gh pr merge 609 --merge`; same for 610/611 |
 
 ## Do not repeat
 
-- Do not replay `20261202220000_paid_subscription_seat_guard.sql` — already applied as remote `20261211230744`.
-- Dual-identity approve still required when review resets.
+- Do not replay seat-guard SQL (remote `20261211230744`).
+- Do not `--admin` merge to bypass required `check`.
+- Dependabot majors still not blind-merge.
