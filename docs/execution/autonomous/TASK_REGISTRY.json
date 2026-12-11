@@ -1,0 +1,63 @@
+{
+  "updated": "2026-12-07T00:40:00Z",
+  "active_pr": 607,
+  "tasks": [
+    {
+      "id": "SUB-607",
+      "title": "Paid checkout + package/seat management",
+      "priority": "P0",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "note": "Residual: idempotency key includes target selection; checkout release fail-closed; Enterprise GET tests. Awaiting owner merge after re-APPROVE",
+      "pr": 607
+    },
+    {
+      "id": "SUB-WAVE-H",
+      "title": "AI overage pack purchase + credit + cabinet CTA",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "pr": 607,
+      "note": "Period-scoped credits + update-only budget sync already on HEAD"
+    },
+    {
+      "id": "SUB-607-RESIDUALS",
+      "title": "Triage unresolved #607/#609 review findings",
+      "priority": "P1",
+      "status": "IMPLEMENTED",
+      "note": "Most threads FIXED_IN_HEAD; remaining real items patched 2026-12-07; independent non-gated P0/P1 = NONE"
+    },
+    {
+      "id": "SUB-MOBILE-GATE",
+      "title": "iOS/Android subscription required gate",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "pr": 609,
+      "commit": "b0698838",
+      "note": "APPROVED + check + UI smoke; Bearer access-status already fixed on branch"
+    },
+    {
+      "id": "SUB-HOSTED-E2E",
+      "title": "Hosted sandbox register→pay→webhook",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "blocker": "B-607-E2E"
+    },
+    {
+      "id": "SUB-MIG-APPLY",
+      "title": "Apply seat/overage migration after receipts preflight",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "blocker": "B-607-MIG",
+      "note": "Preflight 2026-12-07 CANDIDATE_NOT_PROVEN_APPLIED; Management token OK; owner apply go required"
+    },
+    {
+      "id": "SUB-SUPABASE-AUTH",
+      "title": "Restore Supabase Management API + MCP",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "note": "Fresh PAT + Bearer MCP; project vthfrxehrursfloevnlp; migrations API 200"
+    }
+  ],
+  "active_prs": [607, 609],
+  "ready_for_owner_merge": [607, 609],
+  "independent_ungated_p0_p1": "NONE"
+}

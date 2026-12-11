@@ -207,24 +207,19 @@ jobs:
           grep -q 'x.includes("middleware") && x.includes("manifest")' .open-next/deploy/worker-bootstrap.js || (echo "::error::Patch not applied: middleware-manifest stub missing in deploy bundle" && exit 1)
           echo "Patched bundle verified."
 
-      - name: Configure required staging cron secret
-        working-directory: apps/web
-        env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: |
-          set -euo pipefail
-          if [ -z "${CRON_SECRET:-}" ]; then
-            echo "::error::CRON_SECRET is required for staging; do not publish a cron bypass."
-            exit 1
-          fi
-          printf '%s' "$CRON_SECRET" | npx wrangler secret put CRON_SECRET --env staging --config wrangler.toml
-
-      - name: Deploy to Cloudflare (staging, patched bundle)
+      - name: Deploy reviewed staging bundle and cron secret atomically
         working-directory: apps/web
         env:
           OPEN_NEXT_DEPLOY: "true"
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          npx wrangler deploy --env staging --no-bundle --config wrangler.deploy.toml \
+          set -euo pipefail
+          test -n "${CRON_SECRET:-}" || { echo "::error::CRON_SECRET is required"; exit 1; }
+          secret_file="$(mktemp)"
+          chmod 600 "$secret_file"
+          trap 'rm -f "$secret_file"' EXIT
+          node -e 'require("fs").writeFileSync(process.argv[1], JSON.stringify({CRON_SECRET:process.env.CRON_SECRET}), {mode:0o600})' "$secret_file"
+          npx --yes wrangler@4.149.0 deploy --env staging --no-bundle --config wrangler.deploy.toml --secrets-file "$secret_file" \
             --var "NEXT_PUBLIC_BUILD_SHA:${NEXT_PUBLIC_BUILD_SHA}" \
             --var NEXT_PUBLIC_BUILD_TIME:"${{ env.NEXT_PUBLIC_BUILD_TIME }}" \
             --var NEXT_PUBLIC_APP_ENV:staging \

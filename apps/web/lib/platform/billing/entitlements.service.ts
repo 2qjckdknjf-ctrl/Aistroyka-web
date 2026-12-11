@@ -17,7 +17,7 @@ export async function getEntitlements(
   return data as EntitlementsRow;
 }
 
-/** Upsert entitlements (webhook / admin). */
+/** Upsert entitlements (webhook / admin). Omitted optional fields are left unchanged. */
 export async function upsertEntitlements(
   supabase: SupabaseClient,
   row: {
@@ -29,18 +29,17 @@ export async function upsertEntitlements(
     storage_limit_gb?: number | null;
   }
 ): Promise<{ error: string | null }> {
-  const { error } = await supabase.from("entitlements").upsert(
-    {
-      tenant_id: row.tenant_id,
-      tier: row.tier,
-      ai_budget_usd: row.ai_budget_usd ?? null,
-      max_projects: row.max_projects ?? null,
-      max_workers: row.max_workers ?? null,
-      storage_limit_gb: row.storage_limit_gb ?? null,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "tenant_id" }
-  );
+  const payload: Record<string, unknown> = {
+    tenant_id: row.tenant_id,
+    tier: row.tier,
+    updated_at: new Date().toISOString(),
+  };
+  // Preserve purchased AI pack budgets unless the caller sets an explicit value.
+  if (row.ai_budget_usd !== undefined) payload.ai_budget_usd = row.ai_budget_usd;
+  if (row.max_projects !== undefined) payload.max_projects = row.max_projects;
+  if (row.max_workers !== undefined) payload.max_workers = row.max_workers;
+  if (row.storage_limit_gb !== undefined) payload.storage_limit_gb = row.storage_limit_gb;
+  const { error } = await supabase.from("entitlements").upsert(payload, { onConflict: "tenant_id" });
   return { error: error?.message ?? null };
 }
 

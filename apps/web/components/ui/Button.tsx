@@ -19,8 +19,8 @@ const variantClasses: Record<Variant, string> = {
 };
 
 const sizeClasses: Record<Size, string> = {
-  sm: "min-h-[36px] px-3 py-1.5 text-[var(--aistroyka-font-caption)]",
-  md: "min-h-[var(--aistroyka-touch-min)] px-[var(--aistroyka-space-4)] py-2.5 text-[var(--aistroyka-font-headline)] font-semibold",
+  sm: "min-h-[36px] px-3 py-1.5 text-[length:var(--aistroyka-font-caption)]",
+  md: "min-h-[var(--aistroyka-touch-min)] px-[var(--aistroyka-space-4)] py-2.5 text-[length:var(--aistroyka-font-headline)] font-semibold",
 };
 
 export function Button({

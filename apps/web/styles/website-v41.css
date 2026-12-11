@@ -206,7 +206,7 @@
   outline-offset: 3px;
 }
 
-.v41-btn-primary {
+.v41-site .v41-btn-primary {
   color: #111827;
   background: var(--v41-yellow);
   border-color: var(--v41-yellow-2);

@@ -20,6 +20,7 @@ import {
   authorize,
 } from "@/lib/tenant";
 import { createCheckoutSession, isStripeConfigured } from "@/lib/platform/billing";
+import { createAiOverageCheckoutSession, resolveAiOveragePriceId } from "@/lib/platform/billing/ai-overage";
 import { BILLING_503_BODY } from "@/lib/platform/billing/billing-responses";
 import { emitAudit } from "@/lib/observability/audit.service";
 import { createTenantAndOwnerMembershipForCurrentUser } from "@/lib/api/engine";
@@ -54,21 +55,31 @@ function resolvePriceIdFromRequestBody(body: Record<string, unknown>): {
   planEnvMissing?: boolean;
   planCode?: string;
   billingCycle?: BillingCyclePublic;
+  kind?: "plan" | "ai_overage";
 } {
-  if (typeof body.price_id === "string" && body.price_id.trim().length > 0) {
-    return { priceId: body.price_id.trim() };
-  }
+  // Only server-owned package prices may be purchased through this route.
+  if (body.price_id != null) return { requestedPlanKey: "invalid", planEnvMissing: true };
 
-  if (typeof body.plan_key !== "string") return {};
+  if (typeof body.plan_key !== "string") return { requestedPlanKey: "invalid", planEnvMissing: true };
   const rawKey = body.plan_key.trim().toLowerCase();
+  if (rawKey === "ai_overage_100" || rawKey === "ai_overage") {
+    const priceId = resolveAiOveragePriceId() ?? undefined;
+    return {
+      priceId,
+      requestedPlanKey: "ai_overage_100",
+      planEnvMissing: !priceId,
+      kind: "ai_overage",
+    };
+  }
   const packageId = PLAN_KEY_TO_CODE[rawKey];
   if (!packageId || packageId === "enterprise") {
-    return { requestedPlanKey: rawKey };
+    return { requestedPlanKey: "invalid", planEnvMissing: true };
   }
 
   const cycleRaw =
     typeof body.billing_cycle === "string" ? body.billing_cycle.trim().toLowerCase() : "monthly";
-  const billingCycle: BillingCyclePublic = cycleRaw === "annual" ? "annual" : "monthly";
+  if (cycleRaw !== "monthly" && cycleRaw !== "annual") return { requestedPlanKey: "invalid", planEnvMissing: true };
+  const billingCycle: BillingCyclePublic = cycleRaw;
   const planCode = PACKAGE_TO_PLAN_CODE[packageId];
   const envKey = stripePriceEnvKey(planCode, billingCycle);
   const envValue = process.env[envKey];
@@ -80,7 +91,7 @@ function resolvePriceIdFromRequestBody(body: Record<string, unknown>): {
         : process.env.STRIPE_PRICE_ID;
   const priceId =
     (typeof envValue === "string" && envValue.trim().length > 0 ? envValue.trim() : undefined) ??
-    (typeof legacyEnv === "string" && legacyEnv.trim().length > 0 ? legacyEnv.trim() : undefined);
+    (billingCycle === "monthly" && typeof legacyEnv === "string" && legacyEnv.trim().length > 0 ? legacyEnv.trim() : undefined);
 
   return {
     priceId,
@@ -88,10 +99,15 @@ function resolvePriceIdFromRequestBody(body: Record<string, unknown>): {
     planEnvMissing: !priceId,
     planCode,
     billingCycle,
+    kind: "plan",
   };
 }
 
 export async function POST(request: Request) {
+  const origin = new URL(request.url).origin;
+  if (request.headers.get("origin") !== origin) {
+    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  }
   const supabase = await createClient();
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const ensureWorkspace = body.ensure_workspace === true;
@@ -100,7 +116,7 @@ export async function POST(request: Request) {
   try {
     requireTenant(ctx);
   } catch (e) {
-    if (e instanceof TenantRequiredError && ensureWorkspace) {
+    if (e instanceof TenantRequiredError && ensureWorkspace && ctx.userId) {
       try {
         const createdId = await createTenantAndOwnerMembershipForCurrentUser(supabase, {
           name: "Workspace",
@@ -144,6 +160,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "success_url and cancel_url required" }, { status: 400 });
   }
 
+  try {
+    if ([successUrl, cancelUrl].some(value => new URL(value).origin !== origin)) {
+      return NextResponse.json({ error: "Invalid return URL" }, { status: 400 });
+    }
+  } catch {
+    return NextResponse.json({ error: "Invalid return URL" }, { status: 400 });
+  }
   const priceInput = resolvePriceIdFromRequestBody(body);
   if (priceInput.requestedPlanKey && priceInput.planEnvMissing) {
     return NextResponse.json(
@@ -159,18 +182,33 @@ export async function POST(request: Request) {
     return NextResponse.json(BILLING_503_BODY, { status: 503 });
   }
 
-  const result = await createCheckoutSession(admin, {
-    tenantId: ctx.tenantId,
-    successUrl,
-    cancelUrl,
-    priceId,
-    customerEmail: typeof body.customer_email === "string" ? body.customer_email : undefined,
-    metadata: {
-      plan_code: priceInput.planCode ?? "",
-      billing_cycle: priceInput.billingCycle ?? "monthly",
-      payer_user_id: ctx.userId,
-    },
-  });
+  let result;
+  try {
+    if (priceInput.kind === "ai_overage") {
+      result = await createAiOverageCheckoutSession(admin, {
+        tenantId: ctx.tenantId,
+        successUrl,
+        cancelUrl,
+        customerEmail: typeof body.customer_email === "string" ? body.customer_email : undefined,
+        payerUserId: ctx.userId,
+      });
+    } else {
+      result = await createCheckoutSession(admin, {
+        tenantId: ctx.tenantId,
+        successUrl,
+        cancelUrl,
+        priceId,
+        customerEmail: typeof body.customer_email === "string" ? body.customer_email : undefined,
+        metadata: {
+          plan_code: priceInput.planCode ?? "",
+          billing_cycle: priceInput.billingCycle ?? "monthly",
+          payer_user_id: ctx.userId,
+        },
+      });
+    }
+  } catch {
+    return NextResponse.json(BILLING_503_BODY, { status: 503 });
+  }
   if (result.error && !result.url) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }

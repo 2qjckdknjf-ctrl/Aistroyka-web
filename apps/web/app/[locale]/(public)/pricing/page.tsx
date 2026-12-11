@@ -47,12 +47,13 @@ export default async function PricingPage({ params }: Props) {
               description: t(`${id}Desc`),
               features: [t(`${id}F1`), t(`${id}F2`), t(`${id}F3`)],
               cta: t(`${id}Cta`),
-              priceLabel: t(`${id}PriceLabel`),
+              priceLabel: id === "enterprise" ? t("enterprisePriceLabel") : undefined,
               recommendedLabel: t("recommended"),
             }}
           />
         ))}
       </section>
+      <p className="v41-page text-aistroyka-text-secondary">{t("taxNotice")}</p>
       <section className="v41-page v41-section">
         <h2>{t("compareTitle")}</h2>
         <PricingComparison
