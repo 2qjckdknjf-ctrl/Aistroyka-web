@@ -1,25 +1,19 @@
 # HANDOFF
 
-**Updated:** 2026-12-11T22:55:00Z
+**Updated:** 2026-12-12T00:10:00Z
 
 | Field | Value |
 |---|---|
 | Goal | Subscription monetization wave |
-| Active | Owner merge go-ahead for #607/#609; owner apply seat SQL; hosted E2E |
-| Last result | #607 tip `ede02d7c` APPROVED + `check` PASS. #609 tip `9ccf55b5` Customer invite-only + role recheck after billing restore (re-APPROVE + CI pending). Migration preflight 2026-12-11 still `CANDIDATE_NOT_PROVEN_APPLIED`. Outside owner gates: Customer residual shipped; remaining independent ungated P0/P1 = **NONE**. |
-| Branch/worktree | `/Users/alex/Projects/AISTROYKA-pr607` (#607), `/Users/alex/Projects/AISTROYKA-mobile-subscription-gate` (#609) |
-| Next | Owner: merge #607→#609; apply `20261202220000_paid_subscription_seat_guard.sql`; hosted Checkout E2E; TestFlight |
-| Blockers | See BLOCKERS.md |
-| Tests | #607 billing vitest previously 62/62; #609 Android `BillingWebsiteUrlsTest` PASS (JAVA_HOME=jbr-17); Aikido clean on Customer files |
-| Commands | `cd apps/web && bunx vitest run lib/platform/billing/`; `JAVA_HOME=…/jbr-17.0.14 ./gradlew :shared:testDebugUnitTest --tests ai.aistroyka.shared.BillingWebsiteUrlsTest` |
-
-## Accepted residual
-
-- #607 security review: subscription-gate fail-open during DB outage (pilot cabinet availability). Left open intentionally.
+| Active | Unblock GitHub Actions billing lock; then merge #609 + staging/prod deploy |
+| Last result | #607 **MERGED** `0ae99bec`. Seat/overage SQL **APPLIED** live as remote `20261211230744`. #609 tip `3d45955f` APPROVED+MERGEABLE but **CI blocked**: Actions account locked (billing). Staging/prod still `buildStamp.sha7=b9e1654` (deploy failed same lock). |
+| Branch/worktree | main has #607; `/Users/alex/Projects/AISTROYKA-mobile-subscription-gate` (#609); docs receipt branch `docs/seat-guard-apply-receipt-2026-12-12` |
+| Next | Owner: fix GitHub Actions billing lock → re-run CI → merge #609 → staging verify → production promote. Hosted E2E + TestFlight after deploy. |
+| Blockers | `B-GHA-BILLING` Actions account locked; `B-MERGE-609` waiting on `check`; deploy staging/prod blocked |
+| Tests | Migration objects verified via SQL; #609 Android unit tests PASS earlier; required GHA NOT_RUN/FAIL empty-runner |
+| Commands | After billing unlock: `gh pr checks 609`; `gh pr merge 609 --merge` |
 
 ## Do not repeat
 
-- Dual-identity approve: author `2qjckdknjf-ctrl` → reviewer `6262265-cpu` via `GITHUB_REVIEWER_TOKEN`.
-- No merge/migrate/TestFlight without explicit owner go-ahead.
-- Dependabot majors: do not blind-merge.
-- Supabase MCP OAuth Authenticate is broken; use PAT + Bearer.
+- Do not replay `20261202220000_paid_subscription_seat_guard.sql` — already applied as remote `20261211230744`.
+- Dual-identity approve still required when review resets.
