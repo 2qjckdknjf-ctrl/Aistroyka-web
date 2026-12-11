@@ -72,3 +72,10 @@
 - Resolved FIXED_IN_HEAD review threads; 1 security fail-open thread left accepted.
 - Billing vitest 62/62 PASS; dual-identity APPROVED; CI pending on tip.
 - Independent ungated P0/P1: NONE. Owner merge/migrate/E2E/TestFlight remain.
+
+## 2026-12-11T22:55:00Z
+
+- Resumed autonomous protocol: #607/#609 still owner-merge gated (APPROVED+CI on prior tips).
+- Refreshed migration preflight 2026-12-11 → still `CANDIDATE_NOT_PROVEN_APPLIED` (220 remote).
+- Independent #609 residual: Customer invite-only URLs + complete /me role check after billing restore (`9ccf55b5`); resolved FIXED_IN_HEAD review threads; dual-identity APPROVED.
+- Remaining ungated P0/P1: NONE. Owner merge/migrate/E2E/TestFlight still required.
