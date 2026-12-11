@@ -38,4 +38,17 @@ class BillingWebsiteUrlsTest {
         assertTrue(url.contains("/login?next="))
         assertTrue(url.contains("subscribe"))
     }
+
+    @Test
+    fun resolveCustomerChoosePlan_neverCreatesContractorViaRegister() {
+        val cold = BillingAccessStatusDto(allowed = false, reason = "plan_required")
+        val coldUrl = BillingWebsiteUrls.resolveCustomerChoosePlan(cold, "ru")
+        assertTrue(coldUrl.contains("/ru/login"))
+        assertTrue(!coldUrl.contains("/register"))
+
+        val unpaid = BillingAccessStatusDto(allowed = false, reason = "subscription_required")
+        val unpaidUrl = BillingWebsiteUrls.resolveCustomerChoosePlan(unpaid, "en")
+        assertTrue(unpaidUrl.contains("/login?next="))
+        assertTrue(!unpaidUrl.contains("/register"))
+    }
 }

@@ -24,7 +24,7 @@ struct CustomerRootView: View {
                     ),
                     signOutTitle: NSLocalizedString("cust_sign_out", comment: ""),
                     choosePlanURL: sessionState.choosePlanURL
-                        ?? BillingWebsiteURLs.registerAndSubscribe(),
+                        ?? BillingWebsiteURLs.customerLogin(),
                     accessibilityId: "customer_subscription_required",
                     onSignOut: {
                         Task { await sessionState.signOut() }

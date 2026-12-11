@@ -45,7 +45,7 @@ public enum BillingWebsiteURLs {
         return productionOrigin
     }
 
-    /// Store install without invite: register then pay.
+    /// Store install without invite: register then pay (Manager/Worker contractor path only).
     public static func registerAndSubscribe(locale: String? = nil) -> URL {
         let loc = preferredLocale(locale)
         return URL(string: "\(origin())/\(loc)/register?next=/subscribe")!
@@ -56,6 +56,12 @@ public enum BillingWebsiteURLs {
         let loc = preferredLocale(locale)
         let next = "%2F\(loc)%2Fsubscribe"
         return URL(string: "\(origin())/\(loc)/login?next=\(next)")!
+    }
+
+    /// Customer is invite-only — never create a contractor owner via register→subscribe.
+    public static func customerLogin(locale: String? = nil) -> URL {
+        let loc = preferredLocale(locale)
+        return URL(string: "\(origin())/\(loc)/login")!
     }
 
     /// Logged-in unpaid user (has org): plan picker after web auth.
@@ -79,6 +85,14 @@ public enum BillingWebsiteURLs {
                 return loginThenSubscribe(locale: locale)
             }
             return url
+        }
+        return loginThenSubscribe(locale: locale)
+    }
+
+    /// Customer app: invitees sign in on the website; unpaid orgs wait for contractor billing.
+    public static func resolveCustomerChoosePlan(from status: BillingAccessStatus, locale: String? = nil) -> URL {
+        if status.reason == "plan_required" {
+            return customerLogin(locale: locale)
         }
         return loginThenSubscribe(locale: locale)
     }

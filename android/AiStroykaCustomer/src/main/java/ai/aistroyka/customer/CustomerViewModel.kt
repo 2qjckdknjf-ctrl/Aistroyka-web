@@ -85,14 +85,14 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
         return try {
             val locale = Locale.getDefault().language.ifBlank { "en" }
             val status = BillingAccessApi.fetchStatus(locale)
-            val planUrl = BillingWebsiteUrls.resolveChoosePlan(status, locale)
-            val registerUrl = status.registerUrl?.takeIf { it.isNotBlank() }
-                ?: BillingWebsiteUrls.registerAndSubscribe(locale)
+            // Invite-only: never point Customer at contractor register→subscribe.
+            val planUrl = BillingWebsiteUrls.resolveCustomerChoosePlan(status, locale)
+            val registerUrl = BillingWebsiteUrls.customerLogin(locale)
             _state.update {
                 it.copy(
                     choosePlanUrl = planUrl,
                     registerUrl = registerUrl,
-                    gateUsesRegisterCta = status.reason == "plan_required",
+                    gateUsesRegisterCta = false,
                 )
             }
             status.allowed
@@ -121,7 +121,8 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun openRegisterOnWebsite() {
-        openUrl(_state.value.registerUrl.ifBlank { BillingWebsiteUrls.registerAndSubscribe() })
+        // Misnamed legacy entry: Customer remains invite-only (website login, not contractor signup).
+        openUrl(_state.value.registerUrl.ifBlank { BillingWebsiteUrls.customerLogin() })
     }
 
     private fun openUrl(url: String) {

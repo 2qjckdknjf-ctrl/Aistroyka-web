@@ -40,7 +40,7 @@ object BillingWebsiteUrls {
         }
     }
 
-    /** Store install without invite: register then pay. */
+    /** Store install without invite: register then pay (Manager/Worker contractor path only). */
     fun registerAndSubscribe(locale: String? = null): String {
         val loc = preferredLocale(locale)
         return "${origin()}/$loc/register?next=/subscribe"
@@ -50,6 +50,12 @@ object BillingWebsiteUrls {
     fun loginThenSubscribe(locale: String? = null): String {
         val loc = preferredLocale(locale)
         return "${origin()}/$loc/login?next=%2F$loc%2Fsubscribe"
+    }
+
+    /** Customer is invite-only — never create a contractor owner via register→subscribe. */
+    fun customerLogin(locale: String? = null): String {
+        val loc = preferredLocale(locale)
+        return "${origin()}/$loc/login"
     }
 
     fun subscribe(locale: String? = null): String = loginThenSubscribe(locale)
@@ -64,6 +70,14 @@ object BillingWebsiteUrls {
                 return loginThenSubscribe(locale)
             }
             return raw
+        }
+        return loginThenSubscribe(locale)
+    }
+
+    /** Customer app: invitees sign in on the website; unpaid orgs wait for contractor billing. */
+    fun resolveCustomerChoosePlan(status: BillingAccessStatusDto, locale: String? = null): String {
+        if (status.reason == "plan_required") {
+            return customerLogin(locale)
         }
         return loginThenSubscribe(locale)
     }

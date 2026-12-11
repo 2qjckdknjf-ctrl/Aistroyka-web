@@ -84,6 +84,25 @@ final class CustomerSessionState: ObservableObject {
             return
         }
 
+        await completeCustomerRoleCheck()
+    }
+
+    /// Recheck after returning from website Checkout / login→subscribe.
+    func recheckSubscriptionAccess() {
+        guard isLoggedIn, !hasSubscriptionAccess, !isCheckingSession else { return }
+        Task {
+            isCheckingSession = true
+            defer { isCheckingSession = false }
+            await refreshSubscriptionAccess()
+            // Access restored after contractor payment: finish the /me role path that
+            // was skipped while the subscription gate was up.
+            if hasSubscriptionAccess {
+                await completeCustomerRoleCheck()
+            }
+        }
+    }
+
+    private func completeCustomerRoleCheck() async {
         do {
             let me = try await CustomerAPI.me()
             signedInEmail = me.data?.email
@@ -107,22 +126,13 @@ final class CustomerSessionState: ObservableObject {
         }
     }
 
-    /// Recheck after returning from website Checkout / login→subscribe.
-    func recheckSubscriptionAccess() {
-        guard isLoggedIn, !hasSubscriptionAccess, !isCheckingSession else { return }
-        Task {
-            isCheckingSession = true
-            defer { isCheckingSession = false }
-            await refreshSubscriptionAccess()
-        }
-    }
-
     private func refreshSubscriptionAccess() async {
         do {
             let status = try await BillingAccessService.fetchStatus()
             hasSubscriptionAccess = status.allowed
-            choosePlanURL = BillingWebsiteURLs.resolveChoosePlan(from: status)
-            subscriptionGateUsesRegisterCTA = status.reason == "plan_required"
+            // Invite-only: never point Customer at contractor register→subscribe.
+            choosePlanURL = BillingWebsiteURLs.resolveCustomerChoosePlan(from: status)
+            subscriptionGateUsesRegisterCTA = false
         } catch {
             // Offline, 5xx, and auth transport failures are not an unpaid plan.
             // Leave access unchanged so /me still runs and a blip can offer Retry.
