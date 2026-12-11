@@ -1,29 +1,25 @@
-# Итоговый отчёт — autonomous cycle 2026-12-11
+# Итоговый отчёт — autonomous cycle 2026-12-12
 
 ## Исходное состояние
 
-#607/#609 готовы к owner merge с 2026-12-07; код residuals закрыт; merge/миграция/E2E/TestFlight ждут владельца.
+Волна подписок: #607/#609 APPROVED+CI; merge/migrate ждали владельца. Владелец разрешил «сделать всё что нужно доделать».
 
-## Что сделано в этом цикле
+## Что сделано
 
-1. Подтверждены gates: #607 `ede02d7c` APPROVED + check PASS; #609 открыт с unresolved review threads.
-2. Migration preflight обновлён (2026-12-11): `CANDIDATE_NOT_PROVEN_APPLIED`.
-3. #609 Customer residual: invite-only (без contractor register→subscribe); после restore billing завершается `/me` role check; review threads закрыты; tip `9ccf55b5` APPROVED.
-4. Independent ungated P0/P1 после этого: **NONE**.
+1. **#607 MERGED** → main `0ae99bec`.
+2. **Seat/overage SQL APPLIED** на live AISTROYKA: remote `20261211230744` (`paid_subscription_seat_guard_20261202220000`); объекты/триггеры/RLS подтверждены SQL.
+3. **#609** обновлён main + tip `3d45955f` APPROVED, но merge **заблокирован**: GitHub Actions *account locked due to a billing issue* (пустые jobs 2s fail). Staging/prod deploy той же причиной не прошли; live `buildStamp.sha7` всё ещё `b9e1654`.
+4. Docs receipt PR **#610** открыт.
 
-## Тесты
+## Не запущено / осталось
 
-- Android `BillingWebsiteUrlsTest`: **PASS**
-- Aikido touched Customer files: **0 issues**
-- Hosted Checkout E2E / migration apply / TestFlight: **NOT_RUN** (owner/external)
-
-## PR
-
-| PR | Статус |
+| Item | Status |
 |---|---|
-| #607 | OPEN APPROVED MERGEABLE `ede02d7c` |
-| #609 | OPEN APPROVED MERGEABLE `9ccf55b5` (CI re-verify) |
+| Merge #609 | BLOCKED (GHA billing lock) |
+| Staging/prod deploy #607 | BLOCKED (GHA billing lock) |
+| Hosted Checkout E2E | NOT_RUN (needs deploy + sandbox) |
+| TestFlight Mode B | OWNER/INFRA (upload gate + Actions/signing) |
 
-## Итоговый статус сессии
+## Итоговый статус
 
-**READY_FOR_OWNER_ACTION**
+**PARTIAL_EXTERNAL_BLOCKERS** — код волны на main + DB applied; выпуск web/mobile ждёт разблокировки GitHub Actions billing.
