@@ -115,4 +115,17 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
     });
     expect(result.evidence.rule_hits).toContain("sha_missing");
   });
+
+  it("does not invent runs=3 when omitted", () => {
+    const snap = fixture();
+    const result = replayProjectStateDifferential({
+      baseline: snap,
+      candidate: snap,
+      principal: { principalId: "user-1", tenantId: "tenant-a", authorized: true },
+      sha: "80ffa442",
+    });
+    expect(result.evidence.accepted).toBe(false);
+    expect(result.evidence.overall).toBe("NOT_RUN");
+    expect(result.evidence.rule_hits).toContain("not_run_present");
+  });
 });

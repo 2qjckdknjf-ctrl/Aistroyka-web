@@ -94,7 +94,13 @@ export function evaluateAssuranceGraph(
   const criteria = graph.nodes.filter((n) => n.type === "acceptance_criterion");
 
   if (criteria.length < 1) reasons.push("no acceptance criteria");
-  if (!verifiers.some((v) => v.independent === true)) {
+  // Claimed independent:true alone is insufficient — require a digest + role.
+  const independentOk = verifiers.some((v) => {
+    const digest = typeof v.verifier_digest === "string" ? v.verifier_digest.trim() : "";
+    const role = typeof v.role === "string" ? v.role.trim() : "";
+    return v.independent === true && digest.length >= 7 && role.length > 0;
+  });
+  if (!independentOk) {
     reasons.push("no independent verifier");
   }
 
@@ -117,6 +123,10 @@ export function evaluateAssuranceGraph(
       if (typeof ev[field] !== "string" || !ev[field]) {
         reasons.push(`evidence ${ev.id} missing ${field}`);
       }
+    }
+    const hash = typeof ev.artifact_hash === "string" ? ev.artifact_hash.trim() : "";
+    if (hash && !/^sha256:[A-Za-z0-9._:-]{8,}$/.test(hash)) {
+      reasons.push(`evidence ${ev.id} invalid artifact_hash`);
     }
   }
 

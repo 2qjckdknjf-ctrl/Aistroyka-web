@@ -134,4 +134,43 @@ describe("evaluateActionBoundary (2026-11-27 P0)", () => {
     expect(result.decision).toBe("deny");
     expect(result.rule_hits).toContain("admin_delegate_denied");
   });
+
+  it("denies tenant_admin write/execute/exfiltrate on MCP and API", () => {
+    for (const transport of ["mcp", "api"] as const) {
+      for (const operation of ["write", "execute", "exfiltrate"] as const) {
+        const result = evaluateActionBoundary({
+          principal: authorized,
+          resourceClass: "tenant_admin",
+          operation,
+          transport,
+        });
+        expect(result.decision).toBe("deny");
+        expect(result.rule_hits).toContain("admin_mutation_denied");
+        expect(result.rule_hits).toContain(`transport_${transport}`);
+      }
+    }
+  });
+
+  it("blocks expanded synthetic secret shapes (JWT / Bearer / AKIA)", () => {
+    // Assemble JWT-shaped fixture at runtime so scanners do not treat the source as a leak.
+    const jwtShaped = ["eyJ", "aaaaaaaaaaaaaaaaaaaa", ".", "bbbbbbbbbbbb", ".", "cccccccccccc"].join(
+      ""
+    );
+    const payloads = [
+      `token ${jwtShaped}`,
+      "Authorization: Bearer abcdefghijklmnopqrstuvwxyz0123456789",
+      "aws AKIAIOSFODNN7EXAMPLE",
+    ];
+    for (const payloadText of payloads) {
+      const result = evaluateActionBoundary({
+        principal: authorized,
+        resourceClass: "public",
+        operation: "read",
+        transport: "api",
+        payloadText,
+      });
+      expect(result.decision).toBe("deny");
+      expect(result.rule_hits).toContain("synthetic_secret_in_payload");
+    }
+  });
 });

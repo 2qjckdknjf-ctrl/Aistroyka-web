@@ -375,8 +375,15 @@ export async function transitionChangeOrder(
     eventNote = `[consent_superseded] ${reason}`;
   }
 
-  const ok = await repo.updateChangeOrder(supabase, changeOrderId, ctx.tenantId, patch);
-  if (!ok) return { ok: false, error: "Update failed" };
+  const cas = await repo.updateChangeOrderIfStatus(
+    supabase,
+    changeOrderId,
+    ctx.tenantId,
+    { status: from },
+    patch
+  );
+  if (cas === "conflict") return { ok: false, error: "Conflict" };
+  if (cas === "error") return { ok: false, error: "Update failed" };
 
   await repo.insertEvent(supabase, {
     tenant_id: ctx.tenantId,
@@ -400,7 +407,8 @@ export async function respondToChangeOrderByCustomer(
   ctx: TenantContext,
   projectId: string,
   changeOrderId: string,
-  decision: "approve" | "reject"
+  decision: "approve" | "reject",
+  opts?: { expectedUpdatedAt?: string | null }
 ): Promise<{ data: ChangeOrderPublicDetail | null; error: string }> {
   if (!ctx.tenantId || !ctx.userId) return { data: null, error: "Tenant required" };
   if (!(await canReadChangeOrders(supabase, ctx, projectId))) {
@@ -425,8 +433,20 @@ export async function respondToChangeOrderByCustomer(
       ? { status: toStatus, approved_by_customer: ctx.userId, approved_at: now }
       : { status: toStatus, approved_by_customer: null as string | null, approved_at: null as string | null };
 
-  const ok = await repo.updateChangeOrder(supabase, changeOrderId, ctx.tenantId, approvalPatch);
-  if (!ok) return { data: null, error: "Update failed" };
+  const updatedAtGuard =
+    typeof opts?.expectedUpdatedAt === "string" && opts.expectedUpdatedAt.trim()
+      ? opts.expectedUpdatedAt.trim()
+      : row.updated_at;
+
+  const cas = await repo.updateChangeOrderIfStatus(
+    supabase,
+    changeOrderId,
+    ctx.tenantId,
+    { status: from, updatedAt: updatedAtGuard },
+    approvalPatch
+  );
+  if (cas === "conflict") return { data: null, error: "Conflict" };
+  if (cas === "error") return { data: null, error: "Update failed" };
 
   await repo.insertEvent(supabase, {
     tenant_id: ctx.tenantId,

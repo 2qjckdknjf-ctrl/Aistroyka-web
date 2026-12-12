@@ -51,11 +51,17 @@ export function combineEvidenceVerdict(axes: EvidenceAxes): IndependentEvidenceV
     return { accepted: false, overall: "UNKNOWN", rule_hits };
   }
 
-  if (typeof runs === "number" && runs > 0 && runs < 3) {
+  // Accepted PASS requires explicit runs≥3 and a non-empty SHA — omitted values
+  // must not silently upgrade to release evidence.
+  if (typeof runs !== "number" || !Number.isFinite(runs) || runs <= 0) {
+    rule_hits.push("runs_missing_or_invalid");
+    return { accepted: false, overall: "FAIL", rule_hits };
+  }
+  if (runs < 3) {
     rule_hits.push("critical_runs_below_three");
     return { accepted: false, overall: "FAIL", rule_hits };
   }
-  if (sha !== undefined && (sha === null || String(sha).trim() === "")) {
+  if (sha === undefined || sha === null || String(sha).trim() === "") {
     rule_hits.push("sha_missing");
     return { accepted: false, overall: "FAIL", rule_hits };
   }

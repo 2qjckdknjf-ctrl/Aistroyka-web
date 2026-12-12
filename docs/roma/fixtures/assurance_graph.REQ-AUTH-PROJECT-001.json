@@ -75,7 +75,9 @@
     {
       "id": "VER-INDEPENDENT",
       "type": "verifier",
-      "independent": true
+      "independent": true,
+      "role": "independent_reviewer",
+      "verifier_digest": "sha256:roma-ver-009-fixture-reviewer"
     },
     {
       "id": "VRD-REQ-AUTH-PROJECT-001",
