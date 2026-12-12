@@ -364,3 +364,10 @@
 "worker_subscription_register_and_pay" = "Registrarse y suscribirse en la web";
 "worker_login_no_invite_hint" = "¿Descargó de la tienda sin cuenta? Regístrese en el sitio y pague un plan.";
 "worker_login_register_on_website" = "Registrarse y suscribirse en la web";
+"worker_privacy_policy" = "Política de privacidad";
+"worker_terms" = "Términos de uso";
+"worker_delete_account" = "Eliminar cuenta";
+"worker_delete_account_title" = "¿Eliminar tu cuenta?";
+"worker_delete_account_body" = "Esto elimina de forma permanente tu acceso y tus datos personales. Los registros del proyecto pueden conservarse sin tu nombre.";
+"worker_delete_account_action" = "Eliminar cuenta";
+"worker_delete_account_failed" = "No se pudo eliminar la cuenta. Inténtalo de nuevo.";

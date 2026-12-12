@@ -37,6 +37,7 @@
 		MGR026 /* NotificationsPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGR126; };
 		MGR027 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGR127; };
 		MGR028 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = MGR128; };
+		MGRPRIV /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = MGRPRIVF; };
 		MGR035 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = MGR170 /* Localizable.strings */; };
 		MGR029 /* Shared in Frameworks */ = {isa = PBXBuildFile; productRef = MGR130; };
 		MGR036 /* ManagerOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGR132 /* ManagerOnboardingView.swift */; };
@@ -91,6 +92,7 @@
 		MGR132 /* ManagerOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerOnboardingView.swift; sourceTree = "<group>"; };
 		MGR128 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		MGR129 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		MGRPRIVF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		MGR1CFG /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ../Config/Secrets.xcconfig; sourceTree = SOURCE_ROOT; };
 		MGR171 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		MGR172 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -133,7 +135,7 @@
 /* Begin PBXGroup section */
 		MGR041 /* AiStroykaManager */ = {
 			isa = PBXGroup;
-			children = ( MGR101, MGR143 /* AiStroykaManagerAppDelegate.swift */, MGR102, MGR103, MGR133 /* ManagerUITestLaunchHooks.swift */, MGR051S, MGR051D, MGR051V, MGR129, MGR170 /* Localizable.strings */, MGR128 );
+			children = ( MGR101, MGR143 /* AiStroykaManagerAppDelegate.swift */, MGR102, MGR103, MGR133 /* ManagerUITestLaunchHooks.swift */, MGR051S, MGR051D, MGR051V, MGR129, MGRPRIVF, MGR170 /* Localizable.strings */, MGR128 );
 			path = AiStroykaManager;
 			sourceTree = "<group>";
 		};
@@ -242,7 +244,7 @@
 		MGR032 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( MGR035, MGR028 );
+			files = ( MGR035, MGR028, MGRPRIV );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		MGRUT23 /* Resources */ = {

@@ -15,6 +15,9 @@ struct ManagerSettingsView: View {
     @State private var isSavingWorkspace = false
     @State private var workspaceMessage: String?
     @State private var workspaceError: String?
+    @State private var confirmDelete = false
+    @State private var isDeletingAccount = false
+    @State private var deleteError: String?
 
     private var appVersion: String {
         (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "—"
@@ -90,6 +93,23 @@ struct ManagerSettingsView: View {
                     .accessibilityLabel(NSLocalizedString("mgr_v43_language", comment: ""))
                 }
 
+                if sessionState.isLoggedIn {
+                    ManagerV43Card {
+                        AccountComplianceSection(
+                            privacyTitle: NSLocalizedString("mgr_privacy_policy", comment: ""),
+                            termsTitle: NSLocalizedString("mgr_terms", comment: ""),
+                            deleteTitle: NSLocalizedString("mgr_delete_account", comment: ""),
+                            linkColor: ManagerV43.yellow,
+                            deleteColor: ManagerV43.danger,
+                            isDeleting: isDeletingAccount,
+                            onDelete: { confirmDelete = true }
+                        )
+                        if let deleteError {
+                            Text(deleteError).font(.caption).foregroundStyle(ManagerV43.danger)
+                        }
+                    }
+                }
+
                 if !sessionState.isLoggedIn {
                     EmptyStateView(
                         title: NSLocalizedString("mgr_v43_permission_denied", comment: ""),
@@ -102,6 +122,18 @@ struct ManagerSettingsView: View {
         }
         .background(ManagerV43.bg.ignoresSafeArea())
         .navigationTitle(NSLocalizedString("mgr_settings", comment: ""))
+        .confirmationDialog(
+            NSLocalizedString("mgr_delete_account_title", comment: ""),
+            isPresented: $confirmDelete,
+            titleVisibility: .visible
+        ) {
+            Button(NSLocalizedString("mgr_delete_account_action", comment: ""), role: .destructive) {
+                Task { await deleteAccount() }
+            }
+            Button(NSLocalizedString("mgr_cancel", comment: ""), role: .cancel) {}
+        } message: {
+            Text(NSLocalizedString("mgr_delete_account_body", comment: ""))
+        }
         .task {
             guard sessionState.isLoggedIn else { return }
             do {
@@ -141,6 +173,18 @@ struct ManagerSettingsView: View {
             if success {
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             }
+        }
+    }
+
+    private func deleteAccount() async {
+        isDeletingAccount = true
+        deleteError = nil
+        defer { isDeletingAccount = false }
+        do {
+            _ = try await AccountDeletionAPI.deleteOwnAccount()
+            await sessionState.signOut()
+        } catch {
+            deleteError = NSLocalizedString("mgr_delete_account_failed", comment: "")
         }
     }
 

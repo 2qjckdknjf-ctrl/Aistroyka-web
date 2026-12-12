@@ -23,6 +23,7 @@
 		CST008 /* CustomerTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = CST108; };
 		CST009 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CST109; };
 		CST010 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CST170; };
+		CSTPRIV /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CSTPRIVF; };
 		CST011 /* Shared in Frameworks */ = {isa = PBXBuildFile; productRef = CST130; };
 		CSTUT01 /* CustomerSmokeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CSTUT11; };
 /* End PBXBuildFile section */
@@ -45,6 +46,7 @@
 		CST108 /* CustomerTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerTokens.swift; sourceTree = "<group>"; };
 		CST109 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CST129 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CSTPRIVF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CST1CFG /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ../Config/Secrets.xcconfig; sourceTree = SOURCE_ROOT; };
 		CSTENT /* AiStroykaCustomer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AiStroykaCustomer.entitlements; sourceTree = "<group>"; };
 		CST171 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -74,7 +76,7 @@
 /* Begin PBXGroup section */
 		CST041 /* AiStroykaCustomer */ = {
 			isa = PBXGroup;
-			children = ( CST101, CST102, CST103, CST104, CSTENT, CST051D, CST051V, CST129, CST170, CST109 );
+			children = ( CST101, CST102, CST103, CST104, CSTENT, CST051D, CST051V, CST129, CSTPRIVF, CST170, CST109 );
 			path = AiStroykaCustomer;
 			sourceTree = "<group>";
 		};
@@ -156,7 +158,7 @@
 		CST032 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( CST010, CST009 );
+			files = ( CST010, CST009, CSTPRIV );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		CSTUT23 /* Resources */ = {

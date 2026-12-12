@@ -364,3 +364,10 @@
 "worker_subscription_register_and_pay" = "Register and subscribe on website";
 "worker_login_no_invite_hint" = "Downloaded from the store without an account? Register on the website and pay for a plan.";
 "worker_login_register_on_website" = "Register and subscribe on website";
+"worker_privacy_policy" = "Privacy Policy";
+"worker_terms" = "Terms of Use";
+"worker_delete_account" = "Delete account";
+"worker_delete_account_title" = "Delete your account?";
+"worker_delete_account_body" = "This permanently deletes your sign-in and personal data. Project records may remain without your name.";
+"worker_delete_account_action" = "Delete account";
+"worker_delete_account_failed" = "Could not delete the account. Try again.";

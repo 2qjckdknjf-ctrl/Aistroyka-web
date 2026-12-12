@@ -33,6 +33,7 @@
 		WRK023 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRK123 /* DiagnosticsView.swift */; };
 		WRK028 /* WorkerOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRK130 /* WorkerOnboardingView.swift */; };
 		WRK024 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = WRK124 /* Assets.xcassets */; };
+		WRKPRIV /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = WRKPRIVF /* PrivacyInfo.xcprivacy */; };
 		WRK025 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = WRK125 /* Preview Assets.xcassets */; };
 		WRK027 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = WRK170 /* Localizable.strings */; };
 		WRK026 /* Shared in Frameworks */ = {isa = PBXBuildFile; productRef = WRK126 /* Shared */; };
@@ -94,6 +95,7 @@
 		WRK124 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		WRK125 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		WRK128 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		WRKPRIVF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		WRK129 /* AiStroykaWorker.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AiStroykaWorker.entitlements; sourceTree = "<group>"; };
 		WRK1CFG /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ../Config/Secrets.xcconfig; sourceTree = SOURCE_ROOT; };
 		WRK171 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -162,6 +164,7 @@
 				WRK051S /* Services */,
 				WRK051V /* Views */,
 				WRK128 /* Info.plist */,
+				WRKPRIVF /* PrivacyInfo.xcprivacy */,
 				WRK129 /* AiStroykaWorker.entitlements */,
 				WRK124 /* Assets.xcassets */,
 				WRK170 /* Localizable.strings */,
@@ -359,6 +362,7 @@
 				WRK024 /* Assets.xcassets in Resources */,
 				WRK027 /* Localizable.strings in Resources */,
 				WRK025 /* Preview Assets.xcassets in Resources */,
+				WRKPRIV /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
