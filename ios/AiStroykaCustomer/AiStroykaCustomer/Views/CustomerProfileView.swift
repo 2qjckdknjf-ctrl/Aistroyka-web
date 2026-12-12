@@ -4,9 +4,13 @@
 //
 
 import SwiftUI
+import Shared
 
 struct CustomerProfileView: View {
     @EnvironmentObject var sessionState: CustomerSessionState
+    @State private var confirmDelete = false
+    @State private var isDeletingAccount = false
+    @State private var deleteError: String?
 
     var body: some View {
         NavigationStack {
@@ -42,6 +46,21 @@ struct CustomerProfileView: View {
                     }
                     .buttonStyle(CustomerSecondaryButtonStyle())
                     .accessibilityIdentifier("pilot_customer_profile_sign_out")
+
+                    AccountComplianceSection(
+                        privacyTitle: NSLocalizedString("cust_privacy_policy", comment: ""),
+                        termsTitle: NSLocalizedString("cust_terms", comment: ""),
+                        deleteTitle: NSLocalizedString("cust_delete_account", comment: ""),
+                        linkColor: CustomerTokens.yellow,
+                        deleteColor: CustomerTokens.danger,
+                        isDeleting: isDeletingAccount,
+                        onDelete: { confirmDelete = true }
+                    )
+                    if let deleteError {
+                        Text(deleteError)
+                            .font(.caption)
+                            .foregroundStyle(CustomerTokens.danger)
+                    }
                 }
                 .padding(.horizontal, CustomerTokens.screenX)
                 .padding(.vertical, CustomerTokens.space6)
@@ -52,6 +71,30 @@ struct CustomerProfileView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .accessibilityIdentifier("pilot_customer_profile")
+            .confirmationDialog(
+                NSLocalizedString("cust_delete_account_title", comment: ""),
+                isPresented: $confirmDelete,
+                titleVisibility: .visible
+            ) {
+                Button(NSLocalizedString("cust_delete_account_action", comment: ""), role: .destructive) {
+                    Task { await deleteAccount() }
+                }
+                Button(NSLocalizedString("cust_cancel", comment: ""), role: .cancel) {}
+            } message: {
+                Text(NSLocalizedString("cust_delete_account_body", comment: ""))
+            }
+        }
+    }
+
+    private func deleteAccount() async {
+        isDeletingAccount = true
+        deleteError = nil
+        defer { isDeletingAccount = false }
+        do {
+            _ = try await AccountDeletionAPI.deleteOwnAccount()
+            await sessionState.signOut()
+        } catch {
+            deleteError = NSLocalizedString("cust_delete_account_failed", comment: "")
         }
     }
 

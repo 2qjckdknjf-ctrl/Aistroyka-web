@@ -364,3 +364,10 @@
 "worker_subscription_register_and_pay" = "Регистрация и оплата на сайте";
 "worker_login_no_invite_hint" = "Скачали из магазина без аккаунта? Зарегистрируйтесь на сайте и оплатите пакет.";
 "worker_login_register_on_website" = "Регистрация и оплата на сайте";
+"worker_privacy_policy" = "Политика конфиденциальности";
+"worker_terms" = "Условия использования";
+"worker_delete_account" = "Удалить аккаунт";
+"worker_delete_account_title" = "Удалить аккаунт?";
+"worker_delete_account_body" = "Это навсегда удаляет вход и персональные данные. Записи по проекту могут остаться без вашего имени.";
+"worker_delete_account_action" = "Удалить аккаунт";
+"worker_delete_account_failed" = "Не удалось удалить аккаунт. Попробуйте ещё раз.";
