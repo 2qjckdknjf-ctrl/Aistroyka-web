@@ -36,7 +36,6 @@
 "cust_err_google_sign_in" = "Google Sign-In failed.";
 "cust_err_session_expired" = "Session expired. Sign in again.";
 "cust_err_session_retry" = "Could not verify this session. Check your connection and try again.";
-"cust_retry" = "Retry";
 "cust_err_not_customer" = "This account is not a customer stakeholder. Use the portal invite or sign in with a customer account.";
 "cust_err_use_manager" = "This account belongs to a contractor workspace. Use AiStroyka Manager.";
 
@@ -170,3 +169,11 @@
 "cust_subscription_register_and_pay" = "Register and subscribe on website";
 "cust_login_no_invite_hint" = "Downloaded without an invite? Create an account and pay for a plan on the website, or ask your contractor for a portal invite.";
 "cust_login_register_on_website" = "Register and subscribe on website";
+"cust_privacy_policy" = "Privacy Policy";
+"cust_terms" = "Terms of Use";
+"cust_delete_account" = "Delete account";
+"cust_delete_account_title" = "Delete your account?";
+"cust_delete_account_body" = "This permanently deletes your sign-in and personal data. Project records may remain without your name.";
+"cust_delete_account_action" = "Delete account";
+"cust_delete_account_failed" = "Could not delete the account. Try again.";
+"cust_cancel" = "Cancel";

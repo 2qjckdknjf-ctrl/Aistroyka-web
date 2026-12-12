@@ -364,3 +364,10 @@
 "worker_subscription_register_and_pay" = "Registrati e abbonati sul sito";
 "worker_login_no_invite_hint" = "Scaricata dallo store senza account? Registrati sul sito e paga un piano.";
 "worker_login_register_on_website" = "Registrati e abbonati sul sito";
+"worker_privacy_policy" = "Informativa sulla privacy";
+"worker_terms" = "Termini di utilizzo";
+"worker_delete_account" = "Elimina account";
+"worker_delete_account_title" = "Eliminare l'account?";
+"worker_delete_account_body" = "Questa azione elimina in modo permanente l'accesso e i dati personali. I record di progetto possono restare senza il tuo nome.";
+"worker_delete_account_action" = "Elimina account";
+"worker_delete_account_failed" = "Impossibile eliminare l'account. Riprova.";

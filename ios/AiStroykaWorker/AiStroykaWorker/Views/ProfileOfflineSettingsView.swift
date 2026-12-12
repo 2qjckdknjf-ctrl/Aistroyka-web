@@ -26,6 +26,9 @@ struct ProfileOfflineSettingsView: View {
     @State private var openedFeedbackReportId: String?
     @State private var showQR = false
     @State private var joinBanner: String?
+    @State private var confirmDelete = false
+    @State private var isDeletingAccount = false
+    @State private var deleteError: String?
 
     var body: some View {
         NavigationStack {
@@ -116,6 +119,20 @@ struct ProfileOfflineSettingsView: View {
                             action: { showDiagnostics = true }
                         )
                     }
+                    AccountComplianceSection(
+                        privacyTitle: NSLocalizedString("worker_privacy_policy", comment: ""),
+                        termsTitle: NSLocalizedString("worker_terms", comment: ""),
+                        deleteTitle: NSLocalizedString("worker_delete_account", comment: ""),
+                        linkColor: WorkerV43.dataBlue,
+                        deleteColor: WorkerV43.danger,
+                        isDeleting: isDeletingAccount,
+                        onDelete: { confirmDelete = true }
+                    )
+                    if let deleteError {
+                        Text(deleteError)
+                            .font(.caption)
+                            .foregroundStyle(WorkerV43.danger)
+                    }
                     Button(NSLocalizedString("worker_sign_out", comment: ""), action: onLogout)
                         .foregroundStyle(WorkerV43.danger)
                         .frame(maxWidth: .infinity)
@@ -126,6 +143,18 @@ struct ProfileOfflineSettingsView: View {
             }
             .background(WorkerV43.bg.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .confirmationDialog(
+                NSLocalizedString("worker_delete_account_title", comment: ""),
+                isPresented: $confirmDelete,
+                titleVisibility: .visible
+            ) {
+                Button(NSLocalizedString("worker_delete_account_action", comment: ""), role: .destructive) {
+                    Task { await deleteAccount() }
+                }
+                Button(NSLocalizedString("worker_cancel", comment: ""), role: .cancel) {}
+            } message: {
+                Text(NSLocalizedString("worker_delete_account_body", comment: ""))
+            }
             .sheet(isPresented: $showDiagnostics) {
                 NavigationStack { DiagnosticsView().environmentObject(appState) }
             }
@@ -354,6 +383,18 @@ struct ProfileOfflineSettingsView: View {
     private func confirmEmergency() {
         guard let url = URL(string: "tel://112") else { return }
         UIApplication.shared.open(url)
+    }
+
+    private func deleteAccount() async {
+        isDeletingAccount = true
+        deleteError = nil
+        defer { isDeletingAccount = false }
+        do {
+            _ = try await AccountDeletionAPI.deleteOwnAccount()
+            onLogout()
+        } catch {
+            deleteError = NSLocalizedString("worker_delete_account_failed", comment: "")
+        }
     }
 
 }

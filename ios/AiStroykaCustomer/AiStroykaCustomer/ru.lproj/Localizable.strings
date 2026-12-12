@@ -36,7 +36,6 @@
 "cust_err_google_sign_in" = "Не удалось войти через Google.";
 "cust_err_session_expired" = "Сессия истекла. Войдите снова.";
 "cust_err_session_retry" = "Не удалось проверить сессию. Проверьте соединение и повторите попытку.";
-"cust_retry" = "Повторить";
 "cust_err_not_customer" = "Этот аккаунт не является заказчиком. Используйте приглашение в портал.";
 "cust_err_use_manager" = "Этот аккаунт относится к подрядчику. Используйте AiStroyka Manager.";
 
@@ -170,3 +169,11 @@
 "cust_subscription_register_and_pay" = "Регистрация и оплата на сайте";
 "cust_login_no_invite_hint" = "Скачали без приглашения? Зарегистрируйтесь на сайте и оплатите подписку — или попросите у подрядчика ссылку в портал.";
 "cust_login_register_on_website" = "Регистрация и оплата на сайте";
+"cust_privacy_policy" = "Политика конфиденциальности";
+"cust_terms" = "Условия использования";
+"cust_delete_account" = "Удалить аккаунт";
+"cust_delete_account_title" = "Удалить аккаунт?";
+"cust_delete_account_body" = "Это навсегда удаляет вход и персональные данные. Записи по проекту могут остаться без вашего имени.";
+"cust_delete_account_action" = "Удалить аккаунт";
+"cust_delete_account_failed" = "Не удалось удалить аккаунт. Попробуйте ещё раз.";
+"cust_cancel" = "Отмена";

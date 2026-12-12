@@ -36,7 +36,6 @@
 "cust_err_google_sign_in" = "Accesso Google non riuscito.";
 "cust_err_session_expired" = "Sessione scaduta. Accedi di nuovo.";
 "cust_err_session_retry" = "Impossibile verificare la sessione. Controlla la connessione e riprova.";
-"cust_retry" = "Riprova";
 "cust_err_not_customer" = "Questo account non è un cliente. Usa l’invito al portale.";
 "cust_err_use_manager" = "Questo account appartiene a un contraente. Usa AiStroyka Manager.";
 
@@ -170,3 +169,11 @@
 "cust_subscription_register_and_pay" = "Registrati e abbonati sul sito";
 "cust_login_no_invite_hint" = "Hai scaricato l’app senza invito? Registrati sul sito e paga l’abbonamento, oppure chiedi al tuo appaltatore un link al portale.";
 "cust_login_register_on_website" = "Registrati e abbonati sul sito";
+"cust_privacy_policy" = "Informativa sulla privacy";
+"cust_terms" = "Termini di utilizzo";
+"cust_delete_account" = "Elimina account";
+"cust_delete_account_title" = "Eliminare l'account?";
+"cust_delete_account_body" = "Questa azione elimina in modo permanente l'accesso e i dati personali. I record di progetto possono restare senza il tuo nome.";
+"cust_delete_account_action" = "Elimina account";
+"cust_delete_account_failed" = "Impossibile eliminare l'account. Riprova.";
+"cust_cancel" = "Annulla";

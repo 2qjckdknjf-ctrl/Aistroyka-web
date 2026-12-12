@@ -1,0 +1,48 @@
+{
+  "program": "ios-appstore-readiness-2026-12-12",
+  "base": "dab8cd0f",
+  "tasks": [
+    {
+      "id": "IOS-STORE-01",
+      "priority": "P0",
+      "title": "Own-account deletion for Manager, Worker, Customer",
+      "state": "IMPLEMENTED_UNVERIFIED_LIVE",
+      "acceptance": "Session user only, confirm DELETE, lite path exact, migration present, unit tests pass",
+      "live": "BLOCKED until migration apply and web deploy"
+    },
+    {
+      "id": "IOS-STORE-02",
+      "priority": "P0",
+      "title": "Privacy policy and terms links",
+      "state": "SIMULATOR_PASS",
+      "acceptance": "Links in three apps, locale URL unit test"
+    },
+    {
+      "id": "IOS-STORE-03",
+      "priority": "P0",
+      "title": "Privacy manifests and opaque icons",
+      "state": "VERIFIED_LOCAL",
+      "acceptance": "PrivacyInfo.xcprivacy inside exported IPAs, icons color type 2"
+    },
+    {
+      "id": "IOS-STORE-04",
+      "priority": "P0",
+      "title": "App Store IPA export",
+      "state": "EXPORTED_NOT_UPLOADED",
+      "acceptance": "Store profile, get-task-allow false, for all three bundle ids"
+    },
+    {
+      "id": "IOS-STORE-05",
+      "priority": "P0",
+      "title": "TestFlight or App Store upload",
+      "state": "BLOCKED",
+      "blocker": "APPROVE_TESTFLIGHT_UPLOAD is not YES and App Store Connect API key is absent"
+    },
+    {
+      "id": "IOS-STORE-06",
+      "priority": "P1",
+      "title": "Real device smoke",
+      "state": "NOT_RUN"
+    }
+  ]
+}

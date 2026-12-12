@@ -94,6 +94,13 @@ describe("checkLiteAllowList", () => {
     expect(checkLiteAllowList("/api/v1/notifications", "POST", "ios_lite")).not.toBeNull();
   });
 
+  it("allows lite clients to delete only their own account path", () => {
+    expect(checkLiteAllowList("/api/v1/account", "DELETE", "ios_worker")).toBeNull();
+    expect(checkLiteAllowList("/api/v1/account", "DELETE", "android_worker")).toBeNull();
+    expect(checkLiteAllowList("/api/v1/account", "GET", "ios_lite")).not.toBeNull();
+    expect(checkLiteAllowList("/api/v1/account/other", "DELETE", "ios_worker")).not.toBeNull();
+  });
+
   it("returns null for lite activation + help paths (worker intelligence surfaces)", () => {
     expect(checkLiteAllowList("/api/v1/activation/status", "GET", "ios_lite")).toBeNull();
     expect(checkLiteAllowList("/api/v1/help/hints", "POST", "android_lite")).toBeNull();
