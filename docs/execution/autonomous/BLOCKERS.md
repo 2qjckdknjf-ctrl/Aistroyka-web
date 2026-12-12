@@ -1,12 +1,11 @@
 # BLOCKERS
 
-**Updated:** 2026-12-11T22:55:00Z
+**Updated:** 2026-12-12T00:35:00Z
 
 | ID | Class | Detail | Blocks |
 |---|---|---|---|
-| B-MERGE-607 | OWNER_APPROVAL_REQUIRED | Explicit owner go-ahead to merge PR #607 (`ede02d7c` APPROVED+check PASS) | main landing |
-| B-MERGE-609 | OWNER_APPROVAL_REQUIRED | Explicit owner go-ahead to merge PR #609 (`9ccf55b5` APPROVED; re-verify CI) | main landing |
-| B-607-MIG | OWNER_APPROVAL_REQUIRED | Preflight 2026-12-11 `CANDIDATE_NOT_PROVEN_APPLIED`; Management API 200 | live seat/overage tables |
-| B-607-E2E | EXTERNAL_ACCESS_REQUIRED | Hosted sandbox register→checkout→webhook E2E | live billing claim |
-| B-STRIPE-PROD | INFRASTRUCTURE_UNAVAILABLE | Production Worker secret edit CF 10215 until promote | prod automatic tax / secret parity |
-| B-MOBILE-TF | OWNER_APPROVAL_REQUIRED | TestFlight upload with subscription gate build | device proof |
+| B-GHA-BILLING | INFRASTRUCTURE_UNAVAILABLE | GitHub Actions: "The job was not started because your account is locked due to a billing issue." Confirmed on #609/#610/#611 paths. | Required CI, staging/prod deploy, merge of #609/#610/#611 |
+| B-MERGE-609 | INFRASTRUCTURE_UNAVAILABLE | Tip `3d45955f` APPROVED+MERGEABLE; waiting on `check` | mobile gate on main |
+| B-DEPLOY-607 | INFRASTRUCTURE_UNAVAILABLE | Staging/prod deploy failed same lock; health `b9e1654` | runtime #607 |
+| B-607-E2E | EXTERNAL_ACCESS_REQUIRED | Hosted Checkout E2E after deploy | live billing claim |
+| B-MOBILE-TF | OWNER_APPROVAL_REQUIRED | TestFlight after #609 + deploy | device proof |
