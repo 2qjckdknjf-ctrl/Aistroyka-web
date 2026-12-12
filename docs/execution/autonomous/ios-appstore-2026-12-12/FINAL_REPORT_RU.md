@@ -23,7 +23,7 @@
 - Vitest по удалению аккаунта и allow-list — 31 PASS.
 - IPA App Store для трёх bundle id, профиль Store, `get-task-allow` false. Файлы лежат локально в `/tmp/aistroyka-appstore-archives` и в git не входят.
 - Загрузка в App Store Connect — NOT_RUN.
-- Физическое устройство — NOT_RUN.
+- Физический iPhone 17 Pro: development-сборки Manager, Worker и Customer установлены, запуск процесса подтверждён. Сценарии входа, камеры и удаления аккаунта на устройстве не проходились.
 
 ## Что остаётся владельцу
 

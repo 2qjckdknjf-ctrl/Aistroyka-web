@@ -10,6 +10,6 @@ Publication still needs:
 - Web deploy of `DELETE /api/v1/account` so reviewers can actually delete an account.
 - Owner upload approval and either Transporter/Xcode upload or an App Store Connect API key.
 - App Store Connect metadata and a review demo account.
-- Device smoke was not run.
+- Device check is a process launch of the development builds on a connected iPhone 17 Pro. It is not a login or deletion walkthrough.
 
 Do not describe this as App Store approved, TestFlight live, or production GA.

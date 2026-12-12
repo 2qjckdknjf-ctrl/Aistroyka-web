@@ -16,6 +16,6 @@ Environment: Xcode 27.2, simulator `iPhone 17` UDID `759CBACB-557F-461D-82A0-9C8
 | Worker App Store export | EXPORT SUCCEEDED. Store profile `ai.aistroyka.worker`, `get-task-allow` false |
 | Customer App Store export | EXPORT SUCCEEDED. Store profile `ai.aistroyka.customer`, `get-task-allow` false |
 | Manual `CODE_SIGN_IDENTITY=Apple Distribution` archive | FAIL. Xcode-managed store profiles cannot be selected as manual profiles. Export from the automatic archive is the path that produced the IPAs |
-| Real device | NOT_RUN |
+| Physical iPhone 17 Pro | REAL_DEVICE launch only. Development-signed Manager, Worker, and Customer installed and `devicectl` reported launch. Login, camera, and account deletion were not exercised on the device |
 | TestFlight / App Store upload | NOT_RUN |
 | Migration applied on production | NOT_RUN |
