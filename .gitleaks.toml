@@ -14,6 +14,7 @@ paths = [
   '''(^|/)apps/web/lib/platform/push/apns\.provider\.test\.ts$''',
   '''(^|/)apps/web/lib/platform/push/providers/google-oauth\.test\.ts$''',
   '''(^|/)apps/web/lib/ops/governed-ai-pr-e2e-runner\.contract\.test\.ts$''',
+  '''(^|/)apps/web/lib/platform/ai-governance/action-boundary\.test\.ts$''',
   '''(^|/)docs/reports/plan-exec-delta-2026-11-24/''',
   '''(^|/)\.env(\.[^/]+)?\.example$''',
   '''(^|/)\.dev\.vars\.example$''',

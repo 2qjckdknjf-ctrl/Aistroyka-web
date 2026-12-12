@@ -58,4 +58,40 @@ describe("combineEvidenceVerdict (2026-11-27 P0)", () => {
     });
     expect(result).toMatchObject({ accepted: true, overall: "PASS" });
   });
+
+  it("rejects omitted runs even when axes claim PASS", () => {
+    const result = combineEvidenceVerdict({
+      functional: "PASS",
+      security: "PASS",
+      repeatability: "PASS",
+      sha: "ac64d2d",
+    });
+    expect(result.accepted).toBe(false);
+    expect(result.rule_hits).toContain("runs_missing_or_invalid");
+  });
+
+  it("rejects omitted SHA even when runs≥3", () => {
+    const result = combineEvidenceVerdict({
+      functional: "PASS",
+      security: "PASS",
+      repeatability: "PASS",
+      runs: 3,
+    });
+    expect(result.accepted).toBe(false);
+    expect(result.rule_hits).toContain("sha_missing");
+  });
+
+  it("rejects NaN / negative runs", () => {
+    for (const runs of [Number.NaN, -1, 0]) {
+      const result = combineEvidenceVerdict({
+        functional: "PASS",
+        security: "PASS",
+        repeatability: "PASS",
+        runs,
+        sha: "ac64d2d",
+      });
+      expect(result.accepted).toBe(false);
+      expect(result.rule_hits).toContain("runs_missing_or_invalid");
+    }
+  });
 });

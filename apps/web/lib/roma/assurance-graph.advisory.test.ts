@@ -57,4 +57,32 @@ describe("ROMA-VER-009 assurance graph (advisory)", () => {
     });
     expect(verdict.status).toBe("PASS");
   });
+
+  it("rejects claimed independent:true without digest and role", () => {
+    const graph = loadFixture();
+    const nodes = graph.nodes.map((n) =>
+      n.id === "VER-INDEPENDENT"
+        ? { id: n.id, type: "verifier", independent: true }
+        : n
+    );
+    const verdict = evaluateAssuranceGraph(
+      { ...graph, nodes },
+      { commitSha: graph.commit_sha, environment: graph.environment }
+    );
+    expect(verdict.status).toBe("INCOMPLETE");
+    expect(verdict.reasons).toContain("no independent verifier");
+  });
+
+  it("rejects invalid artifact_hash shapes", () => {
+    const graph = loadFixture();
+    const nodes = graph.nodes.map((n) =>
+      n.id === "EV-OWN-PROJECT" ? { ...n, artifact_hash: "not-a-digest" } : n
+    );
+    const verdict = evaluateAssuranceGraph(
+      { ...graph, nodes },
+      { commitSha: graph.commit_sha, environment: graph.environment }
+    );
+    expect(verdict.status).toBe("INCOMPLETE");
+    expect(verdict.reasons.some((r) => r.includes("invalid artifact_hash"))).toBe(true);
+  });
 });
