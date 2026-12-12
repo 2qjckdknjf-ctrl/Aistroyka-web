@@ -17,7 +17,7 @@ export type CommercialPackage = {
   seatsIncluded: number | "custom";
   /** Net EUR monthly list price; null = contact sales */
   priceMonthlyEur: number | null;
-  /** Net EUR annual total (monthly × 10); null = contact sales */
+  /** Net EUR annual total, matching the Stripe catalog; null = contact sales */
   priceAnnualEur: number | null;
   /** AI photo analyses included per month */
   aiPhotosMonthly: number | "custom";
@@ -39,6 +39,11 @@ export const AI_OVERAGE_100 = {
   code: "ai_overage_100" as const,
   priceEur: 9,
   photos: 100,
+  /**
+   * USD budget top-up applied to legacy `entitlements.ai_budget_usd` / checkQuota.
+   * Keeps the USD gate aligned with photo-pack purchases until usage is fully photo-metered.
+   */
+  budgetUsd: 9,
 } as const;
 
 /** Annual discount marketed as −17% (charge 10× monthly). */
@@ -51,7 +56,7 @@ export const COMMERCIAL_PACKAGES: readonly CommercialPackage[] = [
     name: "Starter",
     seatsIncluded: 3,
     priceMonthlyEur: 89,
-    priceAnnualEur: 89 * ANNUAL_MONTHS_CHARGED,
+    priceAnnualEur: 888,
     aiPhotosMonthly: 600,
     selfServe: true,
   },
@@ -61,7 +66,7 @@ export const COMMERCIAL_PACKAGES: readonly CommercialPackage[] = [
     name: "Team",
     seatsIncluded: 20,
     priceMonthlyEur: 349,
-    priceAnnualEur: 349 * ANNUAL_MONTHS_CHARGED,
+    priceAnnualEur: 3480,
     aiPhotosMonthly: 4000,
     selfServe: true,
   },
@@ -71,7 +76,7 @@ export const COMMERCIAL_PACKAGES: readonly CommercialPackage[] = [
     name: "Business",
     seatsIncluded: 100,
     priceMonthlyEur: 1290,
-    priceAnnualEur: 1290 * ANNUAL_MONTHS_CHARGED,
+    priceAnnualEur: 12840,
     aiPhotosMonthly: 15000,
     selfServe: true,
   },

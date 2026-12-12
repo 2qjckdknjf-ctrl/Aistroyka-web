@@ -62,4 +62,10 @@
     <string name="customer_profile_what_you_see_body">Project progress, shared documents, published photos, estimates and change orders sent for your approval. Internal contractor costs stay hidden.</string>
     <string name="customer_profile_native_hint">How this app works</string>
     <string name="customer_profile_native_hint_body">Use Projects for your sites, Actions for pending approvals. You need a portal invite from the contractor before projects appear.</string>
+    <string name="customer_subscription_required_title">Choose a plan</string>
+    <string name="customer_subscription_required_body">The app is free to install. Register on the website and buy a paid plan, or open an invite link from your contractor.</string>
+    <string name="customer_subscription_choose_plan">Open website plans</string>
+    <string name="customer_subscription_register_and_pay">Register and subscribe on website</string>
+    <string name="customer_login_no_invite_hint">Downloaded without an invite? Create an account and pay for a plan on the website, or ask your contractor for a portal invite.</string>
+    <string name="customer_login_register_on_website">Register and subscribe on website</string>
 </resources>

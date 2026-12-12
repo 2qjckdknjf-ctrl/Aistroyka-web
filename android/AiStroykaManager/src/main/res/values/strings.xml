@@ -135,4 +135,10 @@
     <string name="manager_defect_status_ready_for_verification">Ready for verification</string>
     <string name="manager_defect_status_resolved">Resolved</string>
     <string name="manager_defect_status_closed">Closed</string>
+    <string name="manager_subscription_required_title">Choose a plan</string>
+    <string name="manager_subscription_required_body">The app is free to install. Register on the website and buy a paid plan for your organization.</string>
+    <string name="manager_subscription_choose_plan">Open website plans</string>
+    <string name="manager_subscription_register_and_pay">Register and subscribe on website</string>
+    <string name="manager_login_no_invite_hint">Downloaded from the store without an account? Register on the website and pay for a plan.</string>
+    <string name="manager_login_register_on_website">Register and subscribe on website</string>
 </resources>

@@ -520,3 +520,9 @@
 "mgr_recon_section" = "Finding ledger";
 "mgr_recon_disclaimer" = "Tender reconciliation findings. Does not change estimates.";
 "mgr_recon_empty" = "No reconciliation findings yet.";
+"mgr_subscription_required_title" = "Choose a plan";
+"mgr_subscription_required_body" = "The app is free to install. Register on the website and buy a paid plan for your organization.";
+"mgr_subscription_choose_plan" = "Open website plans";
+"mgr_subscription_register_and_pay" = "Register and subscribe on website";
+"mgr_login_no_invite_hint" = "Downloaded from the store without an account? Register on the website and pay for a plan.";
+"mgr_login_register_on_website" = "Register and subscribe on website";

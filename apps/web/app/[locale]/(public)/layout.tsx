@@ -1,5 +1,4 @@
 import { headers } from "next/headers";
-import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Manrope } from "next/font/google";
 import { PublicHeader } from "@/components/public";
@@ -7,8 +6,7 @@ import { PublicFooter } from "@/components/public";
 import { V41PilotProvider } from "@/components/public/v41";
 import { getAppUrl } from "@/lib/app-url";
 import { routing } from "@/i18n/routing";
-import { publicCanonicalUrl, publicLocaleAlternates } from "@/lib/seo/public-canonical";
-import { publicOpenGraph } from "@/lib/seo/public-open-graph";
+import { publicCanonicalUrl } from "@/lib/seo/public-canonical";
 import { PublicFunnelBeacon } from "@/components/public/PublicFunnelBeacon";
 
 const manrope = Manrope({
@@ -22,25 +20,11 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  const headerList = await headers();
-  const pathname = headerList.get("x-aistroyka-pathname") ?? `/${locale}`;
-  const origin = getAppUrl();
-  const canonical = publicCanonicalUrl({ origin, pathname });
-  return {
-    alternates: {
-      canonical,
-      languages: publicLocaleAlternates({
-        origin,
-        pathname,
-        locales: routing.locales,
-        defaultLocale: routing.defaultLocale,
-      }),
-    },
-    openGraph: publicOpenGraph({ locale, canonical }),
-  };
-}
+/**
+ * Canonical / hreflang / page OG are owned by each page via `publicPageMetadata`.
+ * Layout must not set alternates: OpenNext static/metadata often lacks
+ * `x-aistroyka-pathname` and previously collapsed every URL to `/{locale}`.
+ */
 
 /**
  * Layout for all public marketing pages: header + footer, no auth required.

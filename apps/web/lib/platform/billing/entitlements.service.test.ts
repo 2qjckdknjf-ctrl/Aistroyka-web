@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { getEntitlements, limitsFromEntitlements } from "./entitlements.service";
+import { getEntitlements, limitsFromEntitlements, upsertEntitlements } from "./entitlements.service";
 
 vi.mock("../subscription/limits", () => ({
   getLimitsForTier: (tier: string) => ({
@@ -70,6 +70,26 @@ describe("entitlements.service", () => {
       expect(result.max_projects).toBe(50);
       expect(result.max_workers).toBe(30);
       expect(result.storage_limit_gb).toBe(25);
+    });
+  });
+
+  describe("upsertEntitlements", () => {
+    it("omits ai_budget_usd so subscription sync preserves purchased packs", async () => {
+      const upsert = vi.fn().mockResolvedValue({ error: null });
+      const supabase = { from: () => ({ upsert }) } as any;
+      await upsertEntitlements(supabase, {
+        tenant_id: "t1",
+        tier: "PRO",
+        max_workers: 3,
+      });
+      expect(upsert).toHaveBeenCalledWith(
+        expect.not.objectContaining({ ai_budget_usd: expect.anything() }),
+        expect.anything()
+      );
+      expect(upsert.mock.calls[0][0]).toEqual(
+        expect.objectContaining({ tenant_id: "t1", tier: "PRO", max_workers: 3 })
+      );
+      expect("ai_budget_usd" in upsert.mock.calls[0][0]).toBe(false);
     });
   });
 });

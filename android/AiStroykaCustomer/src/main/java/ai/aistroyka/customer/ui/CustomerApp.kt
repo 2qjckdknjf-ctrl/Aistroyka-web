@@ -62,7 +62,7 @@ private fun Modifier.pilotAutomatorTag(tag: String): Modifier =
 fun CustomerApp() {
     val vm: CustomerViewModel = viewModel()
     val state by vm.state.collectAsState()
-    val inCabinet = state.screen != "login"
+    val inCabinet = state.screen != "login" && state.screen != "subscription_required"
 
     AiStroykaCustomerTheme {
         Scaffold(
@@ -92,6 +92,7 @@ fun CustomerApp() {
             ) {
                 when (state.screen) {
                     "login" -> LoginScreen(vm)
+                    "subscription_required" -> SubscriptionRequiredScreen(vm)
                     "home" -> when (state.tab) {
                         "actions" -> ActionsScreen(vm)
                         "profile" -> ProfileScreen(vm)
@@ -130,6 +131,58 @@ private fun CustomerBottomBar(selected: String, onSelect: (String) -> Unit) {
                 ),
                 modifier = Modifier.pilotAutomatorTag(tab.tag),
             )
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionRequiredScreen(vm: CustomerViewModel) {
+    val state by vm.state.collectAsState()
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                vm.recheckSubscriptionAccess()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val ctaRes = if (state.gateUsesRegisterCta) {
+        R.string.customer_subscription_register_and_pay
+    } else {
+        R.string.customer_subscription_choose_plan
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(V43.screenX)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.customer_subscription_required_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = V43.textPrimary,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.customer_subscription_required_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = V43.textSecondary,
+        )
+        Spacer(Modifier.height(20.dp))
+        V43PrimaryButton(
+            onClick = { vm.openChoosePlan() },
+            enabled = true,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(ctaRes))
+        }
+        Spacer(Modifier.height(12.dp))
+        TextButton(onClick = { vm.logout() }) {
+            Text(stringResource(R.string.action_sign_out))
         }
     }
 }
@@ -189,6 +242,17 @@ private fun LoginScreen(vm: CustomerViewModel) {
                     } else {
                         Text(stringResource(R.string.action_sign_in))
                     }
+                }
+                Text(
+                    stringResource(R.string.customer_login_no_invite_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = V43.textSecondary,
+                )
+                TextButton(
+                    onClick = { vm.openRegisterOnWebsite() },
+                    modifier = Modifier.pilotAutomatorTag("pilot_customer_register_website"),
+                ) {
+                    Text(stringResource(R.string.customer_login_register_on_website))
                 }
             }
         }

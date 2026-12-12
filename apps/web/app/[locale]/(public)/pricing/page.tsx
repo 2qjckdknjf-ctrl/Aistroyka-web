@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo/public-page-metadata";
 import { routing } from "@/i18n/routing";
 import { PUBLIC_PLAN_IDS } from "@/lib/public/pricing-catalog";
 import { EnterpriseTeaser, FaqAccordion, FinalPilotCta, InternalPageHero, PilotTimeline, PricingCard, PricingComparison } from "@/components/public/v43";
@@ -10,7 +11,12 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "public.v43.pricing" });
-  return { title: t("title"), description: t("lead") };
+  return publicPageMetadata({
+    locale,
+    pathAfterLocale: "/pricing",
+    title: t("title"),
+    description: t("lead") ,
+  });
 }
 
 export default async function PricingPage({ params }: Props) {
@@ -41,12 +47,13 @@ export default async function PricingPage({ params }: Props) {
               description: t(`${id}Desc`),
               features: [t(`${id}F1`), t(`${id}F2`), t(`${id}F3`)],
               cta: t(`${id}Cta`),
-              priceLabel: t(`${id}PriceLabel`),
+              priceLabel: id === "enterprise" ? t("enterprisePriceLabel") : undefined,
               recommendedLabel: t("recommended"),
             }}
           />
         ))}
       </section>
+      <p className="v41-page text-aistroyka-text-secondary">{t("taxNotice")}</p>
       <section className="v41-page v41-section">
         <h2>{t("compareTitle")}</h2>
         <PricingComparison

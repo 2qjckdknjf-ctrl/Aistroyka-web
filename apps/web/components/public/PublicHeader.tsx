@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { V41_ASSETS } from "./v41/v41-assets";
 import { PublicLocaleSwitcher } from "./PublicLocaleSwitcher";
-import { PUBLIC_CTA_HREFS } from "./PublicHeroCTA";
+import { PUBLIC_CTA_HREFS } from "@/lib/public/public-cta-hrefs";
 
 const PRIMARY_NAV = [
   { href: "/platform", key: "platform" as const },

@@ -25,7 +25,7 @@ export async function checkQuota(
       type: "ai_budget_exceeded",
       message: `AI monthly budget exceeded (spent ${state.spent_usd.toFixed(2)} USD, budget ${budget} USD).`,
     });
-    return "AI budget exceeded for this period. Upgrade or wait for next period.";
+    return "AI budget exceeded for this period. Buy an AI pack in Billing, upgrade the plan, or wait for the next period.";
   }
   return null;
 }

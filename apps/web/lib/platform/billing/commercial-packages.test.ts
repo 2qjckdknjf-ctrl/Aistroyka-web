@@ -14,7 +14,7 @@ describe("commercial-packages catalog", () => {
     const starter = getCommercialPackageById("starter");
     expect(starter.seatsIncluded).toBe(3);
     expect(starter.priceMonthlyEur).toBe(89);
-    expect(starter.priceAnnualEur).toBe(89 * ANNUAL_MONTHS_CHARGED);
+    expect(starter.priceAnnualEur).toBe(888);
     expect(starter.aiPhotosMonthly).toBe(600);
     expect(starter.selfServe).toBe(true);
 
@@ -40,6 +40,7 @@ describe("commercial-packages catalog", () => {
     expect(EXTRA_SEAT.aiPhotosPerUnit).toBe(200);
     expect(AI_OVERAGE_100.priceEur).toBe(9);
     expect(AI_OVERAGE_100.photos).toBe(100);
+    expect(AI_OVERAGE_100.budgetUsd).toBe(9);
   });
 
   it("maps plan codes and env keys", () => {

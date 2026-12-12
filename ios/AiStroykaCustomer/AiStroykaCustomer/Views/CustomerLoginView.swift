@@ -100,6 +100,22 @@ struct CustomerLoginView: View {
             .accessibilityValue(Text(fixtureInputStatus))
             #endif
 
+            // Store download without invite: register + pay on the website.
+            Text(NSLocalizedString("cust_login_no_invite_hint", comment: ""))
+                .font(.system(size: 13))
+                .foregroundStyle(CustomerTokens.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Link(destination: BillingWebsiteURLs.registerAndSubscribe()) {
+                Text(NSLocalizedString("cust_login_register_on_website", comment: ""))
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: CustomerTokens.touch)
+                    .foregroundStyle(CustomerTokens.textPrimary)
+                    .background(CustomerTokens.elevated)
+                    .clipShape(RoundedRectangle(cornerRadius: CustomerTokens.corner, style: .continuous))
+            }
+            .accessibilityIdentifier("pilot_customer_register_website")
+
             SignInWithAppleButton(.signIn) { request in
                 appleNonce = AuthNonce.random()
                 request.requestedScopes = [.fullName, .email]

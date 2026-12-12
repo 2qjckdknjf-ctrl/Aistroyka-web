@@ -125,4 +125,10 @@
     <string name="worker_pipeline_saved_after">Saved (after).</string>
     <string name="worker_pipeline_queued_offline">Saved locally — will sync when online.</string>
     <string name="worker_pipeline_failed">Failed</string>
+    <string name="worker_subscription_required_title">Choose a plan</string>
+    <string name="worker_subscription_required_body">The app is free to install. Your organization needs an active plan—register and subscribe on the website, or sign in after your company has paid.</string>
+    <string name="worker_subscription_choose_plan">Open website plans</string>
+    <string name="worker_subscription_register_and_pay">Register and subscribe on website</string>
+    <string name="worker_login_no_invite_hint">Downloaded from the store without an account? Register on the website and pay for a plan.</string>
+    <string name="worker_login_register_on_website">Register and subscribe on website</string>
 </resources>

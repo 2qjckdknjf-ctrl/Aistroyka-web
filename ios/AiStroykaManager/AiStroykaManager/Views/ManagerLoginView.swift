@@ -173,6 +173,23 @@ struct ManagerLoginView: View {
                     )
                     .accessibilityIdentifier("pilot_manager_sign_in")
 
+                    Text(NSLocalizedString("mgr_login_no_invite_hint", comment: ""))
+                        .font(.system(size: 13))
+                        .foregroundStyle(ManagerV43.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Link(destination: BillingWebsiteURLs.registerAndSubscribe()) {
+                        Text(NSLocalizedString("mgr_login_register_on_website", comment: ""))
+                            .font(.system(size: 16, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                            .frame(minHeight: ManagerV43.touch)
+                            .foregroundStyle(ManagerV43.textPrimary)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .stroke(ManagerV43.border, lineWidth: 1.5)
+                            )
+                    }
+                    .accessibilityIdentifier("pilot_manager_register_website")
+
                     HStack {
                         Rectangle().fill(ManagerV43.border).frame(height: 1)
                         Text(NSLocalizedString("mgr_v43_or", comment: ""))

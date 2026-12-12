@@ -62,4 +62,10 @@
     <string name="customer_profile_what_you_see_body">Progreso, documentos compartidos, fotos publicadas, presupuestos y cambios. Los costes internos del contratista permanecen ocultos.</string>
     <string name="customer_profile_native_hint">Cómo funciona</string>
     <string name="customer_profile_native_hint_body">Use Proyectos y Acciones. Necesita una invitación del contratista.</string>
+    <string name="customer_subscription_required_title">Elija un plan</string>
+    <string name="customer_subscription_required_body">La app es gratuita. Regístrese en el sitio y compre un plan, o abra el enlace de invitación de su contratista.</string>
+    <string name="customer_subscription_choose_plan">Abrir planes en la web</string>
+    <string name="customer_subscription_register_and_pay">Registrarse y suscribirse en la web</string>
+    <string name="customer_login_no_invite_hint">¿Descargó la app sin invitación? Regístrese en el sitio y pague el plan, o pida a su contratista un enlace al portal.</string>
+    <string name="customer_login_register_on_website">Registrarse y suscribirse en la web</string>
 </resources>

@@ -24,7 +24,7 @@ export interface WorkspacePlanRuntimeSource {
   } | null;
   /** For debugging / conflict detection. */
   _meta?: {
-    source?: "workspace_plan_state" | "entitlements_then_tenants";
+    source?: "tenant_billing" | "workspace_plan_state" | "entitlements_then_tenants";
     conflict?: "canonical_and_legacy_both_set";
   };
 }

@@ -519,3 +519,9 @@
 "mgr_recon_section" = "Libro de hallazgos";
 "mgr_recon_disclaimer" = "Hallazgos de conciliación. No modifica presupuestos.";
 "mgr_recon_empty" = "Aún no hay hallazgos de conciliación.";
+"mgr_subscription_required_title" = "Elija un plan";
+"mgr_subscription_required_body" = "La app es gratuita. Regístrese en el sitio y compre un plan de pago para su organización.";
+"mgr_subscription_choose_plan" = "Abrir planes en la web";
+"mgr_subscription_register_and_pay" = "Registrarse y suscribirse en la web";
+"mgr_login_no_invite_hint" = "¿Descargó de la tienda sin cuenta? Regístrese en el sitio y pague un plan.";
+"mgr_login_register_on_website" = "Registrarse y suscribirse en la web";
