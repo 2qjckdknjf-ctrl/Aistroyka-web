@@ -230,6 +230,21 @@ struct LoginView: View {
             .foregroundColor(WorkerV43.yellowInk)
             .cornerRadius(8)
             .disabled(loading || email.isEmpty || password.isEmpty)
+
+            Text(NSLocalizedString("worker_login_no_invite_hint", comment: ""))
+                .font(.system(size: 13))
+                .foregroundStyle(WorkerV43.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Link(destination: BillingWebsiteURLs.registerAndSubscribe()) {
+                Text(NSLocalizedString("worker_login_register_on_website", comment: ""))
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .foregroundStyle(WorkerV43.textPrimary)
+                    .background(WorkerV43.cardStrong)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            .accessibilityIdentifier("pilot_worker_register_website")
         }
     }
 

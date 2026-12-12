@@ -92,7 +92,7 @@ fun ManagerApp() {
                         actionIconContentColor = V43.yellow,
                     ),
                     actions = {
-                        if (state.screen != "login") {
+                        if (state.screen != "login" && state.screen != "subscription_required") {
                             TextButton(onClick = { vm.logout() }) {
                                 Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
                             }
@@ -110,6 +110,7 @@ fun ManagerApp() {
                 Box(Modifier.fillMaxSize()) {
                     when (state.screen) {
                         "login" -> LoginScreen(vm)
+                        "subscription_required" -> ManagerSubscriptionRequiredScreen(vm)
                         "home" -> HomeScreen(vm)
                         "reports" -> ReportsScreen(vm)
                         "detail" -> DetailScreen(vm)
@@ -118,7 +119,7 @@ fun ManagerApp() {
                         "defect_detail" -> DefectDetailScreen(vm)
                         else -> LoginScreen(vm)
                     }
-                    if (showGuide && state.screen != "login") {
+                    if (showGuide && state.screen != "login" && state.screen != "subscription_required") {
                         FirstLaunchGuide(
                             onDismiss = {
                                 prefs.edit().putBoolean(MANAGER_FIRST_LAUNCH_KEY, true).apply()
@@ -224,7 +225,70 @@ private fun LoginScreen(vm: ManagerViewModel) {
                 Text(stringResource(R.string.action_sign_in))
             }
         }
+                Text(
+                    text = stringResource(R.string.manager_login_no_invite_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = V43.textSecondary,
+                )
+                TextButton(
+                    onClick = { vm.openRegisterOnWebsite() },
+                    modifier = Modifier.pilotAutomatorTag("pilot_manager_register_website"),
+                ) {
+                    Text(stringResource(R.string.manager_login_register_on_website))
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun ManagerSubscriptionRequiredScreen(vm: ManagerViewModel) {
+    val state by vm.state.collectAsState()
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                vm.recheckSubscriptionAccess()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val ctaRes = if (state.gateUsesRegisterCta) {
+        R.string.manager_subscription_register_and_pay
+    } else {
+        R.string.manager_subscription_choose_plan
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(V43.screenX)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.manager_subscription_required_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = V43.textPrimary,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.manager_subscription_required_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = V43.textSecondary,
+        )
+        Spacer(Modifier.height(20.dp))
+        V43PrimaryButton(
+            onClick = { vm.openChoosePlan() },
+            enabled = true,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(ctaRes))
+        }
+        Spacer(Modifier.height(12.dp))
+        TextButton(onClick = { vm.logout() }) {
+            Text(stringResource(R.string.action_sign_out))
         }
     }
 }

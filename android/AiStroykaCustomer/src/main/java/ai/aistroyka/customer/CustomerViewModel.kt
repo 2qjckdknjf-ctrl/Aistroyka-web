@@ -1,10 +1,14 @@
 package ai.aistroyka.customer
 
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import ai.aistroyka.shared.ApiError
 import ai.aistroyka.shared.AuthService
+import ai.aistroyka.shared.BillingAccessApi
+import ai.aistroyka.shared.BillingWebsiteUrls
 import ai.aistroyka.shared.ChangeOrderDetailDto
 import ai.aistroyka.shared.ChangeOrderListItemDto
 import ai.aistroyka.shared.CustomerApi
@@ -18,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 data class CustomerActionItem(
     val id: String,
@@ -30,7 +35,7 @@ data class CustomerActionItem(
 data class CustomerUiState(
     val email: String = "",
     val password: String = "",
-    /** login | home | project | change_order */
+    /** login | home | project | change_order | subscription_required */
     val screen: String = "login",
     /** projects | actions | profile — only when authenticated cabinet */
     val tab: String = "projects",
@@ -48,6 +53,9 @@ data class CustomerUiState(
     val notifications: List<StakeholderNotificationDto> = emptyList(),
     val notificationsUnread: Int = 0,
     val actionMessage: String? = null,
+    val choosePlanUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
+    val registerUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
+    val gateUsesRegisterCta: Boolean = true,
 )
 
 class CustomerViewModel(application: Application) : AndroidViewModel(application) {
@@ -57,7 +65,14 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
 
     init {
         if (SessionStore.hasSession()) {
-            refreshBootstrap()
+            viewModelScope.launch {
+                val allowed = refreshBillingAccess()
+                if (!allowed) {
+                    _state.update { it.copy(screen = "subscription_required", busy = false, banner = null) }
+                } else {
+                    refreshBootstrap()
+                }
+            }
         }
     }
 
@@ -65,6 +80,58 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     fun setPassword(v: String) = _state.update { it.copy(password = v) }
     fun clearBanner() = _state.update { it.copy(banner = null) }
     fun clearActionMessage() = _state.update { it.copy(actionMessage = null) }
+
+    private suspend fun refreshBillingAccess(): Boolean {
+        return try {
+            val locale = Locale.getDefault().language.ifBlank { "en" }
+            val status = BillingAccessApi.fetchStatus(locale)
+            // Invite-only: never point Customer at contractor register→subscribe.
+            val planUrl = BillingWebsiteUrls.resolveCustomerChoosePlan(status, locale)
+            val registerUrl = BillingWebsiteUrls.customerLogin(locale)
+            _state.update {
+                it.copy(
+                    choosePlanUrl = planUrl,
+                    registerUrl = registerUrl,
+                    gateUsesRegisterCta = false,
+                )
+            }
+            status.allowed
+        } catch (_: Exception) {
+            // Offline, 5xx, and auth transport failures are not an unpaid plan.
+            true
+        }
+    }
+
+    fun openChoosePlan() {
+        openUrl(_state.value.choosePlanUrl)
+    }
+
+    /** Recheck after returning from website Checkout / login→subscribe. */
+    fun recheckSubscriptionAccess() {
+        if (_state.value.screen != "subscription_required" || _state.value.busy) return
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, banner = null) }
+            val allowed = refreshBillingAccess()
+            if (!allowed) {
+                _state.update { it.copy(busy = false, screen = "subscription_required") }
+                return@launch
+            }
+            refreshBootstrap()
+        }
+    }
+
+    fun openRegisterOnWebsite() {
+        // Misnamed legacy entry: Customer remains invite-only (website login, not contractor signup).
+        openUrl(_state.value.registerUrl.ifBlank { BillingWebsiteUrls.customerLogin() })
+    }
+
+    private fun openUrl(url: String) {
+        runCatching {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            app.startActivity(intent)
+        }
+    }
 
     fun login() {
         val email = _state.value.email.trim()
@@ -77,6 +144,11 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
             _state.update { it.copy(busy = true, banner = null) }
             try {
                 AuthService.signIn(email, password)
+                val allowed = refreshBillingAccess()
+                if (!allowed) {
+                    _state.update { it.copy(busy = false, screen = "subscription_required") }
+                    return@launch
+                }
                 refreshBootstrap()
             } catch (e: ApiError) {
                 handleApiError(e)

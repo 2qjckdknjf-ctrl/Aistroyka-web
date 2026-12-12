@@ -27,6 +27,25 @@ struct ManagerRootView: View {
                 ManagerTabShell()
             } else if !sessionState.isLoggedIn {
                 ManagerLoginView()
+            } else if !sessionState.hasSubscriptionAccess {
+                SubscriptionRequiredGateView(
+                    title: NSLocalizedString("mgr_subscription_required_title", comment: ""),
+                    bodyText: NSLocalizedString("mgr_subscription_required_body", comment: ""),
+                    choosePlanTitle: NSLocalizedString(
+                        sessionState.subscriptionGateUsesRegisterCTA
+                            ? "mgr_subscription_register_and_pay"
+                            : "mgr_subscription_choose_plan",
+                        comment: ""
+                    ),
+                    signOutTitle: NSLocalizedString("mgr_sign_out", comment: ""),
+                    choosePlanURL: sessionState.choosePlanURL
+                        ?? BillingWebsiteURLs.registerAndSubscribe(),
+                    accessibilityId: "manager_subscription_required",
+                    onSignOut: {
+                        Task { await sessionState.signOut() }
+                    },
+                    onRecheckAccess: { sessionState.recheckSubscriptionAccess() }
+                )
             } else if !sessionState.isAuthorizedRole {
                 if ManagerUITestLaunchHooks.isE2EEnabled {
                     ManagerLoginView()
