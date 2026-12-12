@@ -110,35 +110,60 @@ export async function getById(
   return data as ChangeOrderRow;
 }
 
+export type ChangeOrderPatch = Partial<{
+  title: string;
+  description: string | null;
+  reason: string | null;
+  kind: ChangeOrderKind;
+  schedule_impact_level: ScheduleImpactLevel;
+  budget_impact_level: BudgetImpactLevel;
+  schedule_impact_summary: string | null;
+  budget_impact_summary: string | null;
+  schedule_delta_days: number | null;
+  budget_delta_amount: number | null;
+  customer_amount_delta: number | null;
+  currency: string;
+  linked_discussion_id: string | null;
+  linked_document_id: string | null;
+  linked_request_id: string | null;
+  linked_milestone_id: string | null;
+  linked_customer_estimate_id: string | null;
+  internal_cost_item_id: string | null;
+  status: ChangeOrderStatus;
+  approved_by_customer: string | null;
+  approved_at: string | null;
+  implemented_at: string | null;
+  implemented_by: string | null;
+}>;
+
+/** Optimistic update: succeeds only if row still has expected status (and optional updated_at). */
+export async function updateChangeOrderIfStatus(
+  supabase: SupabaseClient,
+  id: string,
+  tenantId: string,
+  guard: { status: ChangeOrderStatus; updatedAt?: string | null },
+  patch: ChangeOrderPatch
+): Promise<"updated" | "conflict" | "error"> {
+  let q = supabase
+    .from("project_change_orders")
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("tenant_id", tenantId)
+    .eq("status", guard.status);
+  if (guard.updatedAt) {
+    q = q.eq("updated_at", guard.updatedAt);
+  }
+  const { data, error } = await q.select("id").maybeSingle();
+  if (error) return "error";
+  if (!data) return "conflict";
+  return "updated";
+}
+
 export async function updateChangeOrder(
   supabase: SupabaseClient,
   id: string,
   tenantId: string,
-  patch: Partial<{
-    title: string;
-    description: string | null;
-    reason: string | null;
-    kind: ChangeOrderKind;
-    schedule_impact_level: ScheduleImpactLevel;
-    budget_impact_level: BudgetImpactLevel;
-    schedule_impact_summary: string | null;
-    budget_impact_summary: string | null;
-    schedule_delta_days: number | null;
-    budget_delta_amount: number | null;
-    customer_amount_delta: number | null;
-    currency: string;
-    linked_discussion_id: string | null;
-    linked_document_id: string | null;
-    linked_request_id: string | null;
-    linked_milestone_id: string | null;
-    linked_customer_estimate_id: string | null;
-    internal_cost_item_id: string | null;
-    status: ChangeOrderStatus;
-    approved_by_customer: string | null;
-    approved_at: string | null;
-    implemented_at: string | null;
-    implemented_by: string | null;
-  }>
+  patch: ChangeOrderPatch
 ): Promise<boolean> {
   const { error } = await supabase
     .from("project_change_orders")

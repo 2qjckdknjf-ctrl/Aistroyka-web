@@ -46,6 +46,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const supabase = await createClientFromRequest(request);
   const { ok, error } = await transitionChangeOrder(supabase, ctx, projectId, changeOrderId, toStatus, note);
   if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
+  if (error === "Conflict") {
+    return NextResponse.json({ error, code: "CONFLICT" }, { status: 409 });
+  }
   if (!ok) return NextResponse.json({ error: error || "Transition failed" }, { status: 400 });
   return NextResponse.json({ ok: true });
 }
