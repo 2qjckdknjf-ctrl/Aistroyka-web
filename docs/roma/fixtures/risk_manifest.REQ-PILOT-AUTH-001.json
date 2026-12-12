@@ -1,0 +1,43 @@
+{
+  "schema_version": "rm_v1",
+  "run_id": "20261212-roma-1202-03",
+  "risk_ontology_version": "risk_v1",
+  "registry_ref": "docs/roma/registries/rt-critical-modules.yaml.md#v0.1",
+  "change_set_ref": "synthetic://pilot-auth-surface",
+  "global_risk_posture": "elevated",
+  "modules": [
+    {
+      "module_id": "RTCRIT-AUTH",
+      "subject_ref": "FLOW-AUTH-TENANT",
+      "risk_score": 92,
+      "risk_tier": "RT-Critical",
+      "risk_class": "R1",
+      "depth_recommendation": "T2",
+      "blocking_policy": "BLOCK_ON_SKIP",
+      "dimensions": {
+        "business_criticality": { "value": 0.95, "signals": ["pilot_login"] },
+        "security_exposure": { "value": 0.9, "signals": ["token_path"] },
+        "data_sensitivity": { "value": 0.85, "signals": ["tenant_identity"] },
+        "ai_involvement": { "value": 0.2, "signals": ["none"] }
+      },
+      "rationale": "Tenant auth is pilot-critical; skips must block release confidence."
+    },
+    {
+      "module_id": "RTCRIT-CUSTOMER-FINANCE",
+      "subject_ref": "FLOW-PORTAL-PROJECTION",
+      "risk_score": 88,
+      "risk_tier": "RT-Critical",
+      "risk_class": "R2",
+      "depth_recommendation": "T2",
+      "blocking_policy": "UNKNOWN_ON_SKIP",
+      "dimensions": {
+        "business_criticality": { "value": 0.9, "signals": ["customer_portal"] },
+        "data_sensitivity": { "value": 0.95, "signals": ["finance_isolation"] },
+        "user_impact": { "value": 0.8, "signals": ["stakeholder_read"] }
+      },
+      "rationale": "Customer finance isolation remains a release blocker when unproven."
+    }
+  ],
+  "r0_modules": [],
+  "generated_at": "2026-12-12T01:00:00Z"
+}
