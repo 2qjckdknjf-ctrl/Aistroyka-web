@@ -14,6 +14,7 @@ vi.mock("./change-orders.repository", () => ({
   listByProject: vi.fn(),
   getById: vi.fn(),
   updateChangeOrder: vi.fn(),
+  updateChangeOrderIfStatus: vi.fn(),
   listEvents: vi.fn(),
   insertEvent: vi.fn(),
   listForTimeline: vi.fn(),
@@ -173,19 +174,38 @@ describe("change-orders.service", () => {
     vi.mocked(repo.getById)
       .mockResolvedValueOnce(baseRow as never)
       .mockResolvedValueOnce({ ...baseRow, status: "approved", updated_at: "2026-01-02T00:00:00.000Z" } as never);
-    vi.mocked(repo.updateChangeOrder).mockResolvedValue(true);
+    vi.mocked(repo.updateChangeOrderIfStatus).mockResolvedValue("updated");
     vi.mocked(repo.listEvents).mockResolvedValue([]);
 
     const r = await respondToChangeOrderByCustomer(supabase, ctx, "p1", "c1", "approve");
     expect(r.error).toBe("");
     expect(r.data?.status).toBe("approved");
-    expect(repo.updateChangeOrder).toHaveBeenCalledWith(
+    expect(repo.updateChangeOrderIfStatus).toHaveBeenCalledWith(
       supabase,
       "c1",
       "t1",
+      { status: "proposed", updatedAt: "2026-01-01T00:00:00.000Z" },
       expect.objectContaining({ status: "approved", approved_by_customer: "u1" })
     );
     expect(repo.insertEvent).toHaveBeenCalled();
+  });
+
+  it("respondToChangeOrderByCustomer returns Conflict when CAS fails", async () => {
+    vi.mocked(policy.canReadChangeOrders).mockResolvedValue(true);
+    vi.mocked(policy.canManageChangeOrders).mockResolvedValue(false);
+    vi.mocked(repo.getById).mockResolvedValue({
+      id: "c1",
+      project_id: "p1",
+      tenant_id: "t1",
+      status: "proposed",
+      updated_at: "2026-01-01T00:00:00.000Z",
+    } as never);
+    vi.mocked(repo.updateChangeOrderIfStatus).mockResolvedValue("conflict");
+
+    const r = await respondToChangeOrderByCustomer(supabase, ctx, "p1", "c1", "approve");
+    expect(r.data).toBeNull();
+    expect(r.error).toBe("Conflict");
+    expect(repo.insertEvent).not.toHaveBeenCalled();
   });
 
   it("updateChangeOrderContent rejects when locked", async () => {
@@ -211,7 +231,7 @@ describe("change-orders.service", () => {
       approved_by_customer: "cust-1",
       approved_at: "2026-01-01T00:00:00.000Z",
     } as never);
-    vi.mocked(repo.updateChangeOrder).mockResolvedValue(true);
+    vi.mocked(repo.updateChangeOrderIfStatus).mockResolvedValue("updated");
     vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
 
     const missingNote = await transitionChangeOrder(supabase, ctx, "p1", "c1", "under_review", "");
@@ -227,10 +247,11 @@ describe("change-orders.service", () => {
       "Customer amount +15% and +5 days"
     );
     expect(ok.ok).toBe(true);
-    expect(repo.updateChangeOrder).toHaveBeenCalledWith(
+    expect(repo.updateChangeOrderIfStatus).toHaveBeenCalledWith(
       supabase,
       "c1",
       "t1",
+      { status: "approved" },
       expect.objectContaining({
         status: "under_review",
         approved_by_customer: null,
