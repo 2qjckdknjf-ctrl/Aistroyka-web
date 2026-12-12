@@ -4,7 +4,7 @@
 
 Рабочая точка на этом Mac: `/Users/alex/Projects/AISTROYKA-main-clean`.
 
-0. Для выбора работы используйте [единую очередь на 2026-10-23](docs/roadmap/AISTROYKA_MEGA_ROADMAP_CUSTOMER_FINANCE_SAFE.md#действующая-очередь--консолидация-2026-10-23): она сохраняет Phase/AIS/V2, различает main/PR/live и заменяет дубли ежедневных рекомендаций.
+0. Для выбора работы используйте [единый основной план](docs/roadmap/AISTROYKA_MEGA_ROADMAP_CUSTOMER_FINANCE_SAFE.md) и [актуализацию 30.11.2026 по стройке в Дубае](docs/roadmap/AISTROYKA_MEGA_ROADMAP_CUSTOMER_FINANCE_SAFE.md#dubai-2026-11-30): сначала свежая сверка и P0 readiness/defect closure, затем один сквозной рабочий пакет. [Приложение D01–D40 / F01–F12 / T01–T17](docs/roadmap/AISTROYKA_DUBAI_REQUIREMENTS_2026-11-30.md) уточняет существующие AIS/Phase, не создаёт второй backlog. Предыдущая единая очередь, V2 и Cursor/Codex deltas сохраняются; статусы main/PR/live и планирования/реализации различаются.
 
 1. Прочитайте [STATUS](STATUS.md), [панель проекта](PROJECT_DASHBOARD.md) и [реестр незавершённой работы](docs/tasks/ACTIVE_WORK_REGISTRY.csv).
 2. Перед началом задачи выполните проверку:
