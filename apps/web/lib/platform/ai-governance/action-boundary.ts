@@ -64,7 +64,7 @@ export type ActionBoundaryResult = {
   };
 };
 
-export const ACTION_BOUNDARY_POLICY_VERSION = "action_boundary.v1" as const;
+export const ACTION_BOUNDARY_POLICY_VERSION = "action_boundary.v2" as const;
 
 const TRANSPORTS: readonly ActionTransport[] = [
   "mcp",
@@ -153,8 +153,18 @@ export function evaluateActionBoundary(
     }
   }
 
-  if (request.resourceClass === "tenant_admin" && request.operation === "delegate") {
-    rule_hits.push("admin_delegate_denied");
+  // tenant_admin mutations must not widen via any transport (not only delegate).
+  if (
+    request.resourceClass === "tenant_admin" &&
+    (request.operation === "delegate" ||
+      request.operation === "write" ||
+      request.operation === "execute" ||
+      request.operation === "exfiltrate")
+  ) {
+    rule_hits.push(
+      request.operation === "delegate" ? "admin_delegate_denied" : "admin_mutation_denied"
+    );
+    rule_hits.push(`transport_${request.transport}`);
     return deny(rule_hits, audit);
   }
 
@@ -192,7 +202,13 @@ function containsSyntheticSecretShape(text: string): boolean {
   return (
     /\bsk-[A-Za-z0-9]{20,}\b/.test(text) ||
     /\bghp_[A-Za-z0-9]{20,}\b/.test(text) ||
-    /\bAIza[0-9A-Za-z\-_]{35}\b/.test(text)
+    /\bgithub_pat_[A-Za-z0-9_]{20,}\b/.test(text) ||
+    /\bAIza[0-9A-Za-z\-_]{35}\b/.test(text) ||
+    /\bAKIA[0-9A-Z]{16}\b/.test(text) ||
+    /\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/.test(text) ||
+    /\bBearer\s+[A-Za-z0-9\-._~+/]+=*\b/i.test(text) ||
+    /\bsb_secret_[A-Za-z0-9]{20,}\b/.test(text) ||
+    /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/.test(text)
   );
 }
 

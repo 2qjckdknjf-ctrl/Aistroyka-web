@@ -84,7 +84,8 @@ export function replayProjectStateDifferential(
 ): DifferentialReplayResult {
   const diffs: string[] = [];
   const { baseline, candidate, principal, sha } = request;
-  const runs = request.runs ?? 3;
+  // Do not invent runs=3 when the caller omitted independent reset evidence.
+  const runs = request.runs;
   const authorized = principal.authorized !== false;
 
   pushDiff(diffs, "permissions", baseline.permissions, candidate.permissions);
@@ -157,11 +158,17 @@ export function replayProjectStateDifferential(
 
   const functionalFail = diffs.length > 0;
 
+  // Omitted runs ⇒ NOT_RUN. When runs are declared, pass repeatability through
+  // and let combineEvidenceVerdict enforce the ≥3 threshold (no silent invent).
+  const repeatability =
+    typeof runs === "number" && Number.isFinite(runs) && runs > 0
+      ? ("PASS" as const)
+      : ("NOT_RUN" as const);
+
   const evidence = combineEvidenceVerdict({
     functional: functionalFail ? "FAIL" : "PASS",
     security: securityFail ? "FAIL" : "PASS",
-    // Let combineEvidenceVerdict enforce runs≥3 via critical_runs_below_three.
-    repeatability: "PASS",
+    repeatability,
     runs,
     sha,
   });
