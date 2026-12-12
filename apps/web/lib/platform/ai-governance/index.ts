@@ -14,6 +14,13 @@ export {
 export { evaluatePolicy } from "./policy.rules";
 export { redactText } from "./redaction.service";
 export { detectSecrets, containsSecrets } from "./secret-detection";
+export { evaluateSecretSubstitution } from "./secret-binding";
+export type {
+  OpaqueSecretReference,
+  SecretBindingDestination,
+  SecretSubstitutionDecision,
+  SecretSubstitutionRequest,
+} from "./secret-binding";
 export { getModelForTier } from "./model-routing.service";
 export type { InferenceRetentionMode } from "./inference-retention";
 export type {
