@@ -1,7 +1,7 @@
 # Task — включить установку и тестирование в планы AISTROYKA / ROMA
 
 ## Task name
-AI install/evaluation planning, 2026-12-13. Docs-only; owner asked to fill development plans.
+AI install/evaluation planning, 2026-12-13. Docs-only; owner asked to fill development plans. [Draft PR #620](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/620) OPEN/DRAFT; first observed HEAD 7a4d54fbb80f2f3358542cb76342e01e7bfd3816.
 
 ## Branch
 docs/ai-install-evaluation-2026-12-13, новая clean branch от origin/main 27337cecc7f2438d811a348ddd458fcc52642114. #579 уже MERGED; не возобновляется.
@@ -28,7 +28,7 @@ Actual workspace_preflight.py --refresh CURRENT_BASELINE; exact main/source blob
 Canonical plans and executable manifest available in one Draft PR from current main, task/handoff/pointers agree, source/model/runtime uncertainty and remaining gates explicit. Protected review/merge remains separate.
 
 ## Handoff requirements
-[Handoff](../handoff/2026-12-13-ai-install-evaluation.md); actual PR URL and observed head added after create/readback. Current HEAD must be fetched before continuing.
+[Handoff](../handoff/2026-12-13-ai-install-evaluation.md); PR URL and first observed head recorded after successful exact content readback. Current HEAD must be fetched before continuing.
 
 ## Rollback notes
 Before merge close only this docs PR if declined; after merge use reviewed revert of its docs commits. No product data changed; no force/reset needed.

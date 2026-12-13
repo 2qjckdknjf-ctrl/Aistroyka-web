@@ -2042,5 +2042,13 @@
       "blocker": "Exact primary source/artifact/license must be recovered from historical canonical source before install; this is a source-check dependency.",
       "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
     }
-  ]
+  ],
+  "planning_pr": {
+    "number": 620,
+    "url": "https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/620",
+    "state": "OPEN_DRAFT",
+    "observed_first_head": "7a4d54fbb80f2f3358542cb76342e01e7bfd3816",
+    "head_observed_date": "2026-12-13",
+    "current_head_rule": "Refresh GitHub PR HEAD before execution; first head is a dated observation, not an assertion of the metadata commit SHA."
+  }
 }

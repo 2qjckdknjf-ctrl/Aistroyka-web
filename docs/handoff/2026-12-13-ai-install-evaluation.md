@@ -7,10 +7,12 @@
 docs/ai-install-evaluation-2026-12-13 from current main 27337cecc7f2438d811a348ddd458fcc52642114. Prior #579 MERGED 12.12; a new task branch is used.
 
 ## Commits / PR
-Local proposal prepared; remote publication/readback pending. A real observed PR head will be recorded after creation; this file does not invent its own future SHA.
+- 7a4d54fbb80f2f3358542cb76342e01e7bfd3816 — docs(plans): schedule AISTROYKA and ROMA install/evaluation work; 12 documentation files.
+- [Draft PR #620](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/620) OPEN/DRAFT, base main. All 12 remote files were read back byte-for-byte and blob-matched against the local proposal.
+- The metadata follow-up records PR #620 in task/handoff/pointers/registry; its current SHA must be read from GitHub, not invented as a self-referential value. Registry head_sha is the actually observed first HEAD above, dated 13.12; merge_sha is empty.
 
 ## Changed files
-Canonical AIST/ROMA plans; execution manifest and Cursor pointer; task/handoff, task/handoff indexes, STATUS/dashboard/current-focus/truth index. Registry row is added only after actual PR creation.
+Canonical AIST/ROMA plans; execution manifest and Cursor pointer; task/handoff, task/handoff indexes, STATUS/dashboard/current-focus/truth index. Registry row now records the actual PR #620 and first observed HEAD; older rows are preserved.
 
 ## Validation performed
 
@@ -19,7 +21,7 @@ Canonical AIST/ROMA plans; execution manifest and Cursor pointer; task/handoff, 
 | Public canonical clone + workspace_preflight.py --refresh | CURRENT_BASELINE, exit 0, HEAD=origin/main 27337cecc7f2438d811a348ddd458fcc52642114, clean/ahead0/behind0 |
 | Fresh AGENTS/START_HERE/STATUS/dashboard/registry/rules | Read; docs task/handoff/pointers requirements respected |
 | Existing PR overlap | #579 merged; open #345 old intelligence-sequence and #313 Sep innovation backlog do not contain this install/evaluation task |
-| Docs structure/IDs/phase contracts/relative links/diff scope | Validation receipt prepared before publish |
+| Docs structure/IDs/phase contracts/relative links/diff scope | PASS: unique keys/seven phases/30 relative links/preserved sources/docs-only scope; git diff --check PASS; initial 12-file remote byte/blob readback PASS |
 | Product lint/typecheck/test/build/i18n/model/runtime | NOT_RUN; documentation-only change |
 | Required GitHub CI / independent approval / merge | Separate gates; not claimed PASS |
 
