@@ -276,7 +276,10 @@ struct HomeDashboardView: View {
                         Text(NSLocalizedString("mgr_v43_schedule_variance", comment: ""))
                             .font(.caption)
                             .foregroundStyle(ManagerV43.textSecondary)
-                        Text(ManagerV43Formatters.delayLabel(days: delay))
+                        Text(ManagerV43Formatters.delayLabel(
+                            days: delay,
+                            locale: Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+                        ))
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(delay == 0 ? ManagerV43.success : ManagerV43.warning)
                     }

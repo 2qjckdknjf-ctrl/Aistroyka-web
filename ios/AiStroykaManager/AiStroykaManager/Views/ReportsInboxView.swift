@@ -295,60 +295,66 @@ struct ReportCanonCard: View {
 
     var body: some View {
         ManagerV43Card {
-            HStack(alignment: .top, spacing: 12) {
-                if ManagerV43Preview.isEnabled {
-                    Image("DemoRebar")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 72, height: 72)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .accessibilityHidden(true)
-                } else {
-                    Image(systemName: "doc.text.fill")
-                        .font(.title2)
-                        .foregroundStyle(ManagerV43.dataBlue)
-                        .frame(width: 72, height: 72)
-                        .background(ManagerV43.cardStrong)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text(projectName)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(ManagerV43.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(ManagerV43.textSecondary)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
+                    if ManagerV43Preview.isEnabled {
+                        Image("DemoRebar")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 72, height: 72)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .accessibilityHidden(true)
+                    } else {
+                        Image(systemName: "doc.text.fill")
+                            .font(.title2)
+                            .foregroundStyle(ManagerV43.dataBlue)
+                            .frame(width: 72, height: 72)
+                            .background(ManagerV43.cardStrong)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .accessibilityHidden(true)
                     }
-                    Text(ManagerV43Formatters.shortIdentifier(report.id))
-                        .font(.caption)
-                        .foregroundStyle(ManagerV43.textSecondary)
-                    HStack(spacing: 8) {
-                        if let created = ManagerV43Formatters.parseISODate(report.createdAt) {
-                            Text(ManagerV43Formatters.relativeTime(created))
-                                .font(.caption)
-                                .foregroundStyle(ManagerV43.textSecondary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(projectName)
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(ManagerV43.textPrimary)
+                                .lineLimit(2)
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(ManagerV43.textSecondary)
                         }
-                        ManagerV43StatusPill(
-                            text: String(format: NSLocalizedString("mgr_v43_photos_fmt", comment: ""), report.mediaCount ?? 0),
-                            kind: .info
-                        )
+                        Text(ManagerV43Formatters.shortIdentifier(report.id))
+                            .font(.caption)
+                            .foregroundStyle(ManagerV43.textSecondary)
+                        HStack(spacing: 8) {
+                            if let created = ManagerV43Formatters.parseISODate(report.createdAt) {
+                                Text(ManagerV43Formatters.relativeTime(created))
+                                    .font(.caption)
+                                    .foregroundStyle(ManagerV43.textSecondary)
+                            }
+                            ManagerV43StatusPill(
+                                text: String(format: NSLocalizedString("mgr_v43_photos_fmt", comment: ""), report.mediaCount ?? 0),
+                                kind: .info
+                            )
+                            .fixedSize(horizontal: true, vertical: false)
+                        }
+                        statusChip
                     }
-                    statusChip
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .layoutPriority(1)
                 }
-            }
-            if let actual = report.actualVolume, let planned = report.plannedVolume {
-                Text(String(format: NSLocalizedString("mgr_volume_pair_fmt", comment: ""), actual, planned))
-                    .font(.caption2)
-                    .foregroundStyle(ManagerV43.textSecondary)
-            } else if let actual = report.actualVolume {
-                Text(String(format: NSLocalizedString("mgr_volume_m3_fmt", comment: ""), actual))
-                    .font(.caption2)
-                    .foregroundStyle(ManagerV43.textSecondary)
-            } else if let planned = report.plannedVolume {
-                Text(String(format: NSLocalizedString("mgr_volume_m3_fmt", comment: ""), planned))
-                    .font(.caption2)
-                    .foregroundStyle(ManagerV43.textSecondary)
+                if let actual = report.actualVolume, let planned = report.plannedVolume {
+                    Text(String(format: NSLocalizedString("mgr_volume_pair_fmt", comment: ""), actual, planned))
+                        .font(.caption2)
+                        .foregroundStyle(ManagerV43.textSecondary)
+                } else if let actual = report.actualVolume {
+                    Text(String(format: NSLocalizedString("mgr_volume_m3_fmt", comment: ""), actual))
+                        .font(.caption2)
+                        .foregroundStyle(ManagerV43.textSecondary)
+                } else if let planned = report.plannedVolume {
+                    Text(String(format: NSLocalizedString("mgr_volume_m3_fmt", comment: ""), planned))
+                        .font(.caption2)
+                        .foregroundStyle(ManagerV43.textSecondary)
+                }
             }
         }
     }

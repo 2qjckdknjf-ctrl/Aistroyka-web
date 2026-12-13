@@ -358,12 +358,9 @@
 "wrk_v43_ai_failed" = "Проверки ИИ не прошли";
 "wrk_v43_ai_jobs_fmt" = "Проанализировано %d из %d фото";
 "worker_checking_session" = "Проверка сессии…";
-"worker_subscription_required_title" = "Выберите пакет";
-"worker_subscription_required_body" = "Приложение бесплатное. Организации нужен активный пакет — зарегистрируйтесь и оплатите на сайте или войдите после оплаты компанией.";
-"worker_subscription_choose_plan" = "Открыть тарифы на сайте";
-"worker_subscription_register_and_pay" = "Регистрация и оплата на сайте";
-"worker_login_no_invite_hint" = "Скачали из магазина без аккаунта? Зарегистрируйтесь на сайте и оплатите пакет.";
-"worker_login_register_on_website" = "Регистрация и оплата на сайте";
+"worker_subscription_required_title" = "Нет доступа к организации";
+"worker_subscription_required_body" = "Обратитесь к администратору организации, чтобы проверить участие и доступ. Затем проверьте доступ снова.";
+"worker_login_no_invite_hint" = "Войдите с аккаунтом вашей организации. Если нужен доступ или приглашение, обратитесь к администратору организации.";
 "worker_privacy_policy" = "Политика конфиденциальности";
 "worker_terms" = "Условия использования";
 "worker_delete_account" = "Удалить аккаунт";
@@ -371,3 +368,6 @@
 "worker_delete_account_body" = "Это навсегда удаляет вход и персональные данные. Записи по проекту могут остаться без вашего имени.";
 "worker_delete_account_action" = "Удалить аккаунт";
 "worker_delete_account_failed" = "Не удалось удалить аккаунт. Попробуйте ещё раз.";
+
+"worker_subscription_recheck" = "Проверить доступ";
+"worker_content_unavailable" = "Не удалось открыть содержимое. Повторите попытку.";

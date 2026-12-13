@@ -171,12 +171,27 @@ final class CustomerSmokeUITests: XCTestCase {
     @MainActor
     func testLoginScreen_reachableWithPilotIdentifiers() {
         let app = XCUIApplication()
+        app.launchEnvironment["AISTROYKA_E2E"] = "0"
         app.launch()
-        XCTAssertTrue(app.textFields["pilot_customer_email"].waitForExistence(timeout: 20))
+        let email = app.textFields["pilot_customer_email"]
+        XCTAssertTrue(email.waitForExistence(timeout: 20))
         XCTAssertTrue(app.secureTextFields["pilot_customer_password"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_sign_in"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_apple_sign_in"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_google_sign_in"].exists)
+        XCTAssertTrue(app.staticTexts["pilot_customer_invite_hint"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["pilot_customer_register_website"].exists)
+        XCTAssertEqual(app.links.count, 0, "Customer login must not link to contractor commerce")
+
+        // Exercise the real form's local validation without a password or auth request.
+        email.tap()
+        email.typeText("invited@example.invalid")
+        app.buttons["pilot_customer_sign_in"].tap()
+        XCTAssertTrue(app.staticTexts["pilot_customer_login_error"].waitForExistence(timeout: 5))
+        XCTAssertEqual(email.value as? String, "invited@example.invalid")
+        XCTAssertTrue(app.secureTextFields["pilot_customer_password"].exists)
+        XCTAssertTrue(app.buttons["pilot_customer_sign_in"].isEnabled)
+        XCTAssertEqual(app.links.count, 0)
     }
 
     private func signOutFromCustomerCabinet(_ app: XCUIApplication) {

@@ -228,6 +228,11 @@ final class ManagerSmokeUITests: XCTestCase {
 
         XCTAssertTrue(app.textFields["pilot_manager_password"].exists, "Debug uses TextField for password so UI tests can type on Simulator")
         XCTAssertTrue(app.buttons["pilot_manager_sign_in"].exists)
+        XCTAssertTrue(app.buttons["pilot_manager_apple_sign_in"].exists)
+        XCTAssertTrue(app.buttons["pilot_manager_google_sign_in"].exists)
+        XCTAssertTrue(app.staticTexts["pilot_manager_invite_hint"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["pilot_manager_register_website"].exists)
+        XCTAssertEqual(app.links.count, 0, "Companion login must not offer commerce destinations")
     }
 
     /// Layer B: live API login and manager reports inbox reachable.

@@ -699,7 +699,16 @@ struct ManagerIssueDetailView: View {
                     LabeledContent(NSLocalizedString("mgr_created", comment: ""), value: created)
                 }
                 if let urlString = issue.evidenceUrl, let url = URL(string: urlString) {
-                    Link(NSLocalizedString("mgr_issue_evidence", comment: ""), destination: url)
+                    NavigationLink {
+                        CompanionContentView(
+                            url: url, kind: .evidence,
+                            title: NSLocalizedString("mgr_issue_evidence", comment: ""),
+                            unavailableTitle: NSLocalizedString("mgr_content_unavailable", comment: ""),
+                            retryTitle: NSLocalizedString("mgr_retry", comment: "")
+                        )
+                    } label: {
+                        Text(NSLocalizedString("mgr_issue_evidence", comment: ""))
+                    }
                 }
             }
             Section(NSLocalizedString("mgr_issue_status", comment: "")) {

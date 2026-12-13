@@ -16,10 +16,8 @@ final class AppState: ObservableObject {
     /// Live E2E: block home until programmatic sign-in finishes.
     @Published var isE2EBootstrapping = false
     @Published var isCheckingAccess = false
-    /// Paid org / pilot access. Apps are free; product requires a website plan.
+    /// Server-controlled organization entitlement; never unlocked by a local action.
     @Published var hasSubscriptionAccess = true
-    @Published var choosePlanURL: URL?
-    @Published var subscriptionGateUsesRegisterCTA = false
 
     private let auth: AuthService
     
@@ -31,7 +29,7 @@ final class AppState: ObservableObject {
         Task { await refreshSessionState() }
     }
 
-    /// Recheck after returning from website Checkout / login→subscribe.
+    /// Recheck when access changes through the organization administrator.
     func recheckSubscriptionAccess() {
         guard isLoggedIn, !hasSubscriptionAccess, !isCheckingAccess else { return }
         Task {
@@ -57,8 +55,6 @@ final class AppState: ObservableObject {
             isLoggedIn = false
             currentUser = nil
             hasSubscriptionAccess = true
-            choosePlanURL = nil
-            subscriptionGateUsesRegisterCTA = false
             isCheckingAccess = false
             return
         }
@@ -73,8 +69,6 @@ final class AppState: ObservableObject {
         do {
             let status = try await BillingAccessService.fetchStatus()
             hasSubscriptionAccess = status.allowed
-            choosePlanURL = BillingWebsiteURLs.resolveChoosePlan(from: status)
-            subscriptionGateUsesRegisterCTA = status.reason == "plan_required"
         } catch {
             // Offline and server errors are not an unpaid plan. Keep access so a
             // signed-in worker still reaches home, push registration, and the queue.
@@ -91,8 +85,6 @@ final class AppState: ObservableObject {
             isLoggedIn = false
             currentUser = nil
             hasSubscriptionAccess = true
-            choosePlanURL = nil
-            subscriptionGateUsesRegisterCTA = false
         }
     }
 }
