@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   worker-instrumented:
-    name: AiStroykaWorker connectedDebugAndroidTest
+    name: Worker + Manager + Customer connectedDebugAndroidTest
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -38,7 +38,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run Worker instrumented smoke test
+      - name: Run native instrumented smoke tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
@@ -47,4 +47,14 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: cd android && ./gradlew :AiStroykaWorker:connectedDebugAndroidTest --stacktrace
+          script: cd android && ./gradlew :AiStroykaWorker:connectedDebugAndroidTest :AiStroykaManager:connectedDebugAndroidTest :AiStroykaCustomer:connectedDebugAndroidTest --continue --stacktrace
+
+      - name: Upload native UI JUnit reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-native-ui-junit
+          path: android/*/build/outputs/androidTest-results/connected/**/*.xml
+          if-no-files-found: warn
+          retention-days: 14
+
