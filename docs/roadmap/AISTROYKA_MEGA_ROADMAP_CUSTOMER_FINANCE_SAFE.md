@@ -2385,3 +2385,13 @@ Artifact manifest: stable task key, source/runtime/model/config revisions+digest
 - Video/direct-audio: один и тот же корпус из 30 consented/deidentified construction videos и local ASR+frames comparator; source timestamp/digest, human defect approval, ACL/revoke/retry обязательны. API feature availability проверяется до adapter activation.
 - WeMM: строго sequential 0.9B GGUF → 3B GGUF → 9B MLX; отдельный test index для каждой версии, 100 frozen queries и ACL/revoke/delete/source-change negatives. Existing production index остаётся вне pilot promotion.
 - После P0 actual-boundary/evidence gaps выполнить конечную незаблокированную P1 очередь по manifest. Product technical acceptance, physical device, legal, billing shadow, store и deployment gates закрываются собственными доказательствами, не model benchmark.
+
+## Ежедневная сверка доказательств — 13.12.2026
+
+Наблюдение 13.12.2026, Europe/Madrid; main `27337cecc7f2438d811a348ddd458fcc52642114`, planning parent `2519686a23b4f6130590ab99c884fd24416b68d3`. Это уточнение существующих pilot/release/privacy gates, без новых feature IDs.
+
+- #614 и #618 интегрированы; [Runtime Health Monitor 49064584026](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/actions/runs/49064584026/job/150923789123) 13.12 в 05:02:54 CET зафиксировал production и staging HTTP200, `sha7=9225854`, DB ok. Это delivery/health evidence для `92258545dd9f6dd903113ce1e5fa321320435561`, не доказательство удаления аккаунта или приёмки всех функций. Более поздний main содержит docs receipt #619.
+- DELETE /api/v1/account существует: userId берётся из сессии, confirmation=DELETE обязателен. Повторно создавать endpoint не нужно. Нужны независимые authenticated/device receipts удаления, failure/retry и Apple token-revocation на точном candidate; запуск приложения на iPhone не заменяет эти AC.
+- [Migration receipt](../ops/MIGRATION_APPLY_RECEIPT_20261212230000_2026-12-12.md) сообщает remote `20261212004541/account_self_deletion`; source timestamp `20261212230000` иной. Требование «применить миграцию» в [RELEASE_READINESS](../execution/autonomous/ios-appstore-2026-12-12/RELEASE_READINESS.md) — CONFLICT с более свежим receipt, не основание повторять SQL. История сохранена; повторное применение не предлагается.
+- P0: pilot/role isolation и independent deletion/security evidence; P1: текущий device/store candidate. Владелец исполнения и независимый reviewer не назначены. AC: exact runtime/build, положительный сценарий и отрицательные tenant/session/confirmation/retry случаи; отдельный verdict для Apple revocation и distribution.
+- Принятая установка/оценка и manifest выше сохранены; ни merged helpers, ни зелёный docs CI не закрывают install, inference, integration или release.

@@ -753,3 +753,11 @@ Artifact manifest: stable task key, source/runtime/model/config revisions+digest
 Stable subtask keys Codex/Claude/Qwen сохранены, хотя target versions обновлены до 0.177.4 / 2.1.346 / 0.29.10; старые receipts не подменены новыми. Claude Code Action 1.0.298 — отдельный integration artifact. Lume 0.11.0 exact tag/license/vsock host exposure проверяются отдельно. SearchEvo paper/code/install gate не разрешает executor изменять immutable policy/verifier. ZAYA1.5-8B проходит только общий Growth Arena source/runtime/benchmark, никаких собственных adoption claims у AIST.
 
 Начало исполнения: actual-boundary/broker/revoke/evidence gaps P0 → поочерёдные install/smoke/benchmark/integration P1 → независимая evidence decision. Для каждой unavailable dependency сохранить точный blocker и продолжить остальные разрешённые slices. Merge/deploy/shared DB/store/paid operation не выполняются этим planning change.
+
+## Ежедневная сверка доказательств — 13.12.2026
+
+ROMA-1202-03: #618 интегрирован в main `27337cecc7f2438d811a348ddd458fcc52642114`; `apps/web/lib/roma/risk-manifest.validate.ts`, blob `4866978293c0f59445b500fec141f5fbe306d202`, содержит rm_v1 validation и synthetic category applicability. Helper не создавать повторно. Независимый verdict — PARTIAL: это advisory fixtures, не фактический broker/enforcement и не выполненный vendor benchmark.
+
+[Runtime receipt 49064584026](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/actions/runs/49064584026/job/150923789123) 13.12.2026 05:02:54 CET показывает staging/production sha7=9225854. Наличие кода в delivered artifact не подтверждает подключение каждого caller.
+
+P0 остаётся за существующими EXEC/EGRESS/VER и ROMA-1202-01/02: independent caller/broker/revoke/recovery. AC: запрещённые destination/tool/secret substitutions дают ноль эффекта; benign control проходит; missing/stale evidence, отмена и повтор после сбоя не принимаются как PASS; exact SHA/run и author≠verifier. Владелец и независимый reviewer не назначены. Очередь install/evaluation и ADR-0007 сохранены; новых кандидатов и второго scoring/execution engine нет.

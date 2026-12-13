@@ -87,3 +87,7 @@ Stage2a A01–A05 + MATERIAL-008 + CORRECTION-009 + MEM-016 + STREAM-010 (#480) 
 Пилотный scope остаётся `contractor-ops-only`. DAG 100% не закрыт внешними гейтами.
 
 PR #350: [планирование Customer / ROMA](docs/handoff/2026-09-23-roadmap-consolidation.md), сверка 2026-10-13 — [product](docs/roadmap/AI_DIGEST_RECONCILIATION_2026-10-13.md) / [ROMA](docs/roma/AI_DIGEST_RECONCILIATION_2026-10-13.md). Planning changes не подтверждают новый runtime/deployment.
+
+## Daily evidence reconciliation — 13.12.2026
+
+В существующем Draft #620 уточнены [pilot/privacy evidence](docs/roadmap/AISTROYKA_MEGA_ROADMAP_CUSTOMER_FINANCE_SAFE.md#ежедневная-сверка-доказательств--13122026) и [ROMA evidence](docs/roma/ROMA_EXECUTION_ASSURANCE_PLAN_2026-09-23.md#ежедневная-сверка-доказательств--13122026). Runtime health 13.12 05:02:54 CET показывает staging/production 9225854; main27337ce содержит последующий docs receipt. Deletion/device и actual ROMA enforcement остаются PARTIAL; migration timestamp mismatch не требует повторного apply. Это docs continuation, не новый feature backlog; install/evaluation manifest сохранён. История выше не переписана.

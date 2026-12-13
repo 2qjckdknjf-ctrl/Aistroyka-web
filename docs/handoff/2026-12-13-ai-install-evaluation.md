@@ -42,3 +42,9 @@ YES for plan/PR review; runtime execution needs an authorized workspace and fres
 
 ## Safe to continue from desktop?
 YES after fresh remote/PR HEAD and workspace preflight; preserve original working profiles and local assets.
+
+## Daily evidence follow-up — 13.12.2026
+
+Продолжение того же Draft #620 от проверенного parent 2519686a23b4f6130590ab99c884fd24416b68d3. Канонические планы дополнены runtime health receipt для 9225854, конфликтом migration readiness против apply receipt и границей advisory ROMA-1202-03. Существующий manifest и install/evaluation решения неизменны. Старый CI49082508871 SUCCESS относится к parent, не автоматически к этому follow-up.
+
+Следующий шаг: independent pilot/privacy/device acceptance и actual caller/broker/revoke/recovery по существующим IDs; владельцы не назначены. Точный новый commit и readback находятся в журнале Page «Ежедневный AI-разбор и планы разработки»; protected review/merge остаются отдельными. Никакой продуктовой реализации, установки моделей, миграций или публикации этим follow-up не выполнялось.

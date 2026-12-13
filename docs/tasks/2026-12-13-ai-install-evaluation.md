@@ -32,3 +32,9 @@ Canonical plans and executable manifest available in one Draft PR from current m
 
 ## Rollback notes
 Before merge close only this docs PR if declined; after merge use reviewed revert of its docs commits. No product data changed; no force/reset needed.
+
+## Evidence reconciliation continuation — 13.12.2026
+
+Существующая задача #620 дополнена только границами pilot/privacy/deployment и ROMA-1202-03 evidence в двух канонических планах; task/handoff/STATUS сохраняют тот же scope. Проверены main, OPEN/DRAFT PR620 и совпадение remote/local parent 2519686a23b4f6130590ab99c884fd24416b68d3, clean tree, ahead2/behind0. CLI resume preflight сообщил RECONCILE_FIRST из-за недоступного gh PR read; состояние PR независимо сверено через авторизованный GitHub connector, скрипт не изменялся. Отдельный clean main checkout прошёл штатный baseline preflight --refresh: CURRENT_BASELINE, exit0, clean/ahead0/behind0. Нет обхода review/merge gates.
+
+Проверки изменения: сохранён исходный текст, только пять Markdown-файлов (два плана, task, handoff, STATUS), без изменения manifest/IDs; diff whitespace check; guarded fast-forward с expected parent и обязательный commit/diff/readback. Product tests/inference/deploy/DB writes NOT_RUN.
