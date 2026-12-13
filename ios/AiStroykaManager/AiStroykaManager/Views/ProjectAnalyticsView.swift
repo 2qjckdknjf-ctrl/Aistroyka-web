@@ -168,7 +168,10 @@ struct ProjectAnalyticsView: View {
 
     private var delayLabel: String {
         if ManagerV43Preview.isEnabled {
-            return ManagerV43Formatters.delayLabel(days: ManagerDemoCatalog.featuredDelayDays)
+            return ManagerV43Formatters.delayLabel(
+                days: ManagerDemoCatalog.featuredDelayDays,
+                locale: Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+            )
         }
         if let variance = estimate?.budgetSummary?.varianceAmount {
             return ManagerV43Formatters.compactCurrency(variance, currencyCode: estimate?.budgetSummary?.currency ?? "RUB")

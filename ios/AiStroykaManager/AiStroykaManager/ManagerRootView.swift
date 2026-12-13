@@ -31,15 +31,8 @@ struct ManagerRootView: View {
                 SubscriptionRequiredGateView(
                     title: NSLocalizedString("mgr_subscription_required_title", comment: ""),
                     bodyText: NSLocalizedString("mgr_subscription_required_body", comment: ""),
-                    choosePlanTitle: NSLocalizedString(
-                        sessionState.subscriptionGateUsesRegisterCTA
-                            ? "mgr_subscription_register_and_pay"
-                            : "mgr_subscription_choose_plan",
-                        comment: ""
-                    ),
+                    recheckTitle: NSLocalizedString("mgr_subscription_recheck", comment: ""),
                     signOutTitle: NSLocalizedString("mgr_sign_out", comment: ""),
-                    choosePlanURL: sessionState.choosePlanURL
-                        ?? BillingWebsiteURLs.registerAndSubscribe(),
                     accessibilityId: "manager_subscription_required",
                     onSignOut: {
                         Task { await sessionState.signOut() }

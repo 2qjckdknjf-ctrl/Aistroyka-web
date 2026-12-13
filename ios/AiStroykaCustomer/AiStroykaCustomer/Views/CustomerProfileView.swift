@@ -51,6 +51,8 @@ struct CustomerProfileView: View {
                         privacyTitle: NSLocalizedString("cust_privacy_policy", comment: ""),
                         termsTitle: NSLocalizedString("cust_terms", comment: ""),
                         deleteTitle: NSLocalizedString("cust_delete_account", comment: ""),
+                        unavailableTitle: NSLocalizedString("cust_content_unavailable", comment: ""),
+                        retryTitle: NSLocalizedString("cust_retry", comment: ""),
                         linkColor: CustomerTokens.yellow,
                         deleteColor: CustomerTokens.danger,
                         isDeleting: isDeletingAccount,

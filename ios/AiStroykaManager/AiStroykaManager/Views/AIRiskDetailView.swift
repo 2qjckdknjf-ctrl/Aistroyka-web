@@ -21,7 +21,10 @@ struct AIRiskDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    ManagerV43StatusPill(text: NSLocalizedString("mgr_v43_high_risk", comment: ""), kind: .danger)
+                    ManagerV43StatusPill(
+                        text: NSLocalizedString(risk.hasRiskAssessment ? (risk.severity == "high" ? "mgr_v43_high_risk" : "mgr_v43_filter_risk") : "mgr_v43_ai_job", comment: ""),
+                        kind: risk.hasRiskAssessment ? (risk.severity == "high" ? .danger : .warning) : .neutral
+                    )
                     ManagerV43StatusPill(text: risk.projectName, kind: .neutral)
                     Spacer()
                 }
@@ -30,11 +33,13 @@ struct AIRiskDetailView: View {
                         .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(ManagerV43.textPrimary)
                     Spacer()
-                    ManagerProgressRing(progress: Double(risk.confidence) / 100, size: 84, tint: ManagerV43.aiViolet)
+                    if let confidence = risk.confidence {
+                        ManagerProgressRing(progress: Double(confidence) / 100, size: 84, tint: ManagerV43.aiViolet)
+                    }
                 }
                 HStack {
-                    metric(NSLocalizedString("mgr_v43_probability", comment: ""), "\(risk.probability)%", ManagerV43.danger)
-                    metric(NSLocalizedString("mgr_due", comment: ""), "+\(risk.delayDays)", ManagerV43.warning)
+                    metric(NSLocalizedString("mgr_v43_probability", comment: ""), risk.probability.map { "\($0)%" } ?? NSLocalizedString("mgr_unknown", comment: ""), ManagerV43.danger)
+                    metric(NSLocalizedString("mgr_due", comment: ""), risk.delayDays.map { "+\($0)" } ?? NSLocalizedString("mgr_unknown", comment: ""), ManagerV43.warning)
                     metric(NSLocalizedString("mgr_v43_project_budget", comment: ""), budget, ManagerV43.yellow)
                 }
                 VStack(alignment: .leading, spacing: 8) {
@@ -54,7 +59,9 @@ struct AIRiskDetailView: View {
                             .foregroundStyle(ManagerV43.textPrimary)
                     }
                     HStack {
-                        ManagerV43StatusPill(text: NSLocalizedString("mgr_v43_risk_down", comment: ""), kind: .success)
+                        if risk.hasRiskAssessment {
+                            ManagerV43StatusPill(text: NSLocalizedString("mgr_v43_risk_down", comment: ""), kind: .success)
+                        }
                         if let budgetImpact = risk.budgetImpact {
                             ManagerV43StatusPill(text: ManagerV43Formatters.compactCurrency(budgetImpact, currencyCode: "RUB"), kind: .ai)
                         }
@@ -99,7 +106,7 @@ struct AIRiskDetailView: View {
             .padding(ManagerV43.screenX)
         }
         .background(ManagerV43.bg.ignoresSafeArea())
-        .navigationTitle(NSLocalizedString("mgr_v43_supply_risk", comment: ""))
+        .navigationTitle(NSLocalizedString(risk.hasRiskAssessment ? "mgr_v43_supply_risk" : "mgr_v43_ai_job", comment: ""))
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadExistingDecision() }
         .onReceive(NotificationCenter.default.publisher(for: ManagerLiveSync.decisionsChanged)) { _ in
@@ -151,7 +158,7 @@ struct AIRiskDetailView: View {
                 VStack(alignment: .leading) {
                     Text(NSLocalizedString(value.labelKey, comment: ""))
                         .foregroundStyle(ManagerV43.textPrimary)
-                    Text(value == .accept ? NSLocalizedString("mgr_v43_ai_recommended", comment: "") : "")
+                    Text(value == .accept && risk.hasRiskAssessment ? NSLocalizedString("mgr_v43_ai_recommended", comment: "") : "")
                         .font(.caption)
                         .foregroundStyle(ManagerV43.textSecondary)
                 }
