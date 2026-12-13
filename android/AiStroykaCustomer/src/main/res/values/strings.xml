@@ -31,6 +31,8 @@
     <string name="customer_change_order_what_changed">What changed</string>
     <string name="customer_documents_title">Documents</string>
     <string name="customer_documents_empty">No documents are shared yet.</string>
+    <string name="customer_document_status_published">Published</string>
+    <string name="customer_document_status_unavailable">Status unavailable</string>
     <string name="customer_approve">Approve</string>
     <string name="customer_reject">Reject</string>
     <string name="customer_respond_ok">Response sent.</string>
@@ -62,10 +64,20 @@
     <string name="customer_profile_what_you_see_body">Project progress, shared documents, published photos, estimates and change orders sent for your approval. Internal contractor costs stay hidden.</string>
     <string name="customer_profile_native_hint">How this app works</string>
     <string name="customer_profile_native_hint_body">Use Projects for your sites, Actions for pending approvals. You need a portal invite from the contractor before projects appear.</string>
-    <string name="customer_subscription_required_title">Choose a plan</string>
-    <string name="customer_subscription_required_body">The app is free to install. Register on the website and buy a paid plan, or open an invite link from your contractor.</string>
-    <string name="customer_subscription_choose_plan">Open website plans</string>
-    <string name="customer_subscription_register_and_pay">Register and subscribe on website</string>
-    <string name="customer_login_no_invite_hint">Downloaded without an invite? Create an account and pay for a plan on the website, or ask your contractor for a portal invite.</string>
-    <string name="customer_login_register_on_website">Register and subscribe on website</string>
+    <string name="customer_login_no_invite_hint">Customer portal access is by invitation. Ask your contractor to invite you.</string>
+    <string name="customer_access_unavailable_title">Access unavailable</string>
+    <string name="customer_access_unavailable_body">Contact your contractor to check your project access. If you have not been invited yet, ask your contractor for an invitation.</string>
+    <string name="customer_access_recheck">Check access again</string>
+    <string name="account_delete_action">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_explanation">This permanently removes your sign-in access. Shared project records may remain where required. Unsynced data on this device will be removed. This cannot be undone.</string>
+    <string name="account_delete_confirm">Delete permanently</string>
+    <string name="account_delete_cancel">Cancel</string>
+    <string name="account_delete_working">Deleting…</string>
+    <string name="account_delete_auth_required">Sign in again before deleting your account.</string>
+    <string name="account_delete_blocked">The account could not be deleted. Contact your project administrator or support. Your session has been kept.</string>
+    <string name="account_delete_unavailable">Deletion was not confirmed. Your session and local drafts have been kept. Check your connection and try again.</string>
+    <string name="account_delete_success">Your account has been deleted.</string>
+    <string name="account_delete_local_cleanup">Your account is deleted, but device cleanup is incomplete. Tap again to finish local cleanup.</string>
+    <string name="account_delete_unresolved">The deletion result is unknown. Your local drafts are retained and cannot be sent by another account. Retry with this account. If the session is unavailable, contact support to resolve the deletion before signing in again.</string>
 </resources>

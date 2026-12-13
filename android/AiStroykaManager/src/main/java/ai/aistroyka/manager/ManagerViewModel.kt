@@ -1,14 +1,13 @@
 package ai.aistroyka.manager
 
 import android.app.Application
-import android.content.Intent
-import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import ai.aistroyka.shared.AccountDeletionController
 import ai.aistroyka.shared.ApiError
 import ai.aistroyka.shared.AuthService
 import ai.aistroyka.shared.BillingAccessApi
-import ai.aistroyka.shared.BillingWebsiteUrls
+import ai.aistroyka.shared.NativeAccessPolicy
 import ai.aistroyka.shared.CompletenessEvidenceInventoryItemDto
 import ai.aistroyka.shared.DefectDetailDto
 import ai.aistroyka.shared.DefectListItemDto
@@ -71,9 +70,6 @@ data class ManagerUiState(
     val selectedDefectId: String? = null,
     val defectDetail: DefectDetailDto? = null,
     val defectsBusy: Boolean = false,
-    val choosePlanUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
-    val registerUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
-    val gateUsesRegisterCta: Boolean = true,
 )
 
 /** Evidence kinds aligned with web `ProjectTradeCompletenessPanel` (order preserved). */
@@ -95,12 +91,16 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
     private val _state = MutableStateFlow(ManagerUiState())
     val state: StateFlow<ManagerUiState> = _state.asStateFlow()
 
+    val accountDeletion = AccountDeletionController(scope = viewModelScope, onDeleted = {
+        _state.value = ManagerUiState(banner = app.getString(R.string.account_delete_success))
+    })
+
     init {
         if (SessionStore.hasSession()) {
             viewModelScope.launch {
                 val allowed = refreshBillingAccess()
                 if (!allowed) {
-                    _state.update { it.copy(screen = "subscription_required", busy = false, banner = null) }
+                    _state.update { it.copy(screen = "access_inactive", busy = false, banner = null) }
                 } else {
                     _state.update { it.copy(screen = "home") }
                     refreshBootstrap()
@@ -110,54 +110,22 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private suspend fun refreshBillingAccess(): Boolean {
-        return try {
-            val locale = Locale.getDefault().language.ifBlank { "en" }
-            val status = BillingAccessApi.fetchStatus(locale)
-            val planUrl = BillingWebsiteUrls.resolveChoosePlan(status, locale)
-            val registerUrl = status.registerUrl?.takeIf { it.isNotBlank() }
-                ?: BillingWebsiteUrls.registerAndSubscribe(locale)
-            _state.update {
-                it.copy(
-                    choosePlanUrl = planUrl,
-                    registerUrl = registerUrl,
-                    gateUsesRegisterCta = status.reason == "plan_required",
-                )
-            }
-            status.allowed
-        } catch (_: Exception) {
-            // Offline, 5xx, and auth transport failures are not an unpaid plan.
-            true
-        }
+        val locale = NativeAccessPolicy.preferredLocale(Locale.getDefault().language)
+        return NativeAccessPolicy.allowsEntry { BillingAccessApi.fetchStatus(locale) }
     }
 
-    fun openChoosePlan() {
-        openUrl(_state.value.choosePlanUrl)
-    }
-
-    /** Recheck after returning from website Checkout / login→subscribe. */
-    fun recheckSubscriptionAccess() {
-        if (_state.value.screen != "subscription_required" || _state.value.busy) return
+    /** Recheck after a workspace administrator restores access. */
+    fun recheckAccess() {
+        if (_state.value.screen != "access_inactive" || _state.value.busy) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, banner = null) }
             val allowed = refreshBillingAccess()
             if (!allowed) {
-                _state.update { it.copy(busy = false, screen = "subscription_required") }
+                _state.update { it.copy(busy = false, screen = "access_inactive") }
                 return@launch
             }
             _state.update { it.copy(screen = "home", busy = false) }
             refreshBootstrap()
-        }
-    }
-
-    fun openRegisterOnWebsite() {
-        openUrl(_state.value.registerUrl.ifBlank { BillingWebsiteUrls.registerAndSubscribe() })
-    }
-
-    private fun openUrl(url: String) {
-        runCatching {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            app.startActivity(intent)
         }
     }
 
@@ -170,6 +138,7 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
     fun clearActionMessage() = _state.update { it.copy(actionMessage = null) }
 
     fun login() {
+        accountDeletion.resetForNewSession()
         val email = _state.value.email.trim()
         val password = _state.value.password
         if (email.isEmpty() || password.isEmpty()) {
@@ -182,7 +151,7 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
                 AuthService.signIn(email, password)
                 val allowed = refreshBillingAccess()
                 if (!allowed) {
-                    _state.update { it.copy(busy = false, screen = "subscription_required") }
+                    _state.update { it.copy(busy = false, screen = "access_inactive") }
                     return@launch
                 }
                 _state.update { it.copy(busy = false, screen = "home") }
@@ -624,7 +593,7 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
                         busy = false,
                         reportDetail = updated,
                         reports = refreshed,
-                        actionMessage = app.getString(R.string.manager_action_review_saved_fmt, status),
+                        actionMessage = managerReviewSavedMessage(app, updated.status ?: status),
                     )
                 }
             } catch (e: ApiError) {

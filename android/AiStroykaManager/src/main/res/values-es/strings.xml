@@ -19,7 +19,7 @@
     <string name="manager_report_row_ai">IA: %1$s</string>
     <string name="manager_no_report">Sin informe</string>
     <string name="action_back">Atrás</string>
-    <string name="manager_report_title">Informe %1$s</string>
+    <string name="manager_report_title">Informe de trabajo</string>
     <string name="label_status">Estado</string>
     <string name="manager_status_line">Estado: %1$s</string>
     <string name="label_submitted">Enviado</string>
@@ -86,6 +86,7 @@
     <string name="manager_status_open">abierto</string>
     <string name="manager_status_unknown">desconocido</string>
     <string name="manager_analysis_status_pending">pendiente</string>
+    <string name="manager_analysis_status_not_requested">no solicitado</string>
     <string name="manager_analysis_status_running">en ejecución</string>
     <string name="manager_analysis_status_completed">completado</string>
     <string name="manager_analysis_status_failed">fallido</string>
@@ -135,10 +136,20 @@
     <string name="manager_defect_status_ready_for_verification">Listo para verificación</string>
     <string name="manager_defect_status_resolved">Resuelto</string>
     <string name="manager_defect_status_closed">Cerrado</string>
-    <string name="manager_subscription_required_title">Elija un plan</string>
-    <string name="manager_subscription_required_body">La app es gratuita. Regístrese en el sitio y compre un plan de pago para su organización.</string>
-    <string name="manager_subscription_choose_plan">Abrir planes en la web</string>
-    <string name="manager_subscription_register_and_pay">Registrarse y suscribirse en la web</string>
-    <string name="manager_login_no_invite_hint">¿Descargó de la tienda sin cuenta? Regístrese en el sitio y pague un plan.</string>
-    <string name="manager_login_register_on_website">Registrarse y suscribirse en la web</string>
+    <string name="manager_login_workspace_hint">Use la cuenta que le haya facilitado el administrador de su espacio de trabajo.</string>
+    <string name="manager_access_inactive_title">El acceso al espacio de trabajo está inactivo</string>
+    <string name="manager_access_inactive_body">Contacte con el administrador de su espacio de trabajo para restablecer el acceso. Después, vuelva a comprobarlo.</string>
+    <string name="manager_access_recheck">Volver a comprobar el acceso</string>
+    <string name="account_delete_action">Eliminar cuenta</string>
+    <string name="account_delete_title">¿Eliminar tu cuenta?</string>
+    <string name="account_delete_explanation">Se eliminará permanentemente tu acceso. Algunos registros compartidos del proyecto pueden conservarse cuando sea necesario. Los datos no sincronizados de este dispositivo se eliminarán. No se puede deshacer.</string>
+    <string name="account_delete_confirm">Eliminar definitivamente</string>
+    <string name="account_delete_cancel">Cancelar</string>
+    <string name="account_delete_working">Eliminando…</string>
+    <string name="account_delete_auth_required">Vuelve a iniciar sesión antes de eliminar tu cuenta.</string>
+    <string name="account_delete_blocked">No se pudo eliminar la cuenta. Contacta con el administrador del proyecto o soporte. Tu sesión se ha conservado.</string>
+    <string name="account_delete_unavailable">No se confirmó la eliminación. Tu sesión y borradores locales se han conservado. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="account_delete_success">Tu cuenta se ha eliminado.</string>
+    <string name="account_delete_local_cleanup">Tu cuenta está eliminada, pero falta limpiar este dispositivo. Pulsa de nuevo para finalizar la limpieza local.</string>
+    <string name="account_delete_unresolved">No se conoce el resultado de la eliminación. Tus borradores locales se conservan y ninguna otra cuenta puede enviarlos. Reintenta con esta cuenta. Si no hay sesión, contacta con soporte para resolver la eliminación antes de volver a entrar.</string>
 </resources>

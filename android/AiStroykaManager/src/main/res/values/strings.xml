@@ -19,7 +19,7 @@
     <string name="manager_report_row_ai">AI: %1$s</string>
     <string name="manager_no_report">No report</string>
     <string name="action_back">Back</string>
-    <string name="manager_report_title">Report %1$s</string>
+    <string name="manager_report_title">Work report</string>
     <string name="label_status">Status</string>
     <string name="manager_status_line">Status: %1$s</string>
     <string name="label_submitted">Submitted</string>
@@ -86,6 +86,7 @@
     <string name="manager_status_open">open</string>
     <string name="manager_status_unknown">unknown</string>
     <string name="manager_analysis_status_pending">pending</string>
+    <string name="manager_analysis_status_not_requested">not requested</string>
     <string name="manager_analysis_status_running">running</string>
     <string name="manager_analysis_status_completed">completed</string>
     <string name="manager_analysis_status_failed">failed</string>
@@ -135,10 +136,20 @@
     <string name="manager_defect_status_ready_for_verification">Ready for verification</string>
     <string name="manager_defect_status_resolved">Resolved</string>
     <string name="manager_defect_status_closed">Closed</string>
-    <string name="manager_subscription_required_title">Choose a plan</string>
-    <string name="manager_subscription_required_body">The app is free to install. Register on the website and buy a paid plan for your organization.</string>
-    <string name="manager_subscription_choose_plan">Open website plans</string>
-    <string name="manager_subscription_register_and_pay">Register and subscribe on website</string>
-    <string name="manager_login_no_invite_hint">Downloaded from the store without an account? Register on the website and pay for a plan.</string>
-    <string name="manager_login_register_on_website">Register and subscribe on website</string>
+    <string name="manager_login_workspace_hint">Use the account provided by your workspace administrator.</string>
+    <string name="manager_access_inactive_title">Workspace access is inactive</string>
+    <string name="manager_access_inactive_body">Contact your workspace administrator to restore access. Then check access again.</string>
+    <string name="manager_access_recheck">Check access again</string>
+    <string name="account_delete_action">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_explanation">This permanently removes your sign-in access. Shared project records may remain where required. Unsynced data on this device will be removed. This cannot be undone.</string>
+    <string name="account_delete_confirm">Delete permanently</string>
+    <string name="account_delete_cancel">Cancel</string>
+    <string name="account_delete_working">Deleting…</string>
+    <string name="account_delete_auth_required">Sign in again before deleting your account.</string>
+    <string name="account_delete_blocked">The account could not be deleted. Contact your project administrator or support. Your session has been kept.</string>
+    <string name="account_delete_unavailable">Deletion was not confirmed. Your session and local drafts have been kept. Check your connection and try again.</string>
+    <string name="account_delete_success">Your account has been deleted.</string>
+    <string name="account_delete_local_cleanup">Your account is deleted, but device cleanup is incomplete. Tap again to finish local cleanup.</string>
+    <string name="account_delete_unresolved">The deletion result is unknown. Your local drafts are retained and cannot be sent by another account. Retry with this account. If the session is unavailable, contact support to resolve the deletion before signing in again.</string>
 </resources>

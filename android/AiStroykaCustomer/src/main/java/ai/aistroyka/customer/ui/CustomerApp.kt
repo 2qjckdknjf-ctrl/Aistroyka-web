@@ -1,6 +1,7 @@
 package ai.aistroyka.customer.ui
 
 import ai.aistroyka.customer.CustomerActionItem
+import ai.aistroyka.customer.CustomerUiState
 import ai.aistroyka.customer.CustomerViewModel
 import ai.aistroyka.customer.R
 import ai.aistroyka.shared.ChangeOrderDetailDto
@@ -9,6 +10,7 @@ import ai.aistroyka.shared.PortalClientRequestDto
 import ai.aistroyka.shared.PortalEstimateDto
 import ai.aistroyka.shared.PortalProjectViewDto
 import ai.aistroyka.shared.StakeholderNotificationDto
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,7 +64,7 @@ private fun Modifier.pilotAutomatorTag(tag: String): Modifier =
 fun CustomerApp() {
     val vm: CustomerViewModel = viewModel()
     val state by vm.state.collectAsState()
-    val inCabinet = state.screen != "login" && state.screen != "subscription_required"
+    val inCabinet = state.screen != "login" && state.screen != "access_unavailable"
 
     AiStroykaCustomerTheme {
         Scaffold(
@@ -70,6 +72,7 @@ fun CustomerApp() {
             topBar = {
                 TopAppBar(
                     title = { Text(stringResource(R.string.customer_topbar_title)) },
+                    actions = { if (state.screen != "login") AccountDeletionAction(vm.accountDeletion) },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = V43.elevated,
                         titleContentColor = V43.textPrimary,
@@ -90,17 +93,24 @@ fun CustomerApp() {
                     .pilotAutomatorTag("pilot_customer_tab_shell"),
                 color = V43.navy
             ) {
-                when (state.screen) {
-                    "login" -> LoginScreen(vm)
-                    "subscription_required" -> SubscriptionRequiredScreen(vm)
-                    "home" -> when (state.tab) {
-                        "actions" -> ActionsScreen(vm)
-                        "profile" -> ProfileScreen(vm)
-                        else -> HomeScreen(vm)
+                CustomerEntryContent(
+                    state = state,
+                    onEmailChange = vm::setEmail,
+                    onPasswordChange = vm::setPassword,
+                    onSignIn = vm::login,
+                    onRecheck = vm::recheckAccess,
+                    onSignOut = vm::logout,
+                ) {
+                    when (state.screen) {
+                        "home" -> when (state.tab) {
+                            "actions" -> ActionsScreen(vm)
+                            "profile" -> ProfileScreen(vm)
+                            else -> HomeScreen(vm)
+                        }
+                        "project" -> ProjectScreen(vm)
+                        "change_order" -> ChangeOrderScreen(vm)
+                        else -> Unit
                     }
-                    "project" -> ProjectScreen(vm)
-                    "change_order" -> ChangeOrderScreen(vm)
-                    else -> LoginScreen(vm)
                 }
             }
         }
@@ -135,61 +145,94 @@ private fun CustomerBottomBar(selected: String, onSelect: (String) -> Unit) {
     }
 }
 
+/** Entry screens take state and callbacks so fixtures never need an auth session or network. */
 @Composable
-private fun SubscriptionRequiredScreen(vm: CustomerViewModel) {
-    val state by vm.state.collectAsState()
-    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                vm.recheckSubscriptionAccess()
+internal fun CustomerEntryContent(
+    state: CustomerUiState,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onSignIn: () -> Unit,
+    onRecheck: () -> Unit,
+    onSignOut: () -> Unit,
+    nativeContent: @Composable () -> Unit,
+) {
+    when (state.screen) {
+        "access_unavailable" -> {
+            val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+            val currentRecheck by androidx.compose.runtime.rememberUpdatedState(onRecheck)
+            androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+                val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                    if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) currentRecheck()
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
             }
+            AccessUnavailableScreen(state, onRecheck, onSignOut)
         }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        "home", "project", "change_order" -> nativeContent()
+        else -> LoginScreen(state, onEmailChange, onPasswordChange, onSignIn)
     }
-    val ctaRes = if (state.gateUsesRegisterCta) {
-        R.string.customer_subscription_register_and_pay
-    } else {
-        R.string.customer_subscription_choose_plan
-    }
+}
+
+@Composable
+private fun AccessUnavailableScreen(
+    state: CustomerUiState,
+    onRecheck: () -> Unit,
+    onSignOut: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(V43.screenX)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .pilotAutomatorTag("pilot_customer_access_unavailable"),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = stringResource(R.string.customer_subscription_required_title),
+            text = stringResource(R.string.customer_access_unavailable_title),
             style = MaterialTheme.typography.titleLarge,
             color = V43.textPrimary,
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.customer_subscription_required_body),
+            text = stringResource(R.string.customer_access_unavailable_body),
             style = MaterialTheme.typography.bodyMedium,
             color = V43.textSecondary,
         )
+        state.banner?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(it, color = V43.danger)
+        }
         Spacer(Modifier.height(20.dp))
         V43PrimaryButton(
-            onClick = { vm.openChoosePlan() },
-            enabled = true,
-            modifier = Modifier.fillMaxWidth(),
+            onClick = onRecheck,
+            enabled = !state.busy,
+            modifier = Modifier.fillMaxWidth().pilotAutomatorTag("pilot_customer_recheck_access"),
         ) {
-            Text(stringResource(ctaRes))
+            if (state.busy) {
+                CircularProgressIndicator(Modifier.size(24.dp), color = V43.yellowInk)
+            } else {
+                Text(stringResource(R.string.customer_access_recheck))
+            }
         }
         Spacer(Modifier.height(12.dp))
-        TextButton(onClick = { vm.logout() }) {
+        TextButton(
+            onClick = onSignOut,
+            modifier = Modifier.pilotAutomatorTag("pilot_customer_access_sign_out"),
+        ) {
             Text(stringResource(R.string.action_sign_out))
         }
     }
 }
 
 @Composable
-private fun LoginScreen(vm: CustomerViewModel) {
-    val state by vm.state.collectAsState()
+private fun LoginScreen(
+    state: CustomerUiState,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onSignIn: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -216,14 +259,14 @@ private fun LoginScreen(vm: CustomerViewModel) {
                 )
                 V43TextField(
                     value = state.email,
-                    onValueChange = { vm.setEmail(it) },
+                    onValueChange = onEmailChange,
                     label = stringResource(R.string.label_email),
                     modifier = Modifier.pilotAutomatorTag("pilot_customer_email"),
                     enabled = !state.busy,
                 )
                 V43TextField(
                     value = state.password,
-                    onValueChange = { vm.setPassword(it) },
+                    onValueChange = onPasswordChange,
                     label = stringResource(R.string.label_password),
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.pilotAutomatorTag("pilot_customer_password"),
@@ -233,7 +276,7 @@ private fun LoginScreen(vm: CustomerViewModel) {
                     Text(it, color = V43.danger)
                 }
                 V43PrimaryButton(
-                    onClick = { vm.login() },
+                    onClick = onSignIn,
                     enabled = !state.busy,
                     modifier = Modifier.pilotAutomatorTag("pilot_customer_sign_in"),
                 ) {
@@ -248,12 +291,6 @@ private fun LoginScreen(vm: CustomerViewModel) {
                     style = MaterialTheme.typography.bodySmall,
                     color = V43.textSecondary,
                 )
-                TextButton(
-                    onClick = { vm.openRegisterOnWebsite() },
-                    modifier = Modifier.pilotAutomatorTag("pilot_customer_register_website"),
-                ) {
-                    Text(stringResource(R.string.customer_login_register_on_website))
-                }
             }
         }
     }
@@ -348,6 +385,16 @@ private fun ProfileScreen(vm: CustomerViewModel) {
 @Composable
 private fun HomeScreen(vm: CustomerViewModel) {
     val state by vm.state.collectAsState()
+    CustomerHomeContent(state, vm::clearBanner, vm::openProject, vm::refreshBootstrap)
+}
+
+@Composable
+internal fun CustomerHomeContent(
+    state: CustomerUiState,
+    onDismissBanner: () -> Unit,
+    onOpenProject: (String) -> Unit,
+    onRefresh: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -366,7 +413,7 @@ private fun HomeScreen(vm: CustomerViewModel) {
         )
         state.banner?.let {
             Text(it, color = V43.danger)
-            TextButton(onClick = { vm.clearBanner() }) {
+            TextButton(onClick = onDismissBanner) {
                 Text(stringResource(R.string.action_dismiss), color = V43.textSecondary)
             }
         }
@@ -379,7 +426,7 @@ private fun HomeScreen(vm: CustomerViewModel) {
         state.projects.forEach { project ->
             V43Card(
                 modifier = Modifier
-                    .clickable { vm.openProject(project.id) }
+                    .clickable { onOpenProject(project.id) }
                     .pilotAutomatorTag("pilot_customer_project_${project.id}"),
             ) {
                 Column(Modifier.padding(V43.space4)) {
@@ -398,7 +445,7 @@ private fun HomeScreen(vm: CustomerViewModel) {
             }
         }
         V43SecondaryButton(
-            onClick = { vm.refreshBootstrap() },
+            onClick = onRefresh,
             enabled = !state.busy,
             modifier = Modifier.pilotAutomatorTag("pilot_customer_refresh"),
         ) {
@@ -414,6 +461,8 @@ private fun HomeScreen(vm: CustomerViewModel) {
 private fun ProjectScreen(vm: CustomerViewModel) {
     val state by vm.state.collectAsState()
     val view = state.projectView
+    val onBack = vm::backToHome
+    BackHandler(onBack = onBack)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -422,7 +471,7 @@ private fun ProjectScreen(vm: CustomerViewModel) {
             .pilotAutomatorTag("pilot_customer_project_detail"),
         verticalArrangement = Arrangement.spacedBy(V43.space2),
     ) {
-        TextButton(onClick = { vm.backToHome() }) {
+        TextButton(onClick = onBack) {
             Text(stringResource(R.string.action_back), color = V43.yellow)
         }
         state.banner?.let { Text(it, color = V43.danger) }
@@ -614,7 +663,7 @@ private fun ChangeOrdersBlock(items: List<ChangeOrderListItemDto>, vm: CustomerV
 }
 
 @Composable
-private fun DocumentsBlock(view: PortalProjectViewDto) {
+internal fun DocumentsBlock(view: PortalProjectViewDto) {
     Text(
         stringResource(R.string.customer_documents_title),
         style = MaterialTheme.typography.titleMedium,
@@ -624,9 +673,13 @@ private fun DocumentsBlock(view: PortalProjectViewDto) {
         Text(stringResource(R.string.customer_documents_empty), color = V43.textSecondary)
     }
     view.documents.take(8).forEach { doc ->
+        val status = stringResource(
+            if (doc.status == "published") R.string.customer_document_status_published
+            else R.string.customer_document_status_unavailable,
+        )
         V43Card {
             Text(
-                "${doc.title ?: "—"} · ${doc.status.orEmpty()}",
+                "${doc.title ?: "—"} · $status",
                 style = MaterialTheme.typography.bodySmall,
                 color = V43.textPrimary,
                 modifier = Modifier.padding(V43.space4),

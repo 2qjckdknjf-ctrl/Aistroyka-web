@@ -22,6 +22,12 @@ class WorkerOperationQueueExecutor(
     private val mutex = Mutex()
     private var pausedForAuth = false
 
+    /** Stop draining, await any in-flight write, then remove this deleted account's local queue. */
+    suspend fun clearAfterAccountDeletion() {
+        pausedForAuth = true
+        mutex.withLock { store.clearAfterAccountDeletion() }
+    }
+
     fun clearAuthPause() {
         pausedForAuth = false
     }

@@ -5,7 +5,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.BeforeClass
@@ -37,6 +39,16 @@ class CustomerAppLaunchInstrumentedTest {
         composeRule.onNodeWithTag("pilot_customer_email").assertIsDisplayed()
         composeRule.onNodeWithTag("pilot_customer_password").assertIsDisplayed()
         composeRule.onNodeWithTag("pilot_customer_sign_in").assertIsDisplayed()
+    }
+
+    @Test
+    fun freshLoginOffersInvitationGuidanceWithoutWebsiteAction() {
+        composeRule.waitForIdle()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        composeRule.onNodeWithText(context.getString(R.string.customer_login_no_invite_hint))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("pilot_customer_register_website").assertDoesNotExist()
     }
 
     companion object {
