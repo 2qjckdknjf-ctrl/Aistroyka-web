@@ -1,4 +1,4 @@
-# UiTest smoke on Simulator (no real backend): login surface + pilot_* identifiers.
+# Simulator login smoke and selected synthetic preview flows; no live-role tests.
 # Ad-hoc simulator signing (CODE_SIGN_IDENTITY=-) so forks can run without org secrets.
 name: iOS UI Smoke (Simulator)
 
@@ -38,6 +38,7 @@ jobs:
         id: sim
         timeout-minutes: 10
         run: |
+          mkdir -p "$RUNNER_TEMP/ios-preview"
           xcodebuild -version
           xcrun simctl list devices available | head -50
           UDID="$(bash ios/scripts/ci-pick-iphone-simulator-udid.sh)"
@@ -57,6 +58,12 @@ jobs:
             -parallel-testing-enabled NO \
             -maximum-parallel-testing-workers 1 \
             -only-testing:AiStroykaWorkerUITests/WorkerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewCatalogOpensTodayWithoutAuth \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewCatalog_tapsCameraQuickActionsAndMore \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewOpensTaskDetailAndWIP \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewOpensIssuesDocumentsAndShift \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewOpensCameraReportFeedbackAndIssueResolution \
+            -resultBundlePath "$RUNNER_TEMP/ios-preview/worker.xcresult" \
             SWIFT_STRICT_CONCURRENCY=minimal \
             CODE_SIGN_IDENTITY=- \
             CODE_SIGNING_REQUIRED=NO
@@ -73,6 +80,7 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b || true
 
           run_manager_smoke() {
+            local attempt="$1"
             xcodebuild test \
               -project ios/AiStroykaManager/AiStroykaManager.xcodeproj \
               -scheme AiStroykaManager \
@@ -80,18 +88,23 @@ jobs:
               -parallel-testing-enabled NO \
               -maximum-parallel-testing-workers 1 \
               -only-testing:AiStroykaManagerUITests/ManagerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_captureCanonScreenshots \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_homeButtonsOpenTasksAndAI \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_moreReportsTeamAndNotifications \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_teamAssignOpensCreateTask \
+              -resultBundlePath "$RUNNER_TEMP/ios-preview/manager-attempt-$attempt.xcresult" \
               SWIFT_STRICT_CONCURRENCY=minimal \
               CODE_SIGN_IDENTITY=- \
               CODE_SIGNING_REQUIRED=NO
           }
 
-          if ! run_manager_smoke; then
+          if ! run_manager_smoke 1; then
             echo "Manager smoke failed; retrying once after simulator reboot"
             xcrun simctl shutdown "$UDID" || true
             sleep 2
             xcrun simctl boot "$UDID" || true
             xcrun simctl bootstatus "$UDID" -b
-            run_manager_smoke
+            run_manager_smoke 2
           fi
 
       - name: AiStroykaCustomer UI smoke
@@ -110,6 +123,28 @@ jobs:
             -parallel-testing-enabled NO \
             -maximum-parallel-testing-workers 1 \
             -only-testing:AiStroykaCustomerUITests/CustomerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers \
+            -resultBundlePath "$RUNNER_TEMP/ios-preview/customer.xcresult" \
             SWIFT_STRICT_CONCURRENCY=minimal \
             CODE_SIGN_IDENTITY=- \
             CODE_SIGNING_REQUIRED=NO
+
+      - name: Export synthetic preview attachments
+        if: always()
+        run: |
+          set -euo pipefail
+          for bundle in "$RUNNER_TEMP/ios-preview/"*.xcresult; do
+            [ -d "$bundle" ] || continue
+            name="$(basename "$bundle" .xcresult)"
+            xcrun xcresulttool export attachments \
+              --path "$bundle" \
+              --output-path "$RUNNER_TEMP/ios-preview/attachments/$name"
+          done
+
+      - name: Upload simulator results and preview attachments
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-preview-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ios-preview/
+          if-no-files-found: warn
+          retention-days: 7
