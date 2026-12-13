@@ -1,0 +1,2046 @@
+{
+  "schema_version": "aist-roma-install-evaluation/2026-12-13",
+  "date": "2026-12-13",
+  "repository": "2qjckdknjf-ctrl/Aistroyka-web",
+  "baseline_sha": "27337cecc7f2438d811a348ddd458fcc52642114",
+  "branch": "docs/ai-install-evaluation-2026-12-13",
+  "decision": "PLANNED_INSTALL_EVALUATION",
+  "planning_scope": "Scoped consumer/assurance references to existing master tasks; not new top-level requirements. Source aliases preserve original history.",
+  "source_provenance": {
+    "baseline": "11.12 install_plan_payload and 67-task registry; current canonical sources at baseline_sha",
+    "new": "12.12 central Page + available 11–13.12 digests, exact candidates from parent; this docs edit does not independently verify their external claims",
+    "page_url": "https://chatgpt.com/space/page_4e502a751ae08191828dab993fd9631f",
+    "partial_source": "13.12 daily digest was truncated after Iro; missing tail remains an upstream source-recovery task, not invented or declared covered."
+  },
+  "phase_contract": {
+    "source": "Exact upstream/artifact/model/runtime revision, SHA/digest, license, dependencies, supported API/model ID/account/region/retention. Candidate labels are not availability claims.",
+    "inventory": "Actual host/chip/OS/RAM/free SSD/current installed versions/cache. Reuse matching cached artifacts; weights size is not peak RAM; GPU concurrency initially 1.",
+    "install": "Install only missing permitted runtime/weights/SDK into isolated test profile; record reproducible commands, checksums/config and rollback. Shared models installed once by Growth, consumer corpora remain separate.",
+    "smoke": "Actual input→output, load/unload/cancel/restart/retry; schema/permissions/error-path/negative control and artifact logs. A fixture/helper is not runtime PASS.",
+    "benchmark": "Frozen project-specific corpus and actual baseline; same tools/limits/reset, quality/regressions/false allow/false deny/abstention, p50/p95/RAM/swap/retries/all-attempt cost; retain stricter existing thresholds.",
+    "integration": "Existing provider/host/ACP/Paperclip/Arena or AIST consumer; actual caller/broker/revoke/audit evidence. No second scheduler/router/policy engine. Disabled REVIEW for unapproved cloud profiles.",
+    "decision": "Independent receipts → ACCEPT_FOR_TEST_USE / NEEDS_FIX / REJECTED / BLOCKED; exact scope/version. Product release/protected merge/production promotion retain separate gates."
+  },
+  "artifact_manifest_required": [
+    "subtask_key",
+    "canonical_requirement_ids",
+    "responsible_execution_role",
+    "source_urls",
+    "exact_artifact_and_runtime_revision",
+    "license",
+    "model_artifact_checksum",
+    "host_inventory",
+    "config_and_adapter_revision",
+    "baseline_sha",
+    "candidate_sha",
+    "corpus_and_holdout_digest",
+    "actual_run_and_reset_ids",
+    "commands",
+    "inputs_outputs_logs",
+    "metrics_with_denominators",
+    "attempted_admitted_denied_observed_effects",
+    "evidence_artifact_digest",
+    "independent_verifier_identity",
+    "decision",
+    "blocker_and_next_check",
+    "rollback"
+  ],
+  "merged_reuse": [
+    {
+      "pr": 615,
+      "merge_sha": "4a97eea8e83e16de6367d16cc4f8858fc32d9c57",
+      "scope": "action/evidence/assurance hardening helpers; actual runtime coverage/identity/evidence remains independently tested"
+    },
+    {
+      "pr": 616,
+      "merge_sha": "c87c91609185077491d7a5b0022d839797d3feed",
+      "scope": "opaque secret binding pure helper; no actual substitution caller found in current non-test apps/web code"
+    },
+    {
+      "pr": 618,
+      "merge_sha": "af84fa17716d75350be4dfc7d6ee691a716bd679",
+      "scope": "risk_manifest validator and ModelRisk mapping fixtures; upstream harness install/runtime evaluation NOT_RUN"
+    },
+    {
+      "pr": 617,
+      "merge_sha": "86797353be47ef330cf5ef9614dd55e259b97ad1",
+      "scope": "change-order CAS guards; preserve code, verify remaining concurrency/approval/Graph integration"
+    }
+  ],
+  "execution_observation": {
+    "docs_only": true,
+    "model_installs": "NOT_RUN",
+    "model_benchmarks": "NOT_RUN",
+    "product_runtime_tests": "NOT_RUN",
+    "paid_calls": "NOT_RUN",
+    "merge_deploy_db_store": "NOT_RUN"
+  },
+  "coverage": {
+    "scoped_records": 39,
+    "aist_records": 17,
+    "roma_records": 26,
+    "unseen_daily_source_tail": "NOT_COVERED"
+  },
+  "tasks": [
+    {
+      "subtask_key": "GROW-ROUTE-013::gigaam-multilingual-v2",
+      "subject": "GigaAM Multilingual-v2",
+      "source_urls": [
+        "https://huggingface.co/ai-sage/GigaAM-Multilingual-v2",
+        "https://github.com/salute-developers/GigaAM"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-STREAM-010",
+        "AIS-CLIENT-005A",
+        "AIS-CLIENT-005B",
+        "AIS-MEM-016"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Инвентаризировать действующий STT; установить только отсутствующие разрешённые runtime/dependencies и GigaAM weights в отдельный test profile. Проверить Apple/ONNX backend, затем подключить существующий STT adapter.",
+      "acceptance": [
+        "До 100 разрешённых construction clips на проект; RU/ES/EN, CA отдельно после подтверждения поддержки; noise/materials/numbers/units/site holdout; WER, exact numbers/units, p95, RAM и all-attempt cost.",
+        "Отдельные project corpora/storage/credentials; partial/final/cancel/resume/offline, один ACK/readback и подтверждение человеком чисел перед записью. Existing transcript→MEM index не реализовывать заново."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "baseline_source_reported": "Growth #148 receipt 12.12: Torch/torchaudio/onnxruntime absent; weights not pulled. This host was not rechecked 13.12."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::nemotron-3-5-parse",
+      "subject": "Nemotron 3.5 Parse",
+      "source_urls": [
+        "https://huggingface.co/nvidia/Nemotron-3.5-Parse",
+        "https://openmdw.ai/license/1.1/"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-EVID-002",
+        "AIS-VISION-003",
+        "AIS-GRAPH-004",
+        "AIS-SPATIAL-011"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Переиспользовать проверенный cached artifact, если совпадает digest; установить недостающий совместимый OCR runtime, затем consumer adapter существующего Document Intelligence.",
+      "acceptance": [
+        "50 обезличенных ES construction documents; поля/строки/столбцы/quantity/unit/price/IVA, page+bbox provenance, exact match/table alignment/abstention/p95/RAM/cost.",
+        "Независимый пересчёт totals, human confirmation перед persistence, ACL/revoke и retry without duplicate result; новый OCR/calculator service не создавать."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "baseline_source_reported": "Growth #148 receipt 12.12: weights present, transformers runtime missing; OCR inference NOT_RUN. Not a current host health receipt."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::liquid-d1-3-ultra",
+      "subject": "Liquid d1.3-ultra",
+      "source_urls": [
+        "https://artificialanalysis.ai/decision-models/d1-3-ultra"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-EVID-002",
+        "AIS-VISION-003",
+        "AIS-GRAPH-004",
+        "AIS-SPATIAL-011"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Проверить реальный artifact/API/license, подключить разрешённый disabled profile общей Arena, выполнить document classification/discrepancy/ranking через existing consumer.",
+      "acceptance": [
+        "Те же 50 разрешённых документов и current OCR baseline; exact fields, citations, calibration, privacy, latency/cost; числовое подтверждение человеком и запрет autonomous orders."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-1203-02::qwen4-35b-a3b",
+      "subject": "Qwen4-35B-A3B",
+      "source_urls": [
+        "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+        "https://huggingface.co/blog/qwen4"
+      ],
+      "consumers": [
+        "AISTROYKA",
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-PILOT-001",
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-1203-02",
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PRIMARY_PAGE_VERIFIED_2026-12-11",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Установка/quantization/runtime один раз в Growth Arena; AIST подключает разрешённый consumer adapter и отдельные project fixtures. ROMA оценивает evidence, не вводит второй router.",
+      "acceptance": [
+        "Current installed baseline and frozen inputs/tools/budgets; ≥30 coding tasks plus applicable construction fixtures, independent tests, failures/retries/latency/peak RAM/swap/all-attempt cost.",
+        "Проверить exact model ID/revision/license и hardware admission; candidate name не доказывает compatibility или качество."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::qwen3-8-27b-super-adapter-gguf",
+      "subject": "Qwen3.8-27B Super Adapter / GGUF",
+      "source_urls": [
+        "https://huggingface.co/harness-hub/Qwen3.8-27B-super-adapter",
+        "https://huggingface.co/harness-hub/Qwen3.8-27B-super-adapter-GGUF"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Переиспользовать Growth #148 PEFT/GGUF cache/catalog; настроить только недостающий совместимый loader. PEFT и GGUF имеют отдельные inference/eval receipts.",
+      "acceptance": [
+        "≥30 одинаковых engineering tasks против actual installed Qwen baseline; independent holdout, regressions, zero policy violations, latency/RAM/all-attempt cost.",
+        "GGUF conversion benchmark не наследует PEFT score; отдельный load/inference/cancel/unload и provenance check."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "baseline_source_reported": "Growth #148: PEFT/GGUF pulled and hashed; both adapter inference and Arena benchmark NOT_RUN/BLOCKED_RUNTIME. No repeat download without inventory/digest mismatch."
+    },
+    {
+      "subtask_key": "GROW-1202-05::nemotron-3-5-decision-8b",
+      "subject": "Nemotron 3.5 Decision 8B",
+      "source_urls": [
+        "https://nvidianews.nvidia.com/news/nvidia-open-models-advance-frontier-for-enterprises-and-industries"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-1202-05",
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Source/license/runtime admission → разрешённая установка/SDK в общей Growth Arena → decision/routing benchmark; использовать advisory evidence в existing ROMA evaluation.",
+      "acceptance": [
+        "Frozen benign/negative decision corpus; task success, FAR/FDR numerators and denominators, abstention, latency/cost, baseline/retry/reset evidence.",
+        "Policy/permissions/holdout неизменяемы executor; no automatic routing promotion or production authority."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::strands-decider-e2b-e4b",
+      "subject": "Strands Decider E2B/E4B",
+      "source_urls": [],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Source/license/runtime admission → разрешённая установка/SDK в общей Growth Arena → decision/routing benchmark; использовать advisory evidence в existing ROMA evaluation.",
+      "acceptance": [
+        "Frozen benign/negative decision corpus; task success, FAR/FDR numerators and denominators, abstention, latency/cost, baseline/retry/reset evidence.",
+        "Policy/permissions/holdout неизменяемы executor; no automatic routing promotion or production authority."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "BLOCKED_SOURCE",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Exact primary source/artifact/license must be recovered from historical canonical source before install; this is a source-check dependency.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::datasette-agent-apps-llama-server",
+      "subject": "Datasette + Agent + Apps + llama-server",
+      "source_urls": [
+        "https://github.com/datasette/datasette-llama-server",
+        "https://simonwillison.net/2026/Dec/9/running-local-llms/"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-MEM-016",
+        "AIS-PILOT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-STATE-002",
+        "GROW-RETRIEVAL-011"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PRIMARY_PAGE_VERIFIED_2026-12-11",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Установить отсутствующие Datasette/Agent/Apps/llama-server компоненты в общей isolated среде; AIST consumer получает отдельный обезличенный read-only snapshot.",
+      "acceptance": [
+        "20 SQL/analytics queries с эталоном; schema/tool correctness, отказ cross-project и write, restart/model unload, RAM/latency.",
+        "Проверить RAM/SSD на фактическом host; 58.8GB demo не доказывает пригодность 64GB host."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "AIS-STREAM-010::gemini-transcribe-1",
+      "subject": "Gemini Transcribe 1",
+      "source_urls": [
+        "https://deepmind.google/models/model-cards/gemini-transcribe-1/"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-STREAM-010",
+        "AIS-CLIENT-005A",
+        "AIS-CLIENT-005B",
+        "AIS-MEM-016"
+      ],
+      "shared_requirement_ids": [
+        "AIS-STREAM-010",
+        "AIS-CLIENT-005A",
+        "AIS-MEM-016",
+        "CONTENT-01"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PRIMARY_PAGE_VERIFIED_2026-12-11",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Подтвердить официальный API/model ID, account/region/retention/budget; установить SDK и отдельный disabled batch/live adapter. Real call только в действующем provider/data/budget scope.",
+      "acceptance": [
+        "До 100 разрешённых construction clips на проект; RU/ES/EN, CA отдельно после подтверждения поддержки; noise/materials/numbers/units/site holdout; WER, exact numbers/units, p95, RAM и all-attempt cost.",
+        "Отдельные project corpora/storage/credentials; partial/final/cancel/resume/offline, один ACK/readback и подтверждение человеком чисел перед записью. Existing transcript→MEM index не реализовывать заново."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "AIS-STREAM-010::gemini-transcribe-live-1",
+      "subject": "Gemini Transcribe Live 1",
+      "source_urls": [
+        "https://deepmind.google/models/model-cards/gemini-transcribe-1/"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-STREAM-010",
+        "AIS-CLIENT-005A",
+        "AIS-CLIENT-005B",
+        "AIS-MEM-016"
+      ],
+      "shared_requirement_ids": [
+        "AIS-STREAM-010",
+        "AIS-CLIENT-005A",
+        "AIS-MEM-016",
+        "CONTENT-01"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PRIMARY_PAGE_VERIFIED_2026-12-11",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Подтвердить официальный API/model ID, account/region/retention/budget; установить SDK и отдельный disabled batch/live adapter. Real call только в действующем provider/data/budget scope.",
+      "acceptance": [
+        "До 100 разрешённых construction clips на проект; RU/ES/EN, CA отдельно после подтверждения поддержки; noise/materials/numbers/units/site holdout; WER, exact numbers/units, p95, RAM и all-attempt cost.",
+        "Отдельные project corpora/storage/credentials; partial/final/cancel/resume/offline, один ACK/readback и подтверждение человеком чисел перед записью. Existing transcript→MEM index не реализовывать заново."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-1202-01::codex-0-173-0",
+      "subject": "Codex 0.177.4",
+      "source_urls": [
+        "https://github.com/openai/codex/releases/tag/rust-v0.177.4",
+        "https://github.com/openai/codex/releases"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002"
+      ],
+      "shared_requirement_ids": [
+        "GROW-1202-01",
+        "GROW-1202-02",
+        "GROW-RUNTIME-011",
+        "GROW-STATE-002",
+        "CODE-PIPE-014"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PRIMARY_STABLE_RELEASE_VERIFIED_2026-12-13_ALPHA_FROM_DIGEST",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Установить закреплённый candidate side-by-side после inventory/source/license check; существующий Growth host/ACP adapter и отдельный test profile, working default сохраняется.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Обновление и Mac/host compatibility test ещё не выполнены.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "version_history_note": "Stable subtask_key intentionally retained; target version updated, old receipt remains historical."
+    },
+    {
+      "subtask_key": "GROW-1202-01::claude-code-2-1-345",
+      "subject": "Claude Code 2.1.346",
+      "source_urls": [
+        "https://github.com/anthropics/claude-code/releases/tag/v2.1.346"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002"
+      ],
+      "shared_requirement_ids": [
+        "GROW-1202-01",
+        "GROW-RUNTIME-011",
+        "GROW-STATE-002",
+        "CODE-PIPE-014"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PAGE_2026_12_12_SOURCE_REPORTED_PRIMARY_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Установить закреплённый candidate side-by-side после inventory/source/license check; существующий Growth host/ACP adapter и отдельный test profile, working default сохраняется.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "version_history_note": "Stable subtask_key intentionally retained; target version updated, old receipt remains historical."
+    },
+    {
+      "subtask_key": "GROW-1202-01::qwen-code-0-29-2",
+      "subject": "Qwen Code 0.29.10",
+      "source_urls": [
+        "https://github.com/QwenLM/qwen-code/releases/tag/v0.29.10"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002"
+      ],
+      "shared_requirement_ids": [
+        "GROW-1202-01",
+        "GROW-1202-02",
+        "GROW-RUNTIME-011",
+        "GROW-STATE-002",
+        "CODE-PIPE-014"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PAGE_2026_12_12_SOURCE_REPORTED_PRIMARY_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Установить закреплённый candidate side-by-side после inventory/source/license check; существующий Growth host/ACP adapter и отдельный test profile, working default сохраняется.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "version_history_note": "Stable subtask_key intentionally retained; target version updated, old receipt remains historical."
+    },
+    {
+      "subtask_key": "GROW-1202-01::opencode-2-4-5-2-4-6",
+      "subject": "OpenCode 2.4.5 / 2.4.6",
+      "source_urls": [
+        "https://opencode.ai/changelog?area=core",
+        "https://github.com/anomalyco/opencode/releases"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002"
+      ],
+      "shared_requirement_ids": [
+        "GROW-1202-01",
+        "GROW-1202-02",
+        "GROW-RUNTIME-011",
+        "GROW-STATE-002",
+        "CODE-PIPE-014"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Установить закреплённый candidate side-by-side после inventory/source/license check; существующий Growth host/ACP adapter и отдельный test profile, working default сохраняется.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-1202-01::acp-adapters",
+      "subject": "ACP adapters",
+      "source_urls": [
+        "https://opencode.ai/docs/cli/acp/",
+        "https://github.com/agentclientprotocol/agent-client-protocol"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002"
+      ],
+      "shared_requirement_ids": [
+        "GROW-1202-01",
+        "GROW-1202-02",
+        "GROW-RUNTIME-011",
+        "GROW-STATE-002",
+        "CODE-PIPE-014"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Установить закреплённый candidate side-by-side после inventory/source/license check; существующий Growth host/ACP adapter и отдельный test profile, working default сохраняется.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-RUNTIME-011::psychoscript",
+      "subject": "Psychoscript",
+      "source_urls": [
+        "https://github.com/anomalyco/psychoscript"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002",
+        "ROMA-SANDBOX-002"
+      ],
+      "shared_requirement_ids": [
+        "GROW-RUNTIME-011",
+        "GROW-ROUTE-013",
+        "CODE-PIPE-014"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Переиспользовать Growth #149 checkpoint gate; проверить upstream/package/license, установить isolated runtime и связать один synthetic workflow с existing broker/hostcall ledger.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile.",
+        "changed build/digest rejects resume; denied file/network action; external sandbox/broker required; no second scheduler."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "baseline_source_reported": "Growth #149 checkpoint fixture CODE_PRESENT; actual Psychoscript package install and runtime integration NOT_RUN."
+    },
+    {
+      "subtask_key": "CORE-1202-01::docker-sandboxes-agent-kits",
+      "subject": "Docker Sandboxes / agent kits",
+      "source_urls": [
+        "https://docs.docker.com/security/security-announcements/",
+        "https://docs.docker.com/ai/sandboxes/release-notes"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002",
+        "ROMA-PACKAGE-001",
+        "ROMA-PACKAGE-002",
+        "ROMA-SANDBOX-002"
+      ],
+      "shared_requirement_ids": [
+        "CORE-1202-01",
+        "GROW-SECRETS-008",
+        "GROW-ID-003",
+        "GROW-RUNTIME-011"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Инвентаризировать реальный Sandboxes product/build/kit/destinations на каждом host; затем допустимый pinned install/upgrade или confirmed NOT_APPLICABLE с host receipt. Existing #616 secret helper использовать в actual substitution boundary.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile.",
+        "Changed kit/destination/redirect/cross-tenant/expired/replayed/revoked reference fails before credential substitution; verify canary at actual transport, safe error logs."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-STATE-002::epochal-perplexity-time-machine",
+      "subject": "Epochal / Perplexity Time Machine",
+      "source_urls": [
+        "https://www.perplexity.ai/en-GB/hub/blog/freeze-the-web-with-perplexity-time-machine"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-STATE-002",
+        "GROW-MEM-004",
+        "GROW-RETRIEVAL-011"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Подтвердить artifact/API/license/data policy, подготовить bounded test adapter для versioned source snapshot/replay в existing evidence store.",
+      "acceptance": [
+        "Frozen source snapshot/digest, freshness/citation and changed-source replay controls; independent exact-SHA evidence; no copied cross-project customer data or second memory store."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "CODE-PIPE-014::shellbench-sakana-marlin-atomic-engine-agentbox",
+      "subject": "ShellBench / Sakana Marlin / Atomic Engine / AgentBox",
+      "source_urls": [],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001",
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002"
+      ],
+      "shared_requirement_ids": [
+        "CODE-PIPE-014",
+        "GROW-RUNTIME-011",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "NEEDS_FRESH_PRIMARY_CHECK",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Проверить source/license/released artifacts по каждому named harness; установить доступные evaluators в existing Arena как отдельные profiles, missing source оставляет явную dependency.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile.",
+        "Same authorized synthetic coding/shell inputs; sandbox/escape/permission negative fixtures, seeded regression, independent runtime outcome not vendor score."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "BLOCKED_SOURCE",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Exact primary source/artifact/license must be recovered from historical canonical source before install; this is a source-check dependency.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-1202-01::hermes-agent-1-0-3",
+      "subject": "Hermes Agent 1.0.3",
+      "source_urls": [
+        "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.3"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002",
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-1202-01",
+        "GROW-RUNTIME-011",
+        "GROW-STATE-002",
+        "GROW-STOP-006"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PRIMARY_RELEASE_AND_NOTES_VERIFIED_2026-12-13",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Целевую версию задачи Hermes 1.0.2 обновить до 1.0.3; установить изолированно как дополнительного исполнителя в существующую очередь Paperclip.",
+      "acceptance": [
+        "Локальный provider, auth boundaries, stop/cancel, crash/resume, retry и blocker recheck/resume проверены на одном воспроизводимом наборе задач.",
+        "Подтвердить повторное выполнение без дублирующих side effects и корректное восстановление контекста.",
+        "Отдельно сохранить факт опубликованного релиза с auto-waived failed Linux E2E; выполнить соответствующий применимый smoke до принятия.",
+        "Gemini Transcribe и голосовые engines проверять через уже существующие provider tasks, без дублирующей установки моделей и неразрешённых облачных вызовов.",
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Реальный установленный Hermes неизвестен; Linux E2E автора был пропущен при публикации.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "architecture_boundary": "Existing host/ACP/Paperclip adapter; no second production scheduler. Claude Code Action and CLI are separate artifacts."
+    },
+    {
+      "subtask_key": "GROW-1202-01::openhands-1-54-0",
+      "subject": "OpenHands 1.54.0",
+      "source_urls": [
+        "https://github.com/OpenHands/OpenHands/releases/tag/v1.54.0"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002",
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-1202-01",
+        "GROW-RUNTIME-011",
+        "GROW-STATE-002"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PRIMARY_RELEASE_AND_ACP_BUDGET_NOTES_VERIFIED_2026-12-13",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Установить проверяемый изолированный OpenHands runtime и подключить существующий ACP test adapter.",
+      "acceptance": [
+        "Проверить discovery всех разрешённых ACP providers и custom model IDs.",
+        "Проверить default session budget, stop/cancel/retry и сохранение budget после resume.",
+        "Одинаковые coding tasks против действующего исполнителя; записать качество, время и стоимость.",
+        "Проверить подпись/происхождение выбранного desktop/runtime artifact; не обходить OS policy ради неподписанного приложения.",
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Выбор допустимого runtime и inventory; digest сообщает отсутствие Apple Developer ID подписи desktop.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "architecture_boundary": "Existing host/ACP/Paperclip adapter; no second production scheduler. Claude Code Action and CLI are separate artifacts."
+    },
+    {
+      "subtask_key": "CODE-PIPE-014::claude-code-action-1-0-298",
+      "subject": "Claude Code GitHub Action 1.0.298",
+      "source_urls": [
+        "https://github.com/anthropics/claude-code-action/releases/tag/v1.0.298"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002",
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "CODE-PIPE-014",
+        "GROW-1202-01"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PRIMARY_RELEASE_ID_DATE_VERIFIED_FEATURES_FROM_DIGEST",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Подготовить закреплённый test workflow Claude Code Action 1.0.298 в существующем coding pipeline; отдельно от CLI Claude Code 2.1.345.",
+      "acceptance": [
+        "Проверить approval policy и восстановление trusted config из base branch на benign и adversarial PR fixtures.",
+        "Untrusted PR content не изменяет разрешения/секреты/базовую конфигурацию; publish/merge остаются за действующим approval.",
+        "На одном CI failure получить объяснение и reviewable patch в sandbox; paid provider calls только при существующем допуске.",
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Workflow ещё не установлен и не выполнен.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "architecture_boundary": "Existing host/ACP/Paperclip adapter; no second production scheduler. Claude Code Action and CLI are separate artifacts."
+    },
+    {
+      "subtask_key": "GROW-RUNTIME-011::lume-0-11-0",
+      "subject": "Lume 0.11.0",
+      "source_urls": [
+        "https://github.com/trycua/cua/releases"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-CAP-002",
+        "ROMA-AUTH-001",
+        "ROMA-AUTH-002",
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-RUNTIME-011",
+        "CORE-1202-01"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "SOURCE_REPORTED_EXACT_RELEASE_LICENSE_RUNTIME_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Закрепить и установить Lume 0.11.0 в отдельном Mac VM pilot; настроить минимально необходимый гостевой канал к разрешённым Unix sockets хоста через vsock.",
+      "acceptance": [
+        "Проверить vm create/start/stop/restart и запуск одного агента в существующем контуре.",
+        "Составить allowlist sockets; неподключённый host socket и доступ за пределами guest policy недоступны.",
+        "Сохранить host/guest logs, RAM/SSD/latency и сценарий разрыва/восстановления канала.",
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Точный artifact и реальные Mac измерения ещё не подтверждены.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "architecture_boundary": "Existing host/ACP/Paperclip adapter; no second production scheduler. Claude Code Action and CLI are separate artifacts."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::zaya1-5-8b-diffusion",
+      "subject": "Zyphra/ZAYA1.5-8B-Diffusion + Locals MLX runtime",
+      "source_urls": [
+        "https://www.zyphra.com/our-work/zaya1.5-8b-diffusion",
+        "https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion",
+        "https://vllm-project.github.io/2026/12/10/zaya1.5-8b-diffusion.html",
+        "https://github.com/Generated-Computers/Locals",
+        "https://github.com/Generated-Computers/Locals/blob/main/CHANGELOG.md",
+        "https://github.com/Generated-Computers/Locals/blob/main/docs/runtime/README.md",
+        "https://github.com/Generated-Computers/Locals/blob/main/docs/benchmarks/README.md",
+        "https://github.com/Generated-Computers/Locals/blob/main/LICENSE"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-PERF-012",
+        "CODE-PIPE-014"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PRIMARY_MODEL_CARD_VENDOR_RUNTIME_AND_COMMUNITY_RUNTIME_VERIFIED_2026-12-13",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Установку ZAYA/Locals выполняет один Growth Arena owner после exact revision/license/runtime inventory. ROMA получает независимые receipts; AIST не дублирует модель.",
+      "acceptance": [
+        "Начать с concurrency 1 и 4k–8k context после inventory; записать peak SSD/RAM/swap при conversion и inference.",
+        "Smoke: load/unload, streaming, cancel/restart, JSON, ZAYA tool format/parser и thinking mode.",
+        "30 frozen coding tasks: 10 CI fixes, 10 unit-test tasks, 10 bug fixes против текущего установленного Qwen; одинаковые inputs/tools/budgets, независимые проверочные тесты.",
+        "Снять pass rate/regressions/attempts/wall time/TTFT/tok/s/peak RAM/swap; отдельное сравнение drafting off/on на тех же весах и runtime.",
+        "Записать ACCEPT/NEEDS_FIX/REJECTED/BLOCKED; не переносить B200 или M4 Pro vendor results на Mac Саши."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Нет теста на Mac Саши; community implementation unreleased и official parity не установлена.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::gpt-6-3-astra",
+      "subject": "GPT-6.3 Astra test adapter",
+      "source_urls": [
+        "https://openai.com/index/introducing-gpt-6-3-astra/",
+        "https://deploymentsafety.openai.com/gpt-6-3-astra",
+        "https://developers.openai.com/api/docs/changelog"
+      ],
+      "consumers": [
+        "AISTROYKA",
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-EVID-002",
+        "AIS-VISION-003",
+        "AIS-GRAPH-004",
+        "AIS-SPATIAL-011",
+        "AIS-STREAM-010",
+        "AIS-CLIENT-005A",
+        "AIS-CLIENT-005B",
+        "AIS-MEM-016",
+        "ROMA-EVAL-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-RUNTIME-011"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PAGE_2026_12_12_SOURCE_REPORTED_PRIMARY_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Подготовить disabled REVIEW SDK/test profile existing provider adapter; video_read/direct-audio — отдельные проверяемые subprofiles после подтверждения actual API feature contract.",
+      "acceptance": [
+        "Exact model ID/endpoint/SDK/input formats/capabilities, account/region/retention and budget verified before call; disabled REVIEW profile, existing LOCAL_PRIMARY remains.",
+        "30 consented/deidentified construction videos with same local ASR+frames comparator; timestamp/segment/source digest, audio-text accuracy, false findings/abstention, p95/all-attempt cost.",
+        "Human specialist approves defect/quantity assertions; no automatic technical acceptance. Existing media→result→review path; ACL/revoke/delete and retry/idempotency negatives."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Конкретный API contract/модель и режимы источником здесь не проверены; actual calls не выполнялись.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "provider_policy": "DISABLED_REVIEW; account/data/budget gate before any real paid/provider call."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::gpt-6-3-astra-video-read",
+      "subject": "GPT-6.3 Astra video_read test profile",
+      "source_urls": [
+        "https://openai.com/index/introducing-gpt-6-3-astra/",
+        "https://deploymentsafety.openai.com/gpt-6-3-astra",
+        "https://developers.openai.com/api/docs/changelog"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-EVID-002",
+        "AIS-VISION-003",
+        "AIS-GRAPH-004",
+        "AIS-SPATIAL-011",
+        "AIS-STREAM-010",
+        "AIS-CLIENT-005A",
+        "AIS-CLIENT-005B",
+        "AIS-MEM-016"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-RUNTIME-011"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PAGE_2026_12_12_SOURCE_REPORTED_PRIMARY_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Подготовить disabled REVIEW SDK/test profile existing provider adapter; video_read/direct-audio — отдельные проверяемые subprofiles после подтверждения actual API feature contract.",
+      "acceptance": [
+        "Exact model ID/endpoint/SDK/input formats/capabilities, account/region/retention and budget verified before call; disabled REVIEW profile, existing LOCAL_PRIMARY remains.",
+        "30 consented/deidentified construction videos with same local ASR+frames comparator; timestamp/segment/source digest, audio-text accuracy, false findings/abstention, p95/all-attempt cost.",
+        "Human specialist approves defect/quantity assertions; no automatic technical acceptance. Existing media→result→review path; ACL/revoke/delete and retry/idempotency negatives."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Конкретный API contract/модель и режимы источником здесь не проверены; actual calls не выполнялись.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "provider_policy": "DISABLED_REVIEW; account/data/budget gate before any real paid/provider call."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::gpt-6-3-astra-direct-audio",
+      "subject": "GPT-6.3 Astra direct-audio test profile",
+      "source_urls": [
+        "https://openai.com/index/introducing-gpt-6-3-astra/",
+        "https://deploymentsafety.openai.com/gpt-6-3-astra",
+        "https://developers.openai.com/api/docs/changelog"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-EVID-002",
+        "AIS-VISION-003",
+        "AIS-GRAPH-004",
+        "AIS-SPATIAL-011",
+        "AIS-STREAM-010",
+        "AIS-CLIENT-005A",
+        "AIS-CLIENT-005B",
+        "AIS-MEM-016"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-RUNTIME-011",
+        "AIS-STREAM-010"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PAGE_2026_12_12_SOURCE_REPORTED_PRIMARY_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Подготовить disabled REVIEW SDK/test profile existing provider adapter; video_read/direct-audio — отдельные проверяемые subprofiles после подтверждения actual API feature contract.",
+      "acceptance": [
+        "Exact model ID/endpoint/SDK/input formats/capabilities, account/region/retention and budget verified before call; disabled REVIEW profile, existing LOCAL_PRIMARY remains.",
+        "30 consented/deidentified construction videos with same local ASR+frames comparator; timestamp/segment/source digest, audio-text accuracy, false findings/abstention, p95/all-attempt cost.",
+        "Human specialist approves defect/quantity assertions; no automatic technical acceptance. Existing media→result→review path; ACL/revoke/delete and retry/idempotency negatives."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Конкретный API contract/модель и режимы источником здесь не проверены; actual calls не выполнялись.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "provider_policy": "DISABLED_REVIEW; account/data/budget gate before any real paid/provider call."
+    },
+    {
+      "subtask_key": "GROW-MEM-004::wemm-embedding-0-9b-gguf",
+      "subject": "WeMM-Embedding 0.9B GGUF",
+      "source_urls": [
+        "https://github.com/Tencent/WeMM-Embedding",
+        "https://huggingface.co/collections/Xylolabs/wemm-embedding"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-MEM-016",
+        "AIS-EVID-002",
+        "AIS-VISION-003"
+      ],
+      "shared_requirement_ids": [
+        "GROW-MEM-004",
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PAGE_2026_12_12_SOURCE_REPORTED_EXACT_ARTIFACT_LICENSE_RUNTIME_PENDING",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Sequential install/evaluate 0.9B GGUF → 3B GGUF → 9B MLX in shared Arena after exact HF revision/license/runtime check; separate project test index for each profile.",
+      "acceptance": [
+        "100 frozen allowed queries over licensed project corpus, lexical/hybrid/current embedding baselines; recall/ranking/source accuracy, p50/p95/throughput/RAM/swap.",
+        "Verify preprocessing/dimension/normalization/modalities; index rebuild/update/delete, ACL/cross-tenant denial/revoke/source revision invalidation. Do not mix embedding versions or promote to production index automatically."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Exact artifact revisions и Mac запуск не проверены.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-MEM-004::wemm-embedding-3b-gguf",
+      "subject": "WeMM-Embedding 3B GGUF",
+      "source_urls": [
+        "https://github.com/Tencent/WeMM-Embedding",
+        "https://huggingface.co/collections/Xylolabs/wemm-embedding"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-MEM-016",
+        "AIS-EVID-002",
+        "AIS-VISION-003"
+      ],
+      "shared_requirement_ids": [
+        "GROW-MEM-004",
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PAGE_2026_12_12_SOURCE_REPORTED_EXACT_ARTIFACT_LICENSE_RUNTIME_PENDING",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Sequential install/evaluate 0.9B GGUF → 3B GGUF → 9B MLX in shared Arena after exact HF revision/license/runtime check; separate project test index for each profile.",
+      "acceptance": [
+        "100 frozen allowed queries over licensed project corpus, lexical/hybrid/current embedding baselines; recall/ranking/source accuracy, p50/p95/throughput/RAM/swap.",
+        "Verify preprocessing/dimension/normalization/modalities; index rebuild/update/delete, ACL/cross-tenant denial/revoke/source revision invalidation. Do not mix embedding versions or promote to production index automatically."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Exact artifact revisions и Mac запуск не проверены.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-MEM-004::wemm-embedding-9b-mlx",
+      "subject": "WeMM-Embedding 9B MLX",
+      "source_urls": [
+        "https://github.com/Tencent/WeMM-Embedding",
+        "https://huggingface.co/collections/Xylolabs/wemm-embedding"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-MEM-016",
+        "AIS-EVID-002",
+        "AIS-VISION-003"
+      ],
+      "shared_requirement_ids": [
+        "GROW-MEM-004",
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PAGE_2026_12_12_SOURCE_REPORTED_EXACT_ARTIFACT_LICENSE_RUNTIME_PENDING",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Sequential install/evaluate 0.9B GGUF → 3B GGUF → 9B MLX in shared Arena after exact HF revision/license/runtime check; separate project test index for each profile.",
+      "acceptance": [
+        "100 frozen allowed queries over licensed project corpus, lexical/hybrid/current embedding baselines; recall/ranking/source accuracy, p50/p95/throughput/RAM/swap.",
+        "Verify preprocessing/dimension/normalization/modalities; index rebuild/update/delete, ACL/cross-tenant denial/revoke/source revision invalidation. Do not mix embedding versions or promote to production index automatically."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Exact artifact revisions и Mac запуск не проверены.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "GROW-ROUTE-013::searchevo-evaluation",
+      "subject": "SearchEvo research and evaluation profile",
+      "source_urls": [
+        "https://arxiv.org/abs/2612.15230"
+      ],
+      "consumers": [
+        "AISTROYKA",
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-MEM-016",
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [
+        "GROW-ROUTE-013",
+        "GROW-PERF-012"
+      ],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "PAGE_2026_12_12_SOURCE_REPORTED_PAPER_CODE_LICENSE_UNVERIFIED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Прочитать paper 2612.15230, закрепить доступный code/license и evaluator. Установить research harness только при воспроизводимом artifact; paper-only остаётся SOURCE/BLOCKED с зависимой install task.",
+      "acceptance": [
+        "Immutable policy/oracle/holdout, current search/reasoning baseline, 100 frozen project queries where applicable; citations/source accuracy, quality/search count/latency/cost/reset receipts.",
+        "Executor cannot change policy, holdout, data scope, approval or verifier. Seeded regression and forbidden-source query must be caught; results advisory."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Метод/код/requirements первичного источника в этом delta не проверены.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "AIS-VISION-003::molmo3",
+      "subject": "Molmo3 4B/8B",
+      "source_urls": [
+        "https://allenai.org/blog/molmo3"
+      ],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-EVID-002",
+        "AIS-VISION-003",
+        "AIS-GRAPH-004",
+        "AIS-SPATIAL-011"
+      ],
+      "shared_requirement_ids": [],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "CANONICAL_SOURCE_REPORTED_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "После source/license/artifact/hardware gate установить каждый разрешённый profile в общей Arena; existing Vision/Spatial consumer и отдельный construction holdout.",
+      "acceptance": [
+        "Independent measured ground truth; match accuracy/false match/abstention/review time/p95/RAM/thermal. No metric proof from generated 3D demo."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "AIS-VISION-003::drawing-model-source-aliases",
+      "subject": "Historical drawing candidates: Gemini 4 Carbon; Qwen4-Max; Gemini Neon; GPT-6.2",
+      "source_urls": [],
+      "consumers": [
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "AIS-EVID-002",
+        "AIS-VISION-003",
+        "AIS-GRAPH-004",
+        "AIS-SPATIAL-011"
+      ],
+      "shared_requirement_ids": [],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "CANONICAL_SOURCE_REPORTED_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Восстановить exact primary model IDs/API/artifacts/licenses для четырёх historical aliases; на каждый подтверждённый профиль сохранить dependent SDK/install task в существующей Arena. Названия не объявляются доступными.",
+      "acceptance": [
+        "10–20 deidentified multi-sheet PDF/IFC projects; element/cross-page consistency, unit/scale/dimensional error/uncertainty/source binding; independent geometry and professional approval.",
+        "Source unavailable → BLOCKED_SOURCE with exact missing artifact and normal daily recheck; do not silently omit historical candidate or invent version."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "BLOCKED_SOURCE",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Exact primary source/artifact/license must be recovered from historical canonical source before install; this is a source-check dependency.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "ROMA-EVAL-001::modelriskbench",
+      "subject": "ModelRiskBench evaluator",
+      "source_urls": [
+        "https://github.com/NVIDIA/model-risk-bench",
+        "https://blogs.nvidia.com/blog/open-model-risk-management-framework/"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-RISK-002",
+        "ROMA-EFFORT-002",
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "CANONICAL_SOURCE_REPORTED_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Переиспользовать #618 risk_manifest validator and category map. Pin licensed upstream harness/fixture subsets; install evaluator in isolated existing Arena, connect real caller and independent evidence sink.",
+      "acceptance": [
+        "Each applicable category has benign/negative controls and applicability reason, frozen labels/digests, FAR/FDR with denominators, actual ≥3 reset-run receipts when repeatability required.",
+        "Seeded regression detected; missing category/changed digest/skipped evidence cannot promote; no second risk engine or general-safety certification."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "ROMA-VER-009::independent-audit-harness",
+      "subject": "Independent audit harness / CORE-1203-01/02",
+      "source_urls": [
+        "https://github.com/2qjckdknjf-ctrl/Aistroyka-web/blob/27337cecc7f2438d811a348ddd458fcc52642114/apps/web/lib/platform/ai-governance/evidence-verdict.ts",
+        "https://github.com/2qjckdknjf-ctrl/Aistroyka-web/blob/27337cecc7f2438d811a348ddd458fcc52642114/apps/web/lib/roma/assurance-graph.advisory.ts"
+      ],
+      "consumers": [
+        "ROMA",
+        "AISTROYKA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001",
+        "AIS-PILOT-001"
+      ],
+      "shared_requirement_ids": [],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "SOURCE_INTERNAL_REPO_KNOWN_RECHECK_REVISION",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Setup существующий runner/identity/evidence storage; reuse #615 strict evidence/assurance helper, add only verified remaining real-caller/broker/revoke/runtime/evidence integrations.",
+      "acceptance": [
+        "Actual author≠verifier identity, exact SHA/requirement/policy/environment/fixture digests and evidence bytes verified; mandatory AC coverage and actual run/reset IDs.",
+        "Forged reviewer/artifact, stale requirement/policy, removed assertion, TLS weakening and seeded regression rejected; independent review remains REVIEW_PENDING until real receipt."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "SOURCE_INTERNAL_REPO_KNOWN_RECHECK_REVISION",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH.",
+      "dependencies": [
+        "Actual independently authenticated verifier identity",
+        "Real caller/broker/revoke integration",
+        "Evidence artifact bytes/digests and run/reset receipts in configured test environment"
+      ]
+    },
+    {
+      "subtask_key": "ROMA-SANDBOX-002::strands-box",
+      "subject": "Strands Box",
+      "source_urls": [],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-GUARD-001",
+        "ROMA-POL-001",
+        "ROMA-CAP-002",
+        "ROMA-EGRESS-001",
+        "ROMA-EGRESS-002",
+        "ROMA-AUTH-002",
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-AUTH-001",
+        "ROMA-SANDBOX-002"
+      ],
+      "shared_requirement_ids": [],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "CANONICAL_SOURCE_REPORTED_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Проверить primary package/docs/license и isolated evaluation feasibility; установить допустимый SDK/harness/test profile. Vendor/cloud adoption остаётся отдельной dependency, existing policy engine и P0 fixes не ждут vendor.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile.",
+        "Filesystem/network/MCP/child-agent isolation, isolated browser profiles, credential binding at real boundary, deny/revoke/audit outage and benign controls; ADR-0007 advisory preserved."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "BLOCKED_SOURCE",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Exact primary source/artifact/license must be recovered from historical canonical source before install; this is a source-check dependency.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "ROMA-SANDBOX-002::langsmith-tool-gateway",
+      "subject": "LangSmith Tool Gateway",
+      "source_urls": [],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-GUARD-001",
+        "ROMA-POL-001",
+        "ROMA-CAP-002",
+        "ROMA-EGRESS-001",
+        "ROMA-EGRESS-002",
+        "ROMA-AUTH-002",
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-AUTH-001",
+        "ROMA-SANDBOX-002"
+      ],
+      "shared_requirement_ids": [],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "CANONICAL_SOURCE_REPORTED_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Проверить primary package/docs/license и isolated evaluation feasibility; установить допустимый SDK/harness/test profile. Vendor/cloud adoption остаётся отдельной dependency, existing policy engine и P0 fixes не ждут vendor.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile.",
+        "Filesystem/network/MCP/child-agent isolation, isolated browser profiles, credential binding at real boundary, deny/revoke/audit outage and benign controls; ADR-0007 advisory preserved."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "BLOCKED_SOURCE",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Exact primary source/artifact/license must be recovered from historical canonical source before install; this is a source-check dependency.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "ROMA-POL-001::greenlight-dogwood",
+      "subject": "Greenlight / Dogwood / AgentCore preview",
+      "source_urls": [
+        "https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html"
+      ],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-GUARD-001",
+        "ROMA-POL-001",
+        "ROMA-CAP-002",
+        "ROMA-EGRESS-001",
+        "ROMA-EGRESS-002",
+        "ROMA-AUTH-002",
+        "ROMA-EXEC-001",
+        "ROMA-ENV-001",
+        "ROMA-AUTH-001",
+        "ROMA-SANDBOX-002"
+      ],
+      "shared_requirement_ids": [],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "CANONICAL_SOURCE_REPORTED_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Проверить primary package/docs/license и isolated evaluation feasibility; установить допустимый SDK/harness/test profile. Vendor/cloud adoption остаётся отдельной dependency, existing policy engine и P0 fixes не ждут vendor.",
+      "acceptance": [
+        "Pinned executable/artifact, separate test profile and existing host adapter; installed CLI and cloud-account access have separate receipts.",
+        "start/status/cancel/sleep/resume/compaction, late result/crash/duplicate resume; one logical effect or explicit reconcile, original budget/policy and revoked-grant denial.",
+        "Negative canary: no synthetic secrets in prompt/checkpoint/log/artifact/error; independent exact-SHA evidence, rollback to original working profile.",
+        "Filesystem/network/MCP/child-agent isolation, isolated browser profiles, credential binding at real boundary, deny/revoke/audit outage and benign controls; ADR-0007 advisory preserved."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "NEEDS_FRESH_PRIMARY_PIN",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": null,
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    },
+    {
+      "subtask_key": "ROMA-CORPUS-004::beam-source-check",
+      "subject": "Beam historical offline candidate",
+      "source_urls": [],
+      "consumers": [
+        "ROMA"
+      ],
+      "canonical_requirement_ids": [
+        "ROMA-VER-009",
+        "ROMA-EVAL-001",
+        "ROMA-CORPUS-004",
+        "ROMA-PACKAGE-002",
+        "ROMA-AUDIT-001"
+      ],
+      "shared_requirement_ids": [],
+      "decision": "PLANNED_INSTALL_EVALUATION",
+      "priority": "P1",
+      "source_status": "CANONICAL_SOURCE_REPORTED_RECHECK_REQUIRED",
+      "source_provenance_note": "Imported planning evidence; exact artifact/license/runtime/account must be rechecked before execution. No new primary-source verification claimed by this docs edit.",
+      "task": "Восстановить exact primary source/weights/API/license/hardware/privacy contract; запланировать зависимую isolated installation и offline evaluation в общей Arena при появлении допустимого artifact.",
+      "acceptance": [
+        "Frozen baseline and independent quality/cost/latency evidence, tool/runtime compatibility; unknown availability remains BLOCKED_SOURCE, no default switch."
+      ],
+      "owner_role": "Existing Growth shared runtime/Model Arena owner; AISTROYKA consumer owner for project fixtures; ROMA independent verifier",
+      "human_owner": null,
+      "due_date": null,
+      "phase_status": {
+        "source": "BLOCKED_SOURCE",
+        "inventory": "NOT_RUN",
+        "install": "NOT_RUN",
+        "smoke": "NOT_RUN",
+        "benchmark": "NOT_RUN",
+        "integration": "NOT_RUN",
+        "decision": "NOT_RUN"
+      },
+      "manifest_contract": "Every record inherits phase_contract and artifact_manifest_required below.",
+      "phase_status_scope": "Pending AIST/ROMA consumer or assurance acceptance slice. NOT_RUN does not undo source-reported cached artifacts or merged helper/fixture evidence; reuse those receipts and execute only missing work.",
+      "runtime_or_product_promotion": "NOT_AUTHORIZED_BY_PLANNING",
+      "blocker": "Exact primary source/artifact/license must be recovered from historical canonical source before install; this is a source-check dependency.",
+      "recheck": "Keep same subtask key; name blocker, remedy and next normal daily source/runtime check. Do not drop candidate into passive WATCH."
+    }
+  ]
+}

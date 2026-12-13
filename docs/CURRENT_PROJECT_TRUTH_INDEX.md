@@ -202,3 +202,7 @@ Historical docs under `docs/` may contain older readiness, certification, GO/NO-
 *For deployment topology and canonical paths, see `docs/runbooks/DEPLOYMENT_SOURCE_OF_TRUTH.md`. For live/staging smoke policy, see `docs/ops/LIVE_STAGING_SMOKE_RUNBOOK.md`.*
 
 Next report-result gap: [hard audit](audit/2026-10-12-report-media-result-hard-audit.md). Reuse current provider/source/queue contracts; no duplicate execution or fake source entities. Physical readiness: [report](reports/customer-physical-gallery-2026-10-12/RESULT.md).
+
+## AI install/evaluation plans — 2026-12-13
+
+Docs task: docs/ai-install-evaluation-2026-12-13, baseline main 27337cecc7f2438d811a348ddd458fcc52642114; prior #579 MERGED. Canonical [AIST plan](roadmap/AISTROYKA_MEGA_ROADMAP_CUSTOMER_FINANCE_SAFE.md) / [ROMA plan](roma/ROMA_EXECUTION_ASSURANCE_PLAN_2026-09-23.md) include explicit install/config→smoke→benchmark→integration tasks and [manifest](execution/AI_INSTALL_TEST_MANIFEST_2026-12-13.json). 39 scoped references, PLANNED_INSTALL_EVALUATION; no model/runtime execution in this docs change. #615/#616/#618/#617 reused, remaining actual-boundary/evidence acceptance kept. [Task](tasks/2026-12-13-ai-install-evaluation.md) · [handoff](handoff/2026-12-13-ai-install-evaluation.md). Draft PR publication/readback pending; current HEAD must be refreshed before continuation.

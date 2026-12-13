@@ -1,0 +1,34 @@
+# Task — включить установку и тестирование в планы AISTROYKA / ROMA
+
+## Task name
+AI install/evaluation planning, 2026-12-13. Docs-only; owner asked to fill development plans.
+
+## Branch
+docs/ai-install-evaluation-2026-12-13, новая clean branch от origin/main 27337cecc7f2438d811a348ddd458fcc52642114. #579 уже MERGED; не возобновляется.
+
+## Goal
+Превратить доступные применимые WATCH/TEST и отложенные кандидаты в проверяемую установку/подключение и оценку внутри existing AIS/ROMA IDs, сохранив merged work и реальные evidence gates.
+
+## Scope
+Два canonical addenda; 39 scoped manifest records (17 AIST, 26 ROMA, shared records counted once); task/handoff/pointers/registry. Seven phases and exact artifact/acceptance/blocker manifest per record. These are references to existing master tasks, not new top-level requirements.
+
+## Out of scope
+Application code, model/runtime install, paid/provider runs, manual CI dispatch, merge/deploy, DB/store changes. No claims of new runtime verification.
+
+## Files allowed to change
+Canonical AIST/ROMA plans; docs/execution/AI_INSTALL_TEST_MANIFEST_2026-12-13.json and existing Cursor packet; this task/handoff, task/handoff README indexes, ACTIVE_WORK_REGISTRY.csv after actual PR exists, STATUS.md, PROJECT_DASHBOARD.md, docs/agent-memory/current-focus.md, docs/CURRENT_PROJECT_TRUTH_INDEX.md.
+
+## Files / areas NOT allowed to change
+All product code/config/migrations/native builds; tenant/auth/billing/customer-finance behavior; AGENTS.md or other workspace permissions.
+
+## Required checks
+Actual workspace_preflight.py --refresh CURRENT_BASELINE; exact main/source blob comparison; no duplicate open docs task; unique stable keys and nonempty seven-phase/acceptance/source/blocker contracts; relative links and docs-only allowlist; git diff --check; GitHub expected-SHA branch guard and exact content/blob readback. Application lint/tests/build/i18n NOT_RUN because this diff changes documentation only; required PR CI remains separate.
+
+## Completion criteria
+Canonical plans and executable manifest available in one Draft PR from current main, task/handoff/pointers agree, source/model/runtime uncertainty and remaining gates explicit. Protected review/merge remains separate.
+
+## Handoff requirements
+[Handoff](../handoff/2026-12-13-ai-install-evaluation.md); actual PR URL and observed head added after create/readback. Current HEAD must be fetched before continuing.
+
+## Rollback notes
+Before merge close only this docs PR if declined; after merge use reviewed revert of its docs commits. No product data changed; no force/reset needed.

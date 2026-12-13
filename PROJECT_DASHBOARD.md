@@ -16,3 +16,7 @@
 В реестре head_sha означает HEAD PR, merge_sha — коммит, вошедший в main. Перед действием обновить GitHub; состояние MERGED не доказывает DB/mobile/runtime readiness само по себе.
 
 Рабочая точка — AISTROYKA-main-clean. Старая первичная папка, protected/mobile/design/AI/Cursor worktrees и приватные снимки сохранены. Никакие dirty источники не сбрасывались. [Receipts](docs/ops/VERIFIED_DB_MIGRATION_RECEIPTS.md) предотвращают повторный SQL apply; полная историческая сверка миграций ещё отдельная задача.
+
+## AI install/evaluation plans — 2026-12-13
+
+Docs task: docs/ai-install-evaluation-2026-12-13, baseline main 27337cecc7f2438d811a348ddd458fcc52642114; prior #579 MERGED. Canonical [AIST plan](docs/roadmap/AISTROYKA_MEGA_ROADMAP_CUSTOMER_FINANCE_SAFE.md) / [ROMA plan](docs/roma/ROMA_EXECUTION_ASSURANCE_PLAN_2026-09-23.md) include explicit install/config→smoke→benchmark→integration tasks and [manifest](docs/execution/AI_INSTALL_TEST_MANIFEST_2026-12-13.json). 39 scoped references, PLANNED_INSTALL_EVALUATION; no model/runtime execution in this docs change. #615/#616/#618/#617 reused, remaining actual-boundary/evidence acceptance kept. [Task](docs/tasks/2026-12-13-ai-install-evaluation.md) · [handoff](docs/handoff/2026-12-13-ai-install-evaluation.md). Draft PR publication/readback pending; current HEAD must be refreshed before continuation.
