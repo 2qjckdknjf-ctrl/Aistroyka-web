@@ -65,24 +65,17 @@ final class ManagerV43UITests: XCTestCase {
 
         tapTab(app, "pilot_manager_tab_home")
         XCTAssertTrue(app.buttons["pilot_manager_tab_home"].waitForExistence(timeout: 8))
-        let openAI = app.descendants(matching: .any)["pilot_manager_home_open_ai"].firstMatch
-        var foundAI = openAI.waitForExistence(timeout: 4)
-        if !foundAI {
-            for _ in 0..<8 {
-                app.swipeUp()
-                if openAI.waitForExistence(timeout: 1) {
-                    foundAI = true
-                    break
-                }
-            }
+        let openAI = app.buttons["pilot_manager_home_open_ai"].firstMatch
+        // Accessibility can expose an offscreen ScrollView child. Existence alone
+        // is not enough: scroll until the actual button is tappable.
+        for _ in 0..<8 {
+            if openAI.exists && openAI.isHittable { break }
+            app.swipeUp()
+            waitUntilHittable(openAI, timeout: 1)
         }
-        XCTAssertTrue(foundAI, "Home AI CTA must be reachable")
-        waitUntilHittable(openAI, timeout: 6)
-        if openAI.isHittable {
-            openAI.tap()
-        } else {
-            openAI.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        }
+        XCTAssertTrue(openAI.exists, "Home AI CTA must be reachable")
+        XCTAssertTrue(openAI.isHittable, "Home AI CTA must be visible and hittable")
+        openAI.tap()
         XCTAssertTrue(
             app.descendants(matching: .any)["pilot_manager_ai_center"].waitForExistence(timeout: 10),
             "Home AI CTA must open the AI tab"

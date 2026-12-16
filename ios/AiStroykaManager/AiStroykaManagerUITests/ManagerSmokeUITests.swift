@@ -219,6 +219,7 @@ final class ManagerSmokeUITests: XCTestCase {
     }
 
     func testLoginScreen_reachableWithPilotIdentifiers() throws {
+        continueAfterFailure = false
         let app = XCUIApplication()
         app.launchEnvironment["AISTROYKA_UI_TEST"] = "1"
         app.launch()
@@ -226,11 +227,13 @@ final class ManagerSmokeUITests: XCTestCase {
         let email = app.textFields["pilot_manager_email"]
         XCTAssertTrue(email.waitForExistence(timeout: 25), "Expected login email field (intro skipped + session cleared in UI test mode)")
 
-        XCTAssertTrue(app.textFields["pilot_manager_password"].exists, "Debug uses TextField for password so UI tests can type on Simulator")
-        XCTAssertTrue(app.buttons["pilot_manager_sign_in"].exists)
-        XCTAssertTrue(app.buttons["pilot_manager_apple_sign_in"].exists)
-        XCTAssertTrue(app.buttons["pilot_manager_google_sign_in"].exists)
-        XCTAssertTrue(app.staticTexts["pilot_manager_invite_hint"].exists)
+        // Session cleanup can rebuild the login view after its first field appears.
+        // Wait for every required control; a missing control still fails the test.
+        XCTAssertTrue(app.textFields["pilot_manager_password"].waitForExistence(timeout: 10), "Debug uses TextField for password so UI tests can type on Simulator")
+        XCTAssertTrue(app.buttons["pilot_manager_sign_in"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["pilot_manager_apple_sign_in"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["pilot_manager_google_sign_in"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["pilot_manager_invite_hint"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.descendants(matching: .any)["pilot_manager_register_website"].exists)
         XCTAssertEqual(app.links.count, 0, "Companion login must not offer commerce destinations")
     }
