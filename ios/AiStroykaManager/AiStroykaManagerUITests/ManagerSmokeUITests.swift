@@ -224,10 +224,20 @@ final class ManagerSmokeUITests: XCTestCase {
         app.launchEnvironment["AISTROYKA_UI_TEST"] = "1"
         app.launch()
 
+        // A fresh Simulator can present the system notification prompt over login.
+        // Decline that known permission through its UI before inspecting app controls.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let denyNotifications = springboard.alerts.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Don’t Allow", "Don't Allow", "Запретить", "No permitir", "Non consentire"])
+        ).firstMatch
+        if denyNotifications.waitForExistence(timeout: 5) {
+            denyNotifications.tap()
+        }
+
         let email = app.textFields["pilot_manager_email"]
         XCTAssertTrue(email.waitForExistence(timeout: 25), "Expected login email field (intro skipped + session cleared in UI test mode)")
 
-        // Session cleanup can rebuild the login view after its first field appears.
+        // SwiftUI can rebuild login after the system permission alert closes.
         // Wait for every required control; a missing control still fails the test.
         XCTAssertTrue(app.textFields["pilot_manager_password"].waitForExistence(timeout: 10), "Debug uses TextField for password so UI tests can type on Simulator")
         XCTAssertTrue(app.buttons["pilot_manager_sign_in"].waitForExistence(timeout: 10))
