@@ -232,7 +232,7 @@ final class ManagerV43UITests: XCTestCase {
 
         tapIfHittable(app.descendants(matching: .any)["pilot_manager_tab_reports"].firstMatch) {
             assertPreviewReviewQueue(app)
-            saveReadyShot("07-reports-review-queue", in: app, ready: "pilot_manager_reports_content")
+            saveReadyShot("07-reports-review-queue", in: app, ready: "pilot_manager_report_demo-report-1")
             tapIfHittable(app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'pilot_manager_report_'")).firstMatch) {
                 saveReadyShot("08-report-review", in: app, ready: "pilot_manager_review_approve")
                 if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.firstMatch.tap() }

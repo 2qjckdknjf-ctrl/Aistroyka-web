@@ -141,6 +141,15 @@ jobs:
               --output-path "$RUNNER_TEMP/ios-preview/attachments/$name"
           done
 
+      - name: Verify Worker and Customer capture inventory
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ios-preview"
+          python3 ios/scripts/ci-verify-role-capture-attachments.py \
+            "$RUNNER_TEMP/ios-preview/attachments" \
+            | tee "$RUNNER_TEMP/ios-preview/role-capture-verification.json"
+
       - name: Upload simulator results and preview attachments
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
