@@ -6,8 +6,11 @@
 import XCTest
 
 final class ManagerV43UITests: XCTestCase {
+    private var readyCaptureNames = Set<String>()
+
     override func setUp() {
         super.setUp()
+        readyCaptureNames.removeAll()
         addUIInterruptionMonitor(withDescription: "System permission dialogs") { alert in
             for title in ["Don’t Allow", "Don't Allow", "Запретить", "Allow Once", "Allow", "Разрешить", "OK", "ОК"] {
                 let button = alert.buttons[title]
@@ -186,31 +189,31 @@ final class ManagerV43UITests: XCTestCase {
     }
 
     func testPreviewCatalog_captureCanonScreenshots() throws {
+        continueAfterFailure = false
         let app = launchPreviewCatalog()
         XCTAssertTrue(waitForCustomTabs(app))
-        saveShot("02-home-today")
+        dismissNotificationPermissionIfPresent(timeout: 6)
+        saveReadyShot("02-home-today", in: app, ready: "pilot_manager_home_open_project")
 
         tapTab(app, "pilot_manager_tab_projects")
-        _ = app.otherElements["pilot_manager_projects_list"].waitForExistence(timeout: 6)
-        saveShot("03-project-portfolio")
+        saveReadyShot("03-project-portfolio", in: app, ready: "pilot_manager_projects_list")
         let firstProject = app.otherElements["pilot_manager_projects_list"]
             .descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH 'pilot_manager_project_'"))
             .firstMatch
         if firstProject.waitForExistence(timeout: 4), firstProject.isHittable {
             firstProject.tap()
-            saveShot("04-project-command-center")
+            saveReadyShot("04-project-command-center", in: app, ready: "pilot_manager_project_detail_e2e", loading: "pilot_manager_project_detail_loading")
             if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.firstMatch.tap() }
         }
 
         tapTab(app, "pilot_manager_tab_tasks")
-        _ = app.descendants(matching: .any)["pilot_manager_tasks_ready"].waitForExistence(timeout: 10)
-        saveShot("05-tasks-calendar")
+        saveReadyShot("05-tasks-list", in: app, ready: "pilot_manager_tasks_search")
         waitUntilHittable(app.buttons["pilot_manager_create_task"], timeout: 12)
         tapIfHittable(app.buttons["pilot_manager_create_task"]) {
             _ = app.textFields["pilot_manager_create_task_title"].waitForExistence(timeout: 8)
                 || app.buttons["pilot_manager_create_task_cancel"].waitForExistence(timeout: 4)
-            saveShot("06-create-task")
+            saveReadyShot("06-create-task", in: app, ready: "pilot_manager_create_task_title")
             tapIfHittable(app.buttons["pilot_manager_create_task_cancel"], timeout: 3)
             if app.buttons["pilot_manager_create_task_cancel"].exists {
                 app.swipeDown()
@@ -218,41 +221,61 @@ final class ManagerV43UITests: XCTestCase {
         }
 
         tapTab(app, "pilot_manager_tab_ai")
-        _ = app.descendants(matching: .any)["pilot_manager_ai_center"].waitForExistence(timeout: 10)
-            || app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'AI'")).firstMatch.waitForExistence(timeout: 4)
-        saveShot("09-ai-center-risks")
+        saveReadyShot("09-ai-center-risks", in: app, ready: "pilot_manager_ai_risk_demo-rebar")
         tapIfHittable(app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'pilot_manager_ai_risk_'")).firstMatch) {
-            saveShot("10-ai-risk-detail")
+            saveReadyShot("10-ai-risk-detail", in: app, ready: "pilot_manager_record_decision")
             if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.firstMatch.tap() }
         }
 
         tapTab(app, "pilot_manager_tab_more")
-        _ = app.descendants(matching: .any)["pilot_manager_more_root"].waitForExistence(timeout: 10)
-        saveShot("15-profile-settings")
+        saveReadyShot("15-more-menu", in: app, ready: "pilot_manager_more_root")
 
         tapIfHittable(app.descendants(matching: .any)["pilot_manager_tab_reports"].firstMatch) {
-            saveShot("07-reports-review-queue")
+            assertPreviewReviewQueue(app)
+            saveReadyShot("07-reports-review-queue", in: app, ready: "pilot_manager_reports_content")
             tapIfHittable(app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'pilot_manager_report_'")).firstMatch) {
-                saveShot("08-report-review")
+                saveReadyShot("08-report-review", in: app, ready: "pilot_manager_review_approve")
                 if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.firstMatch.tap() }
             }
             if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.firstMatch.tap() }
         }
 
         openMoreIdentifier(app, "pilot_manager_more_documents")
-        saveShot("11-documents-hub")
+        saveReadyShot("11-documents-hub", in: app, ready: "pilot_manager_documents_hub", loading: "pilot_manager_documents_loading")
         if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.firstMatch.tap() }
 
         openMoreIdentifier(app, "pilot_manager_more_team")
-        saveShot("12-team")
+        saveReadyShot("12-team", in: app, ready: "pilot_manager_worker_demo-ivan")
         if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.firstMatch.tap() }
 
         openMoreIdentifier(app, "pilot_manager_more_analytics")
-        saveShot("13-analytics")
+        saveReadyShot("13-analytics", in: app, ready: "pilot_manager_analytics", loading: "pilot_manager_analytics_loading")
         if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.firstMatch.tap() }
 
         openMoreIdentifier(app, "pilot_manager_more_notifications")
-        saveShot("14-notifications")
+        saveReadyShot("14-notifications", in: app, ready: "pilot_manager_notification_demo-n1")
+
+        let expected = Set([
+            "02-home-today", "03-project-portfolio", "05-tasks-list", "06-create-task",
+            "07-reports-review-queue", "08-report-review", "09-ai-center-risks", "10-ai-risk-detail",
+            "11-documents-hub", "12-team", "13-analytics", "14-notifications", "15-more-menu"
+        ])
+        XCTAssertTrue(expected.isSubset(of: readyCaptureNames), "Missing ready screenshots: \(expected.subtracting(readyCaptureNames).sorted())")
+    }
+
+    func testPreviewCatalog_reviewQueueExcludesReturnedReports() {
+        continueAfterFailure = false
+        let app = launchPreviewCatalog()
+        XCTAssertTrue(waitForCustomTabs(app))
+        dismissNotificationPermissionIfPresent(timeout: 6)
+        openMoreIdentifier(app, "pilot_manager_tab_reports")
+        assertPreviewReviewQueue(app)
+
+        let all = app.descendants(matching: .any)["pilot_manager_reports_queue_all"].firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 8))
+        all.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_manager_report_demo-report-3"].firstMatch.waitForExistence(timeout: 8), "Returned reports must remain available in All")
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_manager_report_demo-report-4"].firstMatch.exists, "Approved reports must remain available in All")
     }
 
     func testLiveAccount_signInAndWalkSurfaces() throws {
@@ -316,7 +339,7 @@ final class ManagerV43UITests: XCTestCase {
         tapTab(app, "pilot_manager_tab_tasks")
         _ = app.descendants(matching: .any)["pilot_manager_tasks_ready"].waitForExistence(timeout: 16)
         waitUntilHittable(app.descendants(matching: .any)["pilot_manager_create_task"].firstMatch, timeout: 16)
-        saveShot("05-tasks-calendar", live: true)
+        saveShot("05-tasks-list", live: true)
         tapIfHittable(app.descendants(matching: .any)["pilot_manager_create_task"].firstMatch, timeout: 8) {
             XCTAssertTrue(
                 app.textFields["pilot_manager_create_task_title"].waitForExistence(timeout: 10)
@@ -347,7 +370,7 @@ final class ManagerV43UITests: XCTestCase {
             moreRoot.waitForExistence(timeout: 12),
             "More tab must show the profile root after live sign-in"
         )
-        saveShot("15-profile-settings", live: true)
+        saveShot("15-more-menu", live: true)
         tapIfHittable(app.descendants(matching: .any)["pilot_manager_tab_reports"].firstMatch) {
             saveShot("07-reports-review-queue", live: true)
             tapIfHittable(app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'pilot_manager_report_'")).firstMatch) {
@@ -442,15 +465,75 @@ final class ManagerV43UITests: XCTestCase {
     }
 
     private func saveShot(_ name: String, live: Bool = false) {
-        let data = XCUIScreen.main.screenshot().pngRepresentation
+        let screenshot = XCUIScreen.main.screenshot()
+        let data = screenshot.pngRepresentation
         var dir = URL(fileURLWithPath: "/Users/alex/Projects/AISTROYKA-ios-manager-v4-3/docs/mobile-rebuild/evidence/ios-manager-v4-3", isDirectory: true)
         if live { dir.appendPathComponent("live", isDirectory: true) }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         try? data.write(to: dir.appendingPathComponent("\(name).png"))
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = live ? "live-\(name)" : name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    private func assertPreviewReviewQueue(_ app: XCUIApplication) {
+        let count = app.staticTexts["pilot_manager_reports_review_count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 10), "Reports must finish loading before checking the queue")
+        XCTAssertEqual(count.label, "2", "Only the two submitted fixture reports await review")
+        for id in ["demo-report-1", "demo-report-2"] {
+            XCTAssertTrue(app.descendants(matching: .any)["pilot_manager_report_\(id)"].firstMatch.exists)
+        }
+        for id in ["demo-report-3", "demo-report-4"] {
+            XCTAssertFalse(app.descendants(matching: .any)["pilot_manager_report_\(id)"].firstMatch.exists, "Returned/approved reports must not inflate the review list")
+        }
+    }
+
+    /// A permission monitor alone does not run when the next operation is a screenshot.
+    /// Handle only the known notification prompt; unexpected dialogs fail the capture.
+    private func dismissNotificationPermissionIfPresent(timeout: TimeInterval) {
+        let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        let appeared = timeout > 0 ? alert.waitForExistence(timeout: timeout) : alert.exists
+        guard appeared else { return }
+        let text = alert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " ").lowercased()
+        let notificationWords = ["notification", "уведомлен", "notificaci", "notifiche"]
+        guard notificationWords.contains(where: { text.contains($0) }) else {
+            XCTFail("Unexpected system alert blocks screenshot capture")
+            return
+        }
+        let refusalTitles = ["Don’t Allow", "Don't Allow", "Запретить", "Не разрешать", "No permitir", "Non consentire"]
+        guard let refusal = refusalTitles.map({ alert.buttons[$0] }).first(where: { $0.exists }) else {
+            XCTFail("Notification permission prompt has no recognized refusal action")
+            return
+        }
+        refusal.tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: alert)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, "Notification prompt must close before capture")
+    }
+
+    private func saveReadyShot(_ name: String, in app: XCUIApplication, ready identifier: String, loading loadingIdentifier: String? = nil) {
+        // Closing a system prompt can trigger an app-active reload. Wait for content afterwards.
+        dismissNotificationPermissionIfPresent(timeout: 0)
+        let ready = app.descendants(matching: .any)[identifier].firstMatch
+        guard ready.waitForExistence(timeout: 15) else {
+            XCTFail("Cannot capture \(name): expected content \(identifier) did not become ready")
+            return
+        }
+        if let loadingIdentifier {
+            let loading = app.descendants(matching: .any)[loadingIdentifier].firstMatch
+            let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: loading)
+            guard XCTWaiter.wait(for: [gone], timeout: 5) == .completed else {
+                XCTFail("Cannot capture \(name): loading state is still visible")
+                return
+            }
+        }
+        guard !XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists,
+              !app.alerts.firstMatch.exists else {
+            XCTFail("Cannot capture \(name): an alert obscures the app")
+            return
+        }
+        saveShot(name)
+        readyCaptureNames.insert(name)
     }
 
     private static func liveCredentials() -> (String, String)? {

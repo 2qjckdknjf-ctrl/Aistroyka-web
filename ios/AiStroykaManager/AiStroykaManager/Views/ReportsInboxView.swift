@@ -69,9 +69,15 @@ struct ReportsInboxView: View {
     }
 
     private var filtered: [ReportListItemDTO] {
+        reportsMatching(queue: queueFilter)
+    }
+
+    /// The chip count and visible rows must use the same queue predicate.
+    /// Returned reports remain available in All, but no longer await a decision.
+    private func reportsMatching(queue: String) -> [ReportListItemDTO] {
         reports.filter { report in
             let bucket = ManagerV43Formatters.reportQueueBucket(from: report.status)
-            let matchesQueue = queueFilter == "all" || bucket == queueFilter || (queueFilter == "review" && bucket == "returned")
+            let matchesQueue = queue == "all" || bucket == queue
             return matchesQueue && matchesProjectAndDay(report)
         }
     }
@@ -81,10 +87,7 @@ struct ReportsInboxView: View {
     }
 
     private var reviewCount: Int {
-        reports.filter { report in
-            ManagerV43Formatters.reportQueueBucket(from: report.status) == "review"
-                && matchesProjectAndDay(report)
-        }.count
+        reportsMatching(queue: "review").count
     }
 
     private func matchesProjectAndDay(_ report: ReportListItemDTO) -> Bool {
@@ -146,6 +149,7 @@ struct ReportsInboxView: View {
                             Text("\(reviewCount)")
                                 .font(.system(size: 28, weight: .semibold))
                                 .foregroundStyle(ManagerV43.textPrimary)
+                                .accessibilityIdentifier("pilot_manager_reports_review_count")
                             Text(NSLocalizedString("mgr_v43_reports_waiting", comment: ""))
                                 .font(.caption)
                                 .foregroundStyle(ManagerV43.textSecondary)
@@ -162,7 +166,11 @@ struct ReportsInboxView: View {
                             }
                             HStack(spacing: 6) {
                                 ManagerAIBadge(size: 18)
-                                Text(String(format: NSLocalizedString("mgr_v43_ai_remarks_fmt", comment: ""), aiRemarkCount))
+                                Text(String(
+                                    format: NSLocalizedString("mgr_v43_ai_remarks_fmt", comment: ""),
+                                    locale: Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en"),
+                                    arguments: [aiRemarkCount]
+                                ))
                                     .font(.caption2)
                                     .foregroundStyle(ManagerV43.textSecondary)
                             }
@@ -196,12 +204,14 @@ struct ReportsInboxView: View {
             .padding(.horizontal, ManagerV43.screenX)
             .padding(.bottom, 24)
         }
+        .accessibilityIdentifier("pilot_manager_reports_content")
     }
 
     private func queueChip(_ id: String, _ title: String) -> some View {
         ManagerV43Chip(title: title, selected: queueFilter == id) {
             withAnimation(.easeInOut(duration: ManagerV43.motion)) { queueFilter = id }
         }
+        .accessibilityIdentifier("pilot_manager_reports_queue_\(id)")
     }
 
     private func filterMenuLabel(_ icon: String, _ title: String) -> some View {

@@ -34,14 +34,14 @@ jobs:
             cp ios/Config/Secrets.xcconfig.example ios/Config/Secrets.xcconfig
           fi
 
-      - name: Xcode / pick iPhone simulator
+      - name: Xcode / pick medium iPhone simulator
         id: sim
         timeout-minutes: 10
         run: |
           mkdir -p "$RUNNER_TEMP/ios-preview"
           xcodebuild -version
           xcrun simctl list devices available | head -50
-          UDID="$(bash ios/scripts/ci-pick-iphone-simulator-udid.sh)"
+          UDID="$(bash ios/scripts/ci-pick-iphone-simulator-udid.sh --app-store-medium)"
           echo "destination=id=$UDID" >> "$GITHUB_OUTPUT"
           echo "Using id=$UDID"
           xcrun simctl boot "$UDID" || true
@@ -89,6 +89,7 @@ jobs:
               -maximum-parallel-testing-workers 1 \
               -only-testing:AiStroykaManagerUITests/ManagerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers \
               -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_captureCanonScreenshots \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_reviewQueueExcludesReturnedReports \
               -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_homeButtonsOpenTasksAndAI \
               -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_moreReportsTeamAndNotifications \
               -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_teamAssignOpensCreateTask \

@@ -347,7 +347,6 @@
 "mgr_v43_today" = "Hoy";
 "mgr_v43_reports_waiting" = "informes esperan decisión";
 "mgr_v43_avg_review" = "Tiempo medio de revisión";
-"mgr_v43_ai_remarks_fmt" = "%d informes con observaciones";
 "mgr_v43_photos_fmt" = "%d fotos";
 "mgr_v43_no_remarks" = "Sin observaciones";
 "mgr_v43_ai_possible_deviation" = "IA: posible desviación";
@@ -355,7 +354,7 @@
 "mgr_v43_generate_report" = "Generar informe";
 "mgr_v43_report_for_fmt" = "Informe del %@";
 "mgr_v43_sent_fmt" = "enviado %@";
-"mgr_v43_foreman_comment" = "Comentario del capataz";
+"mgr_v43_foreman_comment" = "Comentario del trabajador";
 "mgr_v43_your_decision" = "Su decisión";
 "mgr_v43_manager_comment" = "Comentario del responsable";
 "mgr_v43_comment_optional" = "Escriba un comentario (opcional)";

@@ -34,21 +34,20 @@ struct AIRiskDetailView: View {
                         .foregroundStyle(ManagerV43.textPrimary)
                     Spacer()
                     if let confidence = risk.confidence {
-                        ManagerProgressRing(progress: Double(confidence) / 100, size: 84, tint: ManagerV43.aiViolet)
+                        VStack(spacing: 4) {
+                            ManagerProgressRing(progress: Double(confidence) / 100, size: 84, tint: ManagerV43.aiViolet)
+                            Text(NSLocalizedString("mgr_v43_confidence", comment: ""))
+                                .font(.caption2)
+                                .foregroundStyle(ManagerV43.textSecondary)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(width: 84)
                     }
                 }
                 HStack {
                     metric(NSLocalizedString("mgr_v43_probability", comment: ""), risk.probability.map { "\($0)%" } ?? NSLocalizedString("mgr_unknown", comment: ""), ManagerV43.danger)
-                    metric(NSLocalizedString("mgr_due", comment: ""), risk.delayDays.map { "+\($0)" } ?? NSLocalizedString("mgr_unknown", comment: ""), ManagerV43.warning)
+                    metric(NSLocalizedString("mgr_due", comment: ""), delay, ManagerV43.warning)
                     metric(NSLocalizedString("mgr_v43_project_budget", comment: ""), budget, ManagerV43.yellow)
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(NSLocalizedString("mgr_v43_why_ai", comment: ""))
-                        .font(.headline)
-                        .foregroundStyle(ManagerV43.textPrimary)
-                    Text(risk.recommendation)
-                        .font(.subheadline)
-                        .foregroundStyle(ManagerV43.textSecondary)
                 }
 
                 ManagerV43Card(borderColor: ManagerV43.aiViolet.opacity(0.5)) {
@@ -132,6 +131,14 @@ struct AIRiskDetailView: View {
                 at: ManagerV43Formatters.parseISODate(latest.createdAt) ?? Date()
             )
         }
+    }
+
+    private var delay: String {
+        guard let days = risk.delayDays else { return NSLocalizedString("mgr_unknown", comment: "") }
+        return ManagerV43Formatters.delayLabel(
+            days: days,
+            locale: Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        )
     }
 
     private var budget: String {

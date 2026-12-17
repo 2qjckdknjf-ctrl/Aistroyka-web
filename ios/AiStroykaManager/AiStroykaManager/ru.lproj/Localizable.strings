@@ -348,7 +348,6 @@
 "mgr_v43_today" = "Сегодня";
 "mgr_v43_reports_waiting" = "отчёта ждут решения";
 "mgr_v43_avg_review" = "Среднее время проверки";
-"mgr_v43_ai_remarks_fmt" = "%d отчёта с замечаниями";
 "mgr_v43_photos_fmt" = "%d фото";
 "mgr_v43_no_remarks" = "Без замечаний";
 "mgr_v43_ai_possible_deviation" = "AI: возможное отклонение";
@@ -356,7 +355,7 @@
 "mgr_v43_generate_report" = "Сформировать отчёт";
 "mgr_v43_report_for_fmt" = "Отчёт за %@";
 "mgr_v43_sent_fmt" = "отправлен %@";
-"mgr_v43_foreman_comment" = "Комментарий прораба";
+"mgr_v43_foreman_comment" = "Комментарий работника";
 "mgr_v43_your_decision" = "Ваше решение";
 "mgr_v43_manager_comment" = "Комментарий руководителя";
 "mgr_v43_comment_optional" = "Введите комментарий (необязательно)";

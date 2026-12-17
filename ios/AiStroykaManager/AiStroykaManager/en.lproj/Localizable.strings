@@ -348,7 +348,6 @@
 "mgr_v43_today" = "Today";
 "mgr_v43_reports_waiting" = "reports await a decision";
 "mgr_v43_avg_review" = "Average review time";
-"mgr_v43_ai_remarks_fmt" = "%d reports with remarks";
 "mgr_v43_photos_fmt" = "%d photos";
 "mgr_v43_no_remarks" = "No remarks";
 "mgr_v43_ai_possible_deviation" = "AI: possible deviation";
@@ -356,7 +355,7 @@
 "mgr_v43_generate_report" = "Generate report";
 "mgr_v43_report_for_fmt" = "Report for %@";
 "mgr_v43_sent_fmt" = "sent %@";
-"mgr_v43_foreman_comment" = "Foreman comment";
+"mgr_v43_foreman_comment" = "Worker comment";
 "mgr_v43_your_decision" = "Your decision";
 "mgr_v43_manager_comment" = "Manager comment";
 "mgr_v43_comment_optional" = "Enter a comment (optional)";
