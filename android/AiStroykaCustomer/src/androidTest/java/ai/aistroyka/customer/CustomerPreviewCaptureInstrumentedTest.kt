@@ -134,5 +134,13 @@ class CustomerPreviewCaptureInstrumentedTest {
         } finally {
             bitmap.recycle()
         }
+        // Opt-in CI screenrecord mode holds the actual rendered frame. Normal
+        // screenshot and regression runs have no delay and make no API calls.
+        val holdArgument = InstrumentationRegistry.getArguments().getString("previewVideoHoldMs")
+        if (holdArgument != null) {
+            val holdMs = requireNotNull(holdArgument.toLongOrNull()) { "Invalid previewVideoHoldMs" }
+            require(holdMs in 0L..8_000L) { "previewVideoHoldMs must be between 0 and 8000" }
+            Thread.sleep(holdMs)
+        }
     }
 }
