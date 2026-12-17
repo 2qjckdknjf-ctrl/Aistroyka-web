@@ -169,10 +169,11 @@
 "wrk_v43_safety_confirm" = "I checked the conditions and I am ready to start";
 "wrk_v43_shift_privacy" = "Time and location will be recorded for this shift only.";
 "wrk_v43_shift_home_hint" = "Start your shift here before work begins.";
+"wrk_v43_shift_active_home_hint" = "End your shift here when your work is finished.";
 "wrk_v43_shift_on_today_hint" = "Start and end shift from the Today tab.";
 "wrk_v43_open_today_shift" = "Open Today shift controls";
 "wrk_v43_shift_end_title" = "End of shift";
-"wrk_v43_shift_end_photo_required" = "Take a checkout photo on site to finish the shift.";
+"wrk_v43_shift_end_photo_required" = "Take a fresh checkout photo on site to finish the shift. This photo stays on this device. To share site photos with your manager, send a photo report.";
 "wrk_v43_shift_end_photo_hint" = "Photo of the workplace or yourself on site is required.";
 "wrk_v43_shift_end_take_photo" = "Take checkout photo";
 "wrk_v43_shift_end_retake_photo" = "Retake photo";
@@ -358,12 +359,9 @@
 "wrk_v43_ai_failed" = "AI checks failed";
 "wrk_v43_ai_jobs_fmt" = "%d of %d photos analyzed";
 "worker_checking_session" = "Checking session…";
-"worker_subscription_required_title" = "Choose a plan";
-"worker_subscription_required_body" = "The app is free to install. Your organization needs an active plan—register and subscribe on the website, or sign in after your company has paid.";
-"worker_subscription_choose_plan" = "Open website plans";
-"worker_subscription_register_and_pay" = "Register and subscribe on website";
-"worker_login_no_invite_hint" = "Downloaded from the store without an account? Register on the website and pay for a plan.";
-"worker_login_register_on_website" = "Register and subscribe on website";
+"worker_subscription_required_title" = "Organization access unavailable";
+"worker_subscription_required_body" = "Contact your organization administrator to check your membership and access. Then check access again.";
+"worker_login_no_invite_hint" = "Sign in with your organization account. If you need access or an invitation, contact your organization administrator.";
 "worker_privacy_policy" = "Privacy Policy";
 "worker_terms" = "Terms of Use";
 "worker_delete_account" = "Delete account";
@@ -371,3 +369,6 @@
 "worker_delete_account_body" = "This permanently deletes your sign-in and personal data. Project records may remain without your name.";
 "worker_delete_account_action" = "Delete account";
 "worker_delete_account_failed" = "Could not delete the account. Try again.";
+
+"worker_subscription_recheck" = "Check access";
+"worker_content_unavailable" = "Content is unavailable. Please try again.";

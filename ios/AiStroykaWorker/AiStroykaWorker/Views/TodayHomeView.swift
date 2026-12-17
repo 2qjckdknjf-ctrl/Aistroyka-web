@@ -210,6 +210,7 @@ struct TodayHomeView: View {
             .accessibilityLabel(NSLocalizedString("wrk_v43_tab_messages", comment: ""))
             .accessibilityIdentifier("pilot_worker_home_notifications")
         }
+        .padding(.horizontal, WorkerV43.screenX)
     }
 
     private var inboxBadge: Int {
@@ -256,7 +257,7 @@ struct TodayHomeView: View {
                                 .font(.system(size: 13))
                                 .foregroundStyle(WorkerV43.textSecondary)
                         } else {
-                            Text(NSLocalizedString("wrk_v43_shift_home_hint", comment: ""))
+                            Text(NSLocalizedString(shiftStarted ? "wrk_v43_shift_active_home_hint" : "wrk_v43_shift_home_hint", comment: ""))
                                 .font(.system(size: 13))
                                 .foregroundStyle(WorkerV43.textSecondary)
                         }

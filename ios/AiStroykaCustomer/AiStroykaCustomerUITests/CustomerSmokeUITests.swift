@@ -170,13 +170,79 @@ final class CustomerSmokeUITests: XCTestCase {
 
     @MainActor
     func testLoginScreen_reachableWithPilotIdentifiers() {
+        continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchEnvironment["AISTROYKA_E2E"] = "0"
         app.launch()
-        XCTAssertTrue(app.textFields["pilot_customer_email"].waitForExistence(timeout: 20))
+        let email = app.textFields["pilot_customer_email"]
+        XCTAssertTrue(email.waitForExistence(timeout: 20))
         XCTAssertTrue(app.secureTextFields["pilot_customer_password"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_sign_in"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_apple_sign_in"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_google_sign_in"].exists)
+        XCTAssertTrue(app.staticTexts["pilot_customer_invite_hint"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["pilot_customer_register_website"].exists)
+        XCTAssertEqual(app.links.count, 0, "Customer login must not link to contractor commerce")
+        captureEmptyLogin(app)
+
+        // Exercise the real form's local validation without a password or auth request.
+        email.tap()
+        email.typeText("invited@example.invalid")
+        app.buttons["pilot_customer_sign_in"].tap()
+        XCTAssertTrue(app.staticTexts["pilot_customer_login_error"].waitForExistence(timeout: 5))
+        XCTAssertEqual(email.value as? String, "invited@example.invalid")
+        XCTAssertTrue(app.secureTextFields["pilot_customer_password"].exists)
+        XCTAssertTrue(app.buttons["pilot_customer_sign_in"].isEnabled)
+        XCTAssertEqual(app.links.count, 0)
+    }
+
+    @MainActor
+    private func captureEmptyLogin(_ app: XCUIApplication) {
+        let email = app.textFields["pilot_customer_email"]
+        let password = app.secureTextFields["pilot_customer_password"]
+        let emailValue = email.value as? String ?? ""
+        let passwordValue = password.value as? String ?? ""
+        guard app.textFields["pilot_customer_email"].isHittable,
+              (emailValue.isEmpty || emailValue == email.placeholderValue),
+              (passwordValue.isEmpty || passwordValue == password.placeholderValue),
+              app.secureTextFields["pilot_customer_password"].exists,
+              app.buttons["pilot_customer_sign_in"].exists,
+              app.staticTexts["pilot_customer_invite_hint"].exists,
+              !app.staticTexts["pilot_customer_login_error"].exists,
+              !app.keyboards.firstMatch.exists, !app.alerts.firstMatch.exists,
+              !app.activityIndicators.firstMatch.exists,
+              !XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists else {
+            XCTFail("Customer login capture must precede input and show an unobscured ready form")
+            return
+        }
+        let captureName = "customer-01-login-en"
+        let screenshot = XCUIScreen.main.screenshot()
+        let data = screenshot.pngRepresentation
+        guard data.count >= 24, Array(data.prefix(8)) == [137, 80, 78, 71, 13, 10, 26, 10] else {
+            XCTFail("Customer screenshot must be a valid PNG")
+            return
+        }
+        let width = data[16..<20].reduce(0) { ($0 << 8) | Int($1) }
+        let height = data[20..<24].reduce(0) { ($0 << 8) | Int($1) }
+        let manifest: [String: Any] = [
+            "role": "customer", "locale": "en", "coverage": "login-only", "synthetic": false,
+            "expected": [captureName], "expected_count": 1, "captured_count": 1,
+            "captures": [["name": captureName, "width": width, "height": height]]
+        ]
+        guard let jsonData = try? JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys]),
+              let json = String(data: jsonData, encoding: .utf8) else {
+            XCTFail("Customer capture manifest must serialize")
+            return
+        }
+        let frame = XCTAttachment(screenshot: screenshot)
+        frame.name = captureName
+        frame.lifetime = .keepAlways
+        add(frame)
+        let inventory = XCTAttachment(string: json)
+        inventory.name = "customer-capture-manifest-login-only"
+        inventory.lifetime = .keepAlways
+        add(inventory)
     }
 
     private func signOutFromCustomerCabinet(_ app: XCUIApplication) {

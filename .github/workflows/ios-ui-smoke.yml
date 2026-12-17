@@ -1,9 +1,18 @@
-# UiTest smoke on Simulator (no real backend): login surface + pilot_* identifiers.
+# Simulator login smoke and selected synthetic preview flows; no live-role tests.
 # Ad-hoc simulator signing (CODE_SIGN_IDENTITY=-) so forks can run without org secrets.
 name: iOS UI Smoke (Simulator)
 
 on:
   workflow_dispatch:
+    inputs:
+      capture_profile:
+        description: Native screenshot size to capture
+        type: choice
+        required: true
+        default: iphone-medium
+        options:
+          - iphone-medium
+          - ipad13
   pull_request:
     branches:
       - main
@@ -13,7 +22,7 @@ on:
       - "!ios/**/*.md"
 
 concurrency:
-  group: ios-ui-smoke-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ios-ui-smoke-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.capture_profile || 'iphone-medium' }}
   cancel-in-progress: true
 
 
@@ -22,6 +31,8 @@ jobs:
     name: Worker + Manager + Customer UI smoke
     runs-on: macos-latest
     timeout-minutes: 45
+    env:
+      CAPTURE_PROFILE: ${{ inputs.capture_profile || 'iphone-medium' }}
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -34,13 +45,19 @@ jobs:
             cp ios/Config/Secrets.xcconfig.example ios/Config/Secrets.xcconfig
           fi
 
-      - name: Xcode / pick iPhone simulator
+      - name: Xcode / pick capture simulator
         id: sim
         timeout-minutes: 10
         run: |
+          mkdir -p "$RUNNER_TEMP/ios-preview"
           xcodebuild -version
           xcrun simctl list devices available | head -50
-          UDID="$(bash ios/scripts/ci-pick-iphone-simulator-udid.sh)"
+          case "$CAPTURE_PROFILE" in
+            iphone-medium) selector=--app-store-medium ;;
+            ipad13) selector=--app-store-ipad13 ;;
+            *) echo "Unsupported capture profile: $CAPTURE_PROFILE" >&2; exit 1 ;;
+          esac
+          UDID="$(bash ios/scripts/ci-pick-iphone-simulator-udid.sh "$selector")"
           echo "destination=id=$UDID" >> "$GITHUB_OUTPUT"
           echo "Using id=$UDID"
           xcrun simctl boot "$UDID" || true
@@ -57,6 +74,12 @@ jobs:
             -parallel-testing-enabled NO \
             -maximum-parallel-testing-workers 1 \
             -only-testing:AiStroykaWorkerUITests/WorkerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewCatalogOpensTodayWithoutAuth \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewCatalog_tapsCameraQuickActionsAndMore \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewOpensTaskDetailAndWIP \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewOpensIssuesDocumentsAndShift \
+            -only-testing:AiStroykaWorkerUITests/WorkerV43UITests/testPreviewOpensCameraReportFeedbackAndIssueResolution \
+            -resultBundlePath "$RUNNER_TEMP/ios-preview/worker.xcresult" \
             SWIFT_STRICT_CONCURRENCY=minimal \
             CODE_SIGN_IDENTITY=- \
             CODE_SIGNING_REQUIRED=NO
@@ -73,6 +96,7 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b || true
 
           run_manager_smoke() {
+            local attempt="$1"
             xcodebuild test \
               -project ios/AiStroykaManager/AiStroykaManager.xcodeproj \
               -scheme AiStroykaManager \
@@ -80,18 +104,24 @@ jobs:
               -parallel-testing-enabled NO \
               -maximum-parallel-testing-workers 1 \
               -only-testing:AiStroykaManagerUITests/ManagerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_captureCanonScreenshots \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_reviewQueueExcludesReturnedReports \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_homeButtonsOpenTasksAndAI \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_moreReportsTeamAndNotifications \
+              -only-testing:AiStroykaManagerUITests/ManagerV43UITests/testPreviewCatalog_teamAssignOpensCreateTask \
+              -resultBundlePath "$RUNNER_TEMP/ios-preview/manager-attempt-$attempt.xcresult" \
               SWIFT_STRICT_CONCURRENCY=minimal \
               CODE_SIGN_IDENTITY=- \
               CODE_SIGNING_REQUIRED=NO
           }
 
-          if ! run_manager_smoke; then
+          if ! run_manager_smoke 1; then
             echo "Manager smoke failed; retrying once after simulator reboot"
             xcrun simctl shutdown "$UDID" || true
             sleep 2
             xcrun simctl boot "$UDID" || true
             xcrun simctl bootstatus "$UDID" -b
-            run_manager_smoke
+            run_manager_smoke 2
           fi
 
       - name: AiStroykaCustomer UI smoke
@@ -110,6 +140,38 @@ jobs:
             -parallel-testing-enabled NO \
             -maximum-parallel-testing-workers 1 \
             -only-testing:AiStroykaCustomerUITests/CustomerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers \
+            -resultBundlePath "$RUNNER_TEMP/ios-preview/customer.xcresult" \
             SWIFT_STRICT_CONCURRENCY=minimal \
             CODE_SIGN_IDENTITY=- \
             CODE_SIGNING_REQUIRED=NO
+
+      - name: Export synthetic preview attachments
+        if: always()
+        run: |
+          set -euo pipefail
+          for bundle in "$RUNNER_TEMP/ios-preview/"*.xcresult; do
+            [ -d "$bundle" ] || continue
+            name="$(basename "$bundle" .xcresult)"
+            xcrun xcresulttool export attachments \
+              --path "$bundle" \
+              --output-path "$RUNNER_TEMP/ios-preview/attachments/$name"
+          done
+
+      - name: Verify capture inventory for selected profile
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ios-preview"
+          python3 ios/scripts/ci-verify-role-capture-attachments.py \
+            "$RUNNER_TEMP/ios-preview/attachments" \
+            --profile "$CAPTURE_PROFILE" \
+            | tee "$RUNNER_TEMP/ios-preview/role-capture-verification.json"
+
+      - name: Upload simulator results and preview attachments
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-preview-${{ github.sha }}-${{ github.run_attempt }}-${{ env.CAPTURE_PROFILE }}
+          path: ${{ runner.temp }}/ios-preview/
+          if-no-files-found: warn
+          retention-days: 7

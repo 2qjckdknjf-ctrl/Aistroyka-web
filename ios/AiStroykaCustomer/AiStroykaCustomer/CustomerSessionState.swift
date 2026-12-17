@@ -10,10 +10,8 @@ final class CustomerSessionState: ObservableObject {
     @Published var roleFailureMessage: String?
     @Published var sessionCheckFailed = false
     @Published var signedInEmail: String?
-    /// Paid org / pilot access. Apps are free; product requires a website plan or invite into a paid org.
+    /// Server-controlled organization entitlement; Customer remains invite-only.
     @Published var hasSubscriptionAccess = true
-    @Published var choosePlanURL: URL?
-    @Published var subscriptionGateUsesRegisterCTA = false
 
     private var unauthorizedObserver: NSObjectProtocol?
 
@@ -53,8 +51,6 @@ final class CustomerSessionState: ObservableObject {
         sessionCheckFailed = false
         authErrorMessage = nil
         hasSubscriptionAccess = true
-        choosePlanURL = nil
-        subscriptionGateUsesRegisterCTA = false
     }
 
     private func handleUnauthorizedFromAPI() async {
@@ -71,8 +67,6 @@ final class CustomerSessionState: ObservableObject {
             isLoggedIn = false
             isAuthorizedRole = false
             hasSubscriptionAccess = true
-            choosePlanURL = nil
-            subscriptionGateUsesRegisterCTA = false
             return
         }
         isLoggedIn = true
@@ -87,14 +81,14 @@ final class CustomerSessionState: ObservableObject {
         await completeCustomerRoleCheck()
     }
 
-    /// Recheck after returning from website Checkout / login→subscribe.
+    /// Recheck when access changes through the organization administrator.
     func recheckSubscriptionAccess() {
         guard isLoggedIn, !hasSubscriptionAccess, !isCheckingSession else { return }
         Task {
             isCheckingSession = true
             defer { isCheckingSession = false }
             await refreshSubscriptionAccess()
-            // Access restored after contractor payment: finish the /me role path that
+            // Organization access restored: finish the /me role path that
             // was skipped while the subscription gate was up.
             if hasSubscriptionAccess {
                 await completeCustomerRoleCheck()
@@ -130,9 +124,6 @@ final class CustomerSessionState: ObservableObject {
         do {
             let status = try await BillingAccessService.fetchStatus()
             hasSubscriptionAccess = status.allowed
-            // Invite-only: never point Customer at contractor register→subscribe.
-            choosePlanURL = BillingWebsiteURLs.resolveCustomerChoosePlan(from: status)
-            subscriptionGateUsesRegisterCTA = false
         } catch {
             // Offline, 5xx, and auth transport failures are not an unpaid plan.
             // Leave access unchanged so /me still runs and a blip can offer Retry.

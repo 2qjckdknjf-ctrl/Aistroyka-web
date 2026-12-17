@@ -99,6 +99,8 @@ struct ManagerSettingsView: View {
                             privacyTitle: NSLocalizedString("mgr_privacy_policy", comment: ""),
                             termsTitle: NSLocalizedString("mgr_terms", comment: ""),
                             deleteTitle: NSLocalizedString("mgr_delete_account", comment: ""),
+                            unavailableTitle: NSLocalizedString("mgr_content_unavailable", comment: ""),
+                            retryTitle: NSLocalizedString("mgr_retry", comment: ""),
                             linkColor: ManagerV43.yellow,
                             deleteColor: ManagerV43.danger,
                             isDeleting: isDeletingAccount,

@@ -348,7 +348,6 @@
 "mgr_v43_today" = "Today";
 "mgr_v43_reports_waiting" = "reports await a decision";
 "mgr_v43_avg_review" = "Average review time";
-"mgr_v43_ai_remarks_fmt" = "%d reports with remarks";
 "mgr_v43_photos_fmt" = "%d photos";
 "mgr_v43_no_remarks" = "No remarks";
 "mgr_v43_ai_possible_deviation" = "AI: possible deviation";
@@ -356,7 +355,7 @@
 "mgr_v43_generate_report" = "Generate report";
 "mgr_v43_report_for_fmt" = "Report for %@";
 "mgr_v43_sent_fmt" = "sent %@";
-"mgr_v43_foreman_comment" = "Foreman comment";
+"mgr_v43_foreman_comment" = "Worker comment";
 "mgr_v43_your_decision" = "Your decision";
 "mgr_v43_manager_comment" = "Manager comment";
 "mgr_v43_comment_optional" = "Enter a comment (optional)";
@@ -395,7 +394,6 @@
 "mgr_v43_language" = "Language";
 "mgr_v43_help_support" = "Help and support";
 "mgr_v43_about_fmt" = "About · version %@";
-"mgr_v43_manage_plan" = "Manage plan";
 "mgr_v43_plan_fmt" = "%d projects";
 "mgr_v43_permission_denied" = "You do not have access to this section.";
 "mgr_v43_mark_read" = "Mark as read";
@@ -520,12 +518,9 @@
 "mgr_recon_section" = "Finding ledger";
 "mgr_recon_disclaimer" = "Tender reconciliation findings. Does not change estimates.";
 "mgr_recon_empty" = "No reconciliation findings yet.";
-"mgr_subscription_required_title" = "Choose a plan";
-"mgr_subscription_required_body" = "The app is free to install. Register on the website and buy a paid plan for your organization.";
-"mgr_subscription_choose_plan" = "Open website plans";
-"mgr_subscription_register_and_pay" = "Register and subscribe on website";
-"mgr_login_no_invite_hint" = "Downloaded from the store without an account? Register on the website and pay for a plan.";
-"mgr_login_register_on_website" = "Register and subscribe on website";
+"mgr_subscription_required_title" = "Organization access unavailable";
+"mgr_subscription_required_body" = "Contact your organization administrator to check your membership and access. Then check access again.";
+"mgr_login_no_invite_hint" = "Sign in with your organization account. If you need access or an invitation, contact your organization administrator.";
 "mgr_privacy_policy" = "Privacy Policy";
 "mgr_terms" = "Terms of Use";
 "mgr_delete_account" = "Delete account";
@@ -533,3 +528,7 @@
 "mgr_delete_account_body" = "This permanently deletes your sign-in and personal data. Project records may remain without your name.";
 "mgr_delete_account_action" = "Delete account";
 "mgr_delete_account_failed" = "Could not delete the account. Try again.";
+
+"mgr_subscription_recheck" = "Check access";
+"mgr_content_unavailable" = "Content is unavailable. Please try again.";
+"mgr_v43_demo_workspace" = "Demo workspace";

@@ -6,8 +6,43 @@
 import XCTest
 
 final class WorkerV43UITests: XCTestCase {
+    private var expectedCaptureNames = Set<String>()
+    private var captures: [[String: Any]] = []
+
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+        expectedCaptureNames.removeAll()
+        captures.removeAll()
+    }
+
+    override func tearDown() {
+        if !expectedCaptureNames.isEmpty {
+            let actual = Set(captures.compactMap { $0["name"] as? String })
+            XCTAssertEqual(actual, expectedCaptureNames, "Worker capture inventory must be complete")
+            XCTAssertEqual(captures.count, expectedCaptureNames.count, "Each Worker frame must occur once")
+            let manifest: [String: Any] = [
+                "role": "worker", "locale": "en", "synthetic": true, "test": name,
+                "expected": expectedCaptureNames.sorted(), "expected_count": expectedCaptureNames.count,
+                "captured_count": captures.count, "captures": captures
+            ]
+            if let data = try? JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys]),
+               let json = String(data: data, encoding: .utf8) {
+                let attachment = XCTAttachment(string: json)
+                attachment.name = "worker-capture-manifest-\(name)"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            } else {
+                XCTFail("Worker capture manifest must serialize")
+            }
+        }
+        super.tearDown()
+    }
+
     func testPreviewCatalogOpensTodayWithoutAuth() {
+        expectedCaptureNames = ["worker-02-today-en", "worker-03-tasks-en", "worker-04-messages-en", "worker-05-more-en"]
         let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launchEnvironment["AISTROYKA_WORKER_V43_PREVIEW"] = "1"
         app.launch()
 
@@ -20,13 +55,24 @@ final class WorkerV43UITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_home_shift_card"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_end_shift"].waitForExistence(timeout: 5), "Preview shift is active — End shift must be on Today")
         XCTAssertFalse(app.descendants(matching: .any)["pilot_worker_start_shift"].exists)
+        XCTAssertTrue(app.staticTexts["Shift in progress"].exists, "Preview shift must keep its active status")
+        XCTAssertFalse(app.staticTexts["Start your shift here before work begins."].exists, "An active shift must not ask the worker to start it again")
+        let brand = app.staticTexts["AISTROYKA"].firstMatch
+        let notifications = app.buttons["pilot_worker_home_notifications"].firstMatch
+        XCTAssertTrue(brand.exists)
+        XCTAssertTrue(notifications.isHittable)
+        XCTAssertGreaterThanOrEqual(brand.frame.minX, app.frame.minX + 12, "Today brand must keep a horizontal inset")
+        XCTAssertLessThanOrEqual(notifications.frame.maxX, app.frame.maxX - 8, "Today bell and its badge must fit inside the screen")
         XCTAssertFalse(app.staticTexts["Authentication required"].exists)
+        captureReady("worker-02-today-en", in: app, ready: ["pilot_worker_home_scroll", "pilot_worker_v43_main_task", "pilot_worker_end_shift"])
 
         app.descendants(matching: .any)["pilot_worker_tab_tasks"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_task_preview-task-1"].waitForExistence(timeout: 5))
+        captureReady("worker-03-tasks-en", in: app, ready: ["pilot_worker_task_preview-task-1"], requiredText: "My tasks")
 
         app.descendants(matching: .any)["pilot_worker_tab_messages"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_chat_preview-task-1"].waitForExistence(timeout: 5))
+        captureReady("worker-04-messages-en", in: app, ready: ["pilot_worker_chat_preview-task-1"])
         app.descendants(matching: .any)["pilot_worker_chat_preview-task-1"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_task_chat"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.staticTexts["Authentication required"].exists)
@@ -37,6 +83,7 @@ final class WorkerV43UITests: XCTestCase {
         XCTAssertTrue(app.buttons["pilot_worker_more_documents"].exists)
         XCTAssertTrue(app.buttons["pilot_worker_more_reports"].exists)
         XCTAssertTrue(app.buttons["pilot_worker_more_scan_qr"].exists)
+        captureReady("worker-05-more-en", in: app, ready: ["pilot_worker_more_issues", "pilot_worker_more_documents", "pilot_worker_more_reports"])
     }
 
     func testPreviewCatalog_tapsCameraQuickActionsAndMore() {
@@ -108,24 +155,31 @@ final class WorkerV43UITests: XCTestCase {
     }
 
     func testPreviewOpensTaskDetailAndWIP() {
+        expectedCaptureNames = ["worker-06-task-detail-en", "worker-07-work-in-progress-en"]
         let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launchEnvironment["AISTROYKA_WORKER_V43_PREVIEW"] = "1"
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_home_scroll"].waitForExistence(timeout: 20))
         app.descendants(matching: .any)["pilot_worker_task_preview-task-1"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_v43_task_detail"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_start_report"].exists)
+        captureReady("worker-06-task-detail-en", in: app, ready: ["pilot_worker_v43_task_detail", "pilot_worker_start_report"])
         app.descendants(matching: .any)["pilot_worker_start_report"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_v43_wip"].waitForExistence(timeout: 8))
+        captureReady("worker-07-work-in-progress-en", in: app, ready: ["pilot_worker_v43_wip"])
     }
 
     func testPreviewOpensIssuesDocumentsAndShift() {
+        expectedCaptureNames = ["worker-08-issues-en", "worker-09-documents-en"]
         let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launchEnvironment["AISTROYKA_WORKER_V43_PREVIEW"] = "1"
         app.launchEnvironment["AISTROYKA_WORKER_V43_SCREEN"] = "issues"
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_issues_list"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_issue_create"].waitForExistence(timeout: 5))
+        captureReady("worker-08-issues-en", in: app, ready: ["pilot_worker_issues_list", "pilot_worker_issue_preview-issue-1"])
         app.descendants(matching: .any)["pilot_worker_issue_create"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_issue_create_photo"].waitForExistence(timeout: 5))
 
@@ -133,6 +187,8 @@ final class WorkerV43UITests: XCTestCase {
         app.launchEnvironment["AISTROYKA_WORKER_V43_SCREEN"] = "documents"
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_documents"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 8), "Documents search belongs to loaded content")
+        captureReady("worker-09-documents-en", in: app, ready: ["pilot_worker_documents"])
 
         app.terminate()
         app.launchEnvironment["AISTROYKA_WORKER_V43_SCREEN"] = "shift"
@@ -143,7 +199,9 @@ final class WorkerV43UITests: XCTestCase {
     }
 
     func testPreviewOpensCameraReportFeedbackAndIssueResolution() {
+        expectedCaptureNames = ["worker-10-report-draft-en", "worker-11-report-review-en"]
         let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launchEnvironment["AISTROYKA_WORKER_V43_PREVIEW"] = "1"
         app.launchEnvironment["AISTROYKA_WORKER_V43_SCREEN"] = "before"
         app.launch()
@@ -162,12 +220,14 @@ final class WorkerV43UITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_preview_report"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_daily_report"].waitForExistence(timeout: 8))
+        captureReady("worker-10-report-draft-en", in: app, ready: ["pilot_worker_daily_report", "pilot_worker_report_note"])
 
         app.terminate()
         app.launchEnvironment["AISTROYKA_WORKER_V43_SCREEN"] = "review"
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_preview_review"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_report_review"].waitForExistence(timeout: 8))
+        captureReady("worker-11-report-review-en", in: app, ready: ["pilot_worker_report_review", "pilot_worker_submit_report"])
         XCTAssertFalse(app.staticTexts["Authentication required"].exists)
 
         app.terminate()
@@ -184,6 +244,57 @@ final class WorkerV43UITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_preview_issue"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_issue_send_review"].waitForExistence(timeout: 8))
+    }
+
+    private func captureReady(_ captureName: String, in app: XCUIApplication, ready identifiers: [String], requiredText: String? = nil) {
+        guard expectedCaptureNames.contains(captureName), !captures.contains(where: { $0["name"] as? String == captureName }) else {
+            XCTFail("Unexpected or duplicate Worker capture name")
+            return
+        }
+        let systemAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        let appeared = captures.isEmpty ? systemAlert.waitForExistence(timeout: 4) : systemAlert.exists
+        if appeared {
+            let text = systemAlert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " ").lowercased()
+            guard text.contains("notification"),
+                  let refusal = ["Don’t Allow", "Don't Allow"].map({ systemAlert.buttons[$0] }).first(where: { $0.exists }) else {
+                XCTFail("Unexpected system alert blocks Worker capture")
+                return
+            }
+            refusal.tap()
+            let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: systemAlert)
+            guard XCTWaiter.wait(for: [gone], timeout: 5) == .completed else {
+                XCTFail("Notification prompt did not close")
+                return
+            }
+        }
+        for identifier in identifiers {
+            guard app.descendants(matching: .any)[identifier].firstMatch.waitForExistence(timeout: 15) else {
+                XCTFail("Worker capture \(captureName) is missing ready content \(identifier)")
+                return
+            }
+        }
+        if let requiredText, !app.staticTexts[requiredText].waitForExistence(timeout: 8) {
+            XCTFail("Worker capture \(captureName) is on the wrong screen")
+            return
+        }
+        guard !systemAlert.exists, !app.alerts.firstMatch.exists,
+              !app.keyboards.firstMatch.exists, !app.activityIndicators.firstMatch.exists else {
+            XCTFail("Worker capture \(captureName) must show ready unobscured content")
+            return
+        }
+        let screenshot = XCUIScreen.main.screenshot()
+        let data = screenshot.pngRepresentation
+        guard data.count >= 24, Array(data.prefix(8)) == [137, 80, 78, 71, 13, 10, 26, 10] else {
+            XCTFail("Worker screenshot must be a valid PNG")
+            return
+        }
+        let width = data[16..<20].reduce(0) { ($0 << 8) | Int($1) }
+        let height = data[20..<24].reduce(0) { ($0 << 8) | Int($1) }
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = captureName
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        captures.append(["name": captureName, "width": width, "height": height])
     }
 
     func testLoginSurfaceExposesCanonAndLegacyAuth() {
