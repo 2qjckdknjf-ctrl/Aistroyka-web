@@ -19,7 +19,8 @@ for name in ("iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro"):
     for runtime in runtimes:
         for device in devices[runtime]:
             if device.get("name") == name and device.get("isAvailable") is True:
-                identifier = str(uuid.UUID(device["udid"]))
+                identifier = device["udid"]
+                uuid.UUID(identifier)  # Validate without rewriting xcodebuild destination case.
                 print("Selected " + name + " (" + runtime + ") for medium iPhone capture", file=sys.stderr)
                 print(identifier)
                 sys.exit(0)
