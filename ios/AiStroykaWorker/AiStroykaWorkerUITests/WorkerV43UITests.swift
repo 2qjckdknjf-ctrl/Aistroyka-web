@@ -55,6 +55,14 @@ final class WorkerV43UITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_home_shift_card"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_end_shift"].waitForExistence(timeout: 5), "Preview shift is active — End shift must be on Today")
         XCTAssertFalse(app.descendants(matching: .any)["pilot_worker_start_shift"].exists)
+        XCTAssertTrue(app.staticTexts["Shift in progress"].exists, "Preview shift must keep its active status")
+        XCTAssertFalse(app.staticTexts["Start your shift here before work begins."].exists, "An active shift must not ask the worker to start it again")
+        let brand = app.staticTexts["AISTROYKA"].firstMatch
+        let notifications = app.buttons["pilot_worker_home_notifications"].firstMatch
+        XCTAssertTrue(brand.exists)
+        XCTAssertTrue(notifications.isHittable)
+        XCTAssertGreaterThanOrEqual(brand.frame.minX, app.frame.minX + 12, "Today brand must keep a horizontal inset")
+        XCTAssertLessThanOrEqual(notifications.frame.maxX, app.frame.maxX - 8, "Today bell and its badge must fit inside the screen")
         XCTAssertFalse(app.staticTexts["Authentication required"].exists)
         captureReady("worker-02-today-en", in: app, ready: ["pilot_worker_home_scroll", "pilot_worker_v43_main_task", "pilot_worker_end_shift"])
 

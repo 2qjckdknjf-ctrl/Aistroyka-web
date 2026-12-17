@@ -371,7 +371,7 @@ enum ManagerDemoCatalog {
                 tasksAssignedToday: 6,
                 tasksCompletedToday: 2,
                 tasksOpenToday: 4,
-                tasksOverdue: 4
+                tasksOverdue: tasks.filter { ManagerV43Formatters.isTaskOverdue(status: $0.status, dueDate: $0.dueDate) }.count
             ),
             queues: .init(
                 reportsPendingReview: [

@@ -531,3 +531,4 @@
 
 "mgr_subscription_recheck" = "Проверить доступ";
 "mgr_content_unavailable" = "Не удалось открыть содержимое. Повторите попытку.";
+"mgr_v43_demo_workspace" = "Демонстрационное пространство";

@@ -384,6 +384,9 @@ struct ManagerMoreView: View {
     }
 
     private var profileSubtitle: String {
+        if ManagerV43Preview.showsCatalogWithoutAuth {
+            return NSLocalizedString("mgr_v43_demo_workspace", comment: "")
+        }
         if let meRole, !meRole.isEmpty {
             return meRole
         }

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Fail closed on incomplete Worker/Customer xcresulttool attachment exports.
+"""Fail closed on incomplete xcresulttool attachment exports.
 
 Usage: python3 ios/scripts/ci-verify-role-capture-attachments.py ATTACHMENTS_ROOT
 Prints one JSON receipt to stdout and exits 1 on missing or invalid evidence.
-Only the selected preview frames and empty Customer login are coverage claims.
+The default medium profile verifies Worker/Customer; ipad13 also requires all
+13 Manager catalog frames from the latest attempt. Only the selected synthetic
+preview frames and empty Customer login are coverage claims.
 """
 
 import argparse
@@ -33,6 +35,14 @@ CUSTOMER_TESTS = {
     "CustomerSmokeUITests/testLoginScreen_reachableWithPilotIdentifiers()": {"customer-01-login-en"},
 }
 ALLOWED_DIMENSIONS = {(1179, 2556), (1206, 2622)}
+PROFILE_DIMENSIONS = {"iphone-medium": ALLOWED_DIMENSIONS, "ipad13": {(2064, 2752)}}
+MANAGER_TEST = "ManagerV43UITests/testPreviewCatalog_captureCanonScreenshots()"
+MANAGER_REQUIRED = {
+    "02-home-today", "03-project-portfolio", "05-tasks-list", "06-create-task",
+    "07-reports-review-queue", "08-report-review", "09-ai-center-risks", "10-ai-risk-detail",
+    "11-documents-hub", "12-team", "13-analytics", "14-notifications", "15-more-menu",
+}
+MANAGER_OPTIONAL = {"04-project-command-center"}
 CUSTOM_NAME = re.compile(
     r"(?P<name>.+)_[0-9]+_[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}\.(?P<ext>png|txt)"
 )
@@ -74,7 +84,7 @@ def safe_file(directory, relative):
     return path
 
 
-def png_dimensions(path):
+def png_dimensions(path, allowed_dimensions=ALLOWED_DIMENSIONS):
     """Check every chunk CRC and decompress every non-interlaced image row."""
     require(path.stat().st_size <= MAX_FILE_BYTES, f"Oversized PNG: {path.name}")
     data = path.read_bytes()
@@ -100,7 +110,7 @@ def png_dimensions(path):
             require(header is None and length == 13, "Invalid or repeated PNG IHDR")
             header = struct.unpack(">IIBBBBB", payload)
             width, height, depth, color, compression, filtering, interlace = header
-            require((width, height) in ALLOWED_DIMENSIONS,
+            require((width, height) in allowed_dimensions,
                     f"Unsupported screenshot dimensions {width}x{height}: {path.name}")
             depths = {0: {1, 2, 4, 8, 16}, 2: {8, 16}, 3: {1, 2, 4, 8}, 4: {8, 16}, 6: {8, 16}}
             require(color in depths and depth in depths[color], "Invalid PNG color type/bit depth")
@@ -143,7 +153,7 @@ def name_set(value, context):
     return set(value)
 
 
-def verify_role(root, role, tests):
+def verify_role(root, role, tests, allowed_dimensions=ALLOWED_DIMENSIONS):
     directory = (root / role).resolve(strict=True)
     require(directory.is_dir() and directory.is_relative_to(root), f"Invalid {role} export directory")
     groups = read_json(safe_file(directory, "manifest.json"))
@@ -180,7 +190,7 @@ def verify_role(root, role, tests):
             else:
                 require(extension == "png" and logical in tests[test], f"Unexpected role frame: {logical}")
                 require(logical not in frames, f"Duplicate role frame: {logical}")
-                frames[logical] = png_dimensions(path)
+                frames[logical] = png_dimensions(path, allowed_dimensions)
     require(set(frames) == expected_names,
             f"{role} frame inventory mismatch; missing={sorted(expected_names - set(frames))}")
     require(set(manifests) == set(tests),
@@ -211,15 +221,57 @@ def verify_role(root, role, tests):
             "dimensions": sorted({f"{width}x{height}" for width, height in frames.values()})}
 
 
+def verify_manager(root, allowed_dimensions):
+    # A failed/incomplete retry must not be hidden by an earlier complete export.
+    attempts = [path for path in root.iterdir() if re.fullmatch(r"manager-attempt-[12]", path.name)]
+    require(attempts, "Missing Manager capture export")
+    directory = max(attempts, key=lambda path: path.name).resolve(strict=True)
+    require(directory.is_dir() and directory.is_relative_to(root), "Invalid Manager export directory")
+    groups = read_json(safe_file(directory, "manifest.json"))
+    require(isinstance(groups, list), "Manager manifest.json must contain test groups")
+    frames = {}
+    files_seen = set()
+    for group in groups:
+        require(isinstance(group, dict) and isinstance(group.get("attachments"), list), "Invalid Manager test group")
+        test = group.get("testIdentifier")
+        require(isinstance(test, str), "Missing Manager testIdentifier")
+        for entry in group["attachments"]:
+            require(isinstance(entry, dict), "Invalid Manager attachment entry")
+            suggestion = entry.get("suggestedHumanReadableName")
+            require(isinstance(suggestion, str), "Missing Manager attachment display name")
+            path = safe_file(directory, entry.get("exportedFileName"))
+            if not re.match(r"\d{2}-", suggestion):
+                continue  # Xcode recordings, failure screenshots and UI hierarchy diagnostics.
+            match = CUSTOM_NAME.fullmatch(suggestion)
+            require(match is not None, f"Malformed Manager capture name: {suggestion}")
+            logical, extension = match.group("name", "ext")
+            require(test == MANAGER_TEST, f"Unexpected test for Manager capture: {test}")
+            require(logical in MANAGER_REQUIRED | MANAGER_OPTIONAL and extension == "png",
+                    f"Unexpected Manager frame: {logical}")
+            require(entry.get("isAssociatedWithFailure") is False, f"Failure-associated Manager capture: {logical}")
+            require(logical not in frames and path not in files_seen, f"Duplicate Manager capture: {logical}")
+            require(path.suffix == ".png", f"Manager attachment extension mismatch: {logical}")
+            files_seen.add(path)
+            frames[logical] = png_dimensions(path, allowed_dimensions)
+    require(MANAGER_REQUIRED <= set(frames),
+            f"Manager frame inventory mismatch; missing={sorted(MANAGER_REQUIRED - set(frames))}")
+    return {"frame_count": len(frames), "required_count": len(MANAGER_REQUIRED),
+            "export": directory.name, "names": sorted(frames),
+            "dimensions": sorted({f"{width}x{height}" for width, height in frames.values()})}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("attachments_root", type=Path)
+    parser.add_argument("--profile", choices=sorted(PROFILE_DIMENSIONS), default="iphone-medium")
     args = parser.parse_args()
-    receipt = {"status": "fail", "roles": {}}
+    receipt = {"status": "fail", "profile": args.profile, "roles": {}}
     try:
         root = args.attachments_root.resolve(strict=True)
         for role, tests in (("worker", WORKER_TESTS), ("customer", CUSTOMER_TESTS)):
-            receipt["roles"][role] = verify_role(root, role, tests)
+            receipt["roles"][role] = verify_role(root, role, tests, PROFILE_DIMENSIONS[args.profile])
+        if args.profile == "ipad13":
+            receipt["roles"]["manager"] = verify_manager(root, PROFILE_DIMENSIONS[args.profile])
         receipt["status"] = "pass"
     except (InvalidEvidence, OSError, ValueError, zlib.error) as error:
         receipt["error"] = str(error)

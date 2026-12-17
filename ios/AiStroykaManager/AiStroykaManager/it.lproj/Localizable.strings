@@ -530,3 +530,4 @@
 
 "mgr_subscription_recheck" = "Verifica accesso";
 "mgr_content_unavailable" = "Il contenuto non è disponibile. Riprova.";
+"mgr_v43_demo_workspace" = "Area di lavoro demo";

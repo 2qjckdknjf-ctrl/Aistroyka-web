@@ -531,3 +531,4 @@
 
 "mgr_subscription_recheck" = "Check access";
 "mgr_content_unavailable" = "Content is unavailable. Please try again.";
+"mgr_v43_demo_workspace" = "Demo workspace";

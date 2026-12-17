@@ -169,6 +169,7 @@
 "wrk_v43_safety_confirm" = "He comprobado las condiciones y puedo empezar el turno";
 "wrk_v43_shift_privacy" = "La hora y la ubicación se registrarán solo durante este turno.";
 "wrk_v43_shift_home_hint" = "Inicia aquí tu turno antes de empezar a trabajar.";
+"wrk_v43_shift_active_home_hint" = "Finaliza tu turno aquí cuando termines de trabajar.";
 "wrk_v43_shift_on_today_hint" = "Inicia y finaliza el turno desde la pestaña Hoy.";
 "wrk_v43_open_today_shift" = "Abrir los controles del turno en Hoy";
 "wrk_v43_shift_end_title" = "Fin del turno";

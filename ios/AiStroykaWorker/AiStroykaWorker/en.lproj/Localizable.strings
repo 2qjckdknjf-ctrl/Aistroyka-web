@@ -169,6 +169,7 @@
 "wrk_v43_safety_confirm" = "I checked the conditions and I am ready to start";
 "wrk_v43_shift_privacy" = "Time and location will be recorded for this shift only.";
 "wrk_v43_shift_home_hint" = "Start your shift here before work begins.";
+"wrk_v43_shift_active_home_hint" = "End your shift here when your work is finished.";
 "wrk_v43_shift_on_today_hint" = "Start and end shift from the Today tab.";
 "wrk_v43_open_today_shift" = "Open Today shift controls";
 "wrk_v43_shift_end_title" = "End of shift";

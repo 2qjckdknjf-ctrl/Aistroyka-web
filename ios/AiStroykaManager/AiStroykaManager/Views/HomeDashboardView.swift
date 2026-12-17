@@ -337,7 +337,9 @@ struct HomeDashboardView: View {
             ? reviewReportsCount
             : (overview?.queues?.reportsPendingReview?.count ?? 0)
         let overdue = overview?.kpis?.tasksOverdue ?? 0
-        let risks = guideRiskSignals.count
+        let risks = ManagerV43Preview.showsCatalogWithoutAuth
+            ? ManagerDemoCatalog.risks(projectName: ManagerDemoCatalog.featuredProjectName).filter { $0.severity == "high" }.count
+            : guideRiskSignals.filter { $0.severity == "high" }.count
         return VStack(alignment: .leading, spacing: 10) {
             Text(NSLocalizedString("mgr_needs_attention", comment: ""))
                 .font(.system(size: 18, weight: .semibold))
@@ -354,7 +356,7 @@ struct HomeDashboardView: View {
                     attentionCard(
                         icon: "exclamationmark.triangle.fill",
                         tint: ManagerV43.danger,
-                        title: String(format: NSLocalizedString("mgr_v43_high_risks_fmt", comment: ""), max(risks, ManagerV43Preview.showsCatalogWithoutAuth ? 3 : 0)),
+                        title: String(format: NSLocalizedString("mgr_v43_high_risks_fmt", comment: ""), risks),
                         subtitle: NSLocalizedString("mgr_v43_high_risks_sub", comment: "")
                     ) { openAttentionRisks() }
                     attentionCard(
