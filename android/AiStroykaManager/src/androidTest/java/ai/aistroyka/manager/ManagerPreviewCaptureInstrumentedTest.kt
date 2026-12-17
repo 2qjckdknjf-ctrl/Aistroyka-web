@@ -1,20 +1,22 @@
 package ai.aistroyka.manager
 
 import ai.aistroyka.manager.ui.AiStroykaManagerTheme
+import ai.aistroyka.manager.ui.ManagerAppShell
 import ai.aistroyka.manager.ui.ManagerLoginContent
 import ai.aistroyka.manager.ui.ManagerHomeContent
 import ai.aistroyka.shared.ProjectDto
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,6 +25,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.util.Locale
+import ai.aistroyka.shared.AccountDeletionController
+import ai.aistroyka.manager.ui.AccountDeletionAction
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,12 +39,21 @@ import org.junit.runner.RunWith
 /**
  * Native PNG evidence from production composables with synthetic state.
  * No ViewModel, auth session, API call, signing or publishing is involved.
- * These are UI fixture captures, not end-to-end or final store acceptance.
+ * These reuse the production shell with synthetic state; not backend or final store acceptance.
  */
 @RunWith(AndroidJUnit4::class)
 class ManagerPreviewCaptureInstrumentedTest {
     @get:Rule
     val composeRule = createComposeRule()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val accountController = AccountDeletionController(
+        scope,
+        request = { error("Capture fixtures must never request account deletion") },
+        clearSession = {},
+        onDeleted = {},
+    )
+
+    @After fun finish() { scope.cancel() }
 
     @Test
     fun captureEnglishLoginAndHomeProductionContent() {
@@ -50,7 +68,11 @@ class ManagerPreviewCaptureInstrumentedTest {
                 LocalConfiguration provides configuration,
             ) {
                 AiStroykaManagerTheme {
-                    Surface(Modifier.fillMaxSize()) {
+                    ManagerAppShell(
+                        screen = if (showHome) "home" else "login",
+                        onSignOut = {},
+                        accountAction = { AccountDeletionAction(accountController) },
+                    ) {
                         if (!showHome) {
                             ManagerLoginContent(ManagerUiState(), {}, {}, {})
                         } else {
@@ -76,9 +98,29 @@ class ManagerPreviewCaptureInstrumentedTest {
 
         composeRule.runOnIdle { showHome = true }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Barcelona — Renovation").assertIsDisplayed()
-        composeRule.onNodeWithTag("pilot_manager_reports_inbox").assertIsDisplayed()
-        capture("manager-02-home-content-en")
+        composeRule.onNodeWithTag("account_delete_open").assertIsDisplayed()
+        assertFullyVisibleInScroll(composeRule.onNodeWithText("AISTROYKA Demo"))
+        capture("manager-02-home-en")
+
+        composeRule.onNodeWithTag("pilot_manager_refresh").performScrollTo()
+        composeRule.waitForIdle()
+        for (tag in listOf("pilot_manager_reports_inbox", "pilot_manager_completeness_recon", "pilot_manager_defects", "pilot_manager_refresh")) {
+            assertFullyVisibleInScroll(composeRule.onNodeWithTag(tag))
+        }
+        assertFullyVisibleInScroll(composeRule.onNodeWithText("Barcelona — Renovation"))
+        capture("manager-03-home-actions-en")
+    }
+
+    /** Compare un-clipped view bounds with the actual production scroll viewport. */
+    private fun assertFullyVisibleInScroll(node: SemanticsNodeInteraction) {
+        node.assertIsDisplayed()
+        val bounds = node.getUnclippedBoundsInRoot()
+        val viewport = composeRule.onNode(hasScrollAction()).getUnclippedBoundsInRoot()
+        check(bounds.right > bounds.left && bounds.bottom > bounds.top &&
+            bounds.left >= viewport.left && bounds.right <= viewport.right &&
+            bounds.top >= viewport.top && bounds.bottom <= viewport.bottom) {
+            "Required capture content is clipped: node=$bounds viewport=$viewport"
+        }
     }
 
     private fun capture(name: String) {

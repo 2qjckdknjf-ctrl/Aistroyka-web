@@ -17,6 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -25,6 +29,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.util.Locale
+import ai.aistroyka.shared.AccountDeletionController
+import ai.aistroyka.worker.ui.AccountDeletionAction
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,12 +43,21 @@ import org.junit.runner.RunWith
 /**
  * Native PNG evidence from production composables with synthetic state.
  * No ViewModel, auth session, API call, signing or publishing is involved.
- * These are UI fixture captures, not end-to-end or final store acceptance.
+ * These reuse the production shell with synthetic state; not backend or final store acceptance.
  */
 @RunWith(AndroidJUnit4::class)
 class WorkerPreviewCaptureInstrumentedTest {
     @get:Rule
     val composeRule = createComposeRule()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val accountController = AccountDeletionController(
+        scope,
+        request = { error("Capture fixtures must never request account deletion") },
+        clearSession = {},
+        onDeleted = {},
+    )
+
+    @After fun finish() { scope.cancel() }
 
     @Test
     fun captureEnglishLoginAndHomeProductionContent() {
@@ -57,6 +77,7 @@ class WorkerPreviewCaptureInstrumentedTest {
                             WorkerLoginScreen(WorkerUiState(), {}, {}, {})
                         } else {
                             WorkerHomeScreen(
+                                accountAction = { AccountDeletionAction(accountController) },
                                 state = WorkerUiState(
                                     screen = "home",
                                     projects = listOf(ProjectDto("preview-project", "Barcelona — Renovation")),
@@ -82,9 +103,28 @@ class WorkerPreviewCaptureInstrumentedTest {
 
         composeRule.runOnIdle { showHome = true }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("pilot_worker_open_shift_start").assertIsDisplayed()
-        composeRule.onNodeWithTag("pilot_worker_project_row_0").assertIsDisplayed()
-        capture("worker-02-home-content-en")
+        composeRule.onNodeWithTag("account_delete_open").assertIsDisplayed()
+        assertFullyVisibleInScroll(composeRule.onNodeWithTag("pilot_worker_open_shift_start"))
+        capture("worker-02-home-en")
+
+        composeRule.onNodeWithTag("pilot_worker_create_report").performScrollTo()
+        composeRule.waitForIdle()
+        assertFullyVisibleInScroll(composeRule.onNodeWithTag("pilot_worker_project_row_0"))
+        assertFullyVisibleInScroll(composeRule.onNodeWithText("Prepare bathroom walls"))
+        assertFullyVisibleInScroll(composeRule.onNodeWithTag("pilot_worker_create_report"))
+        capture("worker-03-home-actions-en")
+    }
+
+    /** Compare un-clipped view bounds with the actual production scroll viewport. */
+    private fun assertFullyVisibleInScroll(node: SemanticsNodeInteraction) {
+        node.assertIsDisplayed()
+        val bounds = node.getUnclippedBoundsInRoot()
+        val viewport = composeRule.onNode(hasScrollAction()).getUnclippedBoundsInRoot()
+        check(bounds.right > bounds.left && bounds.bottom > bounds.top &&
+            bounds.left >= viewport.left && bounds.right <= viewport.right &&
+            bounds.top >= viewport.top && bounds.bottom <= viewport.bottom) {
+            "Required capture content is clipped: node=$bounds viewport=$viewport"
+        }
     }
 
     private fun capture(name: String) {

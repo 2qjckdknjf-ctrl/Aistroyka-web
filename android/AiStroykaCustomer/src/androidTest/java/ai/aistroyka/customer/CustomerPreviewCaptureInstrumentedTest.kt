@@ -1,20 +1,22 @@
 package ai.aistroyka.customer
 
 import ai.aistroyka.customer.ui.AiStroykaCustomerTheme
+import ai.aistroyka.customer.ui.CustomerAppShell
 import ai.aistroyka.customer.ui.CustomerEntryContent
 import ai.aistroyka.customer.ui.CustomerHomeContent
 import ai.aistroyka.shared.PortalProjectDto
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,6 +25,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.util.Locale
+import ai.aistroyka.shared.AccountDeletionController
+import ai.aistroyka.customer.ui.AccountDeletionAction
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,12 +39,21 @@ import org.junit.runner.RunWith
 /**
  * Native PNG evidence from production composables with synthetic state.
  * No ViewModel, auth session, API call, signing or publishing is involved.
- * These are UI fixture captures, not end-to-end or final store acceptance.
+ * These reuse the production shell with synthetic state; not backend or final store acceptance.
  */
 @RunWith(AndroidJUnit4::class)
 class CustomerPreviewCaptureInstrumentedTest {
     @get:Rule
     val composeRule = createComposeRule()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val accountController = AccountDeletionController(
+        scope,
+        request = { error("Capture fixtures must never request account deletion") },
+        clearSession = {},
+        onDeleted = {},
+    )
+
+    @After fun finish() { scope.cancel() }
 
     @Test
     fun captureEnglishLoginAndHomeProductionContent() {
@@ -50,11 +68,16 @@ class CustomerPreviewCaptureInstrumentedTest {
                 LocalConfiguration provides configuration,
             ) {
                 AiStroykaCustomerTheme {
-                    Surface(Modifier.fillMaxSize()) {
-                        val state = if (showHome) CustomerUiState(
-                            screen = "home",
-                            projects = listOf(PortalProjectDto("preview-project", "Barcelona — Renovation")),
-                        ) else CustomerUiState()
+                    val state = if (showHome) CustomerUiState(
+                        screen = "home",
+                        projects = listOf(PortalProjectDto("preview-project", "Barcelona — Renovation")),
+                    ) else CustomerUiState()
+                    CustomerAppShell(
+                        screen = state.screen,
+                        selectedTab = state.tab,
+                        onSelectTab = {},
+                        accountAction = { AccountDeletionAction(accountController) },
+                    ) {
                         CustomerEntryContent(state, {}, {}, {}, {}, {}) {
                             CustomerHomeContent(state, {}, {}, {})
                         }
@@ -69,9 +92,25 @@ class CustomerPreviewCaptureInstrumentedTest {
 
         composeRule.runOnIdle { showHome = true }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("pilot_customer_home").assertIsDisplayed()
-        composeRule.onNodeWithTag("pilot_customer_project_preview-project").assertIsDisplayed()
-        capture("customer-02-home-content-en")
+        composeRule.onNodeWithTag("account_delete_open").assertIsDisplayed()
+        for (tag in listOf("pilot_customer_tab_projects", "pilot_customer_tab_actions", "pilot_customer_tab_profile")) {
+            composeRule.onNodeWithTag(tag).assertIsDisplayed()
+        }
+        assertFullyVisibleInScroll(composeRule.onNodeWithText("Your projects"))
+        assertFullyVisibleInScroll(composeRule.onNodeWithTag("pilot_customer_project_preview-project"))
+        capture("customer-02-home-en")
+    }
+
+    /** Compare un-clipped view bounds with the actual production scroll viewport. */
+    private fun assertFullyVisibleInScroll(node: SemanticsNodeInteraction) {
+        node.assertIsDisplayed()
+        val bounds = node.getUnclippedBoundsInRoot()
+        val viewport = composeRule.onNode(hasScrollAction()).getUnclippedBoundsInRoot()
+        check(bounds.right > bounds.left && bounds.bottom > bounds.top &&
+            bounds.left >= viewport.left && bounds.right <= viewport.right &&
+            bounds.top >= viewport.top && bounds.bottom <= viewport.bottom) {
+            "Required capture content is clipped: node=$bounds viewport=$viewport"
+        }
     }
 
     private fun capture(name: String) {

@@ -72,7 +72,8 @@ import sys
 root = Path(sys.argv[1])
 expected = {f'{role}/{role}-{suffix}.png'
             for role in ('worker', 'manager', 'customer')
-            for suffix in ('01-login-en', '02-home-content-en')}
+            for suffix in ('01-login-en', '02-home-en')}
+expected |= {f'{role}/{role}-03-home-actions-en.png' for role in ('worker', 'manager')}
 found = {p.relative_to(root).as_posix() for p in root.rglob('*.png')}
 entries = []
 errors = []
@@ -95,16 +96,16 @@ manifest = {
     'api_level': 36,
     'locale': 'en',
     'capture_method': 'Android UiAutomation.takeScreenshot; unmodified PNG',
-    'scope': 'production composables with synthetic state; callbacks do not call APIs',
-    'limitations': ['not backend E2E', 'home-content captures omit outer activity navigation',
+    'scope': 'production composables and production Scaffold/navigation shells with synthetic state; callbacks do not call APIs',
+    'limitations': ['not backend E2E', 'fixture data and callbacks, not a real authenticated session',
                     'visual acceptance required', 'not signed store binaries', 'not store-ready by capture success alone'],
-    'expected_files': 6,
+    'expected_files': 8,
     'files': entries,
     'errors': errors,
     'complete': not errors,
 }
 (root / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-print(json.dumps({'captured': len(entries), 'expected': 6, 'complete': not errors, 'errors': errors}))
+print(json.dumps({'captured': len(entries), 'expected': 8, 'complete': not errors, 'errors': errors}))
 sys.exit(1 if errors else 0)
 PY
 manifest_status=$?

@@ -87,56 +87,70 @@ fun ManagerApp() {
     var showGuide by rememberSaveable { mutableStateOf(!prefs.getBoolean(MANAGER_FIRST_LAUNCH_KEY, false)) }
 
     AiStroykaManagerTheme {
-        Scaffold(
-            containerColor = V43.navy,
-            topBar = {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.manager_topbar_title)) },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = V43.elevated,
-                        titleContentColor = V43.textPrimary,
-                        actionIconContentColor = V43.yellow,
-                    ),
-                    actions = {
-                        if (state.screen != "login") AccountDeletionAction(vm.accountDeletion)
-                        if (state.screen != "login" && state.screen != "access_inactive") {
-                            TextButton(onClick = { vm.logout() }) {
-                                Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
-                            }
+        ManagerAppShell(
+            screen = state.screen,
+            onSignOut = vm::logout,
+            accountAction = { AccountDeletionAction(vm.accountDeletion) },
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                when (state.screen) {
+                    "login" -> LoginScreen(vm)
+                    "access_inactive" -> ManagerAccessInactiveScreen(vm)
+                    "home" -> HomeScreen(vm)
+                    "reports" -> ReportsScreen(vm)
+                    "detail" -> DetailScreen(vm)
+                    "completeness" -> CompletenessReconScreen(vm)
+                    "defects" -> DefectsListScreen(vm)
+                    "defect_detail" -> DefectDetailScreen(vm)
+                    else -> LoginScreen(vm)
+                }
+                if (showGuide && state.screen != "login" && state.screen != "access_inactive") {
+                    FirstLaunchGuide(
+                        onDismiss = {
+                            prefs.edit().putBoolean(MANAGER_FIRST_LAUNCH_KEY, true).apply()
+                            showGuide = false
                         }
-                    }
-                )
-            }
-        ) { padding ->
-            Surface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                color = V43.navy
-            ) {
-                Box(Modifier.fillMaxSize()) {
-                    when (state.screen) {
-                        "login" -> LoginScreen(vm)
-                        "access_inactive" -> ManagerAccessInactiveScreen(vm)
-                        "home" -> HomeScreen(vm)
-                        "reports" -> ReportsScreen(vm)
-                        "detail" -> DetailScreen(vm)
-                        "completeness" -> CompletenessReconScreen(vm)
-                        "defects" -> DefectsListScreen(vm)
-                        "defect_detail" -> DefectDetailScreen(vm)
-                        else -> LoginScreen(vm)
-                    }
-                    if (showGuide && state.screen != "login" && state.screen != "access_inactive") {
-                        FirstLaunchGuide(
-                            onDismiss = {
-                                prefs.edit().putBoolean(MANAGER_FIRST_LAUNCH_KEY, true).apply()
-                                showGuide = false
-                            }
-                        )
-                    }
+                    )
                 }
             }
         }
+    }
+}
+
+/** The production navigation/inset shell, also reused by offline UI captures. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ManagerAppShell(
+    screen: String,
+    onSignOut: () -> Unit,
+    accountAction: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Scaffold(
+        containerColor = V43.navy,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.manager_topbar_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = V43.elevated,
+                    titleContentColor = V43.textPrimary,
+                    actionIconContentColor = V43.yellow,
+                ),
+                actions = {
+                    if (screen != "login") accountAction()
+                    if (screen != "login" && screen != "access_inactive") {
+                        TextButton(onClick = onSignOut) {
+                            Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
+                        }
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Surface(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            color = V43.navy,
+        ) { content() }
     }
 }
 

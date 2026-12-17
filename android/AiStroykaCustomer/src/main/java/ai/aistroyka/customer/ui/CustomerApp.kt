@@ -64,56 +64,74 @@ private fun Modifier.pilotAutomatorTag(tag: String): Modifier =
 fun CustomerApp() {
     val vm: CustomerViewModel = viewModel()
     val state by vm.state.collectAsState()
-    val inCabinet = state.screen != "login" && state.screen != "access_unavailable"
 
     AiStroykaCustomerTheme {
-        Scaffold(
-            containerColor = V43.navy,
-            topBar = {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.customer_topbar_title)) },
-                    actions = { if (state.screen != "login") AccountDeletionAction(vm.accountDeletion) },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = V43.elevated,
-                        titleContentColor = V43.textPrimary,
-                        actionIconContentColor = V43.yellow,
-                    ),
-                )
-            },
-            bottomBar = {
-                if (inCabinet && state.screen != "project" && state.screen != "change_order") {
-                    CustomerBottomBar(selected = state.tab, onSelect = vm::selectTab)
-                }
-            }
-        ) { padding ->
-            Surface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .pilotAutomatorTag("pilot_customer_tab_shell"),
-                color = V43.navy
+        CustomerAppShell(
+            screen = state.screen,
+            selectedTab = state.tab,
+            onSelectTab = vm::selectTab,
+            accountAction = { AccountDeletionAction(vm.accountDeletion) },
+        ) {
+            CustomerEntryContent(
+                state = state,
+                onEmailChange = vm::setEmail,
+                onPasswordChange = vm::setPassword,
+                onSignIn = vm::login,
+                onRecheck = vm::recheckAccess,
+                onSignOut = vm::logout,
             ) {
-                CustomerEntryContent(
-                    state = state,
-                    onEmailChange = vm::setEmail,
-                    onPasswordChange = vm::setPassword,
-                    onSignIn = vm::login,
-                    onRecheck = vm::recheckAccess,
-                    onSignOut = vm::logout,
-                ) {
-                    when (state.screen) {
-                        "home" -> when (state.tab) {
-                            "actions" -> ActionsScreen(vm)
-                            "profile" -> ProfileScreen(vm)
-                            else -> HomeScreen(vm)
-                        }
-                        "project" -> ProjectScreen(vm)
-                        "change_order" -> ChangeOrderScreen(vm)
-                        else -> Unit
+                when (state.screen) {
+                    "home" -> when (state.tab) {
+                        "actions" -> ActionsScreen(vm)
+                        "profile" -> ProfileScreen(vm)
+                        else -> HomeScreen(vm)
                     }
+                    "project" -> ProjectScreen(vm)
+                    "change_order" -> ChangeOrderScreen(vm)
+                    else -> Unit
                 }
             }
         }
+    }
+}
+
+/** The production navigation/inset shell, also reused by offline UI captures. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun CustomerAppShell(
+    screen: String,
+    selectedTab: String,
+    onSelectTab: (String) -> Unit,
+    accountAction: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val inCabinet = screen != "login" && screen != "access_unavailable"
+    Scaffold(
+        containerColor = V43.navy,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.customer_topbar_title)) },
+                actions = { if (screen != "login") accountAction() },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = V43.elevated,
+                    titleContentColor = V43.textPrimary,
+                    actionIconContentColor = V43.yellow,
+                ),
+            )
+        },
+        bottomBar = {
+            if (inCabinet && screen != "project" && screen != "change_order") {
+                CustomerBottomBar(selected = selectedTab, onSelect = onSelectTab)
+            }
+        }
+    ) { padding ->
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .pilotAutomatorTag("pilot_customer_tab_shell"),
+            color = V43.navy,
+        ) { content() }
     }
 }
 
