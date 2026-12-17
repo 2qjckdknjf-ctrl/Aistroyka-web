@@ -133,8 +133,29 @@ for relative in sorted(found):
     width, height = struct.unpack('>II', data[16:24])
     if (width, height) != (1080, 1920):
         errors.append({'path': relative, 'error': f'unexpected native dimensions {width}x{height}'})
+    # Compare decoded app pixels, ignoring status/navigation clocks and icons.
+    # Distinct filenames or changing status-bar times must not hide a stale frame.
+    content_sha = None
+    try:
+        decoded = subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(root / relative),
+                                  '-vf', 'crop=iw:ih-240:0:120', '-frames:v', '1',
+                                  '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
+                                 capture_output=True, timeout=30, check=True)
+        if len(decoded.stdout) != 1080 * 1680 * 4:
+            raise ValueError('Incomplete native screenshot decode')
+        content_sha = hashlib.sha256(decoded.stdout).hexdigest()
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        errors.append({'path': relative, 'error': str(error)})
     entries.append({'path': relative, 'bytes': len(data), 'width': width, 'height': height,
-                    'sha256': hashlib.sha256(data).hexdigest()})
+                    'sha256': hashlib.sha256(data).hexdigest(), 'app_content_sha256': content_sha})
+for role in ('worker', 'manager', 'customer'):
+    seen_content = {}
+    for entry in (entry for entry in entries if entry['path'].startswith(role + '/')):
+        digest = entry['app_content_sha256']
+        if digest is not None and digest in seen_content:
+            errors.append({'path': entry['path'], 'error': 'stale duplicate app content',
+                           'duplicates': seen_content[digest]})
+        seen_content[digest] = entry['path']
 video_entries = []
 expected_videos = {f'{role}/{role}-preview-en-raw.mp4' for role in ('worker', 'manager', 'customer')}
 found_videos = {p.relative_to(root).as_posix() for p in root.rglob('*.mp4')}
@@ -180,7 +201,8 @@ manifest = {
     'run_attempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
     'api_level': 36,
     'locale': 'en',
-    'capture_method': 'Android UiAutomation.takeScreenshot; unmodified PNG',
+    'capture_method': 'Android frame-commit barrier then UiAutomation.takeScreenshot; unmodified PNG',
+    'screenshot_uniqueness': 'decoded app pixels y=120..1799; excludes status/navigation bars',
     'video_capture_method': 'Android shell screenrecord; unmodified silent MP4; opt-in 8-second native frame holds',
     'scope': 'production composables and production Scaffold/navigation shells with synthetic state; callbacks do not call APIs',
     'limitations': ['not backend E2E', 'fixture data and callbacks, not a real authenticated session',

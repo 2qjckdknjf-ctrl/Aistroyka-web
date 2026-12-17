@@ -7,6 +7,12 @@ import ai.aistroyka.manager.ui.ManagerHomeContent
 import ai.aistroyka.shared.ProjectDto
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.os.Build
+import android.view.ViewTreeObserver
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -123,10 +129,44 @@ class ManagerPreviewCaptureInstrumentedTest {
         }
     }
 
+    /** Compose semantics idle can precede the hardware frame's submission. */
+    private fun awaitFrameCommit() {
+        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { "Native capture requires API 29+" }
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val committed = CountDownLatch(1)
+        val callback = Runnable { committed.countDown() }
+        lateinit var observer: ViewTreeObserver
+        instrumentation.runOnMainSync {
+            val activity = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED).single()
+            val decor = activity.window.decorView
+            check(decor.isHardwareAccelerated) { "Native capture requires hardware rendering" }
+            observer = decor.viewTreeObserver
+            observer.registerFrameCommitCallback(callback)
+            decor.invalidate()
+        }
+        try {
+            check(committed.await(5, TimeUnit.SECONDS)) { "Timed out waiting for a rendered capture frame" }
+        } finally {
+            instrumentation.runOnMainSync {
+                if (observer.isAlive) observer.unregisterFrameCommitCallback(callback)
+            }
+        }
+    }
+
     private fun capture(name: String) {
         composeRule.waitForIdle()
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.waitForIdleSync()
+        awaitFrameCommit()
+        // Opt-in CI screenrecord mode holds the actual rendered frame. Normal
+        // capture runs add no timed hold and make no API calls.
+        val holdArgument = InstrumentationRegistry.getArguments().getString("previewVideoHoldMs")
+        if (holdArgument != null) {
+            val holdMs = requireNotNull(holdArgument.toLongOrNull()) { "Invalid previewVideoHoldMs" }
+            require(holdMs in 0L..8_000L) { "previewVideoHoldMs must be between 0 and 8000" }
+            Thread.sleep(holdMs)
+        }
         val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot()) {
             "UiAutomation did not return a screenshot"
         }
@@ -143,14 +183,6 @@ class ManagerPreviewCaptureInstrumentedTest {
             check(output.length() > 0L) { "Empty screenshot" }
         } finally {
             bitmap.recycle()
-        }
-        // Opt-in CI screenrecord mode holds the actual rendered frame. Normal
-        // screenshot and regression runs have no delay and make no API calls.
-        val holdArgument = InstrumentationRegistry.getArguments().getString("previewVideoHoldMs")
-        if (holdArgument != null) {
-            val holdMs = requireNotNull(holdArgument.toLongOrNull()) { "Invalid previewVideoHoldMs" }
-            require(holdMs in 0L..8_000L) { "previewVideoHoldMs must be between 0 and 8000" }
-            Thread.sleep(holdMs)
         }
     }
 }
