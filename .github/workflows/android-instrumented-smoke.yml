@@ -10,10 +10,12 @@ concurrency:
 
 jobs:
   worker-instrumented:
-    name: Worker + Manager + Customer connectedDebugAndroidTest
+    name: API 36 native tests and preview captures — all roles
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
+      # UI fixtures and launch smoke must never reach the live backend.
+      BASE_URL: https://example.invalid
       JAVA_TOOL_OPTIONS: -Xmx4g
       GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g
     steps:
@@ -38,16 +40,22 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Verify API 36 system image availability
+        run: |
+          sdkmanager --list > "$RUNNER_TEMP/android-sdk-packages.txt"
+          grep -F 'system-images;android-36;google_apis;x86_64' "$RUNNER_TEMP/android-sdk-packages.txt"
+
       - name: Run native instrumented smoke tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 34
+          api-level: 36
+          target: google_apis
           arch: x86_64
           profile: pixel_7
           emulator-boot-timeout: 900
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: cd android && ./gradlew :AiStroykaWorker:connectedDebugAndroidTest :AiStroykaManager:connectedDebugAndroidTest :AiStroykaCustomer:connectedDebugAndroidTest --continue --stacktrace
+          script: bash .github/scripts/android-native-preview-ci.sh
 
       - name: Upload native UI JUnit reports
         if: always()
@@ -58,3 +66,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Upload native API 36 preview evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-native-preview-api36
+          path: artifacts/android-native-preview-api36/
+          if-no-files-found: error
+          retention-days: 14

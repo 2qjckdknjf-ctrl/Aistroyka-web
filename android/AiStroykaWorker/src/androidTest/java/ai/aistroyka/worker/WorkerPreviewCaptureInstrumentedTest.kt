@@ -1,0 +1,112 @@
+package ai.aistroyka.worker
+
+import ai.aistroyka.worker.ui.AiStroykaWorkerTheme
+import ai.aistroyka.worker.ui.WorkerLoginScreen
+import ai.aistroyka.worker.ui.WorkerHomeScreen
+import ai.aistroyka.worker.ui.WorkerHomeActions
+import ai.aistroyka.shared.ProjectDto
+import ai.aistroyka.shared.TaskDto
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.util.Locale
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Native PNG evidence from production composables with synthetic state.
+ * No ViewModel, auth session, API call, signing or publishing is involved.
+ * These are UI fixture captures, not end-to-end or final store acceptance.
+ */
+@RunWith(AndroidJUnit4::class)
+class WorkerPreviewCaptureInstrumentedTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun captureEnglishLoginAndHomeProductionContent() {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        var showHome by mutableStateOf(false)
+        composeRule.setContent {
+            val configuration = Configuration(base.resources.configuration).apply {
+                setLocale(Locale.ENGLISH)
+            }
+            CompositionLocalProvider(
+                LocalContext provides base.createConfigurationContext(configuration),
+                LocalConfiguration provides configuration,
+            ) {
+                AiStroykaWorkerTheme {
+                    Surface(Modifier.fillMaxSize()) {
+                        if (!showHome) {
+                            WorkerLoginScreen(WorkerUiState(), {}, {}, {})
+                        } else {
+                            WorkerHomeScreen(
+                                state = WorkerUiState(
+                                    screen = "home",
+                                    projects = listOf(ProjectDto("preview-project", "Barcelona — Renovation")),
+                                    selectedProjectId = "preview-project",
+                                    tasks = listOf(TaskDto("preview-task", "Prepare bathroom walls", "assigned")),
+                                    syncStatus = "synced",
+                                ),
+                                actions = WorkerHomeActions(
+                                    onSignOut = {}, onDismissBanner = {}, onStartShift = {}, onEndShift = {},
+                                    onSelectProject = {}, onSelectTask = {}, onResubmitReport = {},
+                                    onRefresh = {}, onSync = {}, onCreateReport = {},
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("pilot_worker_email").assertIsDisplayed()
+        composeRule.onNodeWithTag("pilot_worker_sign_in").assertIsDisplayed()
+        capture("worker-01-login-en")
+
+        composeRule.runOnIdle { showHome = true }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("pilot_worker_open_shift_start").assertIsDisplayed()
+        composeRule.onNodeWithTag("pilot_worker_project_row_0").assertIsDisplayed()
+        capture("worker-02-home-content-en")
+    }
+
+    private fun capture(name: String) {
+        composeRule.waitForIdle()
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.waitForIdleSync()
+        val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot()) {
+            "UiAutomation did not return a screenshot"
+        }
+        try {
+            check(bitmap.width > 0 && bitmap.height > bitmap.width) {
+                "Expected a native portrait screenshot, got ${bitmap.width}x${bitmap.height}"
+            }
+            val directory = requireNotNull(instrumentation.targetContext.getExternalFilesDir("release-preview"))
+            check(directory.isDirectory || directory.mkdirs()) { "Cannot create capture directory" }
+            val output = File(directory, "$name.png")
+            output.outputStream().use { stream ->
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) { "PNG encoding failed" }
+            }
+            check(output.length() > 0L) { "Empty screenshot" }
+        } finally {
+            bitmap.recycle()
+        }
+    }
+}
