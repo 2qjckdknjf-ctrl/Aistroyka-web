@@ -46,6 +46,47 @@ class ManagerAppLaunchInstrumentedTest {
         composeRule.onNodeWithTag("pilot_manager_sign_in").assertIsDisplayed()
     }
 
+    @Test
+    fun installedPackageExcludesPrivateDataFromBackupAndTransfer() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_ALLOW_BACKUP == 0) {
+            "Installed package must disable automatic app-data backup"
+        }
+        val domains = setOf("root", "file", "database", "sharedpref", "external",
+            "device_root", "device_file", "device_database", "device_sharedpref")
+        fun readRules(name: String): Map<String, Set<String>> {
+            val id = context.resources.getIdentifier(name, "xml", context.packageName)
+            check(id != 0) { "Missing packaged backup resource: $name" }
+            val rules = mutableMapOf<String, MutableSet<String>>()
+            val parser = context.resources.getXml(id)
+            var mode = ""
+            try {
+                while (parser.eventType != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                    if (parser.eventType == org.xmlpull.v1.XmlPullParser.START_TAG) {
+                        when (parser.name) {
+                            "full-backup-content", "cloud-backup", "device-transfer" -> {
+                                mode = parser.name
+                                rules.getOrPut(mode) { mutableSetOf() }
+                            }
+                            "include" -> error("Private app data must not have backup inclusions")
+                            "exclude" -> {
+                                check(parser.getAttributeValue(null, "path") == ".")
+                                rules.getValue(mode).add(parser.getAttributeValue(null, "domain"))
+                            }
+                        }
+                    }
+                    parser.next()
+                }
+            } finally { parser.close() }
+            return rules
+        }
+        val legacy = readRules("aistroyka_backup_rules")
+        check(legacy["full-backup-content"] == domains)
+        val modern = readRules("aistroyka_data_extraction_rules")
+        check(modern["cloud-backup"] == domains)
+        check(modern["device-transfer"] == domains)
+    }
+
     companion object {
         @JvmStatic
         @BeforeClass

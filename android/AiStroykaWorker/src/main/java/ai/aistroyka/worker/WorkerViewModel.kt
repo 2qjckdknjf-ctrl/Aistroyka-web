@@ -2,7 +2,6 @@ package ai.aistroyka.worker
 
 import android.app.Application
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -10,10 +9,12 @@ import android.net.ConnectivityManager
 import android.net.Network
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import ai.aistroyka.shared.AccountDeletionFailure
+import ai.aistroyka.shared.AccountDeletionController
 import ai.aistroyka.shared.ApiError
 import ai.aistroyka.shared.AuthService
 import ai.aistroyka.shared.BillingAccessApi
-import ai.aistroyka.shared.BillingWebsiteUrls
+import ai.aistroyka.shared.NativeAccessPolicy
 import ai.aistroyka.shared.DeviceContext
 import ai.aistroyka.shared.ProjectDto
 import ai.aistroyka.shared.PushRegistrationService
@@ -42,7 +43,7 @@ import java.util.UUID
 data class WorkerUiState(
     val email: String = "",
     val password: String = "",
-    /** login | home | report | resubmit | shift_start_safety | shift_end_photo */
+    /** login | access_inactive | home | report | resubmit | shift_start_safety | shift_end_photo */
     val screen: String = "login",
     val busy: Boolean = false,
     val banner: String? = null,
@@ -70,9 +71,6 @@ data class WorkerUiState(
     val submitMessage: String? = null,
     val doneMessage: String? = null,
     val offlineQueuePending: Int = 0,
-    val choosePlanUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
-    val registerUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
-    val gateUsesRegisterCta: Boolean = true,
 )
 
 class WorkerViewModel(application: Application) : AndroidViewModel(application) {
@@ -147,13 +145,65 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     )
     val state: StateFlow<WorkerUiState> = _state.asStateFlow()
 
+    private fun deletionBarrier(): String? = shiftPrefs.getString("account_deletion_state", null)
+    fun requiresDeletionRecovery(): Boolean = deletionBarrier() != null
+
+    val accountDeletion = AccountDeletionController(
+        scope = viewModelScope,
+        initialServerConfirmed = deletionBarrier() == "confirmed",
+        initialFailure = when (deletionBarrier()) {
+            "confirmed" -> AccountDeletionFailure.LOCAL_CLEANUP
+            "pending" -> AccountDeletionFailure.UNRESOLVED
+            else -> null
+        },
+        beforeRequest = {
+            // Commit BEFORE the destructive request. If storage fails, no DELETE can be sent.
+            check(shiftPrefs.edit().putString("account_deletion_state", "pending").commit())
+        },
+        onRequestFailure = { error ->
+            // Only explicit rejection guarantees no deletion. 401/5xx/network can follow an unknown outcome.
+            if ((error as? ApiError)?.statusCode in setOf(400, 409)) {
+                check(shiftPrefs.edit().remove("account_deletion_state").commit())
+                if (_state.value.screen == "account_recovery") {
+                    _state.update { it.copy(screen = if (SessionStore.hasSession()) "home" else "login") }
+                    if (SessionStore.hasSession()) refreshBootstrap()
+                }
+                null
+            } else {
+                _state.update { it.copy(screen = "account_recovery", busy = false) }
+                AccountDeletionFailure.UNRESOLVED
+            }
+        },
+        beforeClearSession = {
+            // After a confirmed response this marker permits cleanup on restart, without another DELETE.
+            check(shiftPrefs.edit().putString("account_deletion_state", "confirmed").commit())
+        },
+        onDeleted = {
+            cleanupDeletedAccountData()
+            _state.value = WorkerUiState(banner = app.getString(R.string.account_delete_success))
+        },
+    )
+
+    private suspend fun cleanupDeletedAccountData() {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            queueExecutor.clearAfterAccountDeletion()
+            val captureCache = java.io.File(app.cacheDir, "shift-evidence")
+            if (captureCache.exists()) check(captureCache.deleteRecursively()) { "Capture cleanup failed" }
+            check(syncPrefs.edit().clear().commit())
+            // Clear the barrier last, only once all account-local data has been removed.
+            check(shiftPrefs.edit().clear().commit())
+        }
+    }
+
     init {
         registerNetworkCallback()
-        if (SessionStore.hasSession()) {
+        if (requiresDeletionRecovery()) {
+            _state.update { it.copy(screen = "account_recovery") }
+        } else if (SessionStore.hasSession()) {
             viewModelScope.launch {
                 val allowed = refreshBillingAccess()
                 if (!allowed) {
-                    _state.update { it.copy(screen = "subscription_required", busy = false, banner = null) }
+                    _state.update { it.copy(screen = "access_inactive", busy = false, banner = null) }
                 } else {
                     _state.update { it.copy(screen = "home", banner = null) }
                     refreshBootstrap()
@@ -167,39 +217,19 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private suspend fun refreshBillingAccess(): Boolean {
-        return try {
-            val locale = Locale.getDefault().language.ifBlank { "en" }
-            val status = BillingAccessApi.fetchStatus(locale)
-            val planUrl = BillingWebsiteUrls.resolveChoosePlan(status, locale)
-            val registerUrl = status.registerUrl?.takeIf { it.isNotBlank() }
-                ?: BillingWebsiteUrls.registerAndSubscribe(locale)
-            _state.update {
-                it.copy(
-                    choosePlanUrl = planUrl,
-                    registerUrl = registerUrl,
-                    gateUsesRegisterCta = status.reason == "plan_required",
-                )
-            }
-            status.allowed
-        } catch (_: Exception) {
-            // Offline, 5xx, and auth transport failures are not an unpaid plan.
-            // A restored session must still reach home and drain the offline queue.
-            true
-        }
+        val locale = NativeAccessPolicy.preferredLocale(Locale.getDefault().language)
+        // Preserve the existing transport-failure behavior for restored/offline sessions.
+        return NativeAccessPolicy.allowsEntry { BillingAccessApi.fetchStatus(locale) }
     }
 
-    fun openChoosePlan() {
-        openUrl(_state.value.choosePlanUrl)
-    }
-
-    /** Recheck after returning from website Checkout / login→subscribe. */
-    fun recheckSubscriptionAccess() {
-        if (_state.value.screen != "subscription_required" || _state.value.busy) return
+    /** Recheck after a workspace administrator updates access. */
+    fun recheckWorkspaceAccess() {
+        if (_state.value.screen != "access_inactive" || _state.value.busy) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, banner = null) }
             val allowed = refreshBillingAccess()
             if (!allowed) {
-                _state.update { it.copy(busy = false, screen = "subscription_required") }
+                _state.update { it.copy(busy = false, screen = "access_inactive") }
                 return@launch
             }
             _state.update { it.copy(screen = "home", busy = false, banner = null) }
@@ -207,18 +237,6 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
             PushRegistrationService.registerIfNeeded()
             queueExecutor.clearAuthPause()
             drainOfflineQueue()
-        }
-    }
-
-    fun openRegisterOnWebsite() {
-        openUrl(_state.value.registerUrl.ifBlank { BillingWebsiteUrls.registerAndSubscribe() })
-    }
-
-    private fun openUrl(url: String) {
-        runCatching {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            app.startActivity(intent)
         }
     }
 
@@ -232,6 +250,11 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     fun setWorkerNote(v: String) = _state.update { it.copy(workerNote = v) }
 
     fun login() {
+        if (accountDeletion.state.value.deleting) return
+        if (requiresDeletionRecovery()) {
+            _state.update { it.copy(screen = "account_recovery", busy = false) }
+            return
+        }
         val email = _state.value.email.trim()
         val password = _state.value.password
         if (email.isEmpty() || password.isEmpty()) {
@@ -241,10 +264,11 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             _state.update { it.copy(busy = true, banner = null) }
             try {
+                accountDeletion.resetForNewSession()
                 AuthService.signIn(email, password)
                 val allowed = refreshBillingAccess()
                 if (!allowed) {
-                    _state.update { it.copy(busy = false, screen = "subscription_required") }
+                    _state.update { it.copy(busy = false, screen = "access_inactive") }
                     return@launch
                 }
                 _state.update { it.copy(screen = "home", busy = false) }
@@ -261,6 +285,10 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun logout() {
+        if (requiresDeletionRecovery()) {
+            _state.update { it.copy(screen = "account_recovery", busy = false) }
+            return
+        }
         viewModelScope.launch {
             try {
                 if (SessionStore.hasSession()) {
@@ -370,7 +398,7 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
                     _state.update {
                         it.copy(
                             syncStatus = "needs_bootstrap",
-                            syncError = app.getString(R.string.worker_sync_conflict_fmt, e.serverCursor),
+                            syncError = app.getString(R.string.worker_sync_conflict_fmt),
                             syncCursor = cursor,
                         )
                     }
@@ -836,7 +864,7 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun drainOfflineQueue() {
-        if (!SessionStore.hasSession()) return
+        if (!SessionStore.hasSession() || requiresDeletionRecovery()) return
         viewModelScope.launch {
             queueExecutor.drain()
             refreshQueuePending()

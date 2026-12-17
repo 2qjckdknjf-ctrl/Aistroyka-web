@@ -10,10 +10,12 @@ concurrency:
 
 jobs:
   worker-instrumented:
-    name: AiStroykaWorker connectedDebugAndroidTest
+    name: API 36 native tests and preview captures — all roles
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
+      # UI fixtures and launch smoke must never reach the live backend.
+      BASE_URL: https://example.invalid
       JAVA_TOOL_OPTIONS: -Xmx4g
       GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g
     steps:
@@ -30,6 +32,15 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x android/gradlew
 
+      - name: Ensure video validation tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+
       - name: Enable KVM
         run: |
           sudo tee /etc/udev/rules.d/99-kvm4all.rules <<'EOF'
@@ -38,13 +49,34 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run Worker instrumented smoke test
+      # The pinned emulator runner installs SDK tools and the requested image.
+      # The script verifies the booted device reports API 36; no API fallback.
+      - name: Run native instrumented smoke tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 34
+          api-level: 36
+          target: google_apis
           arch: x86_64
           profile: pixel_7
           emulator-boot-timeout: 900
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: cd android && ./gradlew :AiStroykaWorker:connectedDebugAndroidTest --stacktrace
+          script: bash .github/scripts/android-native-preview-ci.sh
+
+      - name: Upload native UI JUnit reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-native-ui-junit
+          path: android/*/build/outputs/androidTest-results/connected/**/*.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload native API 36 preview evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-native-preview-api36
+          path: artifacts/android-native-preview-api36/
+          if-no-files-found: error
+          retention-days: 14

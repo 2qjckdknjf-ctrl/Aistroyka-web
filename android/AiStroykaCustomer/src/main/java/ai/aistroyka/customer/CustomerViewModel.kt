@@ -1,14 +1,13 @@
 package ai.aistroyka.customer
 
 import android.app.Application
-import android.content.Intent
-import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import ai.aistroyka.shared.AccountDeletionController
 import ai.aistroyka.shared.ApiError
 import ai.aistroyka.shared.AuthService
 import ai.aistroyka.shared.BillingAccessApi
-import ai.aistroyka.shared.BillingWebsiteUrls
+import ai.aistroyka.shared.NativeAccessPolicy
 import ai.aistroyka.shared.ChangeOrderDetailDto
 import ai.aistroyka.shared.ChangeOrderListItemDto
 import ai.aistroyka.shared.CustomerApi
@@ -35,7 +34,7 @@ data class CustomerActionItem(
 data class CustomerUiState(
     val email: String = "",
     val password: String = "",
-    /** login | home | project | change_order | subscription_required */
+    /** login | home | project | change_order | access_unavailable */
     val screen: String = "login",
     /** projects | actions | profile — only when authenticated cabinet */
     val tab: String = "projects",
@@ -53,9 +52,6 @@ data class CustomerUiState(
     val notifications: List<StakeholderNotificationDto> = emptyList(),
     val notificationsUnread: Int = 0,
     val actionMessage: String? = null,
-    val choosePlanUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
-    val registerUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
-    val gateUsesRegisterCta: Boolean = true,
 )
 
 class CustomerViewModel(application: Application) : AndroidViewModel(application) {
@@ -63,12 +59,16 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     private val _state = MutableStateFlow(CustomerUiState())
     val state: StateFlow<CustomerUiState> = _state.asStateFlow()
 
+    val accountDeletion = AccountDeletionController(scope = viewModelScope, onDeleted = {
+        _state.value = CustomerUiState(banner = app.getString(R.string.account_delete_success))
+    })
+
     init {
         if (SessionStore.hasSession()) {
             viewModelScope.launch {
                 val allowed = refreshBillingAccess()
                 if (!allowed) {
-                    _state.update { it.copy(screen = "subscription_required", busy = false, banner = null) }
+                    _state.update { it.copy(screen = "access_unavailable", busy = false, banner = null) }
                 } else {
                     refreshBootstrap()
                 }
@@ -82,58 +82,26 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     fun clearActionMessage() = _state.update { it.copy(actionMessage = null) }
 
     private suspend fun refreshBillingAccess(): Boolean {
-        return try {
-            val locale = Locale.getDefault().language.ifBlank { "en" }
-            val status = BillingAccessApi.fetchStatus(locale)
-            // Invite-only: never point Customer at contractor register→subscribe.
-            val planUrl = BillingWebsiteUrls.resolveCustomerChoosePlan(status, locale)
-            val registerUrl = BillingWebsiteUrls.customerLogin(locale)
-            _state.update {
-                it.copy(
-                    choosePlanUrl = planUrl,
-                    registerUrl = registerUrl,
-                    gateUsesRegisterCta = false,
-                )
-            }
-            status.allowed
-        } catch (_: Exception) {
-            // Offline, 5xx, and auth transport failures are not an unpaid plan.
-            true
-        }
+        val locale = NativeAccessPolicy.preferredLocale(Locale.getDefault().language)
+        return NativeAccessPolicy.allowsEntry { BillingAccessApi.fetchStatus(locale) }
     }
 
-    fun openChoosePlan() {
-        openUrl(_state.value.choosePlanUrl)
-    }
-
-    /** Recheck after returning from website Checkout / login→subscribe. */
-    fun recheckSubscriptionAccess() {
-        if (_state.value.screen != "subscription_required" || _state.value.busy) return
+    /** Recheck after the contractor restores project access. */
+    fun recheckAccess() {
+        if (_state.value.screen != "access_unavailable" || _state.value.busy) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, banner = null) }
             val allowed = refreshBillingAccess()
             if (!allowed) {
-                _state.update { it.copy(busy = false, screen = "subscription_required") }
+                _state.update { it.copy(busy = false, screen = "access_unavailable") }
                 return@launch
             }
             refreshBootstrap()
         }
     }
 
-    fun openRegisterOnWebsite() {
-        // Misnamed legacy entry: Customer remains invite-only (website login, not contractor signup).
-        openUrl(_state.value.registerUrl.ifBlank { BillingWebsiteUrls.customerLogin() })
-    }
-
-    private fun openUrl(url: String) {
-        runCatching {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            app.startActivity(intent)
-        }
-    }
-
     fun login() {
+        accountDeletion.resetForNewSession()
         val email = _state.value.email.trim()
         val password = _state.value.password
         if (email.isEmpty() || password.isEmpty()) {
@@ -146,7 +114,7 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 AuthService.signIn(email, password)
                 val allowed = refreshBillingAccess()
                 if (!allowed) {
-                    _state.update { it.copy(busy = false, screen = "subscription_required") }
+                    _state.update { it.copy(busy = false, screen = "access_unavailable") }
                     return@launch
                 }
                 refreshBootstrap()
