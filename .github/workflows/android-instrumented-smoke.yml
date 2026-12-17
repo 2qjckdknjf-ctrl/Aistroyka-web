@@ -40,11 +40,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Verify API 36 system image availability
-        run: |
-          sdkmanager --list > "$RUNNER_TEMP/android-sdk-packages.txt"
-          grep -F 'system-images;android-36;google_apis;x86_64' "$RUNNER_TEMP/android-sdk-packages.txt"
-
+      # The pinned emulator runner installs SDK tools and the requested image.
+      # The script verifies the booted device reports API 36; no API fallback.
       - name: Run native instrumented smoke tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
