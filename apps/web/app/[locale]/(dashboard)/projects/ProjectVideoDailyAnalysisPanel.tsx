@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { DailyWorkVideoAnalysis } from "@aistroyka/contracts";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { Button } from "@/components/ui";
 import { CopyRequestIdButton } from "@/components/ai/CopyRequestIdButton";
 
@@ -15,6 +16,7 @@ const IS_DEV_OR_STAGING =
 export function ProjectVideoDailyAnalysisPanel({ projectId }: { projectId: string }) {
   const t = useTranslations("projectDetail");
   const tRisk = useTranslations("risk");
+  const tErr = useTranslations("apiErrors");
   const [videoUrl, setVideoUrl] = useState("");
   const [workDate, setWorkDate] = useState("");
   const [loading, setLoading] = useState(false);
@@ -55,11 +57,17 @@ export function ProjectVideoDailyAnalysisPanel({ projectId }: { projectId: strin
       }
       setResult(json as DailyWorkVideoAnalysis);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("videoDailyError"));
+      if (e instanceof Error && e.message === t("videoDailyError")) {
+        setError(t("videoDailyError"));
+      } else if (e instanceof Error && e.message === "Failed to fetch") {
+        setError(tErr("genericLoadFailed"));
+      } else {
+        setError(translateApiError(e instanceof Error ? e.message : undefined, tErr));
+      }
     } finally {
       setLoading(false);
     }
-  }, [projectId, t, videoUrl, workDate]);
+  }, [projectId, t, tErr, videoUrl, workDate]);
 
   const riskLabel = (level: string) => {
     if (level === "low" || level === "medium" || level === "high") return tRisk(level);

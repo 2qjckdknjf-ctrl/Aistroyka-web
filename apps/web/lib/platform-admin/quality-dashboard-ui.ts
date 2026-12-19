@@ -59,8 +59,8 @@ export function blockerSeverityBadgeVariant(
   }
 }
 
-export function formatPercent(percent: number | null): string {
-  if (percent === null) return "Unknown";
+export function formatPercent(percent: number | null, unknownLabel = "Unknown"): string {
+  if (percent === null) return unknownLabel;
   return `${percent}%`;
 }
 
@@ -149,12 +149,16 @@ export function productAreaBadgeVariant(
   }
 }
 
-export function formatTimestamp(value: string | null): string {
-  if (!value) return "Unknown";
+export function formatTimestamp(
+  value: string | null,
+  locale = "en-GB",
+  unknownLabel = "Unknown"
+): string {
+  if (!value) return unknownLabel;
   try {
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return value;
-    return d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+    return d.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
   } catch {
     return value;
   }

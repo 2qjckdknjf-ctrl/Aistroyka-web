@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { Button } from "@/components/ui";
 import {
   fieldDailyLogDraftBody,
@@ -45,7 +46,14 @@ export function ProjectFieldDailyLogPanel({
   tenantRole?: TenantRoleDb | null;
 }) {
   const t = useTranslations("projectDetail");
+  const tErr = useTranslations("apiErrors");
   const canWrite = canWriteFieldDailyLogs(tenantRole);
+
+  function displayError(e: unknown): string {
+    if (e instanceof Error && e.message === t("fieldDailyError")) return t("fieldDailyError");
+    if (e instanceof Error && e.message === "Failed to fetch") return tErr("genericLoadFailed");
+    return translateApiError(e instanceof Error ? e.message : undefined, tErr);
+  }
   const [workDate, setWorkDate] = useState(todayIsoDate);
   const [note, setNote] = useState("");
   const [summary, setSummary] = useState("");
@@ -72,9 +80,9 @@ export function ProjectFieldDailyLogPanel({
       if (!res.ok) throw new Error(json.error ?? t("fieldDailyError"));
       setLogs(json.data ?? []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("fieldDailyError"));
+      setError(displayError(e));
     }
-  }, [projectId, t]);
+  }, [projectId, t, tErr]);
 
   useEffect(() => {
     void load();
@@ -117,7 +125,7 @@ export function ProjectFieldDailyLogPanel({
       setSelectedId(json.data?.id ?? null);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("fieldDailyError"));
+      setError(displayError(e));
     } finally {
       setLoading(false);
     }
@@ -129,6 +137,7 @@ export function ProjectFieldDailyLogPanel({
     projectId,
     summary,
     t,
+    tErr,
     weather,
     workDate,
     workDone,
@@ -156,7 +165,7 @@ export function ProjectFieldDailyLogPanel({
       setMessage(t("fieldDailyDraftSaved"));
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("fieldDailyError"));
+      setError(displayError(e));
     } finally {
       setLoading(false);
     }
@@ -171,6 +180,7 @@ export function ProjectFieldDailyLogPanel({
     selectedId,
     summary,
     t,
+    tErr,
     weather,
     workDate,
     workDone,
@@ -193,7 +203,7 @@ export function ProjectFieldDailyLogPanel({
       setMessage(t("fieldDailyConfirmed"));
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("fieldDailyError"));
+      setError(displayError(e));
     } finally {
       setLoading(false);
     }
@@ -208,6 +218,7 @@ export function ProjectFieldDailyLogPanel({
     selectedId,
     summary,
     t,
+    tErr,
     weather,
     workDate,
     workDone,
