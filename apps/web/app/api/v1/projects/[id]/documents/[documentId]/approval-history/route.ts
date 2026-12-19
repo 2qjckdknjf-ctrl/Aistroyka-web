@@ -16,6 +16,7 @@ import {
 import * as docRepo from "@/lib/domain/documents/document.repository";
 import { canReadProjects } from "@/lib/tenant/tenant.policy";
 import { listAuditLogsForResource } from "@/lib/observability/audit.service";
+import { actorLabelForId, resolveTenantActorLabels } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -72,14 +73,19 @@ export async function GET(
     50
   );
 
-  const events = rows
-    .filter((r) => ACTIONS.has(r.action))
-    .map((r) => ({
-      action: r.action,
-      user_id: r.user_id,
-      created_at: r.created_at,
-      details: r.details ?? {},
-    }));
+  const filtered = rows.filter((r) => ACTIONS.has(r.action));
+  const labels = await resolveTenantActorLabels(
+    supabase,
+    ctx.tenantId!,
+    filtered.map((r) => r.user_id).filter((userId): userId is string => Boolean(userId))
+  );
+  const events = filtered.map((r) => ({
+    action: r.action,
+    user_id: r.user_id,
+    user_label: actorLabelForId(r.user_id, labels),
+    created_at: r.created_at,
+    details: r.details ?? {},
+  }));
 
   return NextResponse.json({ data: { project_id: projectId, document_id: documentId, events } });
 }

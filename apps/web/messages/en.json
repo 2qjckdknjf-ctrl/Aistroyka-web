@@ -4334,7 +4334,13 @@
     "handoverOutcomeBlocked": "Readiness outcome: BLOCKED",
     "taskStatusUpdateFailed": "Could not update task status.",
     "handoverProtocolChecklistTitle": "Required protocol checklist",
-    "handoverProtocolChecklistHint": "Applicable protocols that must exist and be accepted before handover advances."
+    "handoverProtocolChecklistHint": "Applicable protocols that must exist and be accepted before handover advances.",
+    "approvalHistory": "Approval history",
+    "approvalHistoryEmpty": "No governance events recorded for this document yet.",
+    "approvalEventSubmitted": "Submitted for review",
+    "approvalEventReviewed": "Reviewed",
+    "approvalEventUploaded": "Uploaded",
+    "approvalEventArchived": "Archived"
   },
   "governancePage": {
     "listSubtitle": "Cross-project governance and escalation across active projects.",

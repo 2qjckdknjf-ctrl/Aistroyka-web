@@ -4309,7 +4309,13 @@
     "handoverOutcomeBlocked": "Resultado de preparación: BLOCKED",
     "taskStatusUpdateFailed": "No se pudo actualizar el estado de la tarea.",
     "handoverProtocolChecklistTitle": "Lista de protocolos obligatorios",
-    "handoverProtocolChecklistHint": "Protocolos aplicables que deben existir y aceptarse antes de la entrega."
+    "handoverProtocolChecklistHint": "Protocolos aplicables que deben existir y aceptarse antes de la entrega.",
+    "approvalHistory": "Historial de aprobación",
+    "approvalHistoryEmpty": "Aún no hay eventos de gobernanza para este documento.",
+    "approvalEventSubmitted": "Enviado a revisión",
+    "approvalEventReviewed": "Revisado",
+    "approvalEventUploaded": "Subido",
+    "approvalEventArchived": "Archivado"
   },
   "governancePage": {
     "listSubtitle": "Gobernanza y escalaciones entre proyectos activos.",

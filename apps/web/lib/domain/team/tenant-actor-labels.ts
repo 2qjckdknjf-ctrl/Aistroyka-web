@@ -81,3 +81,11 @@ export function withActorLabel<T extends { user_id: string }>(
     user_label: actorDisplayLabel(row.user_id, labels[row.user_id]),
   };
 }
+
+export function actorLabelForId(
+  userId: string | null | undefined,
+  labels: Record<string, string>
+): string | null {
+  if (!userId) return null;
+  return actorDisplayLabel(userId, labels[userId]);
+}

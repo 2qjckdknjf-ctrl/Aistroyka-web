@@ -13,6 +13,7 @@ import {
 import { getChangeOrderDetail, updateChangeOrderContent } from "@/lib/domain/change-orders/change-orders.service";
 import { canManageChangeOrders } from "@/lib/domain/change-orders/change-orders.policy";
 import type { ChangeOrderKind } from "@/lib/domain/change-orders/change-orders.types";
+import { actorDisplayLabel, actorLabelForId, resolveTenantActorLabels } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,26 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!data) return NextResponse.json({ error: error || "Not found" }, { status: 404 });
 
   const isManager = await canManageChangeOrders(supabase, ctx, projectId);
+  if (isManager && data && "events" in data && Array.isArray(data.events) && "created_by" in data) {
+    const labels = await resolveTenantActorLabels(supabase, ctx.tenantId!, [
+      ...data.events.map((e) => ("actor_user_id" in e ? String(e.actor_user_id ?? "") : "")),
+      data.created_by,
+      data.implemented_by ?? "",
+    ]);
+    return NextResponse.json({
+      data: {
+        ...data,
+        created_by_label: actorLabelForId(data.created_by, labels),
+        implemented_by_label: actorLabelForId(data.implemented_by, labels),
+        events: data.events.map((e) =>
+          "actor_user_id" in e && e.actor_user_id
+            ? { ...e, actor_label: actorDisplayLabel(String(e.actor_user_id), labels[String(e.actor_user_id)]) }
+            : e
+        ),
+      },
+      audience: "manager",
+    });
+  }
   return NextResponse.json({ data, audience: isManager ? "manager" : "stakeholder" });
 }
 

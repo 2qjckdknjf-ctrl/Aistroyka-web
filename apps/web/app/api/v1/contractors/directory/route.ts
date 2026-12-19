@@ -12,6 +12,7 @@ import {
   TenantRequiredError,
 } from "@/lib/tenant";
 import { listContractorDirectory } from "@/lib/domain/contractor-directory/contractor-directory.service";
+import { resolveTenantActorLabels, withActorLabel } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -45,5 +46,10 @@ export async function GET(request: Request) {
           : 400;
     return NextResponse.json({ error }, { status });
   }
-  return NextResponse.json({ data });
+  const labels = await resolveTenantActorLabels(
+    supabase,
+    ctx.tenantId!,
+    (data ?? []).map((row) => row.user_id)
+  );
+  return NextResponse.json({ data: (data ?? []).map((row) => withActorLabel(row, labels)) });
 }

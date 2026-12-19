@@ -1,10 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 interface ApprovalEvent {
   action: string;
   user_id: string | null;
+  user_label?: string | null;
   created_at: string;
   details: Record<string, unknown>;
 }
@@ -21,19 +24,24 @@ async function fetchApprovalHistory(reportId: string): Promise<ApprovalHistoryDa
   return json.data;
 }
 
-function eventLabel(action: string, details: Record<string, unknown>): string {
-  if (action === "report_submit") return "Submitted for review";
+function eventLabel(
+  action: string,
+  details: Record<string, unknown>,
+  t: ReturnType<typeof useTranslations<"dashboardDetail">>
+): string {
+  if (action === "report_submit") return t("approvalEventSubmitted");
   if (action === "report_review") {
     const status = details.status as string | undefined;
-    if (status === "approved") return "Approved";
-    if (status === "rejected") return "Rejected";
-    if (status === "changes_requested") return "Changes requested";
-    return "Reviewed";
+    if (status === "approved") return t("approved");
+    if (status === "rejected") return t("rejected");
+    if (status === "changes_requested") return t("changesRequested");
+    return t("approvalEventReviewed");
   }
   return action;
 }
 
 export function ReportApprovalHistory({ reportId }: { reportId: string }) {
+  const t = useTranslations("dashboardDetail");
   const { data, isPending, isError } = useQuery({
     queryKey: ["report-approval-history", reportId],
     queryFn: () => fetchApprovalHistory(reportId),
@@ -46,7 +54,7 @@ export function ReportApprovalHistory({ reportId }: { reportId: string }) {
   return (
     <div className="mt-4 pt-4 border-t border-aistroyka-border">
       <h3 className="text-aistroyka-headline font-semibold text-aistroyka-text-primary mb-2">
-        Approval history
+        {t("approvalHistory")}
       </h3>
       <ul className="space-y-2 text-sm">
         {data.events.map((e, i) => (
@@ -55,10 +63,10 @@ export function ReportApprovalHistory({ reportId }: { reportId: string }) {
               {new Date(e.created_at).toLocaleString()}
             </span>
             <span className="text-aistroyka-text-secondary">
-              {eventLabel(e.action, e.details)}
+              {eventLabel(e.action, e.details, t)}
               {e.user_id && (
                 <span className="text-aistroyka-text-tertiary ml-1">
-                  (user {e.user_id.slice(0, 8)}…)
+                  ({actorDisplayLabel(e.user_id, e.user_label)})
                 </span>
               )}
             </span>
