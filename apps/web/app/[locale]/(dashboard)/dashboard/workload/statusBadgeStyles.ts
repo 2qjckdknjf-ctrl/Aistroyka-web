@@ -10,10 +10,6 @@ export function workloadPriorityBadgeClass(priority: string): string {
   }
 }
 
-export function formatWorkloadPriority(priority: string): string {
-  return priority.charAt(0).toUpperCase() + priority.slice(1);
-}
-
 export function recurringRuleStateBadgeClass(active: boolean): string {
   return active
     ? "bg-aistroyka-success/15 text-aistroyka-success"
