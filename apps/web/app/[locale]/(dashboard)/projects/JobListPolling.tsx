@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { getBackoffMs } from "@/lib/pollingBackoff";
 
 const POLL_FAILURES_BEFORE_NETWORK_ERROR = 5;
@@ -21,6 +22,8 @@ export function JobListPolling({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const t = useTranslations("projectDetail");
+  const tCommon = useTranslations("common");
   const [pollingNetworkError, setPollingNetworkError] = useState(false);
   const [retryTrigger, setRetryTrigger] = useState(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -106,17 +109,17 @@ export function JobListPolling({
       {pollingNetworkError && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <p className="text-sm text-aistroyka-error" role="alert">
-            Polling unavailable after several failures.
+            {t("pollingUnavailable")}
           </p>
           <button
             type="button"
             onClick={() => {
               setPollingNetworkError(false);
-              setRetryTrigger((t) => t + 1);
+              setRetryTrigger((n) => n + 1);
             }}
             className="min-h-[36px] rounded-aistroyka-lg border border-aistroyka-error bg-aistroyka-surface px-3 py-2 text-sm text-aistroyka-error hover:bg-aistroyka-error/10"
           >
-            Retry
+            {tCommon("retry")}
           </button>
         </div>
       )}
