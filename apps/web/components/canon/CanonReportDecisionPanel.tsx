@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { Textarea } from "@/components/ui";
 
 type CanonReportDecisionPanelProps = {
@@ -17,6 +18,7 @@ export function CanonReportDecisionPanel({
 }: CanonReportDecisionPanelProps) {
   const t = useTranslations("canon");
   const tDetail = useTranslations("dashboardDetail");
+  const tErr = useTranslations("apiErrors");
   const [status, setStatus] = useState<"idle" | "loading">("idle");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +50,7 @@ export function CanonReportDecisionPanel({
       }
       onSuccess();
     } catch (e) {
-      setError(e instanceof Error ? e.message : tDetail("failed"));
+      setError(e instanceof Error ? translateApiError(e.message, tErr) : tDetail("failed"));
     } finally {
       setStatus("idle");
     }
