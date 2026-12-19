@@ -46,7 +46,7 @@ function withPageSecurityHeaders(res: NextResponse): NextResponse {
   return res;
 }
 
-const PROTECTED_PREFIXES = ["/dashboard", "/portal", "/projects", "/billing", "/admin", "/portfolio", "/subscribe"];
+const PROTECTED_PREFIXES = ["/dashboard", "/portal", "/projects", "/billing", "/admin", "/portfolio", "/subscribe", "/team"];
 const AUTH_PREFIXES = ["/login", "/register", "/forgot-password"];
 
 function applyHostProfileHeader(res: NextResponse, request: NextRequest): NextResponse {

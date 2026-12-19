@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { bindRequestLocale } from "@/lib/i18n/bind-request-locale";
 import { createClient } from "@/lib/supabase/server";
 import { SectionHeader, EmptyState, SkeletonCard } from "@/components/ui";
 import { GovernanceAlerts } from "./GovernanceAlerts";
@@ -31,9 +32,14 @@ type ThresholdHistoryRow = {
   delta_stats: Record<string, { absolute: number; relative: number }>;
 };
 
-export default async function AIGovernancePage() {
-  const tPage = await getTranslations("dashboardPageMeta");
-  const tDetail = await getTranslations("dashboardDetail");
+export default async function AIGovernancePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await bindRequestLocale(params);
+  const tPage = await getTranslations({ locale, namespace: "dashboardPageMeta" });
+  const tDetail = await getTranslations({ locale, namespace: "dashboardDetail" });
   const supabase = await createClient();
 
   const [eventsRes, historyRes, latestCalRes] = await Promise.all([

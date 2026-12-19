@@ -1,10 +1,9 @@
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { DashboardShell } from "@/components/DashboardShell";
 import { requireAdmin } from "@/src/features/admin/auth/requireAdmin";
-import { routing } from "@/i18n/routing";
+import { bindRequestLocale } from "@/lib/i18n/bind-request-locale";
 import { getTenantForCurrentUser } from "@/lib/api/engine";
 import { hasMinRole } from "@/lib/auth/tenant";
 import { getActiveTenantRoleForUser } from "@/lib/tenant/tenant-role.server";
@@ -20,19 +19,12 @@ import {
  */
 export default async function DashboardLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
-  let locale: (typeof routing.locales)[number] = routing.defaultLocale;
-  try {
-    const headersList = await headers();
-    const fromHeader = headersList.get("x-next-intl-locale")?.trim();
-    if (fromHeader && routing.locales.includes(fromHeader as (typeof routing.locales)[number])) {
-      locale = fromHeader as (typeof routing.locales)[number];
-    }
-  } catch {
-    // headers() can throw in Edge/Workers; keep default locale
-  }
+  const locale = await bindRequestLocale(params);
 
   if (process.env.NODE_ENV !== "production") {
     console.info("[dashboard layout] SSR started", { locale });

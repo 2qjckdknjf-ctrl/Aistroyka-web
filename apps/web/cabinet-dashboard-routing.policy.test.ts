@@ -49,6 +49,10 @@ describe("Cabinet visibility / dashboard stability policy (source asserts)", () 
     expect(middlewareSrc).toContain("pathnameForLoc}${request.nextUrl.search}");
   });
 
+  it("protects the cabinet team route so guests keep the locale login next path", () => {
+    expect(middlewareSrc).toContain('"/team"');
+  });
+
   it("protected prefixes use segment matching so /projects-showcase stays public", () => {
     expect(middlewareSrc).toContain('from "@/lib/routing/matches-path-prefix"');
     expect(middlewareSrc).toContain("PROTECTED_PREFIXES.some((p) => matchesPathPrefix(pathWithoutLoc, p))");

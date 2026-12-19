@@ -3,8 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { tenantMemberDisplayLabel } from "@/lib/domain/team/tenant-member-label";
 
-type Member = { user_id: string; role: string; created_at: string; is_owner: boolean };
+type Member = {
+  user_id: string;
+  role: string;
+  created_at: string;
+  is_owner: boolean;
+  email?: string | null;
+};
 type Invitation = { id: string; email: string; role: string; expires_at: string };
 
 export function TeamPageClient({
@@ -185,28 +192,32 @@ export function TeamPageClient({
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
-            {members.map((m) => (
-              <li key={m.user_id} className={memberRowClass}>
-                <span
-                  className={`font-mono text-sm ${isCanon ? "text-[var(--canon-text-secondary)]" : "text-aistroyka-text-secondary"}`}
-                >
-                  {m.user_id.slice(0, 8)}…
-                </span>
-                <span className={isCanon ? "text-sm text-[var(--canon-text-primary)]" : "text-sm text-aistroyka-text-primary"}>
-                  {roleLabel(m.role)}
-                </span>
-                {canManage && !m.is_owner && m.user_id !== currentUserId && (
-                  <button
-                    type="button"
-                    onClick={() => handleRevoke(m.user_id)}
-                    disabled={revoking === m.user_id}
-                    className={secondaryBtnClass}
+            {members.map((m) => {
+              const label = tenantMemberDisplayLabel(m);
+              return (
+                <li key={m.user_id} className={memberRowClass}>
+                  <span
+                    className={`text-sm ${m.email ? "" : "font-mono"} ${isCanon ? "text-[var(--canon-text-secondary)]" : "text-aistroyka-text-secondary"}`}
+                    title={m.user_id}
                   >
-                    {revoking === m.user_id ? "…" : t("revoke")}
-                  </button>
-                )}
-              </li>
-            ))}
+                    {label}
+                  </span>
+                  <span className={isCanon ? "text-sm text-[var(--canon-text-primary)]" : "text-sm text-aistroyka-text-primary"}>
+                    {roleLabel(m.role)}
+                  </span>
+                  {canManage && !m.is_owner && m.user_id !== currentUserId && (
+                    <button
+                      type="button"
+                      onClick={() => handleRevoke(m.user_id)}
+                      disabled={revoking === m.user_id}
+                      className={secondaryBtnClass}
+                    >
+                      {revoking === m.user_id ? "…" : t("revoke")}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
