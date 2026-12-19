@@ -2584,7 +2584,11 @@
     "healthRisk": "Здоровье {health} · Риск {risk}",
     "delayHigh": "Высокий риск задержки",
     "portfolioOutlier": "Аномалия портфеля",
-    "noProjectsToRank": "Нет проектов для ранжирования."
+    "noProjectsToRank": "Нет проектов для ранжирования.",
+    "summaryDistribution": "Портфель: {healthy}% {healthyLabel}, {moderate}% {moderateLabel}, {unstable}% {unstableLabel}, {critical}% {criticalLabel}.",
+    "summaryCritical": "{count, plural, one {# проект в критичном состоянии.} few {# проекта в критичном состоянии.} many {# проектов в критичном состоянии.} other {# проекта в критичном состоянии.}}",
+    "summarySlowdown": "{count, plural, one {# проект показывает замедление.} few {# проекта показывают замедление.} many {# проектов показывают замедление.} other {# проекта показывают замедление.}}",
+    "summaryClear": "Критических проектов и системного замедления не обнаружено."
   },
   "notificationsPage": {
     "title": "Уведомления",

@@ -2559,7 +2559,11 @@
     "healthRisk": "Salud {health} · Riesgo {risk}",
     "delayHigh": "Retraso alto",
     "portfolioOutlier": "Outlier de cartera",
-    "noProjectsToRank": "No hay proyectos para clasificar."
+    "noProjectsToRank": "No hay proyectos para clasificar.",
+    "summaryDistribution": "Cartera: {healthy}% {healthyLabel}, {moderate}% {moderateLabel}, {unstable}% {unstableLabel}, {critical}% {criticalLabel}.",
+    "summaryCritical": "{count, plural, one {# proyecto en estado crítico.} other {# proyectos en estado crítico.}}",
+    "summarySlowdown": "{count, plural, one {# proyecto muestra tendencia de ralentización.} other {# proyectos muestran tendencia de ralentización.}}",
+    "summaryClear": "No se detectaron proyectos críticos ni ralentización sistémica."
   },
   "notificationsPage": {
     "title": "Notificaciones",
