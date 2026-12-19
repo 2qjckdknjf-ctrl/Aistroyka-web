@@ -15,7 +15,7 @@ export interface OpsOverviewForPriority {
     tasksOverdue?: { id: string; title: string; due_date: string }[];
     tasksOpenToday?: { id: string; title: string; due_date: string }[];
     reportsPendingReview: { id: string }[];
-    workersOpenShiftNoReportToday?: { user_id: string; day_date: string }[];
+    workersOpenShiftNoReportToday?: { user_id: string; user_label?: string; day_date: string }[];
     stuckUploads: { id: string }[];
     aiFailed?: { id: string }[];
   };
@@ -91,7 +91,7 @@ export function buildPriorityItems(data: OpsOverviewForPriority): PriorityItem[]
     items.push({
       id: `noreport-${w.user_id}-${w.day_date}`,
       title: `Shift open — no report (${w.day_date})`,
-      reason: `Worker ${w.user_id.slice(0, 8)}…`,
+      reason: `Worker ${w.user_label?.trim() || `${w.user_id.slice(0, 8)}…`}`,
       href: `/dashboard/workers/${w.user_id}`,
       priority: "medium",
       sortKey: SK_WORKER_NOREPORT,

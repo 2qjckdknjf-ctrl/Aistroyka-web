@@ -8,12 +8,14 @@ import { Button, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { defectStatusBadgeClass } from "../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 type Event = {
   id: string;
   from_status: string | null;
   to_status: string;
   actor_user_id: string;
+  actor_label?: string;
   note: string | null;
   created_at: string;
 };
@@ -34,6 +36,7 @@ type Detail = {
   linked_discussion_id: string | null;
   linked_request_id: string | null;
   created_by: string;
+  created_by_label?: string | null;
   events: Event[];
 };
 
@@ -213,7 +216,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
           <Badge className={defectStatusBadgeClass(row.status)}>{formatPortalStatus(row.status, "defect", tPortal)}</Badge>
         </div>
         <p className="mt-1 text-xs text-aistroyka-text-tertiary">
-          {tDetail("createdBy")} {row.created_by.slice(0, 8)}… {row.is_blocking ? `· ${tDetail("blockingHandover")}` : ""}
+          {tDetail("createdBy")} {actorDisplayLabel(row.created_by, row.created_by_label)} {row.is_blocking ? `· ${tDetail("blockingHandover")}` : ""}
         </p>
       </DashboardGlassCard>
 
@@ -327,7 +330,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
           {row.events.map((e) => (
             <li key={e.id} className="rounded border border-aistroyka-border-subtle p-2">
               <span className="text-xs text-aistroyka-text-tertiary">
-                {e.from_status ?? "—"} → {e.to_status} · {e.actor_user_id.slice(0, 8)}… · {new Date(e.created_at).toLocaleString()}
+                {e.from_status ?? "—"} → {e.to_status} · {actorDisplayLabel(e.actor_user_id, e.actor_label)} · {new Date(e.created_at).toLocaleString()}
               </span>
               {e.note ? <p className="mt-1">{e.note}</p> : null}
             </li>

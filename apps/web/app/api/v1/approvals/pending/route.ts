@@ -3,6 +3,8 @@ import { createClientFromRequest } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
 import { canReviewReport } from "@/lib/domain/reports/report.policy";
 import { listPendingApprovals } from "@/lib/domain/approvals/pending-approvals.service";
+import { resolveTenantActorLabels } from "@/lib/domain/team/tenant-actor-labels";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +30,18 @@ export async function GET(request: Request) {
   const supabase = await createClientFromRequest(request);
   try {
     const data = await listPendingApprovals(supabase, ctx.tenantId!, limit);
-    return NextResponse.json({ data });
+    const labels = await resolveTenantActorLabels(
+      supabase,
+      ctx.tenantId!,
+      data.flatMap((item) => (item.kind === "report" ? [item.worker_id] : []))
+    );
+    return NextResponse.json({
+      data: data.map((item) =>
+        item.kind === "report"
+          ? { ...item, worker_label: actorDisplayLabel(item.worker_id, labels[item.worker_id]) }
+          : item
+      ),
+    });
   } catch {
     return NextResponse.json({ error: "Failed to load pending approvals" }, { status: 503 });
   }

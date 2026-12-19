@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { actorDisplayLabel } from "./tenant-actor-label";
 import {
+  actorLabelForId,
   collectTenantScopedUserIds,
   resolveTenantActorLabels,
   withActorLabel,
@@ -96,5 +97,11 @@ describe("resolveTenantActorLabels", () => {
 describe("withActorLabel", () => {
   it("attaches a truncated fallback when no label exists", () => {
     expect(withActorLabel({ user_id: "abcdef12-3456" }, {}).user_label).toBe("abcdef12…");
+  });
+});
+
+describe("actorLabelForId", () => {
+  it("returns null for missing ids", () => {
+    expect(actorLabelForId(null, {})).toBeNull();
   });
 });

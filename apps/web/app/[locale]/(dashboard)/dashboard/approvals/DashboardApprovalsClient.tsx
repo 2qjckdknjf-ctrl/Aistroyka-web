@@ -18,6 +18,7 @@ import {
   sortApprovalsOldestFirst,
   type ApprovalKindFilter,
 } from "./approvals-workspace.utils";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 interface PendingApprovalRow {
   kind: "report" | "document";
@@ -26,6 +27,7 @@ interface PendingApprovalRow {
   pending_at: string;
   project_id: string | null;
   worker_id?: string;
+  worker_label?: string;
   title?: string;
   document_type?: "document" | "act" | "contract";
 }
@@ -199,7 +201,7 @@ export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default
                     </span>
                     {item.kind === "report" && item.worker_id ? (
                       <span className="text-xs text-[var(--canon-text-muted)]">
-                        {tDetail("worker")} {item.worker_id.slice(0, 8)}…
+                        {tDetail("worker")} {actorDisplayLabel(item.worker_id, item.worker_label)}
                       </span>
                     ) : null}
                     {item.kind === "document" && item.title ? (
@@ -287,7 +289,7 @@ export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default
                     </Badge>
                     {item.kind === "report" && item.worker_id ? (
                       <span className="text-aistroyka-caption text-aistroyka-text-tertiary">
-                        {tDetail("worker")} {item.worker_id.slice(0, 8)}…
+                        {tDetail("worker")} {actorDisplayLabel(item.worker_id, item.worker_label)}
                       </span>
                     ) : null}
                     {item.kind === "document" && item.title ? (
