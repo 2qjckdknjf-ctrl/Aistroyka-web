@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
+import { resolveTenantActorLabels, actorLabelForId } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export async function GET(
   const tasks_assigned = tasksRes.count ?? 0;
   const tasks_overdue = overdueRes.count ?? 0;
   const reports_pending_review = pendingReviewRes.count ?? 0;
+  const labels = await resolveTenantActorLabels(supabase, ctx.tenantId!, [userId]);
 
   return NextResponse.json({
     data: {
@@ -52,6 +54,7 @@ export async function GET(
       tasks_assigned,
       tasks_overdue,
       reports_pending_review,
+      user_label: actorLabelForId(userId, labels),
     },
   });
 }
