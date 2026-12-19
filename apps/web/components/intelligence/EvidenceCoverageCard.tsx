@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { localizeGeneratedIntelligenceText } from "@/lib/intelligence/intelligence-copy";
 import type { EvidenceSignalData } from "./types";
 import { IntelligenceCard } from "./IntelligenceCard";
 import { SeverityBadge } from "./SeverityBadge";
@@ -34,7 +35,7 @@ export function EvidenceCoverageCard({
                 )}
               </div>
               <p className="text-aistroyka-subheadline text-aistroyka-text-secondary">
-                {s.message}
+                {localizeGeneratedIntelligenceText(s.message, tDetail)}
               </p>
               {s.taskId && (
                 <Link
