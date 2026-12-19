@@ -4,6 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button, Badge } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import {
+  localizeStakeholderNotificationBody,
+  localizeStakeholderNotificationTitle,
+} from "@/app/[locale]/(dashboard)/dashboard/notifications/notifications-copy";
 
 type Item = {
   id: string;
@@ -145,8 +149,14 @@ export function ClientPortalNotificationsSection({
                   : "bg-aistroyka-surface-raised/50"
             }`}
           >
-            <p className={itemTitleClass}>{n.title}</p>
-            {n.body ? <p className={itemBodyClass}>{n.body}</p> : null}
+            <p className={itemTitleClass}>
+              {localizeStakeholderNotificationTitle(n.title, (key, values) => tDetail(key, values))}
+            </p>
+            {n.body ? (
+              <p className={itemBodyClass}>
+                {localizeStakeholderNotificationBody(n.body, (key, values) => tDetail(key, values))}
+              </p>
+            ) : null}
             <p className={itemMetaClass}>{new Date(n.created_at).toLocaleString()}</p>
             {!n.read_at ? (
               <Button
