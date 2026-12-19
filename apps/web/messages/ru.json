@@ -2706,6 +2706,7 @@
     "acceptanceTitle": "Записи приёмки",
     "acceptanceIntro": "Внутренние записи подрядчика: потеря фронта, частичные поставки, передача зон. Не видны в портале заказчика.",
     "acceptanceLoadError": "Не удалось загрузить записи приёмки.",
+    "acceptanceSchemaUnavailable": "Записи приёмки недоступны, пока на этой среде не применено хранилище project_acceptance_records.",
     "acceptanceSaveError": "Не удалось сохранить",
     "acceptanceSaved": "Сохранено.",
     "acceptanceSave": "Сохранить",

@@ -2706,6 +2706,7 @@
     "acceptanceTitle": "Acceptance records",
     "acceptanceIntro": "Internal contractor records for front changes, partial deliveries and zone handovers. Not visible to the customer portal.",
     "acceptanceLoadError": "Failed to load acceptance records.",
+    "acceptanceSchemaUnavailable": "Acceptance records are unavailable until the project_acceptance_records store is applied on this environment.",
     "acceptanceSaveError": "Could not save",
     "acceptanceSaved": "Saved.",
     "acceptanceSave": "Save",
