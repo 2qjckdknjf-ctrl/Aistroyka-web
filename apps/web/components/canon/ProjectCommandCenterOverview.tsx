@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { workerOptionLabel } from "@/lib/dashboard/worker-option-label";
 import { CanonProgressRing } from "./CanonProgressRing";
 import { getCanonProjectGradient } from "./canon-project-visual";
 import {
@@ -32,6 +33,7 @@ interface WorkerRow {
   user_id: string;
   role: string;
   status: string;
+  label?: string | null;
 }
 
 async function fetchProjectTasks(projectId: string): Promise<TaskRow[]> {
@@ -332,7 +334,7 @@ export function ProjectCommandCenterOverview({
                     href={`/dashboard/workers/${w.user_id}`}
                     className="truncate font-medium text-[var(--canon-text-primary)] hover:text-[var(--canon-gold)]"
                   >
-                    {w.user_id.slice(0, 8)}…
+                    {workerOptionLabel(w)}
                   </Link>
                   <span className="canon-risk-badge canon-risk-badge--low">{w.role}</span>
                 </li>
