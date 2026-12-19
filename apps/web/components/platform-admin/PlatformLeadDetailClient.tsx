@@ -23,6 +23,7 @@ const STATUS_OPTIONS = ["new", "reviewed", "contacted", "archived"] as const;
 
 export function PlatformLeadDetailClient() {
   const tDetail = useTranslations("dashboardDetail");
+  const tCommon = useTranslations("common");
   const params = useParams();
   const id = params?.id as string | undefined;
   const [lead, setLead] = useState<Lead | null>(null);
@@ -37,7 +38,7 @@ export function PlatformLeadDetailClient() {
     setLoading(true);
     fetch(`/api/v1/platform/leads/${id}`, { credentials: "include" })
       .then((res) => {
-        if (!res.ok) throw new Error(res.status === 404 ? "Not found" : res.statusText);
+        if (!res.ok) throw new Error(res.status === 404 ? tCommon("pageNotFound") : tDetail("failedLoad"));
         return res.json();
       })
       .then((json: { data: Lead }) => {

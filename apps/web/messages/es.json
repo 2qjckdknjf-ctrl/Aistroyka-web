@@ -8,7 +8,10 @@
     "save": "Guardar",
     "delete": "Eliminar",
     "clear": "Limpiar",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "pageNotFound": "Página no encontrada",
+    "pageNotFoundHint": "La página que busca no existe o se ha movido.",
+    "goHome": "Ir al inicio"
   },
   "canon": {
     "screen01Label": "Cartera",
@@ -4395,5 +4398,34 @@
     "limitsMobileWorkers": "Trabajadores móviles",
     "limitsAiRequests": "Solicitudes IA/mes",
     "reviewPlansLink": "Ver planes disponibles"
+  },
+  "platformAdmin": {
+    "title": "Resumen de administración de plataforma",
+    "subtitle": "Superficie aislada de administración de plataforma para operaciones entre inquilinos, soporte, diagnóstico y auditoría.",
+    "loadFailed": "No se pudieron cargar los datos de administración de plataforma.",
+    "replyFailed": "No se pudo enviar la respuesta de soporte.",
+    "statusFailed": "No se pudo actualizar el estado del ticket.",
+    "tenants": "Inquilinos",
+    "activeUsers": "Usuarios activos",
+    "pendingInvites": "Invitaciones pendientes",
+    "openSupportEvents": "Eventos de soporte abiertos",
+    "untitledTenant": "Inquilino sin nombre",
+    "tenantMeta": "{id} · miembros {members} · invitaciones {invites} · proyectos {projects}",
+    "users": "Usuarios",
+    "userMeta": "membresías {memberships} · concesión de propietario {grant}",
+    "none": "ninguna",
+    "supportTickets": "Tickets de soporte",
+    "supportThread": "Hilo de soporte",
+    "ownerReply": "Respuesta del propietario",
+    "sendReply": "Enviar respuesta de plataforma",
+    "selectTicket": "Seleccione un ticket de soporte.",
+    "diagnostics": "Diagnóstico técnico",
+    "auditLog": "Registro de auditoría",
+    "ownerApi": "owner_api",
+    "statusOpen": "Abierto",
+    "statusInProgress": "En curso",
+    "statusWaitingUser": "Esperando al usuario",
+    "statusResolved": "Resuelto",
+    "statusClosed": "Cerrado"
   }
 }

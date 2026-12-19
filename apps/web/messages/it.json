@@ -8,7 +8,10 @@
     "save": "Salva",
     "delete": "Elimina",
     "clear": "Svuota",
-    "loading": "Caricamento…"
+    "loading": "Caricamento…",
+    "pageNotFound": "Pagina non trovata",
+    "pageNotFoundHint": "La pagina che cerchi non esiste o è stata spostata.",
+    "goHome": "Torna alla home"
   },
   "canon": {
     "screen01Label": "Portafoglio",
@@ -4395,5 +4398,34 @@
     "limitsMobileWorkers": "Operatori mobile",
     "limitsAiRequests": "Richieste IA/mese",
     "reviewPlansLink": "Vedi i piani disponibili"
+  },
+  "platformAdmin": {
+    "title": "Panoramica amministrazione piattaforma",
+    "subtitle": "Superficie isolata di amministrazione piattaforma per operazioni tra tenant, supporto, diagnostica e audit.",
+    "loadFailed": "Impossibile caricare i dati di amministrazione piattaforma.",
+    "replyFailed": "Impossibile inviare la risposta di supporto.",
+    "statusFailed": "Impossibile aggiornare lo stato del ticket.",
+    "tenants": "Tenant",
+    "activeUsers": "Utenti attivi",
+    "pendingInvites": "Inviti in sospeso",
+    "openSupportEvents": "Eventi di supporto aperti",
+    "untitledTenant": "Tenant senza nome",
+    "tenantMeta": "{id} · membri {members} · inviti {invites} · progetti {projects}",
+    "users": "Utenti",
+    "userMeta": "appartenenze {memberships} · grant proprietario {grant}",
+    "none": "nessuno",
+    "supportTickets": "Ticket di supporto",
+    "supportThread": "Conversazione di supporto",
+    "ownerReply": "Risposta del proprietario",
+    "sendReply": "Invia risposta piattaforma",
+    "selectTicket": "Seleziona un ticket di supporto.",
+    "diagnostics": "Diagnostica tecnica",
+    "auditLog": "Registro di audit",
+    "ownerApi": "owner_api",
+    "statusOpen": "Aperto",
+    "statusInProgress": "In corso",
+    "statusWaitingUser": "In attesa dell'utente",
+    "statusResolved": "Risolto",
+    "statusClosed": "Chiuso"
   }
 }

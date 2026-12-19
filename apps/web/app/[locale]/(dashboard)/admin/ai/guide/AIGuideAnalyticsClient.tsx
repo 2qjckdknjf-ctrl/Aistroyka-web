@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { Button } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
@@ -55,6 +56,7 @@ function MiniBar({ value, max }: { value: number; max: number }) {
 
 export function AIGuideAnalyticsClient() {
   const t = useTranslations("adminAiGuide");
+  const tErr = useTranslations("apiErrors");
   const [range, setRange] = useState<Range>("7d");
   const [area, setArea] = useState<Area>("all");
   const [data, setData] = useState<AnalyticsResponse | null>(null);
@@ -116,7 +118,15 @@ export function AIGuideAnalyticsClient() {
       })
       .catch((e: unknown) => {
         if (!alive) return;
-        setError(e instanceof Error ? e.message : t("unknownError"));
+        if (e instanceof Error && e.message === t("loadError")) {
+          setError(t("loadError"));
+          return;
+        }
+        if (e instanceof Error && e.message === "Failed to fetch") {
+          setError(tErr("genericLoadFailed"));
+          return;
+        }
+        setError(translateApiError(e instanceof Error ? e.message : undefined, tErr));
       })
       .finally(() => {
         if (!alive) return;

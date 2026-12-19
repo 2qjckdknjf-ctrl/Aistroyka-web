@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 type Overview = {
   totalTenants: number;
@@ -48,7 +49,10 @@ type Diagnostics = {
   mobileLinks: Record<string, string | null>;
 };
 
+const TICKET_STATUSES = ["in_progress", "waiting_user", "resolved", "closed"] as const;
+
 export function PlatformAdminConsoleClient() {
+  const t = useTranslations("platformAdmin");
   const [overview, setOverview] = useState<Overview | null>(null);
   const [tenants, setTenants] = useState<TenantRow[]>([]);
   const [users, setUsers] = useState<UserRow[]>([]);
@@ -60,6 +64,23 @@ export function PlatformAdminConsoleClient() {
   const [reply, setReply] = useState("");
   const [statusUpdate, setStatusUpdate] = useState("in_progress");
   const [error, setError] = useState<string | null>(null);
+
+  function statusLabel(status: string): string {
+    switch (status) {
+      case "in_progress":
+        return t("statusInProgress");
+      case "waiting_user":
+        return t("statusWaitingUser");
+      case "resolved":
+        return t("statusResolved");
+      case "closed":
+        return t("statusClosed");
+      case "open":
+        return t("statusOpen");
+      default:
+        return status;
+    }
+  }
 
   async function loadAll() {
     const [overviewRes, tenantsRes, usersRes, ticketsRes, auditRes, diagnosticsRes] = await Promise.all([
@@ -88,7 +109,7 @@ export function PlatformAdminConsoleClient() {
       !auditRes.ok ||
       !diagnosticsRes.ok
     ) {
-      setError("Failed to load platform admin data.");
+      setError(t("loadFailed"));
       return;
     }
 
@@ -114,6 +135,8 @@ export function PlatformAdminConsoleClient() {
 
   useEffect(() => {
     void loadAll();
+    // Initial platform-admin load only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -131,7 +154,7 @@ export function PlatformAdminConsoleClient() {
       body: JSON.stringify({ body: reply.trim(), status: statusUpdate }),
     });
     if (!response.ok) {
-      setError("Failed to send support reply.");
+      setError(t("replyFailed"));
       return;
     }
     setReply("");
@@ -146,7 +169,7 @@ export function PlatformAdminConsoleClient() {
       body: JSON.stringify({ ticketId, status }),
     });
     if (!response.ok) {
-      setError("Failed to update ticket status.");
+      setError(t("statusFailed"));
       return;
     }
     await loadAll();
@@ -155,55 +178,61 @@ export function PlatformAdminConsoleClient() {
   return (
     <section className="space-y-6">
       <header>
-        <h1 className="text-aistroyka-title2 font-semibold tracking-tight">Platform admin overview</h1>
-        <p className="mt-2 text-aistroyka-subheadline text-aistroyka-text-secondary">
-          Isolated platform admin surface for cross-tenant operations, support, diagnostics, and audit.
-        </p>
+        <h1 className="text-aistroyka-title2 font-semibold tracking-tight">{t("title")}</h1>
+        <p className="mt-2 text-aistroyka-subheadline text-aistroyka-text-secondary">{t("subtitle")}</p>
       </header>
 
       {error ? <p className="text-sm text-aistroyka-error">{error}</p> : null}
 
       <div className="grid gap-3 md:grid-cols-4">
         <div className="card">
-          <p className="text-xs text-aistroyka-text-tertiary">Tenants</p>
+          <p className="text-xs text-aistroyka-text-tertiary">{t("tenants")}</p>
           <p className="text-2xl font-semibold">{overview?.totalTenants ?? 0}</p>
         </div>
         <div className="card">
-          <p className="text-xs text-aistroyka-text-tertiary">Active users</p>
+          <p className="text-xs text-aistroyka-text-tertiary">{t("activeUsers")}</p>
           <p className="text-2xl font-semibold">{overview?.activeUsers ?? 0}</p>
         </div>
         <div className="card">
-          <p className="text-xs text-aistroyka-text-tertiary">Pending invites</p>
+          <p className="text-xs text-aistroyka-text-tertiary">{t("pendingInvites")}</p>
           <p className="text-2xl font-semibold">{overview?.pendingInvites ?? 0}</p>
         </div>
         <div className="card">
-          <p className="text-xs text-aistroyka-text-tertiary">Open support events</p>
+          <p className="text-xs text-aistroyka-text-tertiary">{t("openSupportEvents")}</p>
           <p className="text-2xl font-semibold">{overview?.openSupportEvents ?? 0}</p>
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
-          <h2 className="text-aistroyka-headline font-semibold">Tenants</h2>
+          <h2 className="text-aistroyka-headline font-semibold">{t("tenants")}</h2>
           <ul className="mt-3 max-h-72 space-y-2 overflow-auto text-sm">
             {tenants.map((tenant) => (
               <li key={tenant.id} className="rounded-card border border-aistroyka-border-subtle px-3 py-2">
-                <p className="font-medium">{tenant.name ?? "Untitled tenant"}</p>
+                <p className="font-medium">{tenant.name ?? t("untitledTenant")}</p>
                 <p className="text-aistroyka-text-tertiary">
-                  {tenant.id} · members {tenant.membersCount} · invites {tenant.invitationsCount} · projects {tenant.projectsCount}
+                  {t("tenantMeta", {
+                    id: tenant.id,
+                    members: tenant.membersCount,
+                    invites: tenant.invitationsCount,
+                    projects: tenant.projectsCount,
+                  })}
                 </p>
               </li>
             ))}
           </ul>
         </section>
         <section className="card">
-          <h2 className="text-aistroyka-headline font-semibold">Users</h2>
+          <h2 className="text-aistroyka-headline font-semibold">{t("users")}</h2>
           <ul className="mt-3 max-h-72 space-y-2 overflow-auto text-sm">
             {users.map((user) => (
               <li key={user.userId} className="rounded-card border border-aistroyka-border-subtle px-3 py-2">
                 <p className="font-medium">{user.userId}</p>
                 <p className="text-aistroyka-text-tertiary">
-                  memberships {user.memberships.length} · owner grant {user.platformOwnerGrant ?? "none"}
+                  {t("userMeta", {
+                    memberships: user.memberships.length,
+                    grant: user.platformOwnerGrant ?? t("none"),
+                  })}
                 </p>
               </li>
             ))}
@@ -213,25 +242,25 @@ export function PlatformAdminConsoleClient() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
-          <h2 className="text-aistroyka-headline font-semibold">Support tickets</h2>
+          <h2 className="text-aistroyka-headline font-semibold">{t("supportTickets")}</h2>
           <ul className="mt-3 max-h-72 space-y-2 overflow-auto text-sm">
             {tickets.map((ticket) => (
               <li key={ticket.id} className="rounded-card border border-aistroyka-border-subtle px-3 py-2">
                 <button type="button" className="w-full text-left" onClick={() => setSelectedTicketId(ticket.id)}>
                   <p className="font-medium">{ticket.subject}</p>
                   <p className="text-aistroyka-text-tertiary">
-                    {ticket.status} · {ticket.priority} · {ticket.requester_user_id}
+                    {statusLabel(ticket.status)} · {ticket.priority} · {ticket.requester_user_id}
                   </p>
                 </button>
                 <div className="mt-2 flex gap-2">
-                  {["in_progress", "waiting_user", "resolved", "closed"].map((status) => (
+                  {TICKET_STATUSES.map((status) => (
                     <button
                       key={status}
                       type="button"
                       className="btn-secondary text-xs"
                       onClick={() => updateStatus(ticket.id, status)}
                     >
-                      {status}
+                      {statusLabel(status)}
                     </button>
                   ))}
                 </div>
@@ -240,7 +269,7 @@ export function PlatformAdminConsoleClient() {
           </ul>
         </section>
         <section className="card">
-          <h2 className="text-aistroyka-headline font-semibold">Support thread</h2>
+          <h2 className="text-aistroyka-headline font-semibold">{t("supportThread")}</h2>
           {selectedTicketId ? (
             <>
               <ul className="mt-3 max-h-56 space-y-2 overflow-auto text-sm">
@@ -259,44 +288,45 @@ export function PlatformAdminConsoleClient() {
                   onChange={(event) => setStatusUpdate(event.target.value)}
                   className="input-field"
                 >
-                  <option value="in_progress">in_progress</option>
-                  <option value="waiting_user">waiting_user</option>
-                  <option value="resolved">resolved</option>
-                  <option value="closed">closed</option>
+                  {TICKET_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {statusLabel(status)}
+                    </option>
+                  ))}
                 </select>
                 <textarea
                   value={reply}
                   onChange={(event) => setReply(event.target.value)}
                   className="input-field min-h-20"
-                  placeholder="Owner reply"
+                  placeholder={t("ownerReply")}
                   required
                 />
                 <button type="submit" className="btn-primary">
-                  Send platform reply
+                  {t("sendReply")}
                 </button>
               </form>
             </>
           ) : (
-            <p className="mt-3 text-sm text-aistroyka-text-tertiary">Select a support ticket.</p>
+            <p className="mt-3 text-sm text-aistroyka-text-tertiary">{t("selectTicket")}</p>
           )}
         </section>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
-          <h2 className="text-aistroyka-headline font-semibold">Technical diagnostics</h2>
+          <h2 className="text-aistroyka-headline font-semibold">{t("diagnostics")}</h2>
           <pre className="mt-3 max-h-72 overflow-auto rounded-card bg-aistroyka-bg-primary p-3 text-xs">
             {JSON.stringify(diagnostics, null, 2)}
           </pre>
         </section>
         <section className="card">
-          <h2 className="text-aistroyka-headline font-semibold">Audit log</h2>
+          <h2 className="text-aistroyka-headline font-semibold">{t("auditLog")}</h2>
           <ul className="mt-3 max-h-72 space-y-2 overflow-auto text-xs">
             {audit.map((row) => (
               <li key={row.id} className="rounded-card border border-aistroyka-border-subtle px-3 py-2">
                 <p className="font-medium">{row.action}</p>
                 <p className="text-aistroyka-text-tertiary">
-                  {row.entity ?? "owner_api"} · {row.entity_id ?? "—"} · {new Date(row.created_at).toLocaleString()}
+                  {row.entity ?? t("ownerApi")} · {row.entity_id ?? "—"} · {new Date(row.created_at).toLocaleString()}
                 </p>
               </li>
             ))}
