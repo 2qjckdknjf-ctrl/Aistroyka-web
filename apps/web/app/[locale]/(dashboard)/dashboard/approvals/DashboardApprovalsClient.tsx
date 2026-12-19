@@ -19,6 +19,7 @@ import {
   type ApprovalKindFilter,
 } from "./approvals-workspace.utils";
 import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface PendingApprovalRow {
   kind: "report" | "document";
@@ -60,6 +61,7 @@ function formatAge(
 
 export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default" | "canon" }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const isCanon = skin === "canon";
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -340,7 +342,7 @@ export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default
             <div>
               <dt className="text-[var(--canon-text-muted)]">{tDetail("status")}</dt>
               <dd>
-                <span className="canon-risk-badge canon-risk-badge--medium">{selectedItem.status}</span>
+                <span className="canon-risk-badge canon-risk-badge--medium">{formatPortalStatus(selectedItem.status, selectedItem.kind === "document" ? "document" : "report", tPortal)}</span>
               </dd>
             </div>
             <div>
@@ -384,7 +386,7 @@ export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default
             <div>
               <dt className="text-aistroyka-text-tertiary">{tDetail("status")}</dt>
               <dd>
-                <Badge variant="warning">{selectedItem.status}</Badge>
+                <Badge variant="warning">{formatPortalStatus(selectedItem.status, selectedItem.kind === "document" ? "document" : "report", tPortal)}</Badge>
               </dd>
             </div>
             <div>

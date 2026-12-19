@@ -16,6 +16,7 @@ import {
   TableCell,
 } from "@/components/ui";
 import type { ClientRequestDecisionType, ClientRequestManager } from "@/lib/domain/client-requests/client-requests.types";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 const DECISION_TYPES: ClientRequestDecisionType[] = [
   "design_choice",
@@ -45,6 +46,7 @@ function isOverdueOpen(row: ClientRequestManager): boolean {
 
 export function ProjectDecisionsPanel({ projectId }: { projectId: string }) {
   const t = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const qc = useQueryClient();
   const [title, setTitle] = useState("");
   const [decisionType, setDecisionType] = useState<ClientRequestDecisionType>("general_question");
@@ -235,7 +237,7 @@ export function ProjectDecisionsPanel({ projectId }: { projectId: string }) {
                   ) : null}
                 </TableCell>
                 <TableCell className="text-aistroyka-caption">{r.decision_type ?? "—"}</TableCell>
-                <TableCell>{r.status}</TableCell>
+                <TableCell>{formatPortalStatus(r.status, "clientRequest", tPortal)}</TableCell>
                 <TableCell>{r.due_at ? new Date(r.due_at).toLocaleString() : "—"}</TableCell>
               </TableRow>
             ))}

@@ -16,6 +16,7 @@ import { CanonPageHeader } from "./CanonPageHeader";
 import { CanonProgressRing } from "./CanonProgressRing";
 import { CanonRiskHeatmap } from "./CanonRiskHeatmap";
 import { CanonAiWaveChart } from "./CanonAiWaveChart";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface AIRequestRow {
   id: string;
@@ -39,6 +40,7 @@ interface AISummary {
 export function DashboardAiRisksCanonPage() {
   const t = useTranslations("canon");
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const { params, setParam } = useFilterParams();
   const [data, setData] = useState<AIRequestRow[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -179,7 +181,7 @@ export function DashboardAiRisksCanonPage() {
                                 ? "canon-risk-badge--high"
                                 : "canon-risk-badge--medium"
                           }`}>
-                            {row.status}
+                            {formatPortalStatus(row.status, "ai", tPortal)}
                           </span>
                         </td>
                         <td className="canon-hide-mobile text-xs">
@@ -244,7 +246,7 @@ export function DashboardAiRisksCanonPage() {
             <ul className="mt-3 space-y-2 text-xs">
               {(data ?? []).slice(0, 5).map((row) => (
                 <li key={row.id} className="text-[var(--canon-text-secondary)]">
-                  {row.type} · {row.status}
+                  {row.type} · {formatPortalStatus(row.status, "ai", tPortal)}
                 </li>
               ))}
             </ul>

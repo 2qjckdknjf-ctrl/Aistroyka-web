@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { Button, Badge } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 type Row = {
   id: string;
@@ -24,6 +25,7 @@ async function fetchList(projectId: string): Promise<Row[]> {
 
 export function StakeholderDiscussionsManagerPanel({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -152,10 +154,10 @@ export function StakeholderDiscussionsManagerPanel({ projectId }: { projectId: s
                     {r.title}
                   </Link>
                   <span className="ml-2 text-aistroyka-text-tertiary">
-                    {r.kind} · {r.status}
+                    {r.kind} · {formatPortalStatus(r.status, "discussion", tPortal)}
                   </span>
                 </div>
-                <Badge className="bg-aistroyka-surface-raised text-aistroyka-text-secondary">{r.status}</Badge>
+                <Badge className="bg-aistroyka-surface-raised text-aistroyka-text-secondary">{formatPortalStatus(r.status, "discussion", tPortal)}</Badge>
               </li>
             ))
           )}
