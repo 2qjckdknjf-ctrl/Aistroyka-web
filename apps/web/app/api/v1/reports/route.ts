@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClientFromRequest } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
 import { listReportsForManager } from "@/lib/domain/reports/report-list.repository";
+import { resolveTenantActorLabels, withActorLabel } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,18 @@ export async function GET(request: Request) {
   if (statusFilter) data = data.filter((r) => r.status === statusFilter);
 
   const reportIds = data.map((r) => r.id);
-  if (reportIds.length === 0) return NextResponse.json({ data: data.map((r) => ({ ...r, media_count: 0, analysis_status: "none" as const })) });
+  if (reportIds.length === 0) {
+    const emptyLabels = await resolveTenantActorLabels(
+      supabase,
+      ctx.tenantId!,
+      data.map((r) => r.user_id)
+    );
+    return NextResponse.json({
+      data: data.map((r) =>
+        withActorLabel({ ...r, media_count: 0, analysis_status: "none" as const }, emptyLabels)
+      ),
+    });
+  }
 
   const [mediaRes, jobsRes] = await Promise.all([
     supabase.from("worker_report_media").select("report_id").in("report_id", reportIds),
@@ -68,10 +80,20 @@ export async function GET(request: Request) {
       statusByReport[rid] = "failed";
   }
 
-  const enriched = data.map((r) => ({
-    ...r,
-    media_count: mediaCountByReport[r.id] ?? 0,
-    analysis_status: statusByReport[r.id] ?? ("none" as const),
-  }));
+  const labels = await resolveTenantActorLabels(
+    supabase,
+    ctx.tenantId!,
+    data.map((r) => r.user_id)
+  );
+  const enriched = data.map((r) =>
+    withActorLabel(
+      {
+        ...r,
+        media_count: mediaCountByReport[r.id] ?? 0,
+        analysis_status: statusByReport[r.id] ?? ("none" as const),
+      },
+      labels
+    )
+  );
   return NextResponse.json({ data: enriched });
 }

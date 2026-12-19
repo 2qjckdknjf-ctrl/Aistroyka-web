@@ -3,6 +3,7 @@ import { createClientFromRequest } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
 import { getProject } from "@/lib/domain/projects/project.service";
 import { listProjectReports } from "@/lib/domain/projects/project-scoped.repository";
+import { resolveTenantActorLabels, withActorLabel } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -39,5 +40,10 @@ export async function GET(
     limit,
     offset,
   });
-  return NextResponse.json({ data: rows, total });
+  const labels = await resolveTenantActorLabels(
+    supabase,
+    ctx.tenantId!,
+    rows.map((r) => r.user_id)
+  );
+  return NextResponse.json({ data: rows.map((r) => withActorLabel(r, labels)), total });
 }

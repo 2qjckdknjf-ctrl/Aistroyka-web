@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/supabase/admin";
+import { createClientFromRequest } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
+import { resolveTenantActorLabels, withActorLabel } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -82,5 +84,25 @@ export async function GET(request: Request) {
     });
     return out;
   });
-  return NextResponse.json({ data: safeRows, total });
+  const supabase = await createClientFromRequest(request);
+  const labels = await resolveTenantActorLabels(
+    supabase,
+    ctx.tenantId!,
+    safeRows.map((r) => String(r.user_id ?? ""))
+  );
+  return NextResponse.json({
+    data: safeRows.map((r) =>
+      withActorLabel(
+        {
+          user_id: String(r.user_id ?? ""),
+          device_id: String(r.device_id ?? ""),
+          platform: String(r.platform ?? ""),
+          created_at: String(r.created_at ?? ""),
+          disabled_at: (r.disabled_at as string | null) ?? null,
+        },
+        labels
+      )
+    ),
+    total,
+  });
 }

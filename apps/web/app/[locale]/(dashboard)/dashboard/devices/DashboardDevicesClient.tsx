@@ -21,9 +21,11 @@ import { useFilterParams } from "@/lib/cockpit/useFilterParams";
 import { parseTablePagination } from "@/lib/cockpit/useTablePagination";
 import { exportTableToCsv } from "@/lib/cockpit/csvExport";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 interface DeviceRow {
   user_id: string;
+  user_label?: string;
   device_id: string;
   platform: string;
   created_at: string;
@@ -182,7 +184,7 @@ export function DashboardDevicesClient({ skin = "default" }: { skin?: "default" 
                 <td>{r.platform}</td>
                 <td className="canon-hide-mobile">
                   <Link href={`/dashboard/workers/${r.user_id}`} className="text-[var(--canon-cyan)] hover:underline">
-                    {r.user_id.slice(0, 8)}…
+                    {actorDisplayLabel(r.user_id, r.user_label)}
                   </Link>
                 </td>
                 <td>
@@ -226,7 +228,7 @@ export function DashboardDevicesClient({ skin = "default" }: { skin?: "default" 
               <TableCell><span className="font-mono text-sm" title={r.device_id}>{r.device_id.slice(0, 12)}…</span></TableCell>
               <TableCell>{r.platform}</TableCell>
               <TableCell>
-                <Link href={`/dashboard/workers/${r.user_id}`} className="font-mono text-aistroyka-caption text-aistroyka-accent hover:underline" title={r.user_id}>{r.user_id.slice(0, 8)}…</Link>
+                <Link href={`/dashboard/workers/${r.user_id}`} className="text-aistroyka-caption text-aistroyka-accent hover:underline" title={r.user_id}>{actorDisplayLabel(r.user_id, r.user_label)}</Link>
               </TableCell>
               <TableCell className="tabular-nums text-aistroyka-text-secondary">
                 {new Date(r.created_at).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
