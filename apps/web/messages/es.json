@@ -8,7 +8,8 @@
     "save": "Guardar",
     "delete": "Eliminar",
     "clear": "Limpiar",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "noData": "Sin datos"
   },
   "canon": {
     "screen01Label": "Cartera",
