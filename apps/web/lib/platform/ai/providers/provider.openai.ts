@@ -9,6 +9,7 @@ import {
   CONSTRUCTION_VISION_USER_MESSAGE,
 } from "@/lib/ai/prompts";
 import { resolveAiProviderCredentials } from "@/lib/platform/ai/credentials/resolve-ai-provider-credentials";
+import { assertAiProviderDestinationBinding } from "@/lib/platform/ai-governance/provider-destination-binding";
 import type { VisionResult, VisionOptions } from "./provider.interface";
 
 const NAME = "openai";
@@ -42,7 +43,13 @@ export async function invokeVision(
       },
     ],
   };
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const openaiUrl = "https://api.openai.com/v1/chat/completions";
+  assertAiProviderDestinationBinding({
+    provider: "openai",
+    url: openaiUrl,
+    tenantId: options?.tenantId ?? null,
+  });
+  const res = await fetch(openaiUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
