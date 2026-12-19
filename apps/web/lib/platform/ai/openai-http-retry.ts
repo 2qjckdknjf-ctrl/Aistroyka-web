@@ -3,6 +3,8 @@
  * Each attempt uses a fresh AbortSignal and `timeoutMs` ceiling (timer cleared before backoff).
  */
 
+import { assertAiProviderDestinationBinding } from "@/lib/platform/ai-governance/provider-destination-binding";
+
 const TRANSIENT_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
 /** Combine abort reasons (e.g. client disconnect + per-attempt timeout). */
@@ -57,6 +59,8 @@ export async function fetchWithOpenAiRetry(
   getInit: (signal: AbortSignal) => RequestInit,
   options: FetchWithOpenAiRetryOptions
 ): Promise<Response> {
+  assertAiProviderDestinationBinding({ provider: "openai", url });
+
   let last: Response | undefined;
 
   for (let attempt = 0; attempt <= options.maxRetries; attempt++) {
