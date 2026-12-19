@@ -15,6 +15,7 @@ import {
   assertOwnerSurfaceCookieForPage,
   setOwnerSurfaceCookieOnResponse,
 } from "./owner-surface-cookie";
+import { ownerForbiddenPageCopy, ownerSessionStalePageCopy } from "./owner-gate-copy";
 
 type CookieToSet = { name: string; value: string; options?: Record<string, unknown> };
 
@@ -29,24 +30,24 @@ function ownerHostAllowed(request: NextRequest): boolean {
   return allowed.includes(host);
 }
 
-export function ownerForbiddenResponse(isApi: boolean): NextResponse {
+export function ownerForbiddenResponse(isApi: boolean, pathname = "/"): NextResponse {
   if (isApi) {
     return NextResponse.json({ error: "forbidden", code: "owner_gate" }, { status: 403 });
   }
-  return new NextResponse("Forbidden", {
+  return new NextResponse(ownerForbiddenPageCopy(pathname), {
     status: 403,
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }
 
-export function ownerSessionStaleResponse(isApi: boolean): NextResponse {
+export function ownerSessionStaleResponse(isApi: boolean, pathname = "/"): NextResponse {
   if (isApi) {
     return NextResponse.json(
       { error: "session_stale", code: "owner_session_refresh_required" },
       { status: 401 }
     );
   }
-  return new NextResponse("Session refresh required", {
+  return new NextResponse(ownerSessionStalePageCopy(pathname), {
     status: 401,
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
@@ -83,7 +84,7 @@ export async function gateOwnerRequest(input: {
       isApi,
     });
     recordOwnerSecurityDenial({ clientIp, reason: "host_blocked", path: pathname });
-    const deny = ownerForbiddenResponse(isApi);
+    const deny = ownerForbiddenResponse(isApi, pathname);
     copyCookiesFromSession(sessionResponse, deny);
     return deny;
   }
@@ -98,7 +99,7 @@ export async function gateOwnerRequest(input: {
       isApi,
     });
     recordOwnerSecurityDenial({ clientIp, reason: "ip_blocked", path: pathname });
-    const deny = ownerForbiddenResponse(isApi);
+    const deny = ownerForbiddenResponse(isApi, pathname);
     copyCookiesFromSession(sessionResponse, deny);
     return deny;
   }
@@ -115,7 +116,7 @@ export async function gateOwnerRequest(input: {
         isApi,
       });
       recordOwnerSecurityDenial({ clientIp, reason: "surface_invalid", path: pathname });
-      const deny = ownerForbiddenResponse(isApi);
+      const deny = ownerForbiddenResponse(isApi, pathname);
       copyCookiesFromSession(sessionResponse, deny);
       return deny;
     }
@@ -135,7 +136,7 @@ export async function gateOwnerRequest(input: {
           isApi,
         });
         recordOwnerSecurityDenial({ clientIp, reason: "header_gate", path: pathname });
-        const deny = ownerForbiddenResponse(isApi);
+        const deny = ownerForbiddenResponse(isApi, pathname);
         copyCookiesFromSession(sessionResponse, deny);
         return deny;
       }
@@ -152,7 +153,7 @@ export async function gateOwnerRequest(input: {
       isApi,
     });
     recordOwnerSecurityDenial({ clientIp, reason: "no_session", path: pathname });
-    const deny = ownerForbiddenResponse(isApi);
+    const deny = ownerForbiddenResponse(isApi, pathname);
     copyCookiesFromSession(sessionResponse, deny);
     return deny;
   }
@@ -187,7 +188,7 @@ export async function gateOwnerRequest(input: {
       isApi,
     });
     recordOwnerSecurityDenial({ clientIp, reason: "session_stale", path: pathname });
-    const deny = ownerSessionStaleResponse(isApi);
+    const deny = ownerSessionStaleResponse(isApi, pathname);
     copyCookiesFromSession(sessionResponse, deny);
     return deny;
   }
@@ -203,7 +204,7 @@ export async function gateOwnerRequest(input: {
       isApi,
     });
     recordOwnerSecurityDenial({ clientIp, reason: grant.reason, path: pathname });
-    const deny = ownerForbiddenResponse(isApi);
+    const deny = ownerForbiddenResponse(isApi, pathname);
     copyCookiesFromSession(sessionResponse, deny);
     return deny;
   }
@@ -221,7 +222,7 @@ export async function gateOwnerRequest(input: {
       });
       recordOwnerSecurityDenial({ clientIp, reason: "readonly_blocked", path: pathname });
       recordOwnerSecurityAlert({ alert: "owner_role_mismatch", role: grant.role, path: pathname });
-      const deny = ownerForbiddenResponse(isApi);
+      const deny = ownerForbiddenResponse(isApi, pathname);
       copyCookiesFromSession(sessionResponse, deny);
       return deny;
     }
