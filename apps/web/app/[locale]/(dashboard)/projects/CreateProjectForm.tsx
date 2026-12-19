@@ -20,22 +20,10 @@ export function CreateProjectForm({ skin = "default" }: { skin?: "default" | "ca
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function composeName(): string {
-    const parts = [name.trim()];
-    if (address.trim()) parts.push(address.trim());
-    if (clientLabel.trim()) parts.push(clientLabel.trim());
-    let composed = parts.join(" · ");
-    if (composed.length > PROJECT_NAME_MAX_LENGTH) {
-      composed = composed.slice(0, PROJECT_NAME_MAX_LENGTH);
-    }
-    return composed;
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    const composed = composeName();
-    if (composed.length > PROJECT_NAME_MAX_LENGTH) {
+    if (name.trim().length > PROJECT_NAME_MAX_LENGTH) {
       setError(t("nameTooLong"));
       return;
     }
@@ -45,12 +33,17 @@ export function CreateProjectForm({ skin = "default" }: { skin?: "default" | "ca
       const res = await fetch("/api/v1/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: composed }),
+        body: JSON.stringify({
+          name: name.trim(),
+          address: address.trim() || undefined,
+          client_label: clientLabel.trim() || undefined,
+          notes: notes.trim() || undefined,
+        }),
         credentials: "include",
       });
       const data = (await res.json().catch(() => ({}))) as {
         success?: boolean;
-        data?: { id?: string };
+        data?: { id?: string; setup_persisted?: boolean };
         error?: string;
       };
       setLoading(false);
@@ -64,7 +57,8 @@ export function CreateProjectForm({ skin = "default" }: { skin?: "default" | "ca
       }
       const id = data.data?.id ?? (data as { id?: string }).id;
       if (id) {
-        if (notes.trim() && typeof window !== "undefined") {
+        const setupPersisted = data.data?.setup_persisted === true;
+        if (!setupPersisted && notes.trim() && typeof window !== "undefined") {
           try {
             sessionStorage.setItem(`aistroyka.project.setup.${id}`, notes.trim());
           } catch {

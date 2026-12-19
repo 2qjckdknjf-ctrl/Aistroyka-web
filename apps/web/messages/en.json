@@ -1128,10 +1128,12 @@
     "clientPlaceholder": "Client or owner name",
     "notesOptional": "Setup notes (optional)",
     "notesPlaceholder": "Kickoff notes — shown once on the project overview",
-    "richCreateHint": "Name is required. Address and client are included in the project title until dedicated fields ship in the API.",
+    "richCreateHint": "Name is required. Address, client, and notes are stored as dedicated project fields when the workspace schema supports them. Until then, address and client stay in the title, and notes stay on this device.",
     "nameTooLong": "Project name must be at most 200 characters.",
     "setupNotesBannerTitle": "Setup notes from project creation",
-    "setupNotesDismiss": "Dismiss"
+    "setupNotesDismiss": "Dismiss",
+    "setupAddressLabel": "Address",
+    "setupClientLabel": "Client"
   },
   "projectDetail": {
     "uploadImage": "Upload image",
