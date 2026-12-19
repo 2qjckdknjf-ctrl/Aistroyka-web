@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { fetchWorkerSummary } from "../WorkerDetailClient";
 import {
   Table,
   TableHead,
@@ -34,6 +37,12 @@ export function WorkerDaysCanonPage() {
   const [data, setData] = useState<DayRow[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const summaryQuery = useQuery({
+    queryKey: ["worker-summary", userId],
+    queryFn: () => fetchWorkerSummary(userId!),
+    enabled: !!userId,
+  });
+  const workerLabel = userId ? actorDisplayLabel(userId, summaryQuery.data?.user_label) : "";
 
   useEffect(() => {
     if (!userId) return;
@@ -77,7 +86,7 @@ export function WorkerDaysCanonPage() {
       />
 
       <p className="text-sm text-[var(--canon-text-secondary)]">
-        {tDetail("worker")} {userId.slice(0, 8)}… — {tDetail("last31Days")}
+        {tDetail("worker")} {workerLabel} — {tDetail("last31Days")}
       </p>
 
       {loading && !data ? (

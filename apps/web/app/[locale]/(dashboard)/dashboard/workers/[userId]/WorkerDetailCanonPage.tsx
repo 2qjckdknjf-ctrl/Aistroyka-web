@@ -1,18 +1,26 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { CanonPageHeader } from "@/components/canon";
-import { WorkerDetailClient } from "./WorkerDetailClient";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { fetchWorkerSummary, WorkerDetailClient } from "./WorkerDetailClient";
 
 export function WorkerDetailCanonPage({ userId }: { userId: string }) {
   const t = useTranslations("dashboardPageMeta");
   const tNav = useTranslations("nav");
+  const summaryQuery = useQuery({
+    queryKey: ["worker-summary", userId],
+    queryFn: () => fetchWorkerSummary(userId),
+    enabled: !!userId,
+  });
+  const workerLabel = actorDisplayLabel(userId, summaryQuery.data?.user_label);
 
   return (
     <div className="space-y-6">
       <CanonPageHeader
-        title={`${tNav("workers")} ${userId.slice(0, 8)}…`}
+        title={`${tNav("workers")} ${workerLabel}`}
         subtitle={t("workerDetailSubtitle")}
         showFavorite={false}
         actions={
@@ -27,7 +35,10 @@ export function WorkerDetailCanonPage({ userId }: { userId: string }) {
             <dt className="text-xs font-bold uppercase tracking-wide text-[var(--canon-text-muted)]">
               {t("workerIdLabel")}
             </dt>
-            <dd className="font-mono text-sm break-all text-[var(--canon-text-primary)]" title={userId}>
+            <dd className="text-sm text-[var(--canon-text-primary)]" title={userId}>
+              {workerLabel}
+            </dd>
+            <dd className="font-mono text-xs break-all text-[var(--canon-text-muted)]" title={userId}>
               {userId}
             </dd>
           </div>
