@@ -18,10 +18,12 @@ import { Badge } from "@/components/ui";
 import { CanonPageHeader, CanonReportDecisionPanel } from "@/components/canon";
 import { getCanonProjectGradient } from "@/components/canon/canon-project-visual";
 import { ReportPublicationControls } from "@/components/canon/ReportPublicationControls";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 export interface ReportReviewCanonData {
   id: string;
   user_id: string;
+  user_label?: string;
   day_id: string | null;
   status: string;
   created_at: string;
@@ -141,7 +143,7 @@ export function ReportReviewCanonView({
             href={`/dashboard/workers/${report.user_id}`}
             className="mt-1 text-sm font-medium text-[var(--canon-cyan)] hover:underline"
           >
-            {report.user_id.slice(0, 8)}…
+            {actorDisplayLabel(report.user_id, report.user_label)}
           </Link>
         </div>
         <div>

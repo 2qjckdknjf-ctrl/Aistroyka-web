@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClientFromRequest } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
 import { getOpsOverview } from "@/lib/ops/ops-overview.repository";
+import { resolveTenantActorLabels, withActorLabel } from "@/lib/domain/team/tenant-actor-labels";
 import { getBuildStamp } from "@/lib/config/public";
 import { withRequestIdAndTiming } from "@/lib/observability";
 
@@ -34,11 +35,25 @@ export async function GET(request: Request) {
 
   const supabase = await createClientFromRequest(request);
   const overview = await getOpsOverview(supabase, ctx.tenantId!, { limit, projectId, from, to });
+  const labels = await resolveTenantActorLabels(supabase, ctx.tenantId!, [
+    ...overview.queues.workersOpenShift.map((w) => w.user_id),
+    ...overview.queues.workersOpenShiftNoReportToday.map((w) => w.user_id),
+  ]);
+  const labeledOverview = {
+    ...overview,
+    queues: {
+      ...overview.queues,
+      workersOpenShift: overview.queues.workersOpenShift.map((w) => withActorLabel(w, labels)),
+      workersOpenShiftNoReportToday: overview.queues.workersOpenShiftNoReportToday.map((w) =>
+        withActorLabel(w, labels)
+      ),
+    },
+  };
   const stamp = getBuildStamp();
   return withRequestIdAndTiming(
     request,
     NextResponse.json({
-      ...overview,
+      ...labeledOverview,
       correlation: {
         build_sha: stamp.sha ? stamp.sha.slice(0, 7) : null,
         build_time: stamp.buildTime || null,

@@ -25,10 +25,12 @@ import {
   countPendingReportApprovals,
   reportStatusBadgeVariant,
 } from "./reports-list.utils";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 interface ReportRow {
   id: string;
   user_id: string;
+  user_label?: string;
   status: string;
   created_at: string;
   submitted_at: string | null;
@@ -190,7 +192,7 @@ export function DashboardReportsClient({
     const rows = data.slice(0, 500).map((r) => [
       r.id,
       r.status,
-      r.user_id,
+      actorDisplayLabel(r.user_id, r.user_label),
       r.project_id ?? "",
       r.analysis_status ?? "",
       r.actual_volume != null || r.planned_volume != null
@@ -321,7 +323,7 @@ export function DashboardReportsClient({
                       {formatReportVolume(r.actual_volume, r.planned_volume, tDetail)}
                     </td>
                     <td className="canon-hide-mobile font-mono text-xs">
-                      {r.user_id.slice(0, 8)}…
+                      {actorDisplayLabel(r.user_id, r.user_label)}
                     </td>
                     <td className="canon-hide-mobile font-mono text-xs">
                       {r.project_id ? r.project_id.slice(0, 8) + "…" : "—"}
@@ -378,7 +380,7 @@ export function DashboardReportsClient({
               </TableCell>
               <TableCell>
                 <Link href={`/dashboard/workers/${r.user_id}`} className="font-mono text-aistroyka-caption text-aistroyka-accent hover:underline" title={r.user_id}>
-                  {r.user_id.slice(0, 8)}…
+                  {actorDisplayLabel(r.user_id, r.user_label)}
                 </Link>
               </TableCell>
               <TableCell>
