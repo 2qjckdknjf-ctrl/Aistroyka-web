@@ -8,7 +8,8 @@
  */
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime } from "@/lib/i18n/format-locale";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, EmptyState, Input, Skeleton } from "@/components/ui";
 import { CanonSurface } from "@/components/canon/CanonSurface";
@@ -299,6 +300,7 @@ export function ProjectQuantitiesPanel({
   skin?: "default" | "canon";
 }) {
   const t = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const isCanon = skin === "canon";
   const queryClient = useQueryClient();
   const [workCode, setWorkCode] = useState<string>(PILOT_AREA_WORK_CODES[4]);
@@ -720,7 +722,7 @@ export function ProjectQuantitiesPanel({
                   </p>
                 </div>
                 <time className="text-xs text-aistroyka-text-secondary" dateTime={row.created_at}>
-                  {new Date(row.created_at).toLocaleString()}
+                  {formatLocaleDateTime(row.created_at, locale)}
                 </time>
               </li>
             ))}
@@ -756,7 +758,7 @@ export function ProjectQuantitiesPanel({
                   </p>
                 </div>
                 <time className="text-xs text-aistroyka-text-secondary" dateTime={row.created_at}>
-                  {new Date(row.created_at).toLocaleString()}
+                  {formatLocaleDateTime(row.created_at, locale)}
                 </time>
               </li>
             ))}

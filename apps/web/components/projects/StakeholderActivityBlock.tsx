@@ -1,7 +1,8 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 /** Display row from GET /stakeholder-activity (read model JSON). */
 export type StakeholderActivityDisplayItem = {
   id: string;
@@ -24,7 +25,7 @@ interface StakeholderActivityBlockProps {
   maxItems?: number;
 }
 
-function formatRelativeTime(iso: string, tDetail: ReturnType<typeof useTranslations>): string {
+function formatRelativeTime(iso: string, locale: string, tDetail: ReturnType<typeof useTranslations>): string {
   const d = new Date(iso);
   const now = new Date();
   const diffMs = now.getTime() - d.getTime();
@@ -35,7 +36,7 @@ function formatRelativeTime(iso: string, tDetail: ReturnType<typeof useTranslati
   if (diffMins < 60) return `${diffMins}${tDetail("minutesAgoShort")}`;
   if (diffHours < 24) return `${diffHours}${tDetail("hoursAgoShort")}`;
   if (diffDays < 7) return `${diffDays}${tDetail("daysAgoShort")}`;
-  return d.toLocaleDateString();
+  return formatLocaleDate(d, locale);
 }
 
 export function StakeholderActivityBlock({
@@ -45,6 +46,7 @@ export function StakeholderActivityBlock({
   maxItems,
 }: StakeholderActivityBlockProps) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const resolvedTitle = title ?? tDetail("clientPortalActivity");
   const resolvedEmptyMessage = emptyMessage ?? tDetail("noClientPortalActivityYet");
   const displayed = maxItems ? items.slice(0, maxItems) : items;
@@ -80,7 +82,7 @@ export function StakeholderActivityBlock({
               {item.actionNeeded ? (
                 <p className="mt-1 text-xs font-medium text-aistroyka-warning">{tDetail("actionNeeded")}</p>
               ) : null}
-              <p className="mt-1 text-xs text-aistroyka-text-tertiary">{formatRelativeTime(item.occurredAt, tDetail)}</p>
+              <p className="mt-1 text-xs text-aistroyka-text-tertiary">{formatRelativeTime(item.occurredAt, locale, tDetail)}</p>
             </Link>
           </li>
         ))}

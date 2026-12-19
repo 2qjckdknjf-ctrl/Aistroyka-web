@@ -9,7 +9,8 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate, formatLocaleNumber } from "@/lib/i18n/format-locale";
 import { Link } from "@/i18n/navigation";
 import { useQuery, useQueries } from "@tanstack/react-query";
 import {
@@ -46,6 +47,7 @@ function riskClass(level: "high" | "medium" | "low") {
 export function DashboardCanonHome() {
   const t = useTranslations("canon");
   const tDash = useTranslations("dashboard");
+  const locale = useLocale();
   const projectsQuery = useProjects();
   const prefetchProject = usePrefetchProject();
   const opsQuery = useQuery({
@@ -106,7 +108,7 @@ export function DashboardCanonHome() {
       label: t("kpiTotalBudget"),
       value:
         budgetAgg.planned > 0
-          ? `${budgetAgg.actual.toLocaleString()} / ${budgetAgg.planned.toLocaleString()} ${budgetAgg.currency}`
+          ? `${formatLocaleNumber(budgetAgg.actual, locale)} / ${formatLocaleNumber(budgetAgg.planned, locale)} ${budgetAgg.currency}`
           : "—",
       sub: budgetAgg.planned > 0 ? undefined : t("budgetPending"),
       trend: budgetAgg.planned > 0 ? t("budgetUtilization", { pct: budgetAgg.utilizationPct }) : "—",
@@ -143,21 +145,21 @@ export function DashboardCanonHome() {
     for (const report of ops?.queues.reportsPendingReview ?? []) {
       items.push({
         id: report.id,
-        project: new Date(report.created_at).toLocaleDateString(),
+        project: formatLocaleDate(report.created_at, locale),
         title: t("attentionReportReview"),
         level: "medium",
         href: `/dashboard/reports/${report.id}`,
       });
     }
     return items.slice(0, 4);
-  }, [ops, t]);
+  }, [ops, t, locale]);
 
   const activityItems = useMemo(() => {
     const items: Array<{ id: string; text: string; href?: string; icon: "building" | "task" }> = [];
     for (const report of ops?.queues.reportsPendingReview ?? []) {
       items.push({
         id: `report-${report.id}`,
-        text: t("activityReportPending", { date: new Date(report.created_at).toLocaleDateString() }),
+        text: t("activityReportPending", { date: formatLocaleDate(report.created_at, locale) }),
         href: `/dashboard/reports/${report.id}`,
         icon: "building",
       });
@@ -165,13 +167,13 @@ export function DashboardCanonHome() {
     for (const upload of ops?.queues.stuckUploads ?? []) {
       items.push({
         id: `upload-${upload.id}`,
-        text: t("activityStuckUpload", { date: new Date(upload.created_at).toLocaleDateString() }),
+        text: t("activityStuckUpload", { date: formatLocaleDate(upload.created_at, locale) }),
         href: "/dashboard/uploads",
         icon: "task",
       });
     }
     return items.slice(0, 4);
-  }, [ops, t]);
+  }, [ops, t, locale]);
 
   return (
     <div className="space-y-6">
@@ -251,7 +253,7 @@ export function DashboardCanonHome() {
                         risk === "high" ? t("riskHigh") : risk === "medium" ? t("riskMedium") : t("riskLow");
                       const budgetLabel =
                         summary && summary.budgetPlannedTotal > 0
-                          ? `${summary.budgetActualTotal.toLocaleString()} / ${summary.budgetPlannedTotal.toLocaleString()} ${summary.budgetCurrency}`
+                          ? `${formatLocaleNumber(summary.budgetActualTotal, locale)} / ${formatLocaleNumber(summary.budgetPlannedTotal, locale)} ${summary.budgetCurrency}`
                           : t("budgetPending");
                       return (
                         <tr key={p.id}>

@@ -38,8 +38,10 @@ describe("gantt-layout.utils", () => {
       [{ id: "m1", title: "M", target_date: "2026-10-20", status: "planned" }],
       today,
     );
-    const headers = buildGanttMonthHeaders(range);
+    const headers = buildGanttMonthHeaders(range, "en");
+    const ruHeaders = buildGanttMonthHeaders(range, "ru");
     expect(headers.length).toBeGreaterThan(0);
     expect(headers[0].label.length).toBeGreaterThan(0);
+    expect(ruHeaders[0].label).not.toBe(headers[0].label);
   });
 });

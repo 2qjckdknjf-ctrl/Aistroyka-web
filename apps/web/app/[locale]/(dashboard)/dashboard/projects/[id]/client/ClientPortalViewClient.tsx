@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate, formatLocaleDateTime } from "@/lib/i18n/format-locale";
 import { Link } from "@/i18n/navigation";
 import { SectionHeader, Skeleton, EmptyState, Badge } from "@/components/ui";
 import type { ClientProjectView } from "@/lib/domain/client-portal/client-portal.types";
@@ -44,6 +45,7 @@ export function ClientPortalViewClient({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
   const tApi = useTranslations("apiErrors");
+  const locale = useLocale();
   const portalOnly = usePortalOnlyShell();
   const query = useQuery({
     queryKey: ["client-project-view", projectId],
@@ -129,7 +131,7 @@ export function ClientPortalViewClient({ projectId }: { projectId: string }) {
             <p className="mt-1 text-aistroyka-title3 font-semibold text-aistroyka-text-primary">
               {nextMilestone.title}
               <span className="mt-1 block text-aistroyka-subheadline font-normal text-aistroyka-text-secondary">
-                {new Date(nextMilestone.target_date).toLocaleDateString()} ·{" "}
+                {formatLocaleDate(nextMilestone.target_date, locale)} ·{" "}
                 {formatPortalStatus(nextMilestone.status, "milestone", tPortal)}
               </span>
             </p>
@@ -169,7 +171,7 @@ export function ClientPortalViewClient({ projectId }: { projectId: string }) {
               <li key={m.id} className="flex flex-wrap justify-between gap-2 text-sm border-b border-aistroyka-border-subtle pb-2">
                 <span className="font-medium text-aistroyka-text-primary">{m.title}</span>
                 <span className="text-aistroyka-text-secondary">
-                  {new Date(m.target_date).toLocaleDateString()} · {formatPortalStatus(m.status, "milestone", tPortal)}
+                  {formatLocaleDate(m.target_date, locale)} · {formatPortalStatus(m.status, "milestone", tPortal)}
                 </span>
               </li>
             ))}
@@ -254,13 +256,13 @@ export function ClientPortalViewClient({ projectId }: { projectId: string }) {
             <p className="mt-2 text-xs text-aistroyka-text-tertiary">
               {d.handover.handed_over_at
                 ? tDetail("handoverRecordedAt", {
-                    datetime: new Date(d.handover.handed_over_at).toLocaleString(),
+                    datetime: formatLocaleDateTime(d.handover.handed_over_at, locale),
                   })
                 : null}
               {d.handover.handed_over_at && d.handover.completed_at ? ` ${tDetail("dotSeparator")} ` : null}
               {d.handover.completed_at
                 ? tDetail("completedAt", {
-                    datetime: new Date(d.handover.completed_at).toLocaleString(),
+                    datetime: formatLocaleDateTime(d.handover.completed_at, locale),
                   })
                 : null}
             </p>

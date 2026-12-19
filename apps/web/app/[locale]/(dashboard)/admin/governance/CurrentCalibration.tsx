@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 
 import { Button } from "@/components/ui/Button";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
@@ -15,6 +16,7 @@ type Latest = {
 
 export function CurrentCalibration({ latest }: { latest: Latest }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [showExplain, setShowExplain] = useState(false);
 
   if (!latest) {
@@ -28,7 +30,7 @@ export function CurrentCalibration({ latest }: { latest: Latest }) {
     );
   }
 
-  const date = new Date(latest.created_at).toLocaleDateString(undefined, { dateStyle: "medium" });
+  const date = formatLocaleDate(latest.created_at, locale, { dateStyle: "medium" });
   const alpha = latest.smoothing_alpha != null ? latest.smoothing_alpha.toFixed(2) : "-";
 
   return (
