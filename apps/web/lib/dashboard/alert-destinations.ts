@@ -13,65 +13,45 @@ export interface AlertDestination {
   alertType: string;
   /** Best screen to investigate (null = no dedicated screen for this type) */
   contextHref: string | null;
-  contextLabel: string | null;
+  contextLabelKey: string | null;
   /** Always valid: same tenant, same row */
   anchoredListHref: string;
-  anchoredListLabel: string;
+  anchoredListLabelKey: string;
   /** Shown under CTAs when linkage is list-only */
-  honestyNote: string | null;
+  honestyNoteKey: string | null;
 }
 
 const ANCHORED = (id: string) => `/dashboard/alerts#alert-${id}`;
 
 export function getAlertDestinations(alertId: string, type: string): AlertDestination {
   const anchoredListHref = ANCHORED(alertId);
-  const anchoredListLabel = "Highlight on alerts list";
+  const anchoredListLabelKey = "alertHighlightOnList";
 
   const base = (
     linkage: AlertLinkage,
     contextHref: string | null,
-    contextLabel: string | null,
-    honestyNote: string | null
+    contextLabelKey: string | null,
+    honestyNoteKey: string | null,
   ): AlertDestination => ({
     linkage,
     alertType: type,
     contextHref,
-    contextLabel,
+    contextLabelKey,
     anchoredListHref,
-    anchoredListLabel,
-    honestyNote,
+    anchoredListLabelKey,
+    honestyNoteKey,
   });
 
   switch (type) {
     case "ai_budget_exceeded":
     case "ai_budget_soft_exceeded":
     case "job_fail_spike":
-      return base(
-        "context_routed",
-        "/dashboard/ai",
-        "AI jobs & usage",
-        null
-      );
+      return base("context_routed", "/dashboard/ai", "alertContextAiJobs", null);
     case "slo_breach":
-      return base(
-        "context_routed",
-        "/dashboard",
-        "Dashboard overview",
-        null
-      );
+      return base("context_routed", "/dashboard", "alertContextDashboard", null);
     case "quota_spike":
-      return base(
-        "context_routed",
-        "/dashboard",
-        "Dashboard overview (usage)",
-        null
-      );
+      return base("context_routed", "/dashboard", "alertContextDashboardUsage", null);
     default:
-      return base(
-        "list_anchor_only",
-        null,
-        null,
-        "No dedicated screen for this alert type — open the list to see this row."
-      );
+      return base("list_anchor_only", null, null, "alertHonestyListOnly");
   }
 }
