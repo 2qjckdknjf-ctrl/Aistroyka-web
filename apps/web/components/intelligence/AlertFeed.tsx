@@ -1,7 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { localizeAlertDestinationLabel, localizeAlertMessage, localizeAlertType } from "@/lib/dashboard/alert-copy";
 import { getAlertDestinations } from "@/lib/dashboard/alert-destinations";
 import type { AlertItemData } from "./types";
 import { IntelligenceCard } from "./IntelligenceCard";
@@ -22,6 +23,7 @@ export function AlertFeed({
   /** Omit or pass null to render the full list (alerts workspace). */
   maxItems?: number | null;
 }) {
+  const locale = useLocale();
   const tDetail = useTranslations("dashboardDetail");
   const resolvedEmptyMessage = emptyMessage ?? tDetail("noAlerts");
   const visible = maxItems == null ? alerts : alerts.slice(0, maxItems);
@@ -35,6 +37,9 @@ export function AlertFeed({
         <ul className="space-y-2" aria-label={tDetail("alertList")}>
           {visible.map((a) => {
             const d = getAlertDestinations(a.id, a.type);
+            const contextLabel = localizeAlertDestinationLabel(d.contextLabelKey, tDetail);
+            const anchoredListLabel = localizeAlertDestinationLabel(d.anchoredListLabelKey, tDetail);
+            const honestyNote = localizeAlertDestinationLabel(d.honestyNoteKey, tDetail);
             return (
               <li
                 key={a.id}
@@ -42,23 +47,23 @@ export function AlertFeed({
                 className={`scroll-mt-4 rounded-[var(--aistroyka-radius-md)] border-l-4 bg-aistroyka-bg-primary/50 px-2 py-2 ${severityClass(a.severity)}`}
               >
                 <p className="text-aistroyka-subheadline font-medium text-aistroyka-text-primary">
-                  {a.message}
+                  {localizeAlertMessage(a.message, tDetail)}
                 </p>
                 <p className="mt-0.5 text-aistroyka-caption text-aistroyka-text-tertiary">
-                  <span className="font-mono text-[11px]">{d.alertType}</span>
+                  <span className="font-mono text-[11px]">{localizeAlertType(d.alertType, tDetail)}</span>
                   {" · "}
-                  {new Date(a.created_at).toLocaleString()}
+                  {new Date(a.created_at).toLocaleString(locale)}
                   {d.linkage === "list_anchor_only" && (
                     <span className="ml-1 text-aistroyka-text-tertiary"> · {tDetail("listOnlyRouting")}</span>
                   )}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                  {d.contextHref && d.contextLabel && (
+                  {d.contextHref && contextLabel && (
                     <Link
                       href={d.contextHref}
                       className="text-sm font-medium text-aistroyka-accent hover:underline"
                     >
-                      {d.contextLabel} →
+                      {contextLabel} →
                     </Link>
                   )}
                   <Link
@@ -69,11 +74,11 @@ export function AlertFeed({
                         : "font-medium text-aistroyka-accent"
                     }`}
                   >
-                    {d.contextHref ? d.anchoredListLabel : tDetail("openOnAlertsList")}
+                    {d.contextHref ? anchoredListLabel : tDetail("openOnAlertsList")}
                   </Link>
                 </div>
-                {d.honestyNote && (
-                  <p className="mt-1.5 text-xs text-aistroyka-text-tertiary">{d.honestyNote}</p>
+                {honestyNote && (
+                  <p className="mt-1.5 text-xs text-aistroyka-text-tertiary">{honestyNote}</p>
                 )}
               </li>
             );

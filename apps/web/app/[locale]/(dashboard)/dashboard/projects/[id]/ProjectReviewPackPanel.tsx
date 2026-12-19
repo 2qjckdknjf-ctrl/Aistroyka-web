@@ -5,6 +5,17 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Badge, Skeleton, ErrorState } from "@/components/ui";
 import type { ProjectReviewPack } from "@/lib/domain/review-packs/review-packs.types";
+import {
+  localizeReviewPackAction,
+  localizeReviewPackAftercareNarrative,
+  localizeReviewPackBudgetNarrative,
+  localizeReviewPackCommercialNarrative,
+  localizeReviewPackHealth,
+  localizeReviewPackMetaSummarizes,
+  localizeReviewPackReason,
+  localizeReviewPackRecentTitle,
+  localizeReviewPackStatus,
+} from "@/lib/domain/review-packs/review-pack-copy";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 async function fetchReviewPack(projectId: string): Promise<ProjectReviewPack> {
@@ -50,7 +61,11 @@ export function ProjectReviewPackPanel({ projectId }: { projectId: string }) {
     return (
       <DashboardGlassCard className="mb-6 p-4 border-l-4 border-l-aistroyka-info">
         <ErrorState
-          message={q.error instanceof Error ? q.error.message : tDetail("failedLoadReviewPack")}
+          message={
+            q.error instanceof Error && q.error.message !== "Failed to load review pack"
+              ? q.error.message
+              : tDetail("failedLoadReviewPack")
+          }
           onRetry={() => q.refetch()}
         />
       </DashboardGlassCard>
@@ -65,27 +80,34 @@ export function ProjectReviewPackPanel({ projectId }: { projectId: string }) {
         <div>
           <h2 className="text-aistroyka-subheadline font-semibold text-aistroyka-text-primary">{tDetail("executiveReviewPack")}</h2>
           <p className="mt-1 text-xs text-aistroyka-text-tertiary">
-            {tDetail("curatedSnapshot")} - {pack.header.meta.summarizes} {tDetail("generated")} {pack.generatedAt.slice(0, 16)} UTC.
+            {tDetail("curatedSnapshot")} - {localizeReviewPackMetaSummarizes(pack.header.meta.summarizes, tDetail)} {tDetail("generated")} {pack.generatedAt.slice(0, 16)} UTC.
           </p>
         </div>
         {signalBadge(pack.header.executiveSignal, tDetail)}
       </div>
-      <p className="mt-3 text-sm text-aistroyka-text-primary font-medium">{pack.header.executiveSummary}</p>
+      <p className="mt-3 text-sm text-aistroyka-text-primary font-medium">
+        {localizeReviewPackReason(pack.header.executiveSummary, tDetail)}
+      </p>
       <p className="mt-1 text-xs text-aistroyka-text-tertiary">
-        {tDetail("status")}: {pack.header.projectStatusLabel} · {tDetail("health")}: {pack.header.healthLabel}
+        {tDetail("status")}: {localizeReviewPackStatus(pack.header.projectStatusLabel, tDetail)} · {tDetail("health")}:{" "}
+        {localizeReviewPackHealth(pack.header.healthLabel, tDetail)}
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded border border-aistroyka-border-subtle p-3 text-sm">
           <p className="font-medium text-aistroyka-text-primary">{tDetail("commercialBilling")}</p>
-          <p className="mt-1 text-aistroyka-text-secondary">{pack.commercial.narrative}</p>
+          <p className="mt-1 text-aistroyka-text-secondary">
+            {localizeReviewPackCommercialNarrative(pack.commercial.narrative, tDetail)}
+          </p>
           <Link href={pack.commercial.href} className="mt-2 inline-block text-aistroyka-accent text-xs font-medium hover:underline">
             {tDetail("commercialTabArrow")}
           </Link>
         </div>
         <div className="rounded border border-aistroyka-border-subtle p-3 text-sm">
           <p className="font-medium text-aistroyka-text-primary">{tDetail("budget")}</p>
-          <p className="mt-1 text-aistroyka-text-secondary">{pack.budget.narrative}</p>
+          <p className="mt-1 text-aistroyka-text-secondary">
+            {localizeReviewPackBudgetNarrative(pack.budget.narrative, tDetail)}
+          </p>
           <Link href={`/dashboard/projects/${projectId}?tab=costs`} className="mt-2 inline-block text-aistroyka-accent text-xs font-medium hover:underline">
             {tDetail("openCostsArrow")}
           </Link>
@@ -95,7 +117,7 @@ export function ProjectReviewPackPanel({ projectId }: { projectId: string }) {
           <p className="mt-1 text-aistroyka-text-secondary">
             {pack.handover.ready
               ? tDetail("readyForHandover")
-              : `${pack.handover.blockerCount} ${tDetail("blockersBeforeHandover")}`}
+              : tDetail("blockersBeforeHandover", { count: pack.handover.blockerCount })}
           </p>
           <Link href={`/dashboard/projects/${projectId}`} className="mt-2 inline-block text-aistroyka-accent text-xs font-medium hover:underline">
             {tDetail("projectOverviewArrow")}
@@ -103,7 +125,9 @@ export function ProjectReviewPackPanel({ projectId }: { projectId: string }) {
         </div>
         <div className="rounded border border-aistroyka-border-subtle p-3 text-sm">
           <p className="font-medium text-aistroyka-text-primary">{tDetail("aftercare")}</p>
-          <p className="mt-1 text-aistroyka-text-secondary">{pack.aftercare.narrative}</p>
+          <p className="mt-1 text-aistroyka-text-secondary">
+            {localizeReviewPackAftercareNarrative(pack.aftercare.narrative, tDetail)}
+          </p>
           <Link href={pack.aftercare.href} className="mt-2 inline-block text-aistroyka-accent text-xs font-medium hover:underline">
             {tDetail("aftercareTabArrow")}
           </Link>
@@ -112,7 +136,7 @@ export function ProjectReviewPackPanel({ projectId }: { projectId: string }) {
           <p className="font-medium text-aistroyka-text-primary">{tDetail("actionFocus")}</p>
           <ul className="mt-1 list-disc pl-4 text-aistroyka-text-secondary space-y-1">
             {pack.actionFocus.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>{localizeReviewPackAction(line, tDetail)}</li>
             ))}
           </ul>
         </div>
@@ -127,7 +151,7 @@ export function ProjectReviewPackPanel({ projectId }: { projectId: string }) {
             {pack.recentChanges.map((r) => (
               <li key={r.title + r.occurredAt}>
                 <Link href={r.href} className="text-aistroyka-accent hover:underline">
-                  {r.title}
+                  {localizeReviewPackRecentTitle(r.title, tDetail)}
                 </Link>
                 <span className="text-aistroyka-text-tertiary text-xs ml-2">{r.occurredAt.slice(0, 16)}</span>
               </li>
