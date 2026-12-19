@@ -27,6 +27,10 @@ import {
   sortNotificationsByAttention,
   type NotificationReadFilter,
 } from "./notifications-workspace.utils";
+import {
+  localizeManagerNotificationBody,
+  localizeManagerNotificationTitle,
+} from "./notifications-copy";
 
 interface Notification {
   id: string;
@@ -240,10 +244,12 @@ export function NotificationsClient({ skin = "default" }: { skin?: "default" | "
                       !n.read_at ? "text-aistroyka-text-primary" : "text-aistroyka-text-secondary"
                     }`}
                   >
-                    {n.title}
+                    {localizeManagerNotificationTitle(n.title, (key, values) => t(key, values))}
                   </Link>
                   {n.body ? (
-                    <p className="line-clamp-2 text-xs text-aistroyka-text-tertiary">{n.body}</p>
+                    <p className="line-clamp-2 text-xs text-aistroyka-text-tertiary">
+                      {localizeManagerNotificationBody(n.body, (key, values) => t(key, values))}
+                    </p>
                   ) : null}
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-aistroyka-text-tertiary">
                     <span>{new Date(n.created_at).toLocaleString()}</span>
@@ -302,11 +308,11 @@ export function NotificationsClient({ skin = "default" }: { skin?: "default" | "
                             : "text-aistroyka-text-secondary"
                         }`}
                       >
-                        {n.title}
+                        {localizeManagerNotificationTitle(n.title, (key, values) => t(key, values))}
                       </Link>
                       {n.body ? (
                         <p className="mt-0.5 line-clamp-1 text-xs text-aistroyka-text-tertiary">
-                          {n.body}
+                          {localizeManagerNotificationBody(n.body, (key, values) => t(key, values))}
                         </p>
                       ) : null}
                     </TableCell>
