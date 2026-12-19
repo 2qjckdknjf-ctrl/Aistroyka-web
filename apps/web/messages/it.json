@@ -663,7 +663,20 @@
     "unableToBuildDigest": "Impossibile generare il riepilogo.",
     "genericLoadFailed": "Caricamento non riuscito. Riprovare o verificare l’accesso.",
     "forbidden": "Accesso negato.",
-    "invalidEntityLinkage": "Collegamento non valido. Seleziona elementi dello stesso progetto."
+    "invalidEntityLinkage": "Collegamento non valido. Seleziona elementi dello stesso progetto.",
+    "createFailed": "Creazione non riuscita. Riprovare.",
+    "saveFailed": "Salvataggio non riuscito. Riprovare.",
+    "notFound": "Non trovato.",
+    "unauthorized": "È richiesto l’accesso.",
+    "invalidJson": "Impossibile leggere la richiesta. Riprovare.",
+    "tokenRequired": "È richiesto il token di invito.",
+    "invitationEmailMismatch": "Accedi con l’indirizzo email a cui è stato inviato questo invito.",
+    "invitationNoLongerValid": "Questo invito non è più valido.",
+    "invitationExpired": "Questo invito è scaduto.",
+    "invitationNotFound": "Invito non trovato.",
+    "invitationJoinFailed": "Impossibile entrare nello spazio di questo progetto.",
+    "invitationRoleUpdateFailed": "Impossibile aggiornare l’accesso al portale in questo spazio.",
+    "invitationActivationFailed": "Impossibile attivare questo invito."
   },
   "activation": {
     "getStartedTitle": "Inizia con AISTROYKA",

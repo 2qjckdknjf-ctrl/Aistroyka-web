@@ -663,7 +663,20 @@
     "unableToBuildDigest": "Could not build digest.",
     "genericLoadFailed": "Could not load. Try again or check your access.",
     "forbidden": "Access denied.",
-    "invalidEntityLinkage": "Invalid linkage. Select items from the same project."
+    "invalidEntityLinkage": "Invalid linkage. Select items from the same project.",
+    "createFailed": "Could not create. Try again.",
+    "saveFailed": "Could not save. Try again.",
+    "notFound": "Not found.",
+    "unauthorized": "Sign in required.",
+    "invalidJson": "The request could not be read. Try again.",
+    "tokenRequired": "Invitation token is required.",
+    "invitationEmailMismatch": "Sign in with the email address this invitation was sent to.",
+    "invitationNoLongerValid": "This invitation is no longer valid.",
+    "invitationExpired": "This invitation has expired.",
+    "invitationNotFound": "This invitation was not found.",
+    "invitationJoinFailed": "Could not join the workspace for this project.",
+    "invitationRoleUpdateFailed": "Could not update portal access for this workspace.",
+    "invitationActivationFailed": "Could not activate this invitation."
   },
   "activation": {
     "getStartedTitle": "Get started with AISTROYKA",

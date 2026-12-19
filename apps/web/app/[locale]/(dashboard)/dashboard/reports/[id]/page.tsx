@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { useParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { Skeleton, EmptyState } from "@/components/ui";
@@ -9,6 +10,7 @@ import { ReportReviewCanonView, type ReportAnalysisCanonData, type ReportReviewC
 
 export default function ReportDetailPage() {
   const tDetail = useTranslations("dashboardDetail");
+  const tErr = useTranslations("apiErrors");
   const params = useParams();
   const id = params?.id as string | undefined;
   const [data, setData] = useState<ReportReviewCanonData | null>(null);
@@ -70,7 +72,7 @@ export default function ReportDetailPage() {
         <EmptyState
           icon={<span className="text-2xl">⚠️</span>}
           title={tDetail("reportNotFound")}
-          subtitle={error ?? tDetail("accessDeniedHint")}
+          subtitle={error ? translateApiError(error, tErr) : tDetail("accessDeniedHint")}
           action={
             <Link href={reportsPath} className="text-[var(--canon-cyan)] hover:underline">
               {tDetail("backToReports")}
