@@ -183,7 +183,7 @@
     "projectBudget": "Presupuesto",
     "projectDeadline": "Plazo",
     "projectDeviation": "Desviación",
-    "deadlinePending": "Fecha plan pendiente de sync",
+    "deadlinePending": "Fecha plan pendiente de sincronización",
     "criticalPath": "Ruta crítica",
     "todayOnSite": "Hoy en la obra",
     "noOpenTasks": "Sin tareas abiertas",
