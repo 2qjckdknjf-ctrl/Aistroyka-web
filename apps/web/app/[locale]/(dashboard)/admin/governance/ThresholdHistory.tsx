@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 
 import { EmptyState } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
@@ -17,6 +18,7 @@ type Row = {
 
 export function ThresholdHistory({ history }: { history: Row[] }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   if (history.length === 0) {
     return (
       <DashboardGlassCard>
@@ -58,7 +60,7 @@ export function ThresholdHistory({ history }: { history: Row[] }) {
             {history.map((row) => (
               <tr key={row.id} className="border-b border-aistroyka-border-subtle last:border-0 hover:bg-aistroyka-surface-raised/50">
                 <td className="table-cell text-aistroyka-text-secondary p-aistroyka-3 tabular-nums">
-                  {new Date(row.created_at).toLocaleDateString()}
+                  {formatLocaleDate(row.created_at, locale)}
                 </td>
                 <td className="table-cell text-aistroyka-text-secondary p-aistroyka-3">{row.calibration_version}</td>
                 <td className="table-cell text-aistroyka-text-secondary p-aistroyka-3">{row.smoothing_alpha?.toFixed(2) ?? "—"}</td>

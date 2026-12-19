@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { useQuery, useQueries } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleNumber } from "@/lib/i18n/format-locale";
 import { Link } from "@/i18n/navigation";
 import {
   CanonPageHeader,
@@ -29,6 +30,7 @@ function riskClass(level: "high" | "medium" | "low") {
 export function DashboardProjectsCanonGrid() {
   const t = useTranslations("canon");
   const tNav = useTranslations("nav");
+  const locale = useLocale();
   const [tab, setTab] = useState<TabKey>("all");
   const [page, setPage] = useState(1);
   const pageSize = 6;
@@ -172,7 +174,7 @@ export function DashboardProjectsCanonGrid() {
                       risk === "high" ? t("riskHigh") : risk === "medium" ? t("riskMedium") : t("riskLow");
                     const budgetLabel =
                       summary && summary.budgetPlannedTotal > 0
-                        ? `${summary.budgetActualTotal.toLocaleString()} / ${summary.budgetPlannedTotal.toLocaleString()} ${summary.budgetCurrency}`
+                        ? `${formatLocaleNumber(summary.budgetActualTotal, locale)} / ${formatLocaleNumber(summary.budgetPlannedTotal, locale)} ${summary.budgetCurrency}`
                         : t("budgetPending");
                     return (
                       <tr key={p.id}>

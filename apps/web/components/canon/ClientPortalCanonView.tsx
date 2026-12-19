@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleNumber } from "@/lib/i18n/format-locale";
 import { Link } from "@/i18n/navigation";
 import type { ClientProjectView } from "@/lib/domain/client-portal/client-portal.types";
 import { pickNextClientMilestone } from "@/lib/domain/client-portal/next-client-milestone";
@@ -23,6 +24,7 @@ export function ClientPortalCanonView({
   const t = useTranslations("canon");
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const locale = useLocale();
 
   const progressPct =
     data.progress.tasks_total > 0
@@ -34,7 +36,7 @@ export function ClientPortalCanonView({
     .reduce((sum, e) => sum + e.total_amount, 0);
   const budgetLabel =
     approvedBudget > 0
-      ? `${approvedBudget.toLocaleString()} ${data.customer_estimates[0]?.currency ?? ""}`.trim()
+      ? `${formatLocaleNumber(approvedBudget, locale)} ${data.customer_estimates[0]?.currency ?? ""}`.trim()
       : t("portalBudgetPending");
 
   const stageLabel =

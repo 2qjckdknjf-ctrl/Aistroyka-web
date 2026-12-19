@@ -138,6 +138,7 @@ export type AiWavePoint = { key: string; label: string; total: number; risk: num
 export function buildAiWavePointsFromRequests(
   rows: readonly { created_at: string; status: string }[],
   days = 14,
+  locale = "en",
 ): AiWavePoint[] {
   const buckets: AiWavePoint[] = [];
   const now = new Date();
@@ -147,7 +148,7 @@ export function buildAiWavePointsFromRequests(
     const key = d.toISOString().slice(0, 10);
     buckets.push({
       key,
-      label: d.toLocaleDateString(undefined, { weekday: "short" }),
+      label: d.toLocaleDateString(locale, { weekday: "short" }),
       total: 0,
       risk: 0,
     });

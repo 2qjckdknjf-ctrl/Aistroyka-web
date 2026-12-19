@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime } from "@/lib/i18n/format-locale";
 import { Link } from "@/i18n/navigation";
 import { EmptyState, Skeleton } from "@/components/ui";
 import type { ContractorDirectoryListItem } from "@/lib/domain/contractor-directory/contractor-directory.types";
@@ -39,6 +40,7 @@ function memberStatus(worker: WorkerRow): "on_site" | "offline" | "idle" {
 export function DashboardTeamCanonPage() {
   const t = useTranslations("canon");
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [tab, setTab] = useState<"all" | "workers" | "contractors">("all");
 
   const workersQuery = useQuery({ queryKey: ["canon-workers"], queryFn: fetchWorkers });
@@ -196,7 +198,7 @@ export function DashboardTeamCanonPage() {
                     <Link href={item.href} className="block rounded-lg px-2 py-1.5 hover:bg-[rgba(255,255,255,0.04)]">
                       <p className="text-sm text-[var(--canon-text-primary)]">{item.title}</p>
                       <p className="text-[10px] text-[var(--canon-text-muted)]">
-                        {new Date(item.time).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
+                        {formatLocaleDateTime(item.time, locale, { dateStyle: "short", timeStyle: "short" })}
                       </p>
                     </Link>
                   </li>

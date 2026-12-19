@@ -13,6 +13,7 @@ import { CanonPortalActivityPanel } from "./CanonPortalActivityPanel";
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
+  useLocale: () => "en",
 }));
 
 vi.mock("@/i18n/navigation", () => {

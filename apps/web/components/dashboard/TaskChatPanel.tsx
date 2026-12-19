@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime } from "@/lib/i18n/format-locale";
 import { Button } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { subscribeTaskMessages } from "@/lib/realtime/task-messages-realtime";
@@ -83,6 +84,7 @@ async function uploadChatMedia(file: File): Promise<{ mediaId: string; mime: str
 
 export function TaskChatPanel({ taskId }: { taskId: string }) {
   const t = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -363,7 +365,7 @@ export function TaskChatPanel({ taskId }: { taskId: string }) {
                       mine ? "text-aistroyka-text-inverse/70" : "text-aistroyka-text-tertiary"
                     }`}
                   >
-                    <span>{new Date(m.created_at).toLocaleString()}</span>
+                    <span>{formatLocaleDateTime(m.created_at, locale)}</span>
                     {mine ? (
                       <button
                         type="button"

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Skeleton,
@@ -242,6 +243,7 @@ export function ProjectDocumentsPanel({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
   const tApi = useTranslations("apiErrors");
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [uploadDocId, setUploadDocId] = useState<string | null>(null);
@@ -600,7 +602,7 @@ export function ProjectDocumentsPanel({ projectId }: { projectId: string }) {
                     </div>
                   </TableCell>
                   <TableCell className="text-aistroyka-text-secondary text-sm">
-                    {new Date(doc.created_at).toLocaleDateString()}
+                    {formatLocaleDate(doc.created_at, locale)}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-2 items-center">
