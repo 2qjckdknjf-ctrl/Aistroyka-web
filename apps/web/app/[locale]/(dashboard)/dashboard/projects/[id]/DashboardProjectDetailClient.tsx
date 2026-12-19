@@ -67,6 +67,9 @@ interface Project {
   name: string;
   tenant_id: string;
   created_at?: string;
+  address?: string | null;
+  client_label?: string | null;
+  setup_notes?: string | null;
 }
 
 interface Summary {
@@ -279,7 +282,14 @@ export function DashboardProjectDetailClient({
         }
       />
 
-      {activeTab === "overview" ? <ProjectSetupNotesBanner projectId={projectId} /> : null}
+      {activeTab === "overview" ? (
+        <ProjectSetupNotesBanner
+          projectId={projectId}
+          persistedNotes={project.setup_notes}
+          address={project.address}
+          clientLabel={project.client_label}
+        />
+      ) : null}
 
       <div className="canon-glass overflow-hidden">
         <CanonProjectTabBar

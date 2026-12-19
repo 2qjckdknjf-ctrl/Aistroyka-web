@@ -1128,10 +1128,12 @@
     "clientPlaceholder": "Nome cliente o commitente",
     "notesOptional": "Note (opzionale)",
     "notesPlaceholder": "Note di avvio — mostrate una volta nella panoramica progetto",
-    "richCreateHint": "Il nome è obbligatorio. Indirizzo e cliente vanno nel titolo finché non ci sono campi dedicati nell’API.",
+    "richCreateHint": "Il nome è obbligatorio. Indirizzo, cliente e note vengono salvati come campi dedicati del progetto quando lo schema dello spazio di lavoro lo consente. Fino ad allora, indirizzo e cliente restano nel titolo e le note su questo dispositivo.",
     "nameTooLong": "Il nome del progetto deve essere di massimo 200 caratteri.",
     "setupNotesBannerTitle": "Note dalla creazione del progetto",
-    "setupNotesDismiss": "Chiudi"
+    "setupNotesDismiss": "Chiudi",
+    "setupAddressLabel": "Indirizzo",
+    "setupClientLabel": "Cliente"
   },
   "projectDetail": {
     "uploadImage": "Carica immagine",

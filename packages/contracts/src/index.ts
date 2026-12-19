@@ -17,6 +17,7 @@ export {
   CreateProjectResponseSchema,
   type Project,
   type ProjectsListResponse,
+  type CreateProjectRequest,
 } from "./schemas/projects.schema";
 export { TenantMemberSchema, TenantMembersResponseSchema } from "./schemas/tenant.schema";
 export { SubscriptionTierSchema, TenantLimitsSchema, type SubscriptionTier, type TenantLimits } from "./schemas/subscription.schema";
