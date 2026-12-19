@@ -17,6 +17,7 @@ import {
 } from "@/components/ui";
 import { exportTableToCsv } from "@/lib/cockpit/csvExport";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface JobRow {
   id: string;
@@ -28,6 +29,7 @@ interface JobRow {
 
 export function AdminJobsClient() {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const [data, setData] = useState<JobRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -82,7 +84,7 @@ export function AdminJobsClient() {
     const rows = allJobs.slice(0, 500).map((r) => [
       r.id,
       r.type,
-      r.status,
+      formatPortalStatus(r.status, "ai", tPortal),
       r.last_error ?? "",
       new Date(r.created_at).toISOString(),
     ]);
@@ -141,7 +143,7 @@ export function AdminJobsClient() {
                     </button>
                   </TableCell>
                   <TableCell>{r.type}</TableCell>
-                  <TableCell><Badge variant="danger">{r.status}</Badge></TableCell>
+                  <TableCell><Badge variant="danger">{formatPortalStatus(r.status, "ai", tPortal)}</Badge></TableCell>
                   <TableCell>
                     <span className="max-w-[200px] truncate block text-aistroyka-text-secondary" title={r.last_error}>{r.last_error || "—"}</span>
                   </TableCell>

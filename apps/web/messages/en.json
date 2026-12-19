@@ -649,7 +649,32 @@
     "task_pending": "Pending",
     "task_in_progress": "In progress",
     "task_done": "Done",
-    "task_cancelled": "Cancelled"
+    "task_cancelled": "Cancelled",
+    "job_pending": "Pending",
+    "job_queued": "Queued",
+    "job_processing": "Processing",
+    "job_completed": "Completed",
+    "job_failed": "Failed",
+    "ai_queued": "Queued",
+    "ai_running": "Running",
+    "ai_success": "Success",
+    "ai_failed": "Failed",
+    "ai_dead": "Dead",
+    "ai_none": "None",
+    "push_queued": "Queued",
+    "push_sent": "Sent",
+    "push_failed": "Failed",
+    "upload_created": "Created",
+    "upload_uploaded": "Uploaded",
+    "upload_finalized": "Finalized",
+    "upload_expired": "Expired",
+    "membership_active": "Active",
+    "membership_invited": "Invited",
+    "membership_removed": "Removed",
+    "membership_inactive": "Inactive",
+    "stakeholder_invited": "Invited",
+    "stakeholder_active": "Active",
+    "stakeholder_revoked": "Revoked"
   },
   "apiErrors": {
     "insufficientRights": "You don't have permission to view this.",
@@ -4340,7 +4365,8 @@
     "approvalEventSubmitted": "Submitted for review",
     "approvalEventReviewed": "Reviewed",
     "approvalEventUploaded": "Uploaded",
-    "approvalEventArchived": "Archived"
+    "approvalEventArchived": "Archived",
+    "projectId": "Project ID"
   },
   "governancePage": {
     "listSubtitle": "Cross-project governance and escalation across active projects.",

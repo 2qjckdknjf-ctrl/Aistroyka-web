@@ -1,5 +1,9 @@
+"use client";
+
 import type { JobStatus } from "@/lib/types";
 import { Badge } from "@/components/ui";
+import { useTranslations } from "next-intl";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 const variantMap: Record<JobStatus, "neutral" | "warning" | "success" | "danger"> = {
   pending: "neutral",
@@ -10,5 +14,6 @@ const variantMap: Record<JobStatus, "neutral" | "warning" | "success" | "danger"
 };
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
-  return <Badge variant={variantMap[status]}>{status}</Badge>;
+  const tPortal = useTranslations("portalStatus");
+  return <Badge variant={variantMap[status]}>{formatPortalStatus(status, "job", tPortal)}</Badge>;
 }

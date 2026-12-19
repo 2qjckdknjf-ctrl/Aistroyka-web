@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button, Badge, Input } from "@/components/ui";
 import type { CustomerEstimateRow } from "@/lib/domain/customer-estimates/customer-estimates.types";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 async function fetchCustomerEstimates(projectId: string): Promise<CustomerEstimateRow[]> {
   const res = await fetch(`/api/v1/projects/${projectId}/estimates`, { credentials: "include" });
@@ -16,6 +17,7 @@ async function fetchCustomerEstimates(projectId: string): Promise<CustomerEstima
 
 export function CustomerEstimatesManagerPanel({ projectId }: { projectId: string }) {
   const t = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -181,7 +183,7 @@ export function CustomerEstimatesManagerPanel({ projectId }: { projectId: string
                     <p className="mt-1 text-xs text-aistroyka-text-tertiary">{t("customerEstimatesCustomerNote", { note: row.customer_note })}</p>
                   ) : null}
                 </div>
-                <Badge className="bg-aistroyka-surface-raised text-aistroyka-text-secondary">{row.status}</Badge>
+                <Badge className="bg-aistroyka-surface-raised text-aistroyka-text-secondary">{formatPortalStatus(row.status, "customerEstimate", tPortal)}</Badge>
               </div>
 
               {row.status === "draft" && editingId === row.id ? (
