@@ -7,6 +7,7 @@ import { Badge, Skeleton, EmptyState, Button } from "@/components/ui";
 import { changeOrderStatusBadgeClass } from "../../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { ChangeImpactPreviewPanel } from "@/components/change-orders/ChangeImpactPreviewPanel";
 
 type Event = {
   id: string;
@@ -171,6 +172,8 @@ export function ClientPortalChangeOrderDetailClient({
           ) : null}
         </DashboardGlassCard>
       )}
+
+      <ChangeImpactPreviewPanel projectId={projectId} changeOrderId={changeOrderId} audience="stakeholder" />
 
       <DashboardGlassCard className="p-4">
         <h2 className="font-semibold">{tDetail("impact")}</h2>
