@@ -882,7 +882,7 @@
       "gettingStarted": {
         "title": "Inicio en 15 minutos",
         "summary": "Activa el primer flujo desde el panel hasta acciones concretas.",
-        "point1": "Revisa KPI y colas operativas en la página principal.",
+        "point1": "Revisa los indicadores y las colas operativas en la página principal.",
         "point2": "Cierra aprobaciones pendientes antes de abrir trabajo nuevo.",
         "point3": "Usa filtros de fecha para enfocarte en el periodo actual."
       },
@@ -890,8 +890,8 @@
         "title": "Configuración y estructura del proyecto",
         "summary": "Define una estructura clara para informes y IA confiables.",
         "point1": "Configura hitos, presupuesto y alcance operativo.",
-        "point2": "Separa roles internos y stakeholders externos.",
-        "point3": "Vincula documentos, change orders y decisiones a registros."
+        "point2": "Separa los roles internos y las partes interesadas externas.",
+        "point3": "Vincula documentos, órdenes de cambio y decisiones a los registros."
       },
       "dailyWork": {
         "title": "Ejecución diaria e informes",
