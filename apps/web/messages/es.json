@@ -2491,6 +2491,11 @@
   "billingPage": {
     "retryChange": "Reintentar el cambio confirmado",
     "retryHelp": "El cambio anterior se interrumpió. Reintenta la misma solicitud; no se duplicará el cobro.",
+    "returnTitle": "Pago iniciado",
+    "returnMessage": "Tu pago se está procesando. La activación de la suscripción se confirmará en breve. No hay un cambio inmediato de acceso: actualizaremos el plan cuando el proveedor lo confirme.",
+    "cancelTitle": "Pago cancelado",
+    "cancelMessage": "No se realizó ningún pago. Tu plan no ha cambiado.",
+    "backToBilling": "← Volver a facturación",
     "title": "Facturación",
     "subtitle": "Tu suscripción, plazas del equipo y pagos.",
     "plan": "Plan",
