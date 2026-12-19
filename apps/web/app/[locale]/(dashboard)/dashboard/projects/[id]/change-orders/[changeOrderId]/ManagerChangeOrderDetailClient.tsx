@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { Button, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { changeOrderStatusBadgeClass } from "../../statusBadgeStyles";
-import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { formatChangeOrderKind, formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 type Event = {
@@ -195,7 +195,7 @@ export function ManagerChangeOrderDetailClient({
           <Badge className={changeOrderStatusBadgeClass(row.status)}>{formatPortalStatus(row.status, "changeOrder", tPortal)}</Badge>
         </div>
         <p className="mt-1 text-xs text-aistroyka-text-tertiary">
-          {tDetail("kind")}: {row.kind.replace(/_/g, " ")} · {tDetail("createdBy")} {row.created_by.slice(0, 8)}…
+          {tDetail("kind")}: {formatChangeOrderKind(row.kind, tDetail)} · {tDetail("createdBy")} {row.created_by.slice(0, 8)}…
         </p>
       </DashboardGlassCard>
 

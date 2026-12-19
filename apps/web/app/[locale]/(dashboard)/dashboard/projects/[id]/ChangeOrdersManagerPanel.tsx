@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { Button, Badge } from "@/components/ui";
 import { changeOrderStatusBadgeClass } from "./statusBadgeStyles";
-import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { formatChangeOrderKind, formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 type Row = {
@@ -220,7 +220,7 @@ export function ChangeOrdersManagerPanel({ projectId }: { projectId: string }) {
                 {r.title}
               </Link>
               <p className="text-xs text-aistroyka-text-tertiary">
-                {r.kind.replace(/_/g, " ")} · {tDetail("updated")} {new Date(r.updated_at).toLocaleString()}
+                {formatChangeOrderKind(r.kind, tDetail)} · {tDetail("updated")} {new Date(r.updated_at).toLocaleString()}
               </p>
             </div>
             <Badge className={changeOrderStatusBadgeClass(r.status)}>{formatPortalStatus(r.status, "changeOrder", tPortal)}</Badge>

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Badge, Skeleton, EmptyState, Button } from "@/components/ui";
 import { changeOrderStatusBadgeClass } from "../../../statusBadgeStyles";
-import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { formatChangeOrderKind, formatPortalStatus, formatScheduleImpactLevel } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 type Event = {
@@ -120,7 +120,7 @@ export function ClientPortalChangeOrderDetailClient({
           <h1 className="text-aistroyka-title3 font-semibold">{d.title}</h1>
           <Badge className={changeOrderStatusBadgeClass(d.status)}>{formatPortalStatus(d.status, "changeOrder", tPortal)}</Badge>
         </div>
-        <p className="mt-1 text-xs text-aistroyka-text-tertiary">{d.kind.replace(/_/g, " ")}</p>
+        <p className="mt-1 text-xs text-aistroyka-text-tertiary">{formatChangeOrderKind(d.kind, tDetail)}</p>
       </DashboardGlassCard>
 
       {d.description ? (
@@ -177,7 +177,7 @@ export function ClientPortalChangeOrderDetailClient({
         <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-aistroyka-text-tertiary">{tDetail("schedule")}</dt>
-            <dd>{d.schedule_impact_level.replace(/_/g, " ")}</dd>
+            <dd>{formatScheduleImpactLevel(d.schedule_impact_level, tDetail)}</dd>
             {d.schedule_impact_summary ? <dd className="mt-1 text-aistroyka-text-secondary">{d.schedule_impact_summary}</dd> : null}
             {d.schedule_delta_days != null ? (
               <dd className="mt-1 text-aistroyka-text-secondary">{tDetail("aboutDays")} {d.schedule_delta_days} {tDetail("days")}</dd>
