@@ -2,6 +2,7 @@
 
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { localizeGeneratedIntelligenceText } from "@/lib/intelligence/intelligence-copy";
 import { getResourceHref } from "@/lib/intelligence/resource-links";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 import type {
@@ -99,6 +100,17 @@ function buildActions(data: ProjectIntelligenceData, projectId: string): Manager
     .slice(0, 7);
 }
 
+function localizeManagerActionTitle(
+  title: string,
+  tDetail: (key: string, values?: Record<string, string | number>) => string
+): string {
+  const ranked = title.match(/^#(\d+)\s+(.+)$/);
+  if (ranked) {
+    return `#${ranked[1]} ${localizeGeneratedIntelligenceText(ranked[2], tDetail)}`;
+  }
+  return localizeGeneratedIntelligenceText(title, tDetail);
+}
+
 function priorityClass(p: "high" | "medium" | "low"): string {
   if (p === "high") return "border-l-aistroyka-error bg-aistroyka-error/5";
   if (p === "medium") return "border-l-aistroyka-warning bg-aistroyka-warning/10";
@@ -147,18 +159,18 @@ export function ManagerActionView({
           >
             <div className="flex flex-wrap items-baseline gap-2">
               <span className="font-medium text-aistroyka-text-primary">
-                {a.title}
+                {localizeManagerActionTitle(a.title, tDetail)}
               </span>
               <span className="text-xs text-aistroyka-text-tertiary">
                 {tDetail(`managerActionSource_${a.source}`)}
               </span>
             </div>
             <p className="mt-0.5 text-sm text-aistroyka-text-secondary">
-              {a.reason === "FROM_EXECUTIVE_SUMMARY" ? tDetail("fromExecutiveSummary") : a.reason}
+              {a.reason === "FROM_EXECUTIVE_SUMMARY" ? tDetail("fromExecutiveSummary") : localizeGeneratedIntelligenceText(a.reason, tDetail)}
             </p>
             {a.nextStep && (
               <p className="mt-0.5 text-xs text-aistroyka-text-tertiary">
-                {tDetail("next")}: {a.nextStep}
+                {tDetail("next")}: {localizeGeneratedIntelligenceText(a.nextStep, tDetail)}
               </p>
             )}
             {a.href && (

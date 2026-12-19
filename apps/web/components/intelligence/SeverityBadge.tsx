@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { SignalSeverity } from "./types";
 
 const SEVERITY_CLASS: Record<SignalSeverity, string> = {
@@ -15,12 +16,14 @@ export function SeverityBadge({
   severity: SignalSeverity;
   className?: string;
 }) {
+  const tRisk = useTranslations("risk");
+  const label = tRisk(severity);
   return (
     <span
       className={`inline-flex items-center rounded-[var(--aistroyka-radius-md)] border px-2 py-0.5 text-[var(--aistroyka-font-caption)] font-medium uppercase tracking-wide ${SEVERITY_CLASS[severity]} ${className}`}
-      aria-label={`Severity: ${severity}`}
+      aria-label={label}
     >
-      {severity}
+      {label}
     </span>
   );
 }
