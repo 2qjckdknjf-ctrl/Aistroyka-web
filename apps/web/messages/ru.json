@@ -8,7 +8,8 @@
     "save": "Сохранить",
     "delete": "Удалить",
     "clear": "Очистить",
-    "loading": "Загрузка…"
+    "loading": "Загрузка…",
+    "somethingWentWrongPleaseRetry": "Что-то пошло не так. Попробуйте ещё раз."
   },
   "canon": {
     "screen01Label": "Портфель",

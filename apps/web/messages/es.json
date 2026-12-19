@@ -8,7 +8,8 @@
     "save": "Guardar",
     "delete": "Eliminar",
     "clear": "Limpiar",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "somethingWentWrongPleaseRetry": "Algo salió mal. Inténtalo de nuevo."
   },
   "canon": {
     "screen01Label": "Cartera",
