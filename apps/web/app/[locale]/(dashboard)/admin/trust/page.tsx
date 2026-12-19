@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { bindRequestLocale } from "@/lib/i18n/bind-request-locale";
 import { createClient } from "@/lib/supabase/server";
 import { SectionHeader, EmptyState } from "@/components/ui";
 import { TrustBanner } from "./TrustBanner";
@@ -21,9 +22,14 @@ type TrustDailyRow = {
   causal_hints: Array<{ hint_type: string; severity: string; confidence: number; summary: string; evidence: Record<string, unknown> }>;
 };
 
-export default async function TrustDashboardPage() {
-  const tPage = await getTranslations("dashboardPageMeta");
-  const tDetail = await getTranslations("dashboardDetail");
+export default async function TrustDashboardPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await bindRequestLocale(params);
+  const tPage = await getTranslations({ locale, namespace: "dashboardPageMeta" });
+  const tDetail = await getTranslations({ locale, namespace: "dashboardDetail" });
   const supabase = await createClient();
 
   const [latestRes, timelineRes, hintsRes] = await Promise.all([

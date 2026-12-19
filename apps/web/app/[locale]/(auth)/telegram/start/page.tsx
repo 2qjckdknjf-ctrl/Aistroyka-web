@@ -1,14 +1,17 @@
 import { getTranslations } from "next-intl/server";
+import { bindRequestLocale } from "@/lib/i18n/bind-request-locale";
 import { TelegramLoginWidget } from "@/components/auth/TelegramLoginWidget";
 
 type Props = {
+  params: Promise<{ locale: string }>;
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function TelegramStartPage({ searchParams }: Props) {
-  const t = await getTranslations("auth");
-  const params = (await searchParams) ?? {};
-  const next = typeof params.next === "string" ? params.next : "/dashboard";
+export default async function TelegramStartPage({ params, searchParams }: Props) {
+  const locale = await bindRequestLocale(params);
+  const t = await getTranslations({ locale, namespace: "auth" });
+  const query = (await searchParams) ?? {};
+  const next = typeof query.next === "string" ? query.next : "/dashboard";
   const botUsername =
     process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.replace(/^@/, "").trim() ||
     process.env.TELEGRAM_BOT_USERNAME?.replace(/^@/, "").trim() ||

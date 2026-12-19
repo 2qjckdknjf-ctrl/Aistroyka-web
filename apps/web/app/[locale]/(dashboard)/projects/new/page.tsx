@@ -1,10 +1,16 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { bindRequestLocale } from "@/lib/i18n/bind-request-locale";
 import { CreateProjectForm } from "../CreateProjectForm";
 import { DashboardCanonRouteShell } from "@/components/canon/DashboardCanonRouteShell";
 
-export default async function NewProjectPage() {
-  const t = await getTranslations("projects");
+export default async function NewProjectPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await bindRequestLocale(params);
+  const t = await getTranslations({ locale, namespace: "projects" });
   return (
     <DashboardCanonRouteShell title={t("newProject")} subtitle={t("newProjectHint")}>
       <div className="mb-4">

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { bindRequestLocale } from "@/lib/i18n/bind-request-locale";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { listProjectsForUser } from "@/lib/supabase/rpc";
 import {
@@ -11,8 +12,13 @@ import {
 import { PortfolioOverview } from "./PortfolioOverview";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
-export default async function PortfolioPage() {
-  const t = await getTranslations("portfolioPage");
+export default async function PortfolioPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await bindRequestLocale(params);
+  const t = await getTranslations({ locale, namespace: "portfolioPage" });
   const supabase = await createClient();
   const user = await getSessionUser(supabase);
   if (!user) return null;
