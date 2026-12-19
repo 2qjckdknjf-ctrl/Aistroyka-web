@@ -7,6 +7,7 @@ import { Badge, Button } from "@/components/ui";
 import type { ClientRequestPublic } from "@/lib/domain/client-requests/client-requests.types";
 import { clientRequestStatusBadgeClass } from "../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 function kindLabel(k: string): string {
@@ -26,6 +27,7 @@ export function ClientPortalRequestsSection({
 }) {
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
   const queryClient = useQueryClient();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [feedbackText, setFeedbackText] = useState("");
@@ -299,7 +301,7 @@ export function ClientPortalRequestsSection({
 
             {respondMutation.isError && expandedId === r.id ? (
               <p className="mt-2 text-sm text-aistroyka-error" role="alert">
-                {respondMutation.error instanceof Error ? respondMutation.error.message : tDetail("error")}
+                {respondMutation.error instanceof Error ? translateApiError(respondMutation.error.message, tErr) : tDetail("error")}
               </p>
             ) : null}
           </li>

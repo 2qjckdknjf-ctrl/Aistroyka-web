@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { Button, Badge, Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/ui";
@@ -34,6 +35,7 @@ async function fetchList(projectId: string): Promise<Row[]> {
 export function ServiceRequestsProjectTab({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -77,7 +79,7 @@ export function ServiceRequestsProjectTab({ projectId }: { projectId: string }) 
   });
 
   if (listQuery.isError) {
-    return <p className="p-4 text-sm text-aistroyka-error">{(listQuery.error as Error).message}</p>;
+    return <p className="p-4 text-sm text-aistroyka-error">{translateApiError((listQuery.error as Error).message, tErr)}</p>;
   }
 
   const rows = listQuery.data ?? [];
@@ -123,7 +125,7 @@ export function ServiceRequestsProjectTab({ projectId }: { projectId: string }) 
             {createMutation.isPending ? tDetail("saving") : tDetail("create")}
           </Button>
           {createMutation.isError ? (
-            <p className="text-xs text-aistroyka-error">{(createMutation.error as Error).message}</p>
+            <p className="text-xs text-aistroyka-error">{translateApiError((createMutation.error as Error).message, tErr)}</p>
           ) : null}
         </DashboardGlassCard>
       ) : null}
