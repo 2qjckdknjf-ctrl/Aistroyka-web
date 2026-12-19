@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { acquireTriggerLock, releaseTriggerLock } from "@/lib/triggerLock";
 import {
   normalizeApiError,
@@ -26,6 +27,7 @@ export function TriggerAnalysisButton({
   onTriggerSuccess: () => void;
   onError: () => void;
 }) {
+  const t = useTranslations("projectDetail");
   const [apiError, setApiError] = useState<ApiErrorResponse | null>(null);
 
   async function handleClick() {
@@ -67,10 +69,10 @@ export function TriggerAnalysisButton({
 
   const buttonLabel =
     state === "triggering"
-      ? "Triggering…"
+      ? t("triggeringAnalysis")
       : state === "queued" || state === "processing"
-        ? "Analysis running…"
-        : "Run analysis";
+        ? t("analysisRunning")
+        : t("runAnalysis");
 
   return (
     <div className="mt-2">
