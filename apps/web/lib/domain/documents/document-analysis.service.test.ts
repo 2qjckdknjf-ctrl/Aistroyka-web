@@ -15,6 +15,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 vi.mock("@/lib/config/server", () => ({
   isAnyVisionProviderConfigured: vi.fn(),
+  getConfiguredVisionProviders: vi.fn(() => ["openai"]),
 }));
 vi.mock("@/lib/platform/ai-usage/ai-usage.service", () => ({
   checkQuota: vi.fn(),

@@ -23,7 +23,7 @@ import {
   AIVisionFailedError,
 } from "@/lib/platform/ai/ai.service";
 import { getAdminClient } from "@/lib/supabase/admin";
-import { isAnyVisionProviderConfigured } from "@/lib/config/server";
+import { getConfiguredVisionProviders, isAnyVisionProviderConfigured } from "@/lib/config/server";
 import { checkQuota, estimateMaxVisionCostUsd } from "@/lib/platform/ai-usage/ai-usage.service";
 import {
   classifyDocumentFile,
@@ -92,7 +92,11 @@ async function runImageVision(input: {
   if (!isAnyVisionProviderConfigured()) {
     return { vision: null, status: "unknown", reason: "vision_provider_unconfigured" };
   }
-  const quotaMsg = await checkQuota(admin, input.ctx.tenantId, estimateMaxVisionCostUsd());
+  const quotaMsg = await checkQuota(
+    admin,
+    input.ctx.tenantId,
+    estimateMaxVisionCostUsd(getConfiguredVisionProviders(), input.ctx.subscriptionTier ?? "free")
+  );
   if (quotaMsg) {
     return { vision: null, status: "unknown", reason: "vision_quota_exceeded" };
   }
