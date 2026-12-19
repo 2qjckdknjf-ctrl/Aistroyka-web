@@ -3,6 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import type { PortfolioResult } from "@/lib/intelligence/portfolio";
+import { portfolioSummaryCopyInput } from "@/lib/intelligence/portfolio-summary-copy";
 
 function classificationClass(c: string): string {
   return c === "Healthy"
@@ -20,13 +21,46 @@ export function PortfolioOverview({
   portfolio: PortfolioResult;
 }) {
   const t = useTranslations("portfolioPage");
-  const { distribution, rankedProjects, summary } = portfolio;
-  const classificationLabel = (value: string) => {
-    if (value === "Healthy") return t("healthy");
-    if (value === "Moderate") return t("moderate");
-    if (value === "Unstable") return t("unstable");
-    if (value === "Critical") return t("critical");
-    return value;
+  const { distribution, rankedProjects } = portfolio;
+  const summaryCopy = portfolioSummaryCopyInput(portfolio);
+  const summaryParts = summaryCopy.empty
+    ? [t("emptySubtitle")]
+    : [
+        t("summaryDistribution", {
+          healthy: summaryCopy.healthy,
+          moderate: summaryCopy.moderate,
+          unstable: summaryCopy.unstable,
+          critical: summaryCopy.critical,
+          healthyLabel: t("healthy"),
+          moderateLabel: t("moderate"),
+          unstableLabel: t("unstable"),
+          criticalLabel: t("critical"),
+        }),
+        summaryCopy.criticalCount > 0
+          ? t("summaryCritical", { count: summaryCopy.criticalCount })
+          : null,
+        summaryCopy.slowdownCount > 0
+          ? t("summarySlowdown", { count: summaryCopy.slowdownCount })
+          : null,
+        summaryCopy.criticalCount === 0 && summaryCopy.slowdownCount === 0
+          ? t("summaryClear")
+          : null,
+      ].filter((part): part is string => Boolean(part));
+  const classificationLabel = (value: PortfolioResult["rankedProjects"][number]["healthClassification"]) => {
+    switch (value) {
+      case "Healthy":
+        return t("healthy");
+      case "Moderate":
+        return t("moderate");
+      case "Unstable":
+        return t("unstable");
+      case "Critical":
+        return t("critical");
+      default: {
+        const _exhaustive: never = value;
+        return _exhaustive;
+      }
+    }
   };
 
   return (
@@ -42,7 +76,7 @@ export function PortfolioOverview({
             <li>{t("critical")}: {distribution.percentCritical.toFixed(0)}%</li>
           </ul>
         </div>
-        <p className="mt-3 text-aistroyka-text-primary leading-relaxed">{summary}</p>
+        <p className="mt-3 text-aistroyka-text-primary leading-relaxed">{summaryParts.join(" ")}</p>
       </section>
 
       <section className="card text-sm">

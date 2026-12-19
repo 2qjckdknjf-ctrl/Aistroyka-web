@@ -2584,7 +2584,11 @@
     "healthRisk": "Health {health} · Risk {risk}",
     "delayHigh": "Delay high",
     "portfolioOutlier": "Portfolio outlier",
-    "noProjectsToRank": "No projects to rank."
+    "noProjectsToRank": "No projects to rank.",
+    "summaryDistribution": "Portfolio: {healthy}% {healthyLabel}, {moderate}% {moderateLabel}, {unstable}% {unstableLabel}, {critical}% {criticalLabel}.",
+    "summaryCritical": "{count, plural, one {# project in Critical health.} other {# projects in Critical health.}}",
+    "summarySlowdown": "{count, plural, one {# project shows slowdown trend.} other {# projects show slowdown trend.}}",
+    "summaryClear": "No critical projects or systemic slowdown detected."
   },
   "notificationsPage": {
     "title": "Notifications",
