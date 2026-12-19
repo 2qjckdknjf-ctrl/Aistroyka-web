@@ -10,7 +10,12 @@ import type {
   PortfolioControlSignalCounts,
 } from "@/lib/domain/portfolio/portfolio-control.types";
 import { drilldownHrefForCategory } from "@/lib/domain/portfolio/portfolio-control.signals";
-import { formatPortfolioStateLabel, portfolioStateBadgeClass } from "./portfolioStateStyles";
+import { portfolioStateBadgeClass } from "./portfolioStateStyles";
+import {
+  localizePortfolioCategory,
+  localizePortfolioPrimaryReason,
+  localizePortfolioState,
+} from "./portfolio-copy";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 function SignalSummary({
@@ -24,12 +29,12 @@ function SignalSummary({
   if (signals.overdueMilestonesCount > 0) parts.push(`${tDetail("deltaMilestones")} ${signals.overdueMilestonesCount}`);
   if (signals.pendingApprovalsCount > 0) parts.push(`${tDetail("approvals")} ${signals.pendingApprovalsCount}`);
   if (signals.pendingClientRequestsCount > 0) parts.push(`${tDetail("clientReq")} ${signals.pendingClientRequestsCount}`);
-  if (signals.openChangeOrdersCount > 0) parts.push(`CO ${signals.openChangeOrdersCount}`);
+  if (signals.openChangeOrdersCount > 0) parts.push(`${tDetail("changeOrders")} ${signals.openChangeOrdersCount}`);
   if (signals.openDiscussionsCount > 0) parts.push(`${tDetail("disc")} ${signals.openDiscussionsCount}`);
   if (signals.pendingReportApprovalsCount > 0) parts.push(`${tDetail("reports")} ${signals.pendingReportApprovalsCount}`);
   if (signals.openIssuesCount > 0) parts.push(`${tDetail("issues")} ${signals.openIssuesCount}`);
   if (signals.blockingDefectsCount > 0) parts.push(`${tDetail("punch")} ${signals.blockingDefectsCount}`);
-  if (signals.activeAftercareCount > 0) parts.push(`aftercare ${signals.activeAftercareCount}`);
+  if (signals.activeAftercareCount > 0) parts.push(`${tDetail("aftercare")} ${signals.activeAftercareCount}`);
   if (signals.handoverBlockerCount > 0) parts.push(`${tDetail("handover")} ${signals.handoverBlockerCount}`);
   if (signals.budgetOverBudget) parts.push(tDetail("overBudget"));
   else if (signals.budgetNearingLimit) parts.push(tDetail("budgetPressure"));
@@ -40,20 +45,15 @@ function SignalSummary({
 async function fetchPortfolioControl(): Promise<PortfolioControlResult> {
   const res = await fetch("/api/v1/portfolio/control", { credentials: "include" });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(typeof err.error === "string" ? err.error : "Failed to load portfolio control");
+    throw new Error("portfolio_control_load_failed");
   }
   const json = await res.json();
   return json.data;
 }
 
-function categoryLabel(c: string): string {
-  if (c === "none") return "—";
-  return c.replace(/_/g, " ");
-}
-
 export function PortfolioControlOverviewClient() {
   const tDetail = useTranslations("dashboardDetail");
+  const tCanon = useTranslations("canon");
   const [filter, setFilter] = useState<"all" | "healthy" | "attention" | "critical">("all");
   const q = useQuery({
     queryKey: ["portfolio-control"],
@@ -70,7 +70,7 @@ export function PortfolioControlOverviewClient() {
   if (q.isError) {
     return (
       <ErrorState
-        message={q.error instanceof Error ? q.error.message : tDetail("failedLoad")}
+        message={tDetail("failedLoad")}
         onRetry={() => q.refetch()}
       />
     );
@@ -153,12 +153,16 @@ export function PortfolioControlOverviewClient() {
               </TableCell>
               <TableCell>
                 <Badge className={portfolioStateBadgeClass(p.portfolioState)}>
-                  {formatPortfolioStateLabel(p.portfolioState)}
+                  {localizePortfolioState(p.portfolioState, (key) => tDetail(key))}
                 </Badge>
               </TableCell>
               <TableCell>
-                <span className="text-sm capitalize text-aistroyka-text-secondary">{categoryLabel(p.topBlockerCategory)}</span>
-                <p className="text-xs text-aistroyka-text-tertiary mt-0.5 max-w-xs">{p.primaryReason}</p>
+                <span className="text-sm text-aistroyka-text-secondary">
+                  {localizePortfolioCategory(p.topBlockerCategory, (key) => tDetail(key))}
+                </span>
+                <p className="text-xs text-aistroyka-text-tertiary mt-0.5 max-w-xs">
+                  {localizePortfolioPrimaryReason(p.primaryReason, (key) => tCanon(key))}
+                </p>
               </TableCell>
               <TableCell>
                 <SignalSummary signals={p.signals} tDetail={tDetail} />

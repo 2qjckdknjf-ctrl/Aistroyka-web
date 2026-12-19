@@ -1,7 +1,3 @@
-export function formatPortfolioStateLabel(state: string): string {
-  return state.replace(/_/g, " ");
-}
-
 export function portfolioStateBadgeClass(state: string): string {
   switch (state) {
     case "critical":

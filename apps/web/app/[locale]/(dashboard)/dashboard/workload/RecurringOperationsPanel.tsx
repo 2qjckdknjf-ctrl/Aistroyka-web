@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Badge, Skeleton, ErrorState } from "@/components/ui";
 import { recurringRuleStateBadgeClass } from "./statusBadgeStyles";
+import { localizeRecurringCadence, localizeRecurringKind } from "./workload-copy";
 import { CanonSurface } from "@/components/canon/CanonSurface";
 
 type RuleRow = {
@@ -19,8 +20,7 @@ type RuleRow = {
 async function fetchRules(): Promise<{ rules: RuleRow[]; canToggle: boolean }> {
   const res = await fetch("/api/v1/recurring-operations/rules", { credentials: "include" });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(typeof err.error === "string" ? err.error : "Failed to load");
+    throw new Error("recurring_load_failed");
   }
   const j = await res.json();
   return j.data;
@@ -40,7 +40,7 @@ export function RecurringOperationsPanel({ skin = "default" }: { skin?: "default
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ active }),
       });
-      if (!res.ok) throw new Error("Update failed");
+      if (!res.ok) throw new Error("recurring_update_failed");
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["recurring-operations", "rules"] }),
   });
@@ -57,7 +57,7 @@ export function RecurringOperationsPanel({ skin = "default" }: { skin?: "default
   if (q.isError) {
     return (
       <ErrorState
-        message={q.error instanceof Error ? q.error.message : "Failed to load"}
+        message={tDetail("failedLoadInbox")}
         onRetry={() => q.refetch()}
       />
     );
@@ -83,9 +83,15 @@ export function RecurringOperationsPanel({ skin = "default" }: { skin?: "default
               className="flex flex-wrap items-start justify-between gap-2 rounded border border-aistroyka-border-subtle p-3 text-sm"
             >
               <div>
-                <p className="font-medium text-aistroyka-text-primary">{formatKind(r.rule_kind)}</p>
+                <p className="font-medium text-aistroyka-text-primary">
+                  {localizeRecurringKind(r.rule_kind, (key) => tDetail(key))}
+                </p>
                 <p className="text-aistroyka-text-tertiary text-xs mt-0.5">
-                  {tDetail("cadence")} {formatCadence(r)} · {tDetail("lastFired")} {r.last_fired_at ? r.last_fired_at.slice(0, 16) : "—"} · {tDetail("nextDue")}{" "}
+                  {tDetail("cadence")}{" "}
+                  {localizeRecurringCadence(r.cadence, r.cadence_days, (key, values) =>
+                    tDetail(key, values),
+                  )}{" "}
+                  · {tDetail("lastFired")} {r.last_fired_at ? r.last_fired_at.slice(0, 16) : "—"} · {tDetail("nextDue")}{" "}
                   {r.next_due_at ? r.next_due_at.slice(0, 16) : "—"}
                 </p>
               </div>
@@ -110,15 +116,11 @@ export function RecurringOperationsPanel({ skin = "default" }: { skin?: "default
           ))}
         </ul>
       )}
+      {toggle.isError ? (
+        <p className="mt-3 text-sm text-aistroyka-error" role="status">
+          {tDetail("updateFailed")}
+        </p>
+      ) : null}
     </CanonSurface>
   );
-}
-
-function formatKind(kind: string): string {
-  return kind.replace(/_/g, " ");
-}
-
-function formatCadence(r: RuleRow): string {
-  if (r.cadence === "every_n_days" && r.cadence_days) return `every ${r.cadence_days} days`;
-  return r.cadence;
 }
