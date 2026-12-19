@@ -14,6 +14,7 @@ import {
 } from "@/components/ui";
 import { CanonSurface } from "@/components/canon/CanonSurface";
 import { TaskChatPanel } from "@/components/dashboard/TaskChatPanel";
+import { workerOptionLabel } from "@/lib/dashboard/worker-option-label";
 
 interface TaskDetail {
   id: string;
@@ -61,7 +62,7 @@ export function DashboardTaskDetailClient({
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
-  const [workers, setWorkers] = useState<{ user_id: string }[]>([]);
+  const [workers, setWorkers] = useState<{ user_id: string; label?: string | null }[]>([]);
   const [assigningWorkerId, setAssigningWorkerId] = useState("");
   const [savingPriority, setSavingPriority] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -112,11 +113,11 @@ export function DashboardTaskDetailClient({
       if (projectId) {
         fetch(`/api/v1/projects/${projectId}/workers?limit=100`, { credentials: "include" })
           .then((r) => (r.ok ? r.json() : { data: [] }))
-          .then((json: { data?: { user_id: string }[] }) => setWorkers(json.data ?? []));
+          .then((json: { data?: { user_id: string; label?: string | null }[] }) => setWorkers(json.data ?? []));
       } else {
         fetch("/api/v1/workers", { credentials: "include" })
           .then((r) => (r.ok ? r.json() : { data: [] }))
-          .then((json: { data?: { user_id: string }[] }) => setWorkers(json.data ?? []));
+          .then((json: { data?: { user_id: string; label?: string | null }[] }) => setWorkers(json.data ?? []));
       }
     } else {
       setWorkers([]);
@@ -358,7 +359,7 @@ export function DashboardTaskDetailClient({
               <option value="">{tDetail("selectWorker")}</option>
               {workers.map((w) => (
                 <option key={w.user_id} value={w.user_id}>
-                  {w.user_id.slice(0, 8)}…
+                  {workerOptionLabel(w)}
                 </option>
               ))}
             </Select>

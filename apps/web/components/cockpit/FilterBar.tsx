@@ -6,10 +6,11 @@ import { useFilterParams } from "@/lib/cockpit/useFilterParams";
 import { DateRangePicker } from "@/components/ui";
 import { getSavedViews, saveView, deleteSavedView, type SavedView } from "@/lib/cockpit/savedViews";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { workerOptionLabel } from "@/lib/dashboard/worker-option-label";
 
 interface FilterBarProps {
   projects: { id: string; name: string }[];
-  workers?: { user_id: string }[];
+  workers?: { user_id: string; label?: string | null }[];
   showProject?: boolean;
   showWorker?: boolean;
   showDateRange?: boolean;
@@ -127,7 +128,7 @@ export function FilterBar({
           >
             <option value="">{tDetail("allWorkers")}</option>
             {workers.map((w) => (
-              <option key={w.user_id} value={w.user_id}>{w.user_id.slice(0, 8)}…</option>
+              <option key={w.user_id} value={w.user_id}>{workerOptionLabel(w)}</option>
             ))}
           </select>
         </div>

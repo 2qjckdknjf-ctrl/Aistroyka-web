@@ -17,9 +17,11 @@ import {
 } from "@/components/ui";
 import { exportTableToCsv } from "@/lib/cockpit/csvExport";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { workerOptionLabel } from "@/lib/dashboard/worker-option-label";
 
 interface WorkerRow {
   user_id: string;
+  label?: string | null;
   last_day_date: string | null;
   last_started_at: string | null;
   last_ended_at: string | null;
@@ -136,7 +138,7 @@ export function DashboardWorkersClient({ skin = "default" }: { skin?: "default" 
                   className={idLinkClass}
                   title={w.user_id}
                 >
-                  {w.user_id.slice(0, 8)}…
+                  {workerOptionLabel(w)}
                 </Link>
                 <Button
                   variant="secondary"

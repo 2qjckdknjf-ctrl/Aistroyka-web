@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
 import { getProject } from "@/lib/domain/projects/project.service";
 import { listProjectWorkers } from "@/lib/domain/projects/project-scoped.repository";
+import { attachUserLabels, resolveTenantScopedUserLabels } from "@/lib/domain/workers/worker-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -47,5 +48,10 @@ export async function GET(
     totalCount = filtered.length;
     data = filtered.slice(offset, offset + limit);
   }
-  return NextResponse.json({ data, total: totalCount });
+  const labels = await resolveTenantScopedUserLabels(
+    supabase,
+    ctx.tenantId!,
+    data.map((row) => row.user_id)
+  );
+  return NextResponse.json({ data: attachUserLabels(data, labels), total: totalCount });
 }
