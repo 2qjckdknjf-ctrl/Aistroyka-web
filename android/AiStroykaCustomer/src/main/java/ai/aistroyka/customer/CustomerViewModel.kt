@@ -363,10 +363,12 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     fun respondChangeOrder(decision: String) {
         val projectId = _state.value.selectedProjectId ?: return
         val changeOrderId = _state.value.selectedChangeOrder?.id ?: return
+        val expectedUpdatedAt = _state.value.selectedChangeOrder?.updatedAt?.trim().orEmpty()
+        if (expectedUpdatedAt.isEmpty()) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, actionMessage = null) }
             try {
-                val detail = CustomerApi.respondToChangeOrder(projectId, changeOrderId, decision)
+                val detail = CustomerApi.respondToChangeOrder(projectId, changeOrderId, decision, expectedUpdatedAt)
                 _state.update {
                     it.copy(
                         busy = false,

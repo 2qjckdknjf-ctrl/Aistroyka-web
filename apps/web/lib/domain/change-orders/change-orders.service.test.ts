@@ -138,7 +138,9 @@ describe("change-orders.service", () => {
   it("respondToChangeOrderByCustomer rejects managers", async () => {
     vi.mocked(policy.canReadChangeOrders).mockResolvedValue(true);
     vi.mocked(policy.canManageChangeOrders).mockResolvedValue(true);
-    const r = await respondToChangeOrderByCustomer(supabase, ctx, "p1", "c1", "approve");
+    const r = await respondToChangeOrderByCustomer(supabase, ctx, "p1", "c1", "approve", {
+      expectedUpdatedAt: "2026-01-01T00:00:00.000Z",
+    });
     expect(r.data).toBeNull();
     expect(r.error).toBe("Insufficient rights");
     expect(repo.getById).not.toHaveBeenCalled();
@@ -177,7 +179,9 @@ describe("change-orders.service", () => {
     vi.mocked(repo.updateChangeOrderIfStatus).mockResolvedValue("updated");
     vi.mocked(repo.listEvents).mockResolvedValue([]);
 
-    const r = await respondToChangeOrderByCustomer(supabase, ctx, "p1", "c1", "approve");
+    const r = await respondToChangeOrderByCustomer(supabase, ctx, "p1", "c1", "approve", {
+      expectedUpdatedAt: "2026-01-01T00:00:00.000Z",
+    });
     expect(r.error).toBe("");
     expect(r.data?.status).toBe("approved");
     expect(repo.updateChangeOrderIfStatus).toHaveBeenCalledWith(
@@ -202,7 +206,9 @@ describe("change-orders.service", () => {
     } as never);
     vi.mocked(repo.updateChangeOrderIfStatus).mockResolvedValue("conflict");
 
-    const r = await respondToChangeOrderByCustomer(supabase, ctx, "p1", "c1", "approve");
+    const r = await respondToChangeOrderByCustomer(supabase, ctx, "p1", "c1", "approve", {
+      expectedUpdatedAt: "2026-01-01T00:00:00.000Z",
+    });
     expect(r.data).toBeNull();
     expect(r.error).toBe("Conflict");
     expect(repo.insertEvent).not.toHaveBeenCalled();
@@ -216,7 +222,14 @@ describe("change-orders.service", () => {
       tenant_id: "t1",
       status: "approved",
     } as never);
-    const r = await updateChangeOrderContent(supabase, ctx, "p1", "c1", { title: "x" });
+    const r = await updateChangeOrderContent(
+      supabase,
+      ctx,
+      "p1",
+      "c1",
+      { title: "x" },
+      { expectedUpdatedAt: "2026-01-01T00:00:00.000Z" }
+    );
     expect(r.ok).toBe(false);
     expect(r.error).toContain("locked");
   });
@@ -275,12 +288,34 @@ describe("change-orders.service", () => {
       project_id: "p1",
       tenant_id: "t1",
       status: "under_review",
+      updated_at: "2026-01-01T00:00:00.000Z",
     } as never);
-    vi.mocked(repo.updateChangeOrder).mockResolvedValue(true);
-    const r = await updateChangeOrderContent(supabase, ctx, "p1", "c1", {
-      customer_amount_delta: 1500,
-      schedule_delta_days: 5,
-    });
+    vi.mocked(repo.updateChangeOrderIfStatus).mockResolvedValue("updated");
+    const r = await updateChangeOrderContent(
+      supabase,
+      ctx,
+      "p1",
+      "c1",
+      {
+        customer_amount_delta: 1500,
+        schedule_delta_days: 5,
+      },
+      { expectedUpdatedAt: "2026-01-01T00:00:00.000Z" }
+    );
     expect(r.ok).toBe(true);
+    expect(repo.updateChangeOrderIfStatus).toHaveBeenCalledWith(
+      supabase,
+      "c1",
+      "t1",
+      { status: "under_review", updatedAt: "2026-01-01T00:00:00.000Z" },
+      expect.objectContaining({ customer_amount_delta: 1500, schedule_delta_days: 5 })
+    );
+  });
+
+  it("respondToChangeOrderByCustomer rejects a missing viewed version", async () => {
+    const r = await respondToChangeOrderByCustomer(supabase, ctx, "p1", "c1", "approve");
+    expect(r.data).toBeNull();
+    expect(r.error).toBe("expected_updated_at required");
+    expect(repo.getById).not.toHaveBeenCalled();
   });
 });

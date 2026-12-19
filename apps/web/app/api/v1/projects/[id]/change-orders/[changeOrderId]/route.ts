@@ -75,6 +75,16 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     return Number.isFinite(n) ? n : null;
   };
 
+  const expectedUpdatedAt =
+    typeof body.expected_updated_at === "string"
+      ? body.expected_updated_at
+      : typeof body.updated_at === "string"
+        ? body.updated_at
+        : "";
+  if (!expectedUpdatedAt.trim()) {
+    return NextResponse.json({ error: "expected_updated_at required" }, { status: 400 });
+  }
+
   const supabase = await createClientFromRequest(request);
   const { ok, error } = await updateChangeOrderContent(supabase, ctx, projectId, changeOrderId, {
     title: typeof body.title === "string" ? body.title : undefined,
@@ -135,8 +145,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
         : typeof body.internal_cost_item_id === "string"
           ? body.internal_cost_item_id
           : null,
-  });
+  }, { expectedUpdatedAt });
   if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
+  if (error === "Conflict") return NextResponse.json({ error, code: "CONFLICT" }, { status: 409 });
   if (!ok) return NextResponse.json({ error: error || "Update failed" }, { status: 400 });
   return NextResponse.json({ ok: true });
 }

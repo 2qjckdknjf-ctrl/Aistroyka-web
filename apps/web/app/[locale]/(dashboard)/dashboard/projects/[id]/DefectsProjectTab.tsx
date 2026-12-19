@@ -15,8 +15,11 @@ type Row = {
   status: string;
   is_blocking: boolean;
   due_date: string | null;
+  severity: string | null;
   updated_at: string;
 };
+
+const SEVERITIES = ["low", "medium", "high", "critical"] as const;
 
 async function fetchList(projectId: string): Promise<Row[]> {
   const res = await fetch(`/api/v1/projects/${projectId}/defects`, { credentials: "include" });
@@ -33,6 +36,7 @@ export function DefectsProjectTab({ projectId }: { projectId: string }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [blocking, setBlocking] = useState(false);
+  const [severity, setSeverity] = useState<(typeof SEVERITIES)[number] | "">("");
 
   const listQuery = useQuery({
     queryKey: ["project-defects", projectId],
@@ -50,6 +54,7 @@ export function DefectsProjectTab({ projectId }: { projectId: string }) {
           description: description.trim() || null,
           is_blocking: blocking,
           initial_status: "open",
+          severity: severity || null,
         }),
       });
       if (!res.ok) {
@@ -64,6 +69,7 @@ export function DefectsProjectTab({ projectId }: { projectId: string }) {
       setTitle("");
       setDescription("");
       setBlocking(false);
+      setSeverity("");
       setOpen(false);
     },
   });
@@ -103,6 +109,21 @@ export function DefectsProjectTab({ projectId }: { projectId: string }) {
             <input type="checkbox" checked={blocking} onChange={(e) => setBlocking(e.target.checked)} />
             {tDetail("blocksHandoverUntilResolved")}
           </label>
+          <label className="block text-sm">
+            <span className="mb-1 block text-aistroyka-text-secondary">{tDetail("defectSeverity")}</span>
+            <select
+              className="w-full rounded border border-aistroyka-border-subtle bg-aistroyka-bg-elevated p-2 text-sm"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value as (typeof SEVERITIES)[number] | "")}
+            >
+              <option value="">{tDetail("defectSeverityUnset")}</option>
+              {SEVERITIES.map((s) => (
+                <option key={s} value={s}>
+                  {tDetail(`defectSeverity_${s}`)}
+                </option>
+              ))}
+            </select>
+          </label>
           <Button type="button" size="sm" disabled={!title.trim() || createMutation.isPending} onClick={() => createMutation.mutate()}>
             {createMutation.isPending ? tDetail("saving") : tDetail("create")}
           </Button>
@@ -117,6 +138,7 @@ export function DefectsProjectTab({ projectId }: { projectId: string }) {
             <TableHeaderCell>{tDetail("title")}</TableHeaderCell>
             <TableHeaderCell>{tDetail("status")}</TableHeaderCell>
             <TableHeaderCell>{tDetail("blocking")}</TableHeaderCell>
+            <TableHeaderCell>{tDetail("defectSeverity")}</TableHeaderCell>
             <TableHeaderCell>{tDetail("due")}</TableHeaderCell>
           </TableRow>
         </TableHead>
@@ -133,6 +155,9 @@ export function DefectsProjectTab({ projectId }: { projectId: string }) {
               </TableCell>
               <TableCell>
                 {r.is_blocking ? <Badge className={blockingBadgeClass}>{tDetail("blocking")}</Badge> : <span>{tDetail("no")}</span>}
+              </TableCell>
+              <TableCell>
+                {r.severity ? tDetail(`defectSeverity_${r.severity}`) : tDetail("defectSeverityUnset")}
               </TableCell>
               <TableCell>{r.due_date ? new Date(r.due_date).toLocaleDateString() : "—"}</TableCell>
             </TableRow>

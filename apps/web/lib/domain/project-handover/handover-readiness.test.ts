@@ -104,6 +104,7 @@ describe("computeHandoverReadiness", () => {
     expect(r.ready).toBe(false);
     expect(r.outcome).toBe("BLOCKED");
     expect(r.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(r.fingerprint).toContain("BLOCKED");
   });
 
   it("is ready when no blockers including defects and required protocol accepted", async () => {

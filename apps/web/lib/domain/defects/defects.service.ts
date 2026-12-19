@@ -12,8 +12,10 @@ import type {
   DefectListItem,
   DefectPublicDetail,
   DefectRow,
+  DefectSeverity,
   DefectStatus,
 } from "./defects.types";
+import { parseDefectSeverity } from "./defects.severity";
 import {
   defectTransitionAllowed,
   formatClosureResolutionNote,
@@ -99,6 +101,7 @@ export async function createDefectManager(
     initial_status?: DefectStatus;
     /** T16: prior closed/verified defect this card continues (same project). */
     recurrence_of?: string | null;
+    severity?: DefectSeverity | null;
   }
 ): Promise<{ data: DefectListItem | null; error: string }> {
   if (!ctx.tenantId || !ctx.userId) return { data: null, error: "Tenant required" };
@@ -112,6 +115,8 @@ export async function createDefectManager(
   if (status !== "open" && status !== "in_progress") {
     return { data: null, error: "Create only supports open or in_progress" };
   }
+  const parsedSeverity = parseDefectSeverity(input.severity ?? null);
+  if (!parsedSeverity.ok) return { data: null, error: "Invalid severity" };
 
   let openNote: string | null = null;
   const recurrenceOf = input.recurrence_of?.trim() ?? "";
@@ -152,6 +157,7 @@ export async function createDefectManager(
     linked_discussion_id: input.linked_discussion_id ?? null,
     linked_request_id: input.linked_request_id ?? null,
     created_by: ctx.userId,
+    severity: parsedSeverity.severity,
   });
   if (!row) return { data: null, error: "Create failed" };
 
@@ -172,6 +178,7 @@ export async function createDefectManager(
       status: row.status,
       is_blocking: row.is_blocking,
       due_date: row.due_date,
+      severity: row.severity,
       updated_at: row.updated_at,
     },
     error: "",
@@ -214,6 +221,7 @@ export async function createDefectStakeholder(
       status: row.status,
       is_blocking: row.is_blocking,
       due_date: row.due_date,
+      severity: row.severity,
       updated_at: row.updated_at,
     },
     error: "",
@@ -235,6 +243,7 @@ export async function patchDefectManager(
     linked_document_id: string | null;
     linked_discussion_id: string | null;
     linked_request_id: string | null;
+    severity: DefectSeverity | null;
   }>
 ): Promise<{ ok: boolean; error: string }> {
   if (!ctx.tenantId || !ctx.userId) return { ok: false, error: "Tenant required" };
@@ -259,6 +268,11 @@ export async function patchDefectManager(
   if (input.linked_document_id !== undefined) patch.linked_document_id = input.linked_document_id;
   if (input.linked_discussion_id !== undefined) patch.linked_discussion_id = input.linked_discussion_id;
   if (input.linked_request_id !== undefined) patch.linked_request_id = input.linked_request_id;
+  if (input.severity !== undefined) {
+    const parsedSeverity = parseDefectSeverity(input.severity);
+    if (!parsedSeverity.ok) return { ok: false, error: "Invalid severity" };
+    patch.severity = parsedSeverity.severity;
+  }
 
   const ok = await repo.updateDefect(supabase, defectId, ctx.tenantId, patch);
   return ok ? { ok: true, error: "" } : { ok: false, error: "Update failed" };

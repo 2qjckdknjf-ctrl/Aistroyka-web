@@ -286,8 +286,11 @@ export async function updateChangeOrderContent(
     linked_milestone_id: string | null;
     linked_customer_estimate_id: string | null;
     internal_cost_item_id: string | null;
-  }>
+  }>,
+  opts?: { expectedUpdatedAt?: string | null }
 ): Promise<{ ok: boolean; error: string }> {
+  const expectedUpdatedAt = typeof opts?.expectedUpdatedAt === "string" ? opts.expectedUpdatedAt.trim() : "";
+  if (!expectedUpdatedAt) return { ok: false, error: "expected_updated_at required" };
   if (!ctx.tenantId || !ctx.userId) return { ok: false, error: "Tenant required" };
   if (!(await canManageChangeOrders(supabase, ctx, projectId))) {
     return { ok: false, error: "Insufficient rights" };
@@ -330,8 +333,16 @@ export async function updateChangeOrderContent(
     patch.linked_customer_estimate_id = input.linked_customer_estimate_id;
   if (input.internal_cost_item_id !== undefined) patch.internal_cost_item_id = input.internal_cost_item_id;
 
-  const ok = await repo.updateChangeOrder(supabase, changeOrderId, ctx.tenantId, patch);
-  return ok ? { ok: true, error: "" } : { ok: false, error: "Update failed" };
+  const cas = await repo.updateChangeOrderIfStatus(
+    supabase,
+    changeOrderId,
+    ctx.tenantId,
+    { status: row.status, updatedAt: expectedUpdatedAt },
+    patch
+  );
+  if (cas === "conflict") return { ok: false, error: "Conflict" };
+  if (cas === "error") return { ok: false, error: "Update failed" };
+  return { ok: true, error: "" };
 }
 
 export async function transitionChangeOrder(
@@ -410,6 +421,10 @@ export async function respondToChangeOrderByCustomer(
   decision: "approve" | "reject",
   opts?: { expectedUpdatedAt?: string | null }
 ): Promise<{ data: ChangeOrderPublicDetail | null; error: string }> {
+  const expectedUpdatedAt = typeof opts?.expectedUpdatedAt === "string" ? opts.expectedUpdatedAt.trim() : "";
+  if (!expectedUpdatedAt) {
+    return { data: null, error: "expected_updated_at required" };
+  }
   if (!ctx.tenantId || !ctx.userId) return { data: null, error: "Tenant required" };
   if (!(await canReadChangeOrders(supabase, ctx, projectId))) {
     return { data: null, error: "Insufficient rights" };
@@ -433,16 +448,11 @@ export async function respondToChangeOrderByCustomer(
       ? { status: toStatus, approved_by_customer: ctx.userId, approved_at: now }
       : { status: toStatus, approved_by_customer: null as string | null, approved_at: null as string | null };
 
-  const updatedAtGuard =
-    typeof opts?.expectedUpdatedAt === "string" && opts.expectedUpdatedAt.trim()
-      ? opts.expectedUpdatedAt.trim()
-      : row.updated_at;
-
   const cas = await repo.updateChangeOrderIfStatus(
     supabase,
     changeOrderId,
     ctx.tenantId,
-    { status: from, updatedAt: updatedAtGuard },
+    { status: from, updatedAt: expectedUpdatedAt },
     approvalPatch
   );
   if (cas === "conflict") return { data: null, error: "Conflict" };
