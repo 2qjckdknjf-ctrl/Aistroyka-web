@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { DecisionContextPayload } from "@/lib/engine/types";
 import type { EngineError } from "@/lib/engine/errors";
@@ -22,13 +22,13 @@ const DEFAULT_CONTEXT: DecisionContextPayload = {
   aggregated_at: new Date().toISOString(),
 };
 
-function messageToEngineError(msg: ChatMessage): EngineError | null {
+function messageToEngineError(msg: ChatMessage, fallbackMessage: string): EngineError | null {
   if (!msg.errorKind) return null;
   return {
     kind: msg.errorKind,
     status: msg.errorKind === "unauthorized" ? 401 : msg.errorKind === "rate_limited" ? 429 : 0,
     requestId: msg.requestId ?? "",
-    message: msg.content || "Something went wrong.",
+    message: msg.content || fallbackMessage,
     retryable:
       msg.errorKind === "rate_limited" ||
       msg.errorKind === "circuit_open" ||
@@ -57,6 +57,8 @@ export function CopilotChatPanel({
 }: CopilotChatPanelProps) {
   const localeFromHook = useLocale();
   const locale = localeProp ?? localeFromHook;
+  const tDetail = useTranslations("dashboardDetail");
+  const tCommon = useTranslations("common");
   const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const [lastMemoryMeta, setLastMemoryMeta] = useState<{ summaryUsed?: boolean; chunksCount?: number }>({});
@@ -72,7 +74,9 @@ export function CopilotChatPanel({
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
   const lastRequestId = lastAssistant?.requestId;
   const lastLowConfidence = lastAssistant?.lowConfidence;
-  const lastError = lastAssistant ? messageToEngineError(lastAssistant) : null;
+  const lastError = lastAssistant
+    ? messageToEngineError(lastAssistant, tDetail("copilotGenericError"))
+    : null;
 
   const getAuthToken = useCallback(async () => {
     const supabase = createClient();
@@ -130,7 +134,7 @@ export function CopilotChatPanel({
     <div className="flex flex-col rounded-lg border border-aistroyka-border-subtle bg-aistroyka-surface p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-aistroyka-font-title3 font-semibold text-aistroyka-text-primary">
-          Copilot chat
+          {tDetail("copilotChat")}
         </h3>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -140,7 +144,7 @@ export function CopilotChatPanel({
             onClick={clearChat}
             disabled={messages.length === 0 || clearChatMutation.isPending}
           >
-            Clear chat
+            {tDetail("clearChat")}
           </Button>
           {lastRequestId && (
             <CopyRequestIdButton requestId={lastRequestId} />
@@ -152,11 +156,11 @@ export function CopilotChatPanel({
         ref={listRef}
         className="mb-4 flex max-h-[320px] min-h-[120px] flex-col gap-3 overflow-y-auto rounded border border-aistroyka-border-subtle bg-aistroyka-bg-primary p-3"
         role="log"
-        aria-label="Chat messages"
+        aria-label={tDetail("copilotChatMessages")}
       >
         {messages.length === 0 && (
           <p className="text-sm text-aistroyka-text-tertiary">
-            Ask a question about risk or next steps. History is saved on the server.
+            {tDetail("copilotChatEmpty")}
           </p>
         )}
         {displayMessages.map((m) => (
@@ -203,19 +207,19 @@ export function CopilotChatPanel({
               handleSend();
             }
           }}
-          placeholder="Ask about risk or next steps… (Ctrl+Enter to send)"
+          placeholder={tDetail("askAboutRiskOrNextStepsHint")}
           rows={2}
           className="w-full rounded border border-aistroyka-border-subtle bg-aistroyka-bg-primary px-3 py-2 text-sm text-aistroyka-text-primary placeholder:text-aistroyka-text-tertiary focus:outline-none focus:ring-2 focus:ring-aistroyka-accent focus:ring-offset-2"
-          aria-label="Chat message"
+          aria-label={tDetail("copilotChatMessage")}
           disabled={isPending}
         />
         <div className="flex gap-2">
           <Button onClick={handleSend} disabled={isPending || !input.trim()} loading={isPending}>
-            Send
+            {tDetail("send")}
           </Button>
           {isPending && (
             <Button type="button" variant="secondary" onClick={handleCancel}>
-              Cancel
+              {tCommon("cancel")}
             </Button>
           )}
         </div>
@@ -224,7 +228,7 @@ export function CopilotChatPanel({
       {IS_DEV_OR_STAGING && (lastRequestId || lastAssistant || lastMemoryMeta.chunksCount != null || lastMemoryMeta.summaryUsed) && (
         <details className="mt-4 rounded border border-aistroyka-border-subtle bg-aistroyka-surface-muted/30 p-3 text-xs">
           <summary className="cursor-pointer font-medium text-aistroyka-text-secondary">
-            Diagnostics
+            {tDetail("diagnostics")}
           </summary>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 font-mono text-aistroyka-text-tertiary">
             <dt>request_id</dt>
