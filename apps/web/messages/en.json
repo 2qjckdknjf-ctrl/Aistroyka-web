@@ -2491,6 +2491,11 @@
   "billingPage": {
     "retryChange": "Retry confirmed change",
     "retryHelp": "The previous change was interrupted. Retry the same request; it will not create a duplicate charge.",
+    "returnTitle": "Checkout initiated",
+    "returnMessage": "Your payment is being processed. Subscription activation will be confirmed shortly. No immediate entitlement change — we will update your plan once the provider confirms.",
+    "cancelTitle": "Checkout cancelled",
+    "cancelMessage": "No payment was made. Your plan remains unchanged.",
+    "backToBilling": "← Back to Billing",
     "title": "Billing",
     "subtitle": "Your subscription, team seats and payments.",
     "plan": "Plan",

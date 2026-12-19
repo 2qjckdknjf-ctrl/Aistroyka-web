@@ -2491,6 +2491,11 @@
   "billingPage": {
     "retryChange": "Riprova la modifica confermata",
     "retryHelp": "La modifica precedente si è interrotta. Riprova la stessa richiesta: non verrà duplicato l’addebito.",
+    "returnTitle": "Pagamento avviato",
+    "returnMessage": "Il pagamento è in elaborazione. L’attivazione dell’abbonamento sarà confermata a breve. Nessun cambio immediato di accesso: aggiorneremo il piano quando il provider lo conferma.",
+    "cancelTitle": "Pagamento annullato",
+    "cancelMessage": "Nessun pagamento è stato effettuato. Il piano resta invariato.",
+    "backToBilling": "← Torna alla fatturazione",
     "title": "Fatturazione",
     "subtitle": "Abbonamento, posti del team e pagamenti.",
     "plan": "Piano",
