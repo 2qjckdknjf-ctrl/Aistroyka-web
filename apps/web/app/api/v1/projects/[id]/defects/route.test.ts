@@ -36,7 +36,7 @@ describe("GET/POST /api/v1/projects/:id/defects", () => {
 
   it("GET returns list when service succeeds", async () => {
     vi.mocked(svc.listDefects).mockResolvedValue({
-      data: [{ id: "d1", title: "T", status: "open", is_blocking: false, due_date: null, updated_at: "" }],
+      data: [{ id: "d1", title: "T", status: "open", is_blocking: false, due_date: null, severity: null, updated_at: "" }],
       error: "",
     });
     const req = new Request("https://test/api/v1/projects/p1/defects");
@@ -49,7 +49,7 @@ describe("GET/POST /api/v1/projects/:id/defects", () => {
   it("POST uses manager path when canManageDefects", async () => {
     vi.mocked(policy.canManageDefects).mockResolvedValue(true);
     vi.mocked(svc.createDefectManager).mockResolvedValue({
-      data: { id: "d1", title: "X", status: "open", is_blocking: false, due_date: null, updated_at: "" },
+      data: { id: "d1", title: "X", status: "open", is_blocking: false, due_date: null, severity: null, updated_at: "" },
       error: "",
     });
     const req = new Request("https://test/api/v1/projects/p1/defects", {
@@ -67,7 +67,7 @@ describe("GET/POST /api/v1/projects/:id/defects", () => {
     vi.mocked(policy.canManageDefects).mockResolvedValue(false);
     vi.mocked(policy.canReportDefectAsStakeholder).mockResolvedValue(true);
     vi.mocked(svc.createDefectStakeholder).mockResolvedValue({
-      data: { id: "d2", title: "Y", status: "open", is_blocking: true, due_date: null, updated_at: "" },
+      data: { id: "d2", title: "Y", status: "open", is_blocking: true, due_date: null, severity: null, updated_at: "" },
       error: "",
     });
     const req = new Request("https://test/api/v1/projects/p1/defects", {

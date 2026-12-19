@@ -20,6 +20,7 @@ export async function insertDefect(
     linked_discussion_id: string | null;
     linked_request_id: string | null;
     created_by: string;
+    severity?: DefectSeverity | null;
   }
 ): Promise<DefectRow | null> {
   const { data, error } = await supabase
@@ -38,6 +39,7 @@ export async function insertDefect(
       linked_discussion_id: row.linked_discussion_id,
       linked_request_id: row.linked_request_id,
       created_by: row.created_by,
+      severity: row.severity ?? null,
     })
     .select(ROW)
     .single();
@@ -54,7 +56,7 @@ export async function listByProject(
   const limit = Math.min(opts?.limit ?? 100, 150);
   const { data, error } = await supabase
     .from("project_defects")
-    .select("id, title, status, is_blocking, due_date, updated_at")
+    .select("id, title, status, is_blocking, due_date, severity, updated_at")
     .eq("project_id", projectId)
     .eq("tenant_id", tenantId)
     .order("updated_at", { ascending: false })

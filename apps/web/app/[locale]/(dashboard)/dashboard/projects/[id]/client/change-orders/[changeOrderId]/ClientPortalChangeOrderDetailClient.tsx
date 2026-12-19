@@ -64,13 +64,15 @@ export function ClientPortalChangeOrderDetailClient({
 
   const respondMutation = useMutation({
     mutationFn: async (decision: "approve" | "reject") => {
+      const expectedUpdatedAt = q.data?.updated_at;
+      if (!expectedUpdatedAt) throw new Error("Failed");
       const res = await fetch(
         `/api/v1/portal/projects/${projectId}/change-orders/${changeOrderId}/respond`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ decision }),
+          body: JSON.stringify({ decision, expected_updated_at: expectedUpdatedAt }),
         }
       );
       if (!res.ok) {

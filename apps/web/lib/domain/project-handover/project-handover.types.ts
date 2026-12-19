@@ -40,6 +40,8 @@ export interface HandoverReadinessResult {
    * Does not authorize handover — required inspections/protocols still apply.
    */
   physicalReady: boolean;
+  /** T11: stable content snapshot; `checkedAt` is not a version. */
+  fingerprint: string;
 }
 
 export interface ProjectHandoverEventRow {

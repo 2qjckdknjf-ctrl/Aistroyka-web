@@ -30,7 +30,10 @@ export async function POST(
       ? body.expected_updated_at
       : typeof body.updated_at === "string"
         ? body.updated_at
-        : undefined;
+        : "";
+  if (!expectedUpdatedAt.trim()) {
+    return NextResponse.json({ error: "expected_updated_at required" }, { status: 400 });
+  }
   const supabase = await createClientFromRequest(request);
   const { data, error } = await respondToChangeOrderByCustomer(supabase, ctx, projectId, changeOrderId, decision, {
     expectedUpdatedAt,
@@ -38,6 +41,9 @@ export async function POST(
   if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
   if (error === "Conflict") {
     return NextResponse.json({ error, code: "CONFLICT" }, { status: 409 });
+  }
+  if (error === "expected_updated_at required") {
+    return NextResponse.json({ error }, { status: 400 });
   }
   if (!data) return NextResponse.json({ error: error || "Respond failed" }, { status: 400 });
   return NextResponse.json({ data });

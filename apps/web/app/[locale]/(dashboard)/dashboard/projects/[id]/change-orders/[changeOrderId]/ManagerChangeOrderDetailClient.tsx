@@ -125,6 +125,7 @@ export function ManagerChangeOrderDetailClient({
           budget_impact_summary: budgetSummary.trim() || null,
           schedule_delta_days: scheduleDays === "" ? null : Number(scheduleDays),
           budget_delta_amount: budgetAmt === "" ? null : Number(budgetAmt),
+          expected_updated_at: d?.updated_at,
         }),
       });
       if (!res.ok) {

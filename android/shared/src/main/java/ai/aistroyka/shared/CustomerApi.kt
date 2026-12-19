@@ -31,9 +31,14 @@ object CustomerApi {
         return r.data ?: throw ApiError(null, null, "No change-order data")
     }
 
-    suspend fun respondToChangeOrder(projectId: String, changeOrderId: String, decision: String): ChangeOrderDetailDto {
-        val body = DecisionBody(decision = decision)
-        val json = ApiClient.json.encodeToString(DecisionBody.serializer(), body)
+    suspend fun respondToChangeOrder(
+        projectId: String,
+        changeOrderId: String,
+        decision: String,
+        expectedUpdatedAt: String,
+    ): ChangeOrderDetailDto {
+        val body = ChangeOrderDecisionBody(decision = decision, expected_updated_at = expectedUpdatedAt)
+        val json = ApiClient.json.encodeToString(ChangeOrderDecisionBody.serializer(), body)
         val r: ChangeOrderDetailResponse = ApiClient.request(
             path = "portal/projects/$projectId/change-orders/$changeOrderId/respond",
             method = "POST",
@@ -75,5 +80,13 @@ object CustomerApi {
     }
 
     @Serializable
-    private data class DecisionBody(val decision: String)
+    private data class DecisionBody(
+        val decision: String,
+    )
+
+    @Serializable
+    private data class ChangeOrderDecisionBody(
+        val decision: String,
+        val expected_updated_at: String,
+    )
 }
