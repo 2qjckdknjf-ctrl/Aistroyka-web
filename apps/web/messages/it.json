@@ -825,7 +825,7 @@
         "inviteTeam": "Invita il team",
         "addTask": "Crea la prima attività",
         "uploadReport": "Invia il primo report giornaliero",
-        "viewAi": "Apri insight AI"
+        "viewAi": "Apri approfondimenti IA"
       }
     },
     "aiGuide": {
@@ -882,15 +882,15 @@
       "gettingStarted": {
         "title": "Avvio in 15 minuti",
         "summary": "Attiva il primo flusso operativo dal Cabinet alle azioni concrete.",
-        "point1": "Controlla KPI e code operative nella home del Cabinet.",
+        "point1": "Controlla gli indicatori e le code operative nella home del Cabinet.",
         "point2": "Chiudi approvazioni pendenti prima di aprire nuovo lavoro.",
         "point3": "Usa i filtri data per concentrarti sulla finestra corrente."
       },
       "projectSetup": {
-        "title": "Setup e struttura progetto",
-        "summary": "Costruisci una struttura chiara per report affidabili e AI stabile.",
-        "point1": "Definisci milestone, budget e perimetro operativo.",
-        "point2": "Gestisci separatamente team interno e stakeholder esterni.",
+        "title": "Configurazione e struttura del progetto",
+        "summary": "Costruisci una struttura chiara per report affidabili e IA stabile.",
+        "point1": "Definisci tappe, budget e perimetro operativo.",
+        "point2": "Gestisci separatamente il team interno e le parti interessate esterne.",
         "point3": "Collega documenti, varianti e decisioni ai record."
       },
       "dailyWork": {
@@ -902,17 +902,17 @@
       },
       "aiIntelligence": {
         "title": "Intelligenza IA e controllo rischi",
-        "summary": "Usa l'IA come supporto decisionale e trasforma insight in azioni.",
+        "summary": "Usa l'IA come supporto decisionale e trasforma gli approfondimenti in azioni.",
         "point1": "Apri l'intelligenza di progetto per radar rischi e lacune di evidenza.",
-        "point2": "Analizza alert e failure pattern prima dell'escalation.",
+        "point2": "Analizza gli avvisi e gli schemi di errore prima dell'escalation.",
         "point3": "Converti raccomandazioni IA in attività con responsabile e scadenza."
       },
       "clientCollaboration": {
-        "title": "Collaborazione cliente e governance",
+        "title": "Collaborazione con il cliente e governo",
         "summary": "Gestisci richieste e decisioni con storico verificabile.",
         "point1": "Traccia le richieste cliente come record strutturati, non chat.",
         "point2": "Usa discussioni e varianti contrattuali per decisioni formali.",
-        "point3": "Apri casi governance quando il rischio è trasversale."
+        "point3": "Apri casi di governo quando il rischio è trasversale."
       },
       "mobileApps": {
         "title": "App mobile del responsabile e dell'operaio",
