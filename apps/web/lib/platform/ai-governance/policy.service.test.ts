@@ -107,6 +107,71 @@ describe("policy.service", () => {
     expect(result.decision).toBe("allow");
   });
 
+  it("fail-closes allow when policy audit persist returns no id", async () => {
+    supabase.from.mockReturnValue({
+      insert: vi.fn(() => ({
+        select: vi.fn(() => ({
+          single: vi.fn().mockResolvedValue({ data: null, error: { message: "insert failed" } }),
+        })),
+      })),
+    });
+    const result = await runPolicy(
+      supabase,
+      {
+        tenant_id: "t1",
+        subscription_tier: "free",
+        resource_type: "media",
+        image_count: 1,
+      },
+      "trace-audit"
+    );
+    expect(result.decision).toBe("block");
+    expect(result.decisionId).toBeNull();
+    expect(result.rule_hits).toContain("audit_persist_failed");
+  });
+
+  it("fail-closes degrade when policy audit persist returns no id", async () => {
+    supabase.from.mockReturnValue({
+      insert: vi.fn(() => ({
+        select: vi.fn(() => ({
+          single: vi.fn().mockResolvedValue({ data: null, error: { message: "insert failed" } }),
+        })),
+      })),
+    });
+    const result = await runPolicy(
+      supabase,
+      {
+        tenant_id: "t1",
+        subscription_tier: "custom-plan",
+        resource_type: "media",
+        image_count: 1,
+      },
+      null
+    );
+    expect(result.decision).toBe("block");
+    expect(result.decisionId).toBeNull();
+    expect(result.rule_hits).toContain("audit_persist_failed");
+  });
+
+  it("keeps an existing block when policy audit persist throws", async () => {
+    supabase.from.mockImplementation(() => {
+      throw new Error("audit sink unavailable");
+    });
+    const result = await runPolicy(
+      supabase,
+      {
+        tenant_id: "t1",
+        subscription_tier: "FREE",
+        image_count: 10,
+      },
+      null
+    );
+    expect(result.decision).toBe("block");
+    expect(result.decisionId).toBeNull();
+    expect(result.rule_hits).toContain("max_image_count_exceeded");
+    expect(result.rule_hits).toContain("audit_persist_failed");
+  });
+
   it("recordPolicyDecision returns inserted id", async () => {
     const id = await recordPolicyDecision(
       supabase,
