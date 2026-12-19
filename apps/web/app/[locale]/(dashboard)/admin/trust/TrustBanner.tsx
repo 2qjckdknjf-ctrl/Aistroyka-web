@@ -1,12 +1,14 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { localizeTrustIndexLevel } from "@/lib/i18n/trust-labels";
 
 type Latest = { day: string; ai_trust_index: number; meta_stability_index: number; labels: Record<string, string> } | null;
 
 export function TrustBanner({ latest }: { latest: Latest }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   if (!latest) {
     return (
       <DashboardGlassCard className="border-l-4 border-l-aistroyka-text-tertiary">
@@ -16,10 +18,13 @@ export function TrustBanner({ latest }: { latest: Latest }) {
       </DashboardGlassCard>
     );
   }
-  const atiLabel = latest.labels?.ati_label ?? "medium";
-  const msiLabel = latest.labels?.msi_label ?? "medium";
+  const atiRaw = latest.labels?.ati_label ?? "medium";
+  const msiRaw = latest.labels?.msi_label ?? "medium";
+  const atiLabel = localizeTrustIndexLevel(atiRaw, tDetail);
+  const msiLabel = localizeTrustIndexLevel(msiRaw, tDetail);
   const atiPct = Math.round(latest.ai_trust_index * 100);
-  const oneLiner = atiLabel === "high" && msiLabel === "high" ? tDetail("aiTrustMetaStabilityHigh") : atiLabel === "low" || msiLabel === "low" ? tDetail("reviewGovernanceDataQuality") : tDetail("moderateTrustMonitorIndices");
+  const oneLiner = atiRaw === "high" && msiRaw === "high" ? tDetail("aiTrustMetaStabilityHigh") : atiRaw === "low" || msiRaw === "low" ? tDetail("reviewGovernanceDataQuality") : tDetail("moderateTrustMonitorIndices");
+  const asOf = new Date(`${latest.day}T12:00:00`).toLocaleDateString(locale);
   return (
     <DashboardGlassCard className="border-l-4 border-l-aistroyka-accent">
       <div className="flex flex-wrap items-center gap-aistroyka-6">
@@ -33,7 +38,7 @@ export function TrustBanner({ latest }: { latest: Latest }) {
         </div>
         <p className="text-aistroyka-subheadline text-aistroyka-text-secondary">{oneLiner}</p>
       </div>
-      <p className="mt-aistroyka-2 text-aistroyka-caption text-aistroyka-text-tertiary">{tDetail("asOf")} {latest.day}</p>
+      <p className="mt-aistroyka-2 text-aistroyka-caption text-aistroyka-text-tertiary">{tDetail("asOf")} {asOf}</p>
     </DashboardGlassCard>
   );
 }

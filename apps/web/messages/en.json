@@ -4334,7 +4334,13 @@
     "handoverOutcomeBlocked": "Readiness outcome: BLOCKED",
     "taskStatusUpdateFailed": "Could not update task status.",
     "handoverProtocolChecklistTitle": "Required protocol checklist",
-    "handoverProtocolChecklistHint": "Applicable protocols that must exist and be accepted before handover advances."
+    "handoverProtocolChecklistHint": "Applicable protocols that must exist and be accepted before handover advances.",
+    "trustLevelLow": "Low",
+    "trustLevelMedium": "Medium",
+    "trustLevelHigh": "High",
+    "trustSeverityInfo": "Info",
+    "trustSeverityWarning": "Warning",
+    "trustSeverityCritical": "Critical"
   },
   "governancePage": {
     "listSubtitle": "Cross-project governance and escalation across active projects.",
