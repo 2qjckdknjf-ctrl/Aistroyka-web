@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClientFromRequest } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
 import { listWorkersWithLastActivity } from "@/lib/domain/workers/worker-list.repository";
+import { attachUserLabels, resolveTenantScopedUserLabels } from "@/lib/domain/workers/worker-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,11 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const limit = Math.min(parseInt(url.searchParams.get("limit") ?? "100", 10) || 100, 200);
   const supabase = await createClientFromRequest(request);
-  const data = await listWorkersWithLastActivity(supabase, ctx.tenantId!, limit);
-  return NextResponse.json({ data });
+  const rows = await listWorkersWithLastActivity(supabase, ctx.tenantId!, limit);
+  const labels = await resolveTenantScopedUserLabels(
+    supabase,
+    ctx.tenantId!,
+    rows.map((row) => row.user_id)
+  );
+  return NextResponse.json({ data: attachUserLabels(rows, labels) });
 }
