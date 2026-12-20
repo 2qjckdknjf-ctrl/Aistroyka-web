@@ -8,7 +8,8 @@
     "save": "Save",
     "delete": "Delete",
     "clear": "Clear",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "somethingWentWrongPleaseRetry": "Something went wrong. Please try again."
   },
   "canon": {
     "screen01Label": "Portfolio",

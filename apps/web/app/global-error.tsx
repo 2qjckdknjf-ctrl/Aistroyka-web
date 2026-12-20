@@ -1,19 +1,43 @@
 "use client";
 
 import "./design-tokens.css";
+import { usePathname } from "next/navigation";
+import en from "@/messages/en.json";
+import es from "@/messages/es.json";
+import it from "@/messages/it.json";
+import ru from "@/messages/ru.json";
 
 /**
  * Root error UI when the root layout throws. Keeps UX without `pages/500`, which conflicts with
  * standalone/OpenNext webpack cache + prerender worker edge cases on this codebase.
  */
+const COPY = {
+  en: { message: en.common.somethingWentWrongPleaseRetry, retry: en.common.retry },
+  es: { message: es.common.somethingWentWrongPleaseRetry, retry: es.common.retry },
+  it: { message: it.common.somethingWentWrongPleaseRetry, retry: it.common.retry },
+  ru: { message: ru.common.somethingWentWrongPleaseRetry, retry: ru.common.retry },
+} as const;
+
+function localeFromPath(pathname: string | null): keyof typeof COPY {
+  const segment = pathname?.split("/").filter(Boolean)[0];
+  if (segment === "en" || segment === "es" || segment === "it" || segment === "ru") {
+    return segment;
+  }
+  return "ru";
+}
+
 export default function GlobalError({
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const pathname = usePathname();
+  const locale = localeFromPath(pathname);
+  const t = COPY[locale];
+
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body
         style={{
           margin: 0,
@@ -33,7 +57,7 @@ export default function GlobalError({
           <div style={{ textAlign: "center", maxWidth: 420 }}>
             <h1 style={{ margin: 0, fontSize: "var(--aistroyka-font-title)" }}>500</h1>
             <p style={{ marginTop: "var(--aistroyka-space-3)", color: "var(--aistroyka-text-secondary)" }}>
-              Something went wrong. Please try again.
+              {t.message}
             </p>
             <button
               type="button"
@@ -49,7 +73,7 @@ export default function GlobalError({
                 color: "var(--aistroyka-text-inverse)",
               }}
             >
-              Retry
+              {t.retry}
             </button>
           </div>
         </main>
