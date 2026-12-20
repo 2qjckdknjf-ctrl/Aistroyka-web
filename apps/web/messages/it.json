@@ -3734,7 +3734,7 @@
     "summariesStaleThreads": "Summaries stale (threads)",
     "breakerState": "Stato breaker",
     "lowConfidenceRateRetrieval": "Tasso low-confidence (retrieval)",
-    "budgetExceededToday": "Bilancio superato (oggi)",
+    "budgetExceededToday": "Budget superato (oggi)",
     "noRecentIssues": "Nessun problema recente",
     "event": "Evento",
     "pasteRequestIdHint": "Incolla request_id (es. da X-Request-Id)",
