@@ -1275,7 +1275,7 @@
       "tryPlatform": "Probar plataforma",
       "aiDemo": "Demo IA",
       "cases": "Casos",
-      "docs": "Docs",
+      "docs": "Documentación",
       "platform": "Plataforma",
       "security": "Seguridad",
       "projectsShowcase": "Vitrina",
@@ -1797,7 +1797,7 @@
       "product": "Producto",
       "resources": "Recursos",
       "company": "Empresa",
-      "legal": "Legal",
+      "legal": "Aviso legal",
       "contact": "Contacto",
       "tagline": "Operaciones de construcción asistidas por IA para proyectos, evidencia de campo y supervisión gerencial.",
       "copyright": "© {year} Aistroyka. Todos los derechos reservados."
