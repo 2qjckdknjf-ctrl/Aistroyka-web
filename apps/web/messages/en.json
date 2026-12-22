@@ -842,7 +842,17 @@
       "statusWaitingUser": "Waiting for you",
       "statusResolved": "Resolved",
       "statusClosed": "Closed",
-      "statusUnknown": "{status}"
+      "statusUnknown": "{status}",
+      "errors": {
+        "unauthorized": "Sign in again to contact support.",
+        "unableToLoadTickets": "Unable to load support requests.",
+        "invalidPayload": "Check the support request and try again.",
+        "unableToCreateTicket": "Unable to create support request.",
+        "firstMessageFailed": "The ticket was created, but the first message could not be saved.",
+        "ticketNotFound": "This support request is no longer available.",
+        "unableToLoadMessages": "Unable to load support messages.",
+        "unableToSaveMessage": "Unable to send message."
+      }
     },
     "uploadsPage": {
       "statusCreated": "Created",
@@ -920,6 +930,18 @@
       "aiInsightsHeading": "AI insights",
       "aiSummary": "Project is on track. Foundation phase at 85% completion. One task pending evidence.",
       "cta": "Create your first project →"
+    },
+    "errors": {
+      "unauthorized": "Sign in again to finish onboarding.",
+      "invitationNotFound": "This invitation was not found or has expired.",
+      "invitationExpired": "This invitation has expired.",
+      "invitationWrongEmail": "This invitation was sent to another email. Sign in with that account.",
+      "unableToJoin": "Unable to join the workspace. Please try again.",
+      "unableToSyncMembership": "Unable to sync workspace membership. Please try again.",
+      "invalidPayload": "Check the onboarding details and try again.",
+      "invalidPersona": "Choose a valid role and try again.",
+      "unableToCreateWorkspace": "Unable to create the workspace. Please try again.",
+      "persistFailed": "Unable to save onboarding. Please try again."
     }
   },
   "helpCenter": {
@@ -2466,7 +2488,25 @@
       }
     },
     "errors": {
-      "generic": "Unable to start checkout. Please try again."
+      "generic": "Unable to start checkout. Please try again.",
+      "unauthorized": "Sign in again to continue checkout.",
+      "insufficientRights": "Only a workspace owner or billing admin can start checkout.",
+      "tenantRequired": "Select a workspace before starting checkout.",
+      "workspaceRequired": "Create a workspace before starting checkout.",
+      "unableToCreateWorkspace": "Unable to create a workspace for checkout. Please try again.",
+      "invalidOrigin": "Checkout could not be started from this page. Refresh and try again.",
+      "invalidReturnUrl": "Checkout return address is invalid. Refresh and try again.",
+      "checkoutUrlsRequired": "Checkout is missing a return address. Refresh and try again.",
+      "planNotConfigured": "This plan is not available for checkout right now.",
+      "billingUnavailable": "Billing is temporarily unavailable. Please try again.",
+      "existingSubscription": "This workspace already has a subscription. Open billing to manage it.",
+      "seatLimit": "This workspace has {occupied} members, but the selected plan includes {included} seats. Remove members or choose a larger plan.",
+      "noCheckoutUrl": "Checkout did not return a payment page. Please try again.",
+      "paymentSynchronizing": "Payment is still being confirmed. Open billing in a moment.",
+      "checkoutSelectionChanged": "The selected plan changed. Please try checkout again.",
+      "checkoutStorageUnavailable": "Checkout is temporarily unavailable. Please try again.",
+      "paidPlanRequired": "Choose a paid plan before buying extra AI analyses.",
+      "subscriptionInactive": "The subscription must be active before buying extra AI analyses."
     }
   },
   "smoke": {
