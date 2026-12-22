@@ -12,6 +12,7 @@ function t(key: string, values?: Record<string, string | number | Date>): string
 
 describe("translateCheckoutError", () => {
   it("maps known checkout failures and keeps the generic fallback", () => {
+    expect(translateCheckoutError("Authentication required", t)).toBe("errors.unauthorized");
     expect(translateCheckoutError("Insufficient rights", t)).toBe("errors.insufficientRights");
     expect(translateCheckoutError("service_unavailable", t)).toBe("errors.billingUnavailable");
     expect(translateCheckoutError("Manage the existing subscription in billing", t)).toBe(

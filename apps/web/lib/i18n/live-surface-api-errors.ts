@@ -7,6 +7,7 @@ const PLAN_PRICE_RE = /^Price for plan_key '.+' is not configured$/;
 const CHECKOUT_ERROR_KEY: Record<string, string> = {
   Unauthorized: "errors.unauthorized",
   unauthorized: "errors.unauthorized",
+  "Authentication required": "errors.unauthorized",
   "Insufficient rights": "errors.insufficientRights",
   "Tenant required": "errors.tenantRequired",
   "Tenant context required": "errors.tenantRequired",
