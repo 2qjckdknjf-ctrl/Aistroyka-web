@@ -794,6 +794,18 @@
       "aiInsightsHeading": "Información de IA",
       "aiSummary": "El proyecto va según lo previsto. Cimentación al 85%. Una tarea pendiente de evidencia.",
       "cta": "Crea tu primer proyecto →"
+    },
+    "errors": {
+      "unauthorized": "Vuelve a iniciar sesión para terminar la incorporación.",
+      "invitationNotFound": "No se encontró la invitación o ha caducado.",
+      "invitationExpired": "Esta invitación ha caducado.",
+      "invitationWrongEmail": "La invitación se envió a otro correo. Inicia sesión con esa cuenta.",
+      "unableToJoin": "No se pudo unir al espacio de trabajo. Inténtalo de nuevo.",
+      "unableToSyncMembership": "No se pudo sincronizar la pertenencia al espacio. Inténtalo de nuevo.",
+      "invalidPayload": "Revisa los datos de incorporación e inténtalo de nuevo.",
+      "invalidPersona": "Elige un rol válido e inténtalo de nuevo.",
+      "unableToCreateWorkspace": "No se pudo crear el espacio de trabajo. Inténtalo de nuevo.",
+      "persistFailed": "No se pudo guardar la incorporación. Inténtalo de nuevo."
     }
   },
   "helpCenter": {
@@ -1078,7 +1090,17 @@
       "statusWaitingUser": "Esperando tu respuesta",
       "statusResolved": "Resuelta",
       "statusClosed": "Cerrada",
-      "statusUnknown": "{status}"
+      "statusUnknown": "{status}",
+      "errors": {
+        "unauthorized": "Vuelve a iniciar sesión para contactar con soporte.",
+        "unableToLoadTickets": "No se pudieron cargar las solicitudes de soporte.",
+        "invalidPayload": "Revisa la solicitud de soporte e inténtalo de nuevo.",
+        "unableToCreateTicket": "No se pudo crear la solicitud de soporte.",
+        "firstMessageFailed": "La solicitud se creó, pero no se pudo guardar el primer mensaje.",
+        "ticketNotFound": "Esta solicitud de soporte ya no está disponible.",
+        "unableToLoadMessages": "No se pudieron cargar los mensajes de soporte.",
+        "unableToSaveMessage": "No se pudo enviar el mensaje."
+      }
     },
     "uploadsPage": {
       "statusCreated": "Creada",
@@ -2466,7 +2488,25 @@
       }
     },
     "errors": {
-      "generic": "No se pudo iniciar el pago. Inténtalo de nuevo."
+      "generic": "No se pudo iniciar el pago. Inténtalo de nuevo.",
+      "unauthorized": "Vuelve a iniciar sesión para continuar con el pago.",
+      "insufficientRights": "Solo el propietario del espacio o un administrador de facturación puede iniciar el pago.",
+      "tenantRequired": "Selecciona un espacio de trabajo antes de pagar.",
+      "workspaceRequired": "Crea un espacio de trabajo antes de pagar.",
+      "unableToCreateWorkspace": "No se pudo crear un espacio de trabajo para el pago. Inténtalo de nuevo.",
+      "invalidOrigin": "No se pudo iniciar el pago desde esta página. Actualiza e inténtalo de nuevo.",
+      "invalidReturnUrl": "La dirección de retorno del pago no es válida. Actualiza e inténtalo de nuevo.",
+      "checkoutUrlsRequired": "Falta la dirección de retorno del pago. Actualiza e inténtalo de nuevo.",
+      "planNotConfigured": "Este plan no está disponible para el pago ahora mismo.",
+      "billingUnavailable": "La facturación no está disponible temporalmente. Inténtalo de nuevo.",
+      "existingSubscription": "Este espacio ya tiene una suscripción. Abre facturación para gestionarla.",
+      "seatLimit": "Este espacio tiene {occupied} miembros y el plan seleccionado incluye {included} plazas. Elimina miembros o elige un plan mayor.",
+      "noCheckoutUrl": "El pago no devolvió una página de cobro. Inténtalo de nuevo.",
+      "paymentSynchronizing": "El pago aún se está confirmando. Abre facturación en un momento.",
+      "checkoutSelectionChanged": "El plan seleccionado cambió. Vuelve a iniciar el pago.",
+      "checkoutStorageUnavailable": "El pago no está disponible temporalmente. Inténtalo de nuevo.",
+      "paidPlanRequired": "Elige un plan de pago antes de comprar análisis de IA adicionales.",
+      "subscriptionInactive": "La suscripción debe estar activa para comprar análisis de IA adicionales."
     }
   },
   "smoke": {

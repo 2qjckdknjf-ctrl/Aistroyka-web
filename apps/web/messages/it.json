@@ -794,6 +794,18 @@
       "aiInsightsHeading": "Insight IA",
       "aiSummary": "Il progetto è in linea. Fondazioni all'85%. Un'attività in attesa di evidenze.",
       "cta": "Crea il primo progetto →"
+    },
+    "errors": {
+      "unauthorized": "Accedi di nuovo per completare l'avvio.",
+      "invitationNotFound": "Invito non trovato o scaduto.",
+      "invitationExpired": "Questo invito è scaduto.",
+      "invitationWrongEmail": "L'invito è stato inviato a un'altra email. Accedi con quell'account.",
+      "unableToJoin": "Impossibile unirsi allo spazio di lavoro. Riprova.",
+      "unableToSyncMembership": "Impossibile sincronizzare l'appartenenza allo spazio. Riprova.",
+      "invalidPayload": "Controlla i dati di avvio e riprova.",
+      "invalidPersona": "Scegli un ruolo valido e riprova.",
+      "unableToCreateWorkspace": "Impossibile creare lo spazio di lavoro. Riprova.",
+      "persistFailed": "Impossibile salvare l'avvio. Riprova."
     }
   },
   "helpCenter": {
@@ -1078,7 +1090,17 @@
       "statusWaitingUser": "In attesa di una tua risposta",
       "statusResolved": "Risolta",
       "statusClosed": "Chiusa",
-      "statusUnknown": "{status}"
+      "statusUnknown": "{status}",
+      "errors": {
+        "unauthorized": "Accedi di nuovo per contattare il supporto.",
+        "unableToLoadTickets": "Impossibile caricare le richieste di supporto.",
+        "invalidPayload": "Controlla la richiesta di supporto e riprova.",
+        "unableToCreateTicket": "Impossibile creare la richiesta di supporto.",
+        "firstMessageFailed": "La richiesta è stata creata, ma il primo messaggio non è stato salvato.",
+        "ticketNotFound": "Questa richiesta di supporto non è più disponibile.",
+        "unableToLoadMessages": "Impossibile caricare i messaggi di supporto.",
+        "unableToSaveMessage": "Impossibile inviare il messaggio."
+      }
     },
     "uploadsPage": {
       "statusCreated": "Creata",
@@ -2466,7 +2488,25 @@
       }
     },
     "errors": {
-      "generic": "Impossibile avviare il pagamento. Riprova."
+      "generic": "Impossibile avviare il pagamento. Riprova.",
+      "unauthorized": "Accedi di nuovo per continuare il pagamento.",
+      "insufficientRights": "Solo il proprietario dello spazio o un amministratore di fatturazione può avviare il pagamento.",
+      "tenantRequired": "Seleziona uno spazio di lavoro prima del pagamento.",
+      "workspaceRequired": "Crea uno spazio di lavoro prima del pagamento.",
+      "unableToCreateWorkspace": "Impossibile creare uno spazio di lavoro per il pagamento. Riprova.",
+      "invalidOrigin": "Impossibile avviare il pagamento da questa pagina. Aggiorna e riprova.",
+      "invalidReturnUrl": "L'indirizzo di ritorno del pagamento non è valido. Aggiorna e riprova.",
+      "checkoutUrlsRequired": "Manca l'indirizzo di ritorno del pagamento. Aggiorna e riprova.",
+      "planNotConfigured": "Questo piano non è disponibile per il pagamento in questo momento.",
+      "billingUnavailable": "La fatturazione è temporaneamente non disponibile. Riprova.",
+      "existingSubscription": "Questo spazio ha già un abbonamento. Apri la fatturazione per gestirlo.",
+      "seatLimit": "Questo spazio ha {occupied} membri, ma il piano selezionato include {included} posti. Rimuovi membri o scegli un piano più ampio.",
+      "noCheckoutUrl": "Il pagamento non ha restituito una pagina di addebito. Riprova.",
+      "paymentSynchronizing": "Il pagamento è ancora in conferma. Apri la fatturazione tra poco.",
+      "checkoutSelectionChanged": "Il piano selezionato è cambiato. Avvia di nuovo il pagamento.",
+      "checkoutStorageUnavailable": "Il pagamento è temporaneamente non disponibile. Riprova.",
+      "paidPlanRequired": "Scegli un piano a pagamento prima di acquistare analisi IA extra.",
+      "subscriptionInactive": "L'abbonamento deve essere attivo per acquistare analisi IA extra."
     }
   },
   "smoke": {
