@@ -7,6 +7,7 @@
 import { NextResponse } from "next/server";
 import { createClientFromRequest, getSessionUser, ServiceRoleForbiddenError } from "@/lib/supabase/server";
 import { getTenantForCurrentUser } from "@/lib/api/engine";
+import { getRoleInTenant } from "@/lib/auth/tenant";
 import { apiError } from "@/lib/api-gateway/api-response";
 import { parseUgcReportInput } from "@/lib/ugc/ugc-report";
 import { createUgcReport, listOwnUgcReports } from "@/lib/ugc/ugc-report.service";
@@ -54,6 +55,12 @@ export async function POST(request: Request) {
   }
 
   const tenantId = await getTenantForCurrentUser(supabase);
+  if (tenantId) {
+    const role = await getRoleInTenant(supabase, tenantId);
+    if (!role) {
+      return NextResponse.json(apiError("forbidden", "Internal workspace membership is required."), { status: 403 });
+    }
+  }
   const result = await createUgcReport({
     supabase,
     reporterUserId: user.id,

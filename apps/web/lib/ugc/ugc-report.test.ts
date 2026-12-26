@@ -4,6 +4,8 @@ import {
   buildUgcTicketSubject,
   isUgcTicketSubject,
   parseUgcReportInput,
+  ugcReportAccusesUser,
+  ugcUserReportTargetId,
 } from "./ugc-report";
 
 describe("parseUgcReportInput", () => {
@@ -56,6 +58,9 @@ describe("UGC ticket markers", () => {
     expect(buildUgcTicketSubject(report.value)).toBe("UGC report: photo media-9");
     expect(isUgcTicketSubject("UGC report: photo media-9")).toBe(true);
     expect(isUgcTicketSubject("Need help with billing")).toBe(false);
+    expect(ugcUserReportTargetId("UGC report: user user-2")).toBe("user-2");
+    expect(ugcReportAccusesUser("UGC report: user user-2", "user-2")).toBe(true);
+    expect(ugcReportAccusesUser("UGC report: photo media-9", "user-2")).toBe(false);
     expect(
       buildUgcTicketBody({
         reporterUserId: "user-1",

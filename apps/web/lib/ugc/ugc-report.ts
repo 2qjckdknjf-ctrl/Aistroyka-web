@@ -82,6 +82,18 @@ export function isUgcTicketSubject(subject: string | null | undefined): boolean 
   return typeof subject === "string" && subject.startsWith(UGC_TICKET_PREFIX);
 }
 
+export function ugcUserReportTargetId(subject: string | null | undefined): string | null {
+  if (typeof subject !== "string") return null;
+  const prefix = `${UGC_TICKET_PREFIX} user `;
+  if (!subject.startsWith(prefix)) return null;
+  const targetUserId = subject.slice(prefix.length).trim();
+  return targetUserId.length > 0 ? targetUserId : null;
+}
+
+export function ugcReportAccusesUser(subject: string | null | undefined, userId: string): boolean {
+  return ugcUserReportTargetId(subject) === userId;
+}
+
 export function buildUgcTicketBody(input: {
   reporterUserId: string;
   tenantId: string;

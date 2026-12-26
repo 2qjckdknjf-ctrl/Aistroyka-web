@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { getTenantForCurrentUser } from "@/lib/api/engine";
+import { listSupportTicketsForUser } from "@/lib/ugc/ugc-report.service";
 
 const CreateTicketSchema = z.object({
   subject: z.string().trim().min(3).max(200),
@@ -17,14 +18,11 @@ export async function GET() {
   const user = await getSessionUser(supabase);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { data: tickets, error } = await db
-    .from("support_tickets")
-    .select("id, subject, status, priority, tenant_id, created_at, updated_at, last_reply_at")
-    .eq("requester_user_id", user.id)
-    .order("updated_at", { ascending: false });
-  if (error) return NextResponse.json({ error: "Unable to load tickets." }, { status: 500 });
+  const tenantId = await getTenantForCurrentUser(supabase);
+  const result = await listSupportTicketsForUser(db, user.id, tenantId);
+  if (!result.ok) return NextResponse.json({ error: result.message }, { status: result.status });
 
-  return NextResponse.json({ data: tickets ?? [] });
+  return NextResponse.json({ data: result.tickets });
 }
 
 export async function POST(request: Request) {

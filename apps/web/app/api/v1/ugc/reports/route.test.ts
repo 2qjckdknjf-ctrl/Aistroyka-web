@@ -3,6 +3,7 @@ import { GET, POST } from "./route";
 
 const getSessionUser = vi.fn();
 const getTenantForCurrentUser = vi.fn();
+const getRoleInTenant = vi.fn();
 const createUgcReport = vi.fn();
 const listOwnUgcReports = vi.fn();
 
@@ -14,6 +15,10 @@ vi.mock("@/lib/supabase/server", () => ({
 
 vi.mock("@/lib/api/engine", () => ({
   getTenantForCurrentUser: (...args: unknown[]) => getTenantForCurrentUser(...args),
+}));
+
+vi.mock("@/lib/auth/tenant", () => ({
+  getRoleInTenant: (...args: unknown[]) => getRoleInTenant(...args),
 }));
 
 vi.mock("@/lib/ugc/ugc-report.service", () => ({
@@ -33,6 +38,7 @@ describe("/api/v1/ugc/reports", () => {
   beforeEach(() => {
     getSessionUser.mockReset();
     getTenantForCurrentUser.mockReset();
+    getRoleInTenant.mockReset();
     createUgcReport.mockReset();
     listOwnUgcReports.mockReset();
   });
@@ -54,6 +60,7 @@ describe("/api/v1/ugc/reports", () => {
   it("creates a report for the signed-in workspace member", async () => {
     getSessionUser.mockResolvedValue({ id: "user-1" });
     getTenantForCurrentUser.mockResolvedValue("tenant-a");
+    getRoleInTenant.mockResolvedValue("member");
     createUgcReport.mockResolvedValue({
       ok: true,
       ticket: { id: "t1", subject: "UGC report: user u2", status: "open", created_at: "now" },
@@ -63,6 +70,15 @@ describe("/api/v1/ugc/reports", () => {
     expect(createUgcReport).toHaveBeenCalledWith(
       expect.objectContaining({ reporterUserId: "user-1", tenantId: "tenant-a" }),
     );
+  });
+
+  it("rejects a portal stakeholder", async () => {
+    getSessionUser.mockResolvedValue({ id: "stakeholder-1" });
+    getTenantForCurrentUser.mockResolvedValue("tenant-a");
+    getRoleInTenant.mockResolvedValue(null);
+    const res = await POST(post({ kind: "user", targetUserId: "u2", reason: "spam", details: "spam user" }));
+    expect(res.status).toBe(403);
+    expect(createUgcReport).not.toHaveBeenCalled();
   });
 
   it("lists only the caller reports", async () => {
