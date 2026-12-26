@@ -68,4 +68,12 @@
     <string name="customer_subscription_register_and_pay">Register and subscribe on website</string>
     <string name="customer_login_no_invite_hint">Downloaded without an invite? Create an account and pay for a plan on the website, or ask your contractor for a portal invite.</string>
     <string name="customer_login_register_on_website">Register and subscribe on website</string>
+    <string name="ugc_report_title">Report content or a user</string>
+    <string name="ugc_report_kind_content">Content</string>
+    <string name="ugc_report_kind_user">User</string>
+    <string name="ugc_report_target">Content or user id</string>
+    <string name="ugc_report_details">Details</string>
+    <string name="ugc_report_submit">Submit report</string>
+    <string name="ugc_report_saved">Report saved for workspace review.</string>
+    <string name="ugc_report_failed">The report could not be saved. Check that the target belongs to this workspace.</string>
 </resources>

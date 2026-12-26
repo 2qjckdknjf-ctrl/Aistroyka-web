@@ -177,3 +177,12 @@
 "cust_delete_account_action" = "Delete account";
 "cust_delete_account_failed" = "Could not delete the account. Try again.";
 "cust_cancel" = "Cancel";
+"ugc_report_title" = "Report content or a user";
+"ugc_report_kind" = "What are you reporting?";
+"ugc_report_kind_content" = "Content";
+"ugc_report_kind_user" = "User";
+"ugc_report_target" = "Content or user id";
+"ugc_report_details" = "Details";
+"ugc_report_submit" = "Submit report";
+"ugc_report_saved" = "Report saved for workspace review.";
+"ugc_report_failed" = "The report could not be saved. Check that the target belongs to this workspace.";
