@@ -2531,7 +2531,16 @@
       "invalid_selection": "Choose a valid plan and number of seats.",
       "unsupported_subscription": "This subscription requires support.",
       "unauthorized": "Sign in to your workspace.",
-      "no_subscription": "Choose a paid plan first."
+      "no_subscription": "Choose a paid plan first.",
+      "invalid_origin": "Billing could not be started from this page. Refresh and try again.",
+      "invalid_return_url": "The billing return address is invalid. Refresh and try again.",
+      "plan_not_configured": "This plan is not available for checkout right now.",
+      "existing_subscription": "This workspace already has a subscription. Open billing to manage it.",
+      "no_checkout_url": "Checkout did not return a payment page. Please try again.",
+      "payment_synchronizing": "Payment is still being confirmed. Open billing in a moment.",
+      "checkout_selection_changed": "The selected plan changed. Please try checkout again.",
+      "subscription_inactive": "The subscription must be active before buying extra AI analyses.",
+      "seat_limit": "This workspace has more members than the selected plan includes. Remove members or choose a larger plan."
     },
     "states": {
       "active": "Active",
