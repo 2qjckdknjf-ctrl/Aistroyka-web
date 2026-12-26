@@ -68,4 +68,12 @@
     <string name="customer_subscription_register_and_pay">Registrati e abbonati sul sito</string>
     <string name="customer_login_no_invite_hint">Hai scaricato l’app senza invito? Registrati sul sito e paga l’abbonamento, oppure chiedi al tuo appaltatore un link al portale.</string>
     <string name="customer_login_register_on_website">Registrati e abbonati sul sito</string>
+    <string name="ugc_report_title">Segnala contenuto o un utente</string>
+    <string name="ugc_report_kind_content">Contenuto</string>
+    <string name="ugc_report_kind_user">Utente</string>
+    <string name="ugc_report_target">Id contenuto o utente</string>
+    <string name="ugc_report_details">Dettagli</string>
+    <string name="ugc_report_submit">Invia segnalazione</string>
+    <string name="ugc_report_saved">Segnalazione salvata per la revisione dello spazio.</string>
+    <string name="ugc_report_failed">Impossibile salvare la segnalazione. Verifica che l’obiettivo appartenga a questo spazio.</string>
 </resources>

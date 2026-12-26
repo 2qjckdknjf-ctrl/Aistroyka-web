@@ -47,6 +47,14 @@ struct CustomerProfileView: View {
                     .buttonStyle(CustomerSecondaryButtonStyle())
                     .accessibilityIdentifier("pilot_customer_profile_sign_out")
 
+                    NavigationLink {
+                        UgcReportView()
+                    } label: {
+                        Text(NSLocalizedString("ugc_report_title", comment: ""))
+                            .frame(maxWidth: .infinity)
+                            .frame(minHeight: CustomerTokens.touch)
+                    }
+                    .accessibilityIdentifier("pilot_ugc_report_link")
                     AccountComplianceSection(
                         privacyTitle: NSLocalizedString("cust_privacy_policy", comment: ""),
                         termsTitle: NSLocalizedString("cust_terms", comment: ""),

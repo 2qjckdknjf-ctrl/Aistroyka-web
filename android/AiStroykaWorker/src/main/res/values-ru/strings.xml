@@ -131,4 +131,12 @@
     <string name="worker_subscription_register_and_pay">Регистрация и оплата на сайте</string>
     <string name="worker_login_no_invite_hint">Скачали из магазина без аккаунта? Зарегистрируйтесь на сайте и оплатите пакет.</string>
     <string name="worker_login_register_on_website">Регистрация и оплата на сайте</string>
+    <string name="ugc_report_title">Пожаловаться на контент или пользователя</string>
+    <string name="ugc_report_kind_content">Контент</string>
+    <string name="ugc_report_kind_user">Пользователь</string>
+    <string name="ugc_report_target">Идентификатор контента или пользователя</string>
+    <string name="ugc_report_details">Подробности</string>
+    <string name="ugc_report_submit">Отправить жалобу</string>
+    <string name="ugc_report_saved">Жалоба сохранена для проверки в пространстве.</string>
+    <string name="ugc_report_failed">Жалобу не удалось сохранить. Проверьте, что цель принадлежит этому пространству.</string>
 </resources>
