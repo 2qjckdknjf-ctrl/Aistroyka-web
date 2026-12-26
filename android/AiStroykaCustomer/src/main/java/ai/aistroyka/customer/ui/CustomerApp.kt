@@ -254,6 +254,7 @@ private fun LoginScreen(vm: CustomerViewModel) {
                 ) {
                     Text(stringResource(R.string.customer_login_register_on_website))
                 }
+                CustomerAccountComplianceCard(vm = vm, includeDelete = false)
             }
         }
     }
@@ -342,6 +343,7 @@ private fun ProfileScreen(vm: CustomerViewModel) {
         ) {
             Text(stringResource(R.string.action_sign_out))
         }
+        CustomerAccountComplianceCard(vm = vm, includeDelete = true)
     }
 }
 

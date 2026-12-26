@@ -141,4 +141,12 @@
     <string name="manager_subscription_register_and_pay">Регистрация и оплата на сайте</string>
     <string name="manager_login_no_invite_hint">Скачали из магазина без аккаунта? Зарегистрируйтесь на сайте и оплатите пакет.</string>
     <string name="manager_login_register_on_website">Регистрация и оплата на сайте</string>
+    <string name="account_privacy_policy">Политика конфиденциальности</string>
+    <string name="account_terms">Условия использования</string>
+    <string name="account_delete">Удалить аккаунт</string>
+    <string name="account_delete_title">Удалить аккаунт?</string>
+    <string name="account_delete_body">Это навсегда удаляет вход и персональные данные. Записи по проекту могут остаться без вашего имени.</string>
+    <string name="account_delete_action">Удалить аккаунт</string>
+    <string name="account_delete_failed">Не удалось удалить аккаунт. Попробуйте ещё раз.</string>
+    <string name="account_cancel">Отмена</string>
 </resources>
