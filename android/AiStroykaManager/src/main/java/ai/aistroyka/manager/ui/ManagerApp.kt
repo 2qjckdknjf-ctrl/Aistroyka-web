@@ -291,6 +291,16 @@ private fun ManagerSubscriptionRequiredScreen(vm: ManagerViewModel) {
         TextButton(onClick = { vm.logout() }) {
             Text(stringResource(R.string.action_sign_out))
         }
+        state.banner?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(it, color = V43.danger)
+        }
+        if (state.busy) {
+            Spacer(Modifier.height(12.dp))
+            CircularProgressIndicator(color = V43.yellow)
+        }
+        Spacer(Modifier.height(12.dp))
+        ManagerAccountComplianceCard(vm = vm, includeDelete = true)
     }
 }
 

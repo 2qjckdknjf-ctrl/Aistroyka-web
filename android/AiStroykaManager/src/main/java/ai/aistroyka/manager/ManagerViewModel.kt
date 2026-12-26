@@ -96,6 +96,8 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
 
     private val _state = MutableStateFlow(ManagerUiState())
     val state: StateFlow<ManagerUiState> = _state.asStateFlow()
+    private var sessionEpoch = 0
+    private var deleteInFlight = false
 
     init {
         if (SessionStore.hasSession()) {
@@ -198,6 +200,7 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun logout() {
+        sessionEpoch += 1
         viewModelScope.launch {
             AuthService.signOut()
             _state.value = ManagerUiState()
@@ -213,24 +216,34 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun deleteAccount() {
+        if (deleteInFlight) return
+        deleteInFlight = true
+        val epoch = sessionEpoch
+        _state.update { it.copy(busy = true, banner = null) }
         viewModelScope.launch {
-            _state.update { it.copy(busy = true, banner = null) }
             try {
                 val result = AccountDeletionApi.deleteOwnAccount()
+                if (epoch != sessionEpoch) return@launch
                 if (!result.deleted) {
                     _state.update { it.copy(busy = false, banner = app.getString(R.string.account_delete_failed)) }
                     return@launch
                 }
+                sessionEpoch += 1
                 AuthService.signOut()
                 _state.value = ManagerUiState()
             } catch (_: Exception) {
+                if (epoch != sessionEpoch) return@launch
                 _state.update { it.copy(busy = false, banner = app.getString(R.string.account_delete_failed)) }
+            } finally {
+                deleteInFlight = false
             }
         }
     }
 
     fun refreshBootstrap() {
+        val epoch = sessionEpoch
         viewModelScope.launch {
+            if (epoch != sessionEpoch) return@launch
             _state.update { it.copy(busy = true, banner = null) }
             try {
                 val me = ManagerApi.me().data
@@ -291,6 +304,7 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
                     )
                 } catch (_: Exception) {
                 }
+                if (epoch != sessionEpoch) return@launch
                 _state.update {
                     it.copy(
                         busy = false,
@@ -306,8 +320,10 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
                     )
                 }
             } catch (e: ApiError) {
+                if (epoch != sessionEpoch) return@launch
                 handleApiError(e)
             } catch (e: Exception) {
+                if (epoch != sessionEpoch) return@launch
                 _state.update { it.copy(busy = false, banner = e.message ?: app.getString(R.string.manager_error_bootstrap_failed)) }
             }
         }
@@ -680,6 +696,9 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private suspend fun handleApiError(e: ApiError) {
+        if (e.isUnauthorized && !SessionStore.hasSession() && _state.value.screen == "login" && !_state.value.busy) {
+            return
+        }
         val message = mapApiErrorMessage(e)
         if (e.isUnauthorized) {
             AuthService.signOut()

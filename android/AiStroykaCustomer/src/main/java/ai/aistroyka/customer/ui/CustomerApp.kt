@@ -184,6 +184,16 @@ private fun SubscriptionRequiredScreen(vm: CustomerViewModel) {
         TextButton(onClick = { vm.logout() }) {
             Text(stringResource(R.string.action_sign_out))
         }
+        state.banner?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(it, color = V43.danger)
+        }
+        if (state.busy) {
+            Spacer(Modifier.height(12.dp))
+            CircularProgressIndicator(color = V43.yellow)
+        }
+        Spacer(Modifier.height(12.dp))
+        CustomerAccountComplianceCard(vm = vm, includeDelete = true)
     }
 }
 
@@ -342,6 +352,15 @@ private fun ProfileScreen(vm: CustomerViewModel) {
             modifier = Modifier.pilotAutomatorTag("pilot_customer_profile_sign_out"),
         ) {
             Text(stringResource(R.string.action_sign_out))
+        }
+        state.banner?.let {
+            Text(it, color = V43.danger)
+            TextButton(onClick = { vm.clearBanner() }) {
+                Text(stringResource(R.string.action_dismiss), color = V43.textSecondary)
+            }
+        }
+        if (state.busy) {
+            CircularProgressIndicator(Modifier.padding(V43.space2), color = V43.yellow)
         }
         CustomerAccountComplianceCard(vm = vm, includeDelete = true)
     }

@@ -538,6 +538,16 @@ private fun WorkerSubscriptionRequiredScreen(vm: WorkerViewModel) {
         TextButton(onClick = { vm.logout() }) {
             Text(stringResource(R.string.action_sign_out))
         }
+        state.banner?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(it, color = V43.danger)
+        }
+        if (state.busy) {
+            Spacer(Modifier.height(12.dp))
+            LinearProgressIndicator(Modifier.fillMaxWidth(), color = V43.yellow)
+        }
+        Spacer(Modifier.height(12.dp))
+        WorkerAccountComplianceCard(vm = vm, includeDelete = true)
     }
 }
 

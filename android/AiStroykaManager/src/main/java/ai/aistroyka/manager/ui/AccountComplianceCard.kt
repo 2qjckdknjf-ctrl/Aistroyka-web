@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,7 @@ private fun Modifier.accountComplianceTag(tag: String): Modifier =
 
 @Composable
 fun ManagerAccountComplianceCard(vm: ManagerViewModel, includeDelete: Boolean) {
+    val state by vm.state.collectAsState()
     var confirmDelete by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(V43.space2), modifier = Modifier.fillMaxWidth()) {
         TextButton(
@@ -44,6 +46,7 @@ fun ManagerAccountComplianceCard(vm: ManagerViewModel, includeDelete: Boolean) {
         if (includeDelete) {
             TextButton(
                 onClick = { confirmDelete = true },
+                enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().accountComplianceTag("pilot_account_delete"),
             ) {
                 Text(stringResource(R.string.account_delete), color = V43.danger)

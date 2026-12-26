@@ -148,6 +148,8 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
         ),
     )
     val state: StateFlow<WorkerUiState> = _state.asStateFlow()
+    private var sessionEpoch = 0
+    private var deleteInFlight = false
 
     init {
         registerNetworkCallback()
@@ -263,6 +265,7 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun logout() {
+        sessionEpoch += 1
         viewModelScope.launch {
             try {
                 if (SessionStore.hasSession()) {
@@ -288,14 +291,19 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun deleteAccount() {
+        if (deleteInFlight) return
+        deleteInFlight = true
+        val epoch = sessionEpoch
+        _state.update { it.copy(busy = true, banner = null) }
         viewModelScope.launch {
-            _state.update { it.copy(busy = true, banner = null) }
             try {
                 val result = AccountDeletionApi.deleteOwnAccount()
+                if (epoch != sessionEpoch) return@launch
                 if (!result.deleted) {
                     _state.update { it.copy(busy = false, banner = app.getString(R.string.account_delete_failed)) }
                     return@launch
                 }
+                sessionEpoch += 1
                 try {
                     WorkerApi.unregisterDevice()
                 } catch (_: Exception) {
@@ -304,17 +312,23 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
                 shiftPrefs.edit().remove("shift_day_id").apply()
                 _state.value = WorkerUiState()
             } catch (_: Exception) {
+                if (epoch != sessionEpoch) return@launch
                 _state.update { it.copy(busy = false, banner = app.getString(R.string.account_delete_failed)) }
+            } finally {
+                deleteInFlight = false
             }
         }
     }
 
     fun refreshBootstrap() {
+        val epoch = sessionEpoch
         viewModelScope.launch {
+            if (epoch != sessionEpoch) return@launch
             _state.update { it.copy(busy = true, banner = null, configHint = null) }
             try {
                 val cfg = WorkerApi.config()
                 val projects = WorkerApi.projects()
+                if (epoch != sessionEpoch) return@launch
                 val hint = listOfNotNull(
                     cfg.serverTime?.let { t -> "Server time: $t" },
                     cfg.clientProfile?.let { p -> "Profile: $p" },
@@ -332,8 +346,10 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
                 refreshFeedbackReports()
                 runSync()
             } catch (e: ApiError) {
+                if (epoch != sessionEpoch) return@launch
                 handleApiError(e)
             } catch (e: Exception) {
+                if (epoch != sessionEpoch) return@launch
                 _state.update { it.copy(busy = false, banner = e.message ?: app.getString(R.string.worker_error_bootstrap_failed)) }
             }
         }
@@ -916,6 +932,9 @@ class WorkerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private suspend fun handleApiError(e: ApiError) {
+        if (e.isUnauthorized && !SessionStore.hasSession() && _state.value.screen == "login" && !_state.value.busy) {
+            return
+        }
         val message = mapApiErrorMessage(e)
         if (e.isUnauthorized) {
             AuthService.signOut()
