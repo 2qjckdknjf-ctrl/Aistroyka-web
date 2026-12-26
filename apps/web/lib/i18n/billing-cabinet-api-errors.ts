@@ -23,6 +23,8 @@ const KNOWN_BILLING_ERROR_KEYS = new Set([
 const BILLING_CABINET_ERROR_KEY: Record<string, string> = {
   Unauthorized: "unauthorized",
   unauthorized: "unauthorized",
+  "Authentication required": "unauthorized",
+  "User has no tenant membership": "unauthorized",
   "Insufficient rights": "owner_required",
   "Tenant required": "unauthorized",
   "Tenant context required": "unauthorized",

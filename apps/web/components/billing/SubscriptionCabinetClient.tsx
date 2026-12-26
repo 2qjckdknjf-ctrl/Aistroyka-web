@@ -62,9 +62,9 @@ export function SubscriptionCabinetClient() {
     try {
       const r = await fetch(`/api/v1/billing/portal?return_url=${encodeURIComponent(`${window.location.origin}/${locale}/billing`)}`);
       const data = await r.json();
-      if (!r.ok || !data.url) throw new Error("billing_unavailable");
+      if (!r.ok || !data.url) throw new Error(mapBillingCabinetError(typeof data.error === "string" ? data.error : "billing_unavailable"));
       window.location.assign(data.url);
-    } catch { setError("billing_unavailable"); setBusy(false); }
+    } catch (e) { setError(mapBillingCabinetError(e instanceof Error ? e.message : "billing_unavailable")); setBusy(false); }
   }
   async function buyAiOverage() {
     setBusy(true); setError(""); setNotice("");

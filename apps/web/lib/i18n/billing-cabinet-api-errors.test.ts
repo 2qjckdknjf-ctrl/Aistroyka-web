@@ -10,7 +10,16 @@ describe("mapBillingCabinetError", () => {
 
   it("maps checkout English errors used by the AI pack flow", () => {
     expect(mapBillingCabinetError("Unauthorized")).toBe("unauthorized");
+    expect(mapBillingCabinetError("Authentication required")).toBe("unauthorized");
+    expect(mapBillingCabinetError("User has no tenant membership")).toBe("unauthorized");
     expect(mapBillingCabinetError("Insufficient rights")).toBe("owner_required");
+    expect(mapBillingCabinetError("Invalid return URL")).toBe("invalid_return_url");
+    expect(mapBillingCabinetError("Payment is being synchronized; open billing")).toBe(
+      "payment_synchronizing"
+    );
+    expect(mapBillingCabinetError("Checkout selection changed; please retry")).toBe(
+      "checkout_selection_changed"
+    );
     expect(mapBillingCabinetError("Subscription must be active to buy AI packs")).toBe(
       "subscription_inactive"
     );

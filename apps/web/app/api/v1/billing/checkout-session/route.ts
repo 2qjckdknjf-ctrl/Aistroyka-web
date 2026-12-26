@@ -206,7 +206,17 @@ export async function POST(request: Request) {
         },
       });
     }
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (
+      message === "Payment is being synchronized; open billing" ||
+      message === "Checkout selection changed; please retry"
+    ) {
+      return NextResponse.json({ error: message }, { status: 409 });
+    }
+    if (message === "Checkout storage unavailable") {
+      return NextResponse.json({ error: message }, { status: 503 });
+    }
     return NextResponse.json(BILLING_503_BODY, { status: 503 });
   }
   if (result.error && !result.url) {
