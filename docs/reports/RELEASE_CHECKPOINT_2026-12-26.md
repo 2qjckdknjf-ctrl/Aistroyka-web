@@ -14,7 +14,7 @@
 
 Интегрированный SHA для **новой** магазинной пересборки сейчас отсутствует: релизные срезы открыты как PR и ждут non-author review. Пересобирать магазинные бинарники с несмерженных HEAD нельзя считать интегрированным релизом.
 
-## Сопоставление PR #669–#680 с `main`
+## Сопоставление PR #669–#681 с `main`
 
 Все PR ниже открыты, не смержены. Для PR в `main` обязателен non-author `APPROVED`. Self-approve не выполнялся.
 
@@ -31,9 +31,10 @@
 | [#677](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/677) | `c93be5342ad0a0d30145441c2ccc7683f33947d3` | `main` | SUCCESS | REVIEW_REQUIRED | Публичные `/account-deletion` и factual privacy. Это web deploy, не native rebuild. Тексты Android в #677 описывают текущий `main` (sign-out). После merge #680 их нужно обновить. |
 | [#678](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/678) | `6a880a0414957e0f83c91798b00e2eb917e271e7` | `main` | SUCCESS | REVIEW_REQUIRED | Добавляет mobile-facing `GET/POST /api/v1/ugc/reports` и lite allow-list. Web/API deploy нужен до native UGC. Сам PR не меняет `ios/`/`android/`. |
 | [#679](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/679) | `df7a4406bd31e215e4069ea0044a1d15e6b9430c` | `feat/ugc-reporting-2026-12-26` | stacked, `check` на `main` не гоняется | reviewDecision пустой | Меняет iOS и Android Manager/Worker/Customer. **Требует пересборки** после #678. |
-| [#680](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/680) | `0b7b98cc180258a6b9264d04c3b7edf8266b5e23` | `main` | pending на момент записи | REVIEW_REQUIRED | Меняет Android Manager/Worker/Customer. **Требует Android-пересборки**. API удаления уже есть на live (`DELETE /api/v1/account` → 401 без сессии). |
+| [#680](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/680) | `0b7b98cc180258a6b9264d04c3b7edf8266b5e23` | `main` | SUCCESS | REVIEW_REQUIRED | Меняет Android Manager/Worker/Customer. **Требует Android-пересборки**. API удаления уже есть на live (`DELETE /api/v1/account` → 401 без сессии). |
+| [#681](https://github.com/2qjckdknjf-ctrl/Aistroyka-web/pull/681) | см. HEAD PR #681 | `main` | SUCCESS на `a96f80ec` | REVIEW_REQUIRED | Этот чекпоинт. Docs-only. Пересборка не нужна. Актуальный HEAD — в самом PR. |
 
-Новые изменения #675–#680 не отменяют #669–#674. Все они ответвлены от актуального `origin/main`, кроме stacked #679.
+Новые изменения #675–#681 не отменяют #669–#674. Все они ответвлены от актуального `origin/main`, кроме stacked #679.
 
 ## Публичное удаление аккаунта и privacy
 
@@ -125,7 +126,7 @@ API readbacks 26.12.2026:
 
 ## Что остаётся решением владельца
 
-1. Non-author review и merge PR #669–#680. Этот чекпоинт тоже ждёт review.
+1. Non-author review и merge PR #669–#681. Этот чекпоинт тоже ждёт review.
 2. После merge — staging deploy, сверка `buildStamp.sha7`, затем production deploy только по отдельному go-ahead. Сейчас live всё ещё `9225854`.
 3. Counsel/owner: финальные privacy и terms. Агент подготовил factual copy, не legal signoff. `docs/06_PRIVACY_LEGAL_STATUS.md` остаётся OPERATOR_REQUIRED для store/legal.
 4. Принять или заменить moderation path через support tickets.
