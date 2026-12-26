@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { useLocale } from "next-intl";
 import { useRequestById } from "@/src/features/admin/ai/api/useRequestById";
 import { QueryBoundary } from "@/lib/query/render";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
-import { resolveClientLocale, type UiLocale } from "@/lib/i18n/client-locale";
+import { resolveClientLocale } from "@/lib/i18n/client-locale";
 import {
   adminAiRequestExplorerBoolean,
   adminAiRequestExplorerText,
@@ -13,15 +14,11 @@ import {
 const DEBOUNCE_MS = 300;
 
 export function AdminAiRequestsClient() {
-  const [locale, setLocale] = useState<UiLocale>("ru");
+  const locale = resolveClientLocale(useLocale());
   const [input, setInput] = useState("");
   const [requestId, setRequestId] = useState<string | null>(null);
   const t = (key: Parameters<typeof adminAiRequestExplorerText>[0]) =>
     adminAiRequestExplorerText(key, locale);
-
-  useEffect(() => {
-    setLocale(resolveClientLocale());
-  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {

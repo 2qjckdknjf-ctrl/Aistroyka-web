@@ -51,5 +51,6 @@ export function adminAiRequestExplorerBoolean(
   value: boolean | null | undefined,
   locale: string | null | undefined = "ru",
 ): string {
+  if (value == null) return "—";
   return value ? adminAiRequestExplorerText("yes", locale) : adminAiRequestExplorerText("no", locale);
 }

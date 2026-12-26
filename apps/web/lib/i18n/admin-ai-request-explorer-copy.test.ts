@@ -15,5 +15,7 @@ describe("adminAiRequestExplorerText", () => {
     expect(adminAiRequestExplorerBoolean(true, "es")).toBe("Sí");
     expect(adminAiRequestExplorerBoolean(false, "it")).toBe("No");
     expect(adminAiRequestExplorerBoolean(true, "ru")).toBe("Да");
+    expect(adminAiRequestExplorerBoolean(null, "en")).toBe("—");
+    expect(adminAiRequestExplorerBoolean(undefined, "ru")).toBe("—");
   });
 });
