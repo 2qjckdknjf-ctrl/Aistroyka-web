@@ -38,6 +38,28 @@ describe("POST /api/auth/reset-password", () => {
     });
     const response = await POST(request as never);
     expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: false,
+      message: "Пароль должен содержать не менее 8 символов.",
+    });
+  });
+
+  it("localizes a missing recovery session from the Referer locale", async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: new Error("no session") });
+    const request = new Request("https://aistroyka.ai/api/auth/reset-password", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        referer: "https://aistroyka.ai/it/reset-password",
+      },
+      body: JSON.stringify({ password: "abcdefghij", confirmPassword: "abcdefghij" }),
+    });
+    const response = await POST(request as never);
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: false,
+      message: "Questo link di reimpostazione non è valido o è scaduto.",
+    });
   });
 
   it("updates password when session exists", async () => {
