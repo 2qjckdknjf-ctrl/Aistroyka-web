@@ -27,14 +27,14 @@ export default async function PrivacyPage({ params }: Props) {
   return (
     <LegalDocument
       title={t("title")}
-      updated={`${t("lastUpdated")}: ${tLegal("updatedOn")}`}
+      updated={`${t("lastUpdated")}: ${t("updatedOn")}`}
       intro={`${t("placeholderStrong")} ${t("placeholderBody")}`}
       progressLabel={tLegal("progress")}
       summaryTitle={tLegal("summary")}
       summaryItems={[tLegal("privacyS1"), tLegal("privacyS2"), tLegal("privacyS3")]}
       nextLabel={tLegal("next")}
       sections={[
-        { id: "general", title: tLegal("generalTitle"), body: [tLegal("generalBody")], callout: tLegal("privacyCallout") },
+        { id: "general", title: tLegal("generalTitle"), body: [t("generalBody")], callout: tLegal("privacyCallout") },
         { id: "collect", title: t("section1Title"), body: [t("section1Body")], bullets: [tLegal("collectYou"), tLegal("collectAuto")] },
         { id: "use", title: t("section2Title"), body: [t("section2Body")] },
         { id: "store", title: tLegal("storeTitle"), body: [t("section3Body")] },
