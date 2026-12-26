@@ -71,19 +71,38 @@ describe("project reports export UI helpers", () => {
     const result = await downloadProjectReportsExport("project-1", {
       fetchFn,
       triggerDownload: vi.fn(),
+      locale: "en",
     });
 
-    expect(result).toEqual({ ok: false, error: "Insufficient rights" });
+    expect(result).toEqual({ ok: false, error: "You do not have permission to export reports." });
   });
 
-  it("returns network error when fetch throws", async () => {
+  it("localizes export errors for the requested locale", async () => {
+    const fetchFn = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "Insufficient rights" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+
+    const result = await downloadProjectReportsExport("project-1", {
+      fetchFn,
+      triggerDownload: vi.fn(),
+      locale: "es",
+    });
+
+    expect(result).toEqual({ ok: false, error: "No tiene permiso para exportar informes." });
+  });
+
+  it("returns a localized fallback when fetch throws", async () => {
     const fetchFn = vi.fn().mockRejectedValue(new Error("Network down"));
 
     const result = await downloadProjectReportsExport("project-1", {
       fetchFn,
       triggerDownload: vi.fn(),
+      locale: "ru",
     });
 
-    expect(result).toEqual({ ok: false, error: "Network down" });
+    expect(result).toEqual({ ok: false, error: "Не удалось экспортировать отчёты. Повторите попытку." });
   });
 });

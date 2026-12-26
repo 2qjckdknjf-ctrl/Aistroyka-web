@@ -4309,7 +4309,20 @@
     "handoverOutcomeBlocked": "Esito di readiness: BLOCKED",
     "taskStatusUpdateFailed": "Impossibile aggiornare lo stato del task.",
     "handoverProtocolChecklistTitle": "Checklist protocolli obbligatori",
-    "handoverProtocolChecklistHint": "Protocolli applicabili che devono esistere ed essere accettati prima del passaggio."
+    "handoverProtocolChecklistHint": "Protocolli applicabili che devono esistere ed essere accettati prima del passaggio.",
+    "adminAiEndpointNotConfigured": "Admin AI non è configurato.",
+    "adminAiAuthTokenRequired": "La richiesta Admin AI non ha autorizzazione.",
+    "adminAiLoadFailed": "Impossibile caricare i dati Admin AI. Riprova.",
+    "adminAiUnauthorized": "Accedi di nuovo per vedere Admin AI.",
+    "adminAiForbidden": "Solo i titolari e gli amministratori del tenant possono vedere Admin AI.",
+    "reportsExportInsufficientRights": "Non hai i permessi per esportare i report.",
+    "reportsExportNotFound": "Progetto non trovato.",
+    "reportsExportInvalidStatus": "Filtro stato report non valido.",
+    "reportsExportInvalidFromDate": "Data di inizio non valida.",
+    "reportsExportInvalidToDate": "Data di fine non valida.",
+    "reportsExportInvalidRange": "Intervallo di esportazione non valido.",
+    "reportsExportAuthRequired": "Accedi per esportare i report.",
+    "reportsExportNoMembership": "Nessuna appartenenza allo spazio per esportare i report."
   },
   "governancePage": {
     "listSubtitle": "Governance ed escalation trasversali tra progetti attivi.",
