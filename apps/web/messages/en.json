@@ -4334,7 +4334,20 @@
     "handoverOutcomeBlocked": "Readiness outcome: BLOCKED",
     "taskStatusUpdateFailed": "Could not update task status.",
     "handoverProtocolChecklistTitle": "Required protocol checklist",
-    "handoverProtocolChecklistHint": "Applicable protocols that must exist and be accepted before handover advances."
+    "handoverProtocolChecklistHint": "Applicable protocols that must exist and be accepted before handover advances.",
+    "adminAiEndpointNotConfigured": "Admin AI is not configured.",
+    "adminAiAuthTokenRequired": "Admin AI request is missing authorization.",
+    "adminAiLoadFailed": "Could not load Admin AI data. Try again.",
+    "adminAiUnauthorized": "Sign in again to view Admin AI.",
+    "adminAiForbidden": "Only tenant owners and admins can view Admin AI.",
+    "reportsExportInsufficientRights": "You do not have permission to export reports.",
+    "reportsExportNotFound": "Project not found.",
+    "reportsExportInvalidStatus": "Invalid report status filter.",
+    "reportsExportInvalidFromDate": "Invalid start date.",
+    "reportsExportInvalidToDate": "Invalid end date.",
+    "reportsExportInvalidRange": "Invalid export range.",
+    "reportsExportAuthRequired": "Sign in to export reports.",
+    "reportsExportNoMembership": "No workspace membership for report export."
   },
   "governancePage": {
     "listSubtitle": "Cross-project governance and escalation across active projects.",

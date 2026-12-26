@@ -1,4 +1,6 @@
 import type { TenantRoleDb } from "@/lib/tenant/tenant.types";
+import { resolveClientLocale, type UiLocale } from "@/lib/i18n/client-locale";
+import { localizeReportsExportApiMessage } from "@/lib/i18n/reports-export-api-errors";
 
 export function canShowProjectReportsExport(role: TenantRoleDb | null | undefined): boolean {
   return role === "owner" || role === "admin";
@@ -23,6 +25,7 @@ export type ProjectReportsExportResult =
 type DownloadProjectReportsExportDeps = {
   fetchFn?: typeof fetch;
   triggerDownload?: (blob: Blob, filename: string) => void;
+  locale?: UiLocale;
 };
 
 function defaultTriggerDownload(blob: Blob, filename: string): void {
@@ -43,6 +46,7 @@ export async function downloadProjectReportsExport(
 ): Promise<ProjectReportsExportResult> {
   const fetchFn = deps.fetchFn ?? fetch;
   const triggerDownload = deps.triggerDownload ?? defaultTriggerDownload;
+  const locale = resolveClientLocale(deps.locale);
 
   try {
     const response = await fetchFn(buildProjectReportsExportHref(projectId), { credentials: "include" });
@@ -56,7 +60,7 @@ export async function downloadProjectReportsExport(
       } catch {
         // Non-JSON error body; keep status text fallback.
       }
-      return { ok: false, error: message };
+      return { ok: false, error: localizeReportsExportApiMessage(message, locale) };
     }
 
     const blob = await response.blob();
@@ -64,6 +68,9 @@ export async function downloadProjectReportsExport(
     triggerDownload(blob, filename);
     return { ok: true, filename };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Export failed" };
+    return {
+      ok: false,
+      error: localizeReportsExportApiMessage(error instanceof Error ? error.message : "Export failed", locale),
+    };
   }
 }

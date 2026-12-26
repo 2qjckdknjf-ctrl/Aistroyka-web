@@ -4334,7 +4334,20 @@
     "handoverOutcomeBlocked": "Итог готовности: BLOCKED",
     "taskStatusUpdateFailed": "Не удалось обновить статус задачи.",
     "handoverProtocolChecklistTitle": "Чек-лист обязательных протоколов",
-    "handoverProtocolChecklistHint": "Применимые протоколы, которые должны существовать и быть приняты до передачи."
+    "handoverProtocolChecklistHint": "Применимые протоколы, которые должны существовать и быть приняты до передачи.",
+    "adminAiEndpointNotConfigured": "Admin AI не настроен.",
+    "adminAiAuthTokenRequired": "В запросе Admin AI нет авторизации.",
+    "adminAiLoadFailed": "Не удалось загрузить данные Admin AI. Повторите попытку.",
+    "adminAiUnauthorized": "Войдите снова, чтобы открыть Admin AI.",
+    "adminAiForbidden": "Admin AI доступен только владельцу и администратору компании.",
+    "reportsExportInsufficientRights": "Недостаточно прав для экспорта отчётов.",
+    "reportsExportNotFound": "Проект не найден.",
+    "reportsExportInvalidStatus": "Некорректный фильтр статуса отчёта.",
+    "reportsExportInvalidFromDate": "Некорректная дата начала.",
+    "reportsExportInvalidToDate": "Некорректная дата окончания.",
+    "reportsExportInvalidRange": "Некорректный диапазон экспорта.",
+    "reportsExportAuthRequired": "Войдите, чтобы экспортировать отчёты.",
+    "reportsExportNoMembership": "Нет членства в компании для экспорта отчётов."
   },
   "governancePage": {
     "listSubtitle": "Кросс-проектное управление и эскалации по активным проектам.",
