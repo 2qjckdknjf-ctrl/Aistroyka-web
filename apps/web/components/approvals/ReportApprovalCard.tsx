@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button, Textarea } from "@/components/ui";
+import { resolveClientLocale } from "@/lib/i18n/client-locale";
+import { localizeReportReviewApiMessage } from "@/lib/i18n/report-review-api-errors";
 
 interface ReportApprovalCardProps {
   reportId: string;
@@ -38,11 +40,20 @@ export function ReportApprovalCard({ reportId, onSuccess }: ReportApprovalCardPr
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
-        throw new Error((j as { error?: string }).error ?? res.statusText);
+        throw new Error(
+          localizeReportReviewApiMessage(
+            (j as { error?: string }).error ?? res.statusText,
+            resolveClientLocale(),
+          ),
+        );
       }
       onSuccess();
     } catch (e) {
-      setError(e instanceof Error ? e.message : tDetail("failed"));
+      setError(
+        e instanceof Error
+          ? localizeReportReviewApiMessage(e.message, resolveClientLocale())
+          : tDetail("failed"),
+      );
     } finally {
       setStatus("idle");
     }
