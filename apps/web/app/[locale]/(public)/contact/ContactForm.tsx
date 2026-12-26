@@ -6,9 +6,11 @@ import { Input, Button } from "@/components/ui";
 import { Textarea } from "@/components/ui";
 import { readAttributionFromBrowser } from "@/lib/public/lead-attribution";
 import { trackGrowthEvent } from "@/lib/growth/track-event";
+import { translateContactError } from "@/lib/i18n/contact-api-errors";
 
 export function ContactForm() {
   const t = useTranslations("public.form");
+  const tPilot = useTranslations("public.v41.pilot");
   const locale = useLocale();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -46,7 +48,7 @@ export function ContactForm() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setStatus("error");
-        setErrorMessage(data.error || t("error"));
+        setErrorMessage(translateContactError(typeof data.error === "string" ? data.error : undefined, tPilot));
         return;
       }
       void trackGrowthEvent("contact_lead.submitted", { page: window.location.pathname, locale });
@@ -57,7 +59,7 @@ export function ContactForm() {
       setMessage("");
     } catch {
       setStatus("error");
-      setErrorMessage(t("error"));
+      setErrorMessage(tPilot("error"));
     }
   }
 
