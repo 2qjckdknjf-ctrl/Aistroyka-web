@@ -536,6 +536,11 @@
 "ugc_report_kind" = "Cosa vuoi segnalare?";
 "ugc_report_kind_content" = "Contenuto";
 "ugc_report_kind_user" = "Utente";
+"ugc_report_content_type" = "Tipo di contenuto";
+"ugc_report_content_report" = "Report giornaliero";
+"ugc_report_content_task_message" = "Messaggio chat attività";
+"ugc_report_content_document" = "Documento";
+"ugc_report_content_photo" = "Foto";
 "ugc_report_target" = "Id contenuto o utente";
 "ugc_report_details" = "Dettagli";
 "ugc_report_submit" = "Invia segnalazione";

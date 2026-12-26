@@ -771,9 +771,11 @@ private fun workerSyncStatusLabel(status: String): String {
 private fun WorkerUgcReportCard() {
     var open by remember { mutableStateOf(false) }
     var kind by remember { mutableStateOf("content") }
+    var contentType by remember { mutableStateOf("task_message") }
     var target by remember { mutableStateOf("") }
     var details by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
+    var sending by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val saved = stringResource(R.string.ugc_report_saved)
     val failed = stringResource(R.string.ugc_report_failed)
@@ -783,37 +785,68 @@ private fun WorkerUgcReportCard() {
     status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     if (open) {
         AlertDialog(
-            onDismissRequest = { open = false },
+            onDismissRequest = { if (!sending) open = false },
             title = { Text(stringResource(R.string.ugc_report_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = target, onValueChange = { target = it }, label = { Text(stringResource(R.string.ugc_report_target)) })
                     OutlinedTextField(value = details, onValueChange = { details = it }, label = { Text(stringResource(R.string.ugc_report_details)) })
-                    TextButton(onClick = { kind = if (kind == "content") "user" else "content" }) {
+                    TextButton(onClick = { kind = if (kind == "content") "user" else "content" }, enabled = !sending) {
                         Text(if (kind == "user") stringResource(R.string.ugc_report_kind_user) else stringResource(R.string.ugc_report_kind_content))
+                    }
+                    if (kind == "content") {
+                        Text(stringResource(R.string.ugc_report_content_type), style = MaterialTheme.typography.bodySmall)
+                        TextButton(
+                            onClick = {
+                                contentType = when (contentType) {
+                                    "report" -> "task_message"
+                                    "task_message" -> "document"
+                                    "document" -> "photo"
+                                    else -> "report"
+                                }
+                            },
+                            enabled = !sending,
+                        ) {
+                            Text(
+                                stringResource(
+                                    when (contentType) {
+                                        "report" -> R.string.ugc_report_content_report
+                                        "document" -> R.string.ugc_report_content_document
+                                        "photo" -> R.string.ugc_report_content_photo
+                                        else -> R.string.ugc_report_content_task_message
+                                    }
+                                )
+                            )
+                        }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
-                        status = try {
-                            val body = if (kind == "user") {
-                                UgcReportRequest(kind = "user", targetUserId = target.trim(), reason = "other", details = details.trim())
-                            } else {
-                                UgcReportRequest(kind = "content", contentType = "task_message", targetId = target.trim(), reason = "other", details = details.trim())
+                TextButton(
+                    enabled = !sending,
+                    onClick = {
+                        if (sending) return@TextButton
+                        sending = true
+                        scope.launch {
+                            status = try {
+                                val body = if (kind == "user") {
+                                    UgcReportRequest(kind = "user", targetUserId = target.trim(), reason = "other", details = details.trim())
+                                } else {
+                                    UgcReportRequest(kind = "content", contentType = contentType, targetId = target.trim(), reason = "other", details = details.trim())
+                                }
+                                UgcReportApi.submit(body)
+                                saved
+                            } catch (_: Exception) {
+                                failed
                             }
-                            UgcReportApi.submit(body)
-                            saved
-                        } catch (_: Exception) {
-                            failed
+                            sending = false
+                            open = false
                         }
-                        open = false
-                    }
-                }) { Text(stringResource(R.string.ugc_report_submit)) }
+                    },
+                ) { Text(stringResource(R.string.ugc_report_submit)) }
             },
             dismissButton = {
-                TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_dismiss)) }
+                TextButton(enabled = !sending, onClick = { open = false }) { Text(stringResource(R.string.action_dismiss)) }
             },
         )
     }

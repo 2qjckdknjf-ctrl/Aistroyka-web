@@ -144,6 +144,11 @@
     <string name="ugc_report_title">Segnala contenuto o un utente</string>
     <string name="ugc_report_kind_content">Contenuto</string>
     <string name="ugc_report_kind_user">Utente</string>
+    <string name="ugc_report_content_type">Tipo di contenuto</string>
+    <string name="ugc_report_content_report">Report giornaliero</string>
+    <string name="ugc_report_content_task_message">Messaggio chat attività</string>
+    <string name="ugc_report_content_document">Documento</string>
+    <string name="ugc_report_content_photo">Foto</string>
     <string name="ugc_report_target">Id contenuto o utente</string>
     <string name="ugc_report_details">Dettagli</string>
     <string name="ugc_report_submit">Invia segnalazione</string>

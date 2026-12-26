@@ -375,6 +375,11 @@
 "ugc_report_kind" = "What are you reporting?";
 "ugc_report_kind_content" = "Content";
 "ugc_report_kind_user" = "User";
+"ugc_report_content_type" = "Content type";
+"ugc_report_content_report" = "Daily report";
+"ugc_report_content_task_message" = "Task chat message";
+"ugc_report_content_document" = "Document";
+"ugc_report_content_photo" = "Photo";
 "ugc_report_target" = "Content or user id";
 "ugc_report_details" = "Details";
 "ugc_report_submit" = "Submit report";

@@ -38,7 +38,7 @@ public struct UgcReportResponse: Decodable, Sendable {
 public enum UgcReportAPI {
     public static func submit(_ body: UgcReportRequest) async throws -> UgcReportResponse {
         try await APIClient.shared.request(
-            path: "api/v1/ugc/reports",
+            path: "ugc/reports",
             method: "POST",
             body: body,
             keyDecoding: .useDefaultKeys

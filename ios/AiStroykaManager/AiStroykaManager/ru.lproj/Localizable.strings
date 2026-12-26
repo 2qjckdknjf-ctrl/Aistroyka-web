@@ -537,6 +537,11 @@
 "ugc_report_kind" = "На что жалоба?";
 "ugc_report_kind_content" = "Контент";
 "ugc_report_kind_user" = "Пользователь";
+"ugc_report_content_type" = "Тип контента";
+"ugc_report_content_report" = "Ежедневный отчёт";
+"ugc_report_content_task_message" = "Сообщение чата задачи";
+"ugc_report_content_document" = "Документ";
+"ugc_report_content_photo" = "Фото";
 "ugc_report_target" = "Идентификатор контента или пользователя";
 "ugc_report_details" = "Подробности";
 "ugc_report_submit" = "Отправить жалобу";

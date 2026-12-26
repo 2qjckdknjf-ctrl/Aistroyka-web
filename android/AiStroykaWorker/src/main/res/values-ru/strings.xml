@@ -134,6 +134,11 @@
     <string name="ugc_report_title">Пожаловаться на контент или пользователя</string>
     <string name="ugc_report_kind_content">Контент</string>
     <string name="ugc_report_kind_user">Пользователь</string>
+    <string name="ugc_report_content_type">Тип контента</string>
+    <string name="ugc_report_content_report">Ежедневный отчёт</string>
+    <string name="ugc_report_content_task_message">Сообщение чата задачи</string>
+    <string name="ugc_report_content_document">Документ</string>
+    <string name="ugc_report_content_photo">Фото</string>
     <string name="ugc_report_target">Идентификатор контента или пользователя</string>
     <string name="ugc_report_details">Подробности</string>
     <string name="ugc_report_submit">Отправить жалобу</string>

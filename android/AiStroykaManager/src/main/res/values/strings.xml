@@ -144,6 +144,11 @@
     <string name="ugc_report_title">Report content or a user</string>
     <string name="ugc_report_kind_content">Content</string>
     <string name="ugc_report_kind_user">User</string>
+    <string name="ugc_report_content_type">Content type</string>
+    <string name="ugc_report_content_report">Daily report</string>
+    <string name="ugc_report_content_task_message">Task chat message</string>
+    <string name="ugc_report_content_document">Document</string>
+    <string name="ugc_report_content_photo">Photo</string>
     <string name="ugc_report_target">Content or user id</string>
     <string name="ugc_report_details">Details</string>
     <string name="ugc_report_submit">Submit report</string>
