@@ -5,10 +5,12 @@ import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import ai.aistroyka.shared.AccountDeletionApi
 import ai.aistroyka.shared.ApiError
 import ai.aistroyka.shared.AuthService
 import ai.aistroyka.shared.BillingAccessApi
 import ai.aistroyka.shared.BillingWebsiteUrls
+import ai.aistroyka.shared.ProductLegalLinks
 import ai.aistroyka.shared.CompletenessEvidenceInventoryItemDto
 import ai.aistroyka.shared.DefectDetailDto
 import ai.aistroyka.shared.DefectListItemDto
@@ -199,6 +201,31 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             AuthService.signOut()
             _state.value = ManagerUiState()
+        }
+    }
+
+    fun openPrivacyPolicy() {
+        openUrl(ProductLegalLinks.pageUrl(ProductLegalLinks.Page.PRIVACY))
+    }
+
+    fun openTerms() {
+        openUrl(ProductLegalLinks.pageUrl(ProductLegalLinks.Page.TERMS))
+    }
+
+    fun deleteAccount() {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, banner = null) }
+            try {
+                val result = AccountDeletionApi.deleteOwnAccount()
+                if (!result.deleted) {
+                    _state.update { it.copy(busy = false, banner = app.getString(R.string.account_delete_failed)) }
+                    return@launch
+                }
+                AuthService.signOut()
+                _state.value = ManagerUiState()
+            } catch (_: Exception) {
+                _state.update { it.copy(busy = false, banner = app.getString(R.string.account_delete_failed)) }
+            }
         }
     }
 

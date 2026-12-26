@@ -141,4 +141,12 @@
     <string name="manager_subscription_register_and_pay">Register and subscribe on website</string>
     <string name="manager_login_no_invite_hint">Downloaded from the store without an account? Register on the website and pay for a plan.</string>
     <string name="manager_login_register_on_website">Register and subscribe on website</string>
+    <string name="account_privacy_policy">Privacy Policy</string>
+    <string name="account_terms">Terms of Use</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_body">This permanently deletes your sign-in and personal data. Project records may remain without your name.</string>
+    <string name="account_delete_action">Delete account</string>
+    <string name="account_delete_failed">Could not delete the account. Try again.</string>
+    <string name="account_cancel">Cancel</string>
 </resources>
