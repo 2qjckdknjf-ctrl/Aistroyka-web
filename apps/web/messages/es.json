@@ -2531,7 +2531,16 @@
       "invalid_selection": "Elige un plan y un número de plazas válidos.",
       "unsupported_subscription": "Contacta con soporte para esta suscripción.",
       "unauthorized": "Inicia sesión en tu espacio.",
-      "no_subscription": "Elige primero un plan de pago."
+      "no_subscription": "Elige primero un plan de pago.",
+      "invalid_origin": "No se pudo iniciar la facturación desde esta página. Actualízala e inténtalo de nuevo.",
+      "invalid_return_url": "La dirección de retorno de facturación no es válida. Actualiza la página e inténtalo de nuevo.",
+      "plan_not_configured": "Este plan no está disponible para el pago ahora mismo.",
+      "existing_subscription": "Este espacio ya tiene una suscripción. Abre facturación para gestionarla.",
+      "no_checkout_url": "El pago no devolvió una página de cobro. Inténtalo de nuevo.",
+      "payment_synchronizing": "El pago aún se está confirmando. Abre facturación en un momento.",
+      "checkout_selection_changed": "El plan seleccionado ha cambiado. Vuelve a intentar el pago.",
+      "subscription_inactive": "La suscripción debe estar activa antes de comprar análisis de IA adicionales.",
+      "seat_limit": "Este espacio tiene más miembros que plazas incluye el plan seleccionado. Elimina miembros o elige un plan mayor."
     },
     "states": {
       "active": "Activa",
