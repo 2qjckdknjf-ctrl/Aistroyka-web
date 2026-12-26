@@ -24,7 +24,7 @@ export function RangeFilter({
 }) {
   const tDetail = useTranslations("dashboardDetail");
   const PRESETS: { value: RangePreset; label: string }[] = [
-    { value: "24h", label: "24h" },
+    { value: "24h", label: tDetail("twentyFourHours") },
     { value: "7d", label: tDetail("sevenDays") },
     { value: "30d", label: tDetail("thirtyDays") },
   ];
