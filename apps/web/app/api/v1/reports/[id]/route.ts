@@ -12,6 +12,7 @@ import { notifyUser } from "@/lib/domain/notifications/manager-notifications.rep
 import { enqueuePushToUser } from "@/lib/platform/push/push.service";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { boundedProductWrite, reportReviewAuditDetails } from "@/lib/growth/product-events";
+import { resolveTenantActorLabels, withActorLabel } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +58,8 @@ export async function GET(
   }
 
   const media = await reportRepo.listMediaByReportIdWithUrls(supabase, id, ctx.tenantId!);
-  return NextResponse.json({ data: { ...report, media } });
+  const labels = await resolveTenantActorLabels(supabase, ctx.tenantId!, [report.user_id]);
+  return NextResponse.json({ data: { ...withActorLabel(report, labels), media } });
 }
 
 /** PATCH /api/v1/reports/:id — manager review (approve / reject / changes_requested). Tenant-scoped, role-restricted. */

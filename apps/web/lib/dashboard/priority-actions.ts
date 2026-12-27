@@ -15,7 +15,7 @@ export interface OpsOverviewForPriority {
     tasksOverdue?: { id: string; title: string; due_date: string }[];
     tasksOpenToday?: { id: string; title: string; due_date: string }[];
     reportsPendingReview: { id: string }[];
-    workersOpenShiftNoReportToday?: { user_id: string; day_date: string }[];
+    workersOpenShiftNoReportToday?: { user_id: string; user_label?: string; day_date: string }[];
     stuckUploads: { id: string }[];
     aiFailed?: { id: string }[];
   };
@@ -91,7 +91,7 @@ export function buildPriorityItems(data: OpsOverviewForPriority): PriorityItem[]
     items.push({
       id: `noreport-${w.user_id}-${w.day_date}`,
       title: `Shift open — no report (${w.day_date})`,
-      reason: `Worker ${w.user_id.slice(0, 8)}…`,
+      reason: `Worker ${w.user_label?.trim() || `${w.user_id.slice(0, 8)}…`}`,
       href: `/dashboard/workers/${w.user_id}`,
       priority: "medium",
       sortKey: SK_WORKER_NOREPORT,
@@ -120,6 +120,65 @@ export function buildPriorityItems(data: OpsOverviewForPriority): PriorityItem[]
     })
     .slice(0, 7)
     .map(({ sortKey: _s, ...rest }) => rest);
+}
+
+type PriorityTranslate = (
+  key: string,
+  values?: Record<string, string | number>
+) => string;
+
+/** Keep English builder output for tests; localize known templates in the dashboard UI. */
+export function localizePriorityItem(item: PriorityItem, t: PriorityTranslate): PriorityItem {
+  const aiFailed = item.title.match(/^(\d+) AI job\(s\) failed \(24h\)$/);
+  if (item.id === "ai-failed" && aiFailed) {
+    return {
+      ...item,
+      title: t("priorityAiFailedTitle", { count: Number(aiFailed[1]) }),
+      reason: t("priorityAiFailedReason"),
+    };
+  }
+
+  const stuckUploads = item.title.match(/^(\d+) upload\(s\) stuck >4h$/);
+  if (item.id === "stuck-uploads" && stuckUploads) {
+    return {
+      ...item,
+      title: t("priorityStuckUploadsTitle", { count: Number(stuckUploads[1]) }),
+      reason: t("priorityStuckUploadsReason"),
+    };
+  }
+
+  if (item.id.startsWith("overdue-") && item.reason === "Task past due date") {
+    return { ...item, reason: t("priorityTaskPastDue") };
+  }
+
+  const reportPending = item.reason.match(/^Report (.+) needs review$/);
+  if (item.id.startsWith("report-") && item.title === "Report pending approval" && reportPending) {
+    return {
+      ...item,
+      title: t("priorityReportPendingTitle"),
+      reason: t("priorityReportPendingReason", { id: reportPending[1] }),
+    };
+  }
+
+  const shiftOpen = item.title.match(/^Shift open — no report \((.+)\)$/);
+  const workerReason = item.reason.match(/^Worker (.+)$/);
+  if (item.id.startsWith("noreport-") && shiftOpen && workerReason) {
+    return {
+      ...item,
+      title: t("priorityShiftOpenTitle", { date: shiftOpen[1] }),
+      reason: t("priorityWorkerReason", { label: workerReason[1] }),
+    };
+  }
+
+  if (item.id.startsWith("open-") && item.reason === "Due today") {
+    return { ...item, reason: t("priorityDueToday") };
+  }
+
+  return item;
+}
+
+export function localizePriorityItems(items: PriorityItem[], t: PriorityTranslate): PriorityItem[] {
+  return items.map((item) => localizePriorityItem(item, t));
 }
 
 /** True when overview loaded but queues are empty (not the same as “all clear” if fetch failed — caller decides). */

@@ -68,4 +68,12 @@
     <string name="customer_subscription_register_and_pay">Register and subscribe on website</string>
     <string name="customer_login_no_invite_hint">Downloaded without an invite? Create an account and pay for a plan on the website, or ask your contractor for a portal invite.</string>
     <string name="customer_login_register_on_website">Register and subscribe on website</string>
+    <string name="account_privacy_policy">Privacy Policy</string>
+    <string name="account_terms">Terms of Use</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_body">This permanently deletes your sign-in and personal data. Project records may remain without your name.</string>
+    <string name="account_delete_action">Delete account</string>
+    <string name="account_delete_failed">Could not delete the account. Try again.</string>
+    <string name="account_cancel">Cancel</string>
 </resources>
