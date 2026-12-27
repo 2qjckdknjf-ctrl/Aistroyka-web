@@ -18,6 +18,8 @@ import {
   sortApprovalsOldestFirst,
   type ApprovalKindFilter,
 } from "./approvals-workspace.utils";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface PendingApprovalRow {
   kind: "report" | "document";
@@ -26,6 +28,7 @@ interface PendingApprovalRow {
   pending_at: string;
   project_id: string | null;
   worker_id?: string;
+  worker_label?: string;
   title?: string;
   document_type?: "document" | "act" | "contract";
 }
@@ -58,6 +61,7 @@ function formatAge(
 
 export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default" | "canon" }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const isCanon = skin === "canon";
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -199,7 +203,7 @@ export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default
                     </span>
                     {item.kind === "report" && item.worker_id ? (
                       <span className="text-xs text-[var(--canon-text-muted)]">
-                        {tDetail("worker")} {item.worker_id.slice(0, 8)}…
+                        {tDetail("worker")} {actorDisplayLabel(item.worker_id, item.worker_label)}
                       </span>
                     ) : null}
                     {item.kind === "document" && item.title ? (
@@ -287,7 +291,7 @@ export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default
                     </Badge>
                     {item.kind === "report" && item.worker_id ? (
                       <span className="text-aistroyka-caption text-aistroyka-text-tertiary">
-                        {tDetail("worker")} {item.worker_id.slice(0, 8)}…
+                        {tDetail("worker")} {actorDisplayLabel(item.worker_id, item.worker_label)}
                       </span>
                     ) : null}
                     {item.kind === "document" && item.title ? (
@@ -338,7 +342,7 @@ export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default
             <div>
               <dt className="text-[var(--canon-text-muted)]">{tDetail("status")}</dt>
               <dd>
-                <span className="canon-risk-badge canon-risk-badge--medium">{selectedItem.status}</span>
+                <span className="canon-risk-badge canon-risk-badge--medium">{formatPortalStatus(selectedItem.status, selectedItem.kind === "document" ? "document" : "report", tPortal)}</span>
               </dd>
             </div>
             <div>
@@ -382,7 +386,7 @@ export function DashboardApprovalsClient({ skin = "default" }: { skin?: "default
             <div>
               <dt className="text-aistroyka-text-tertiary">{tDetail("status")}</dt>
               <dd>
-                <Badge variant="warning">{selectedItem.status}</Badge>
+                <Badge variant="warning">{formatPortalStatus(selectedItem.status, selectedItem.kind === "document" ? "document" : "report", tPortal)}</Badge>
               </dd>
             </div>
             <div>
