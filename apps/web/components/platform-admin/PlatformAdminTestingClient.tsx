@@ -4,7 +4,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui";
 import { PLATFORM_ADMIN_BASE_PATH, PLATFORM_ADMIN_PREFERRED_HOST } from "@/lib/platform-admin/constants";
 import type { RomaQualityDashboard } from "@/lib/platform-admin/roma-quality-dashboard.types";
-import type { RomaEngineeringIntelligence } from "@/lib/platform-admin/roma-engineering-intelligence.types";
+import type {
+  ConfidenceLevel,
+  ReleaseDecision,
+  RomaEngineeringIntelligence,
+} from "@/lib/platform-admin/roma-engineering-intelligence.types";
 import {
   blockerSeverityBadgeVariant,
   confidenceBadgeVariant,
@@ -73,6 +77,45 @@ export function PlatformAdminTestingClient({ dashboard, intelligence }: Props) {
     }
   }
 
+  function releaseDecisionDisplay(decision: ReleaseDecision): string {
+    switch (decision) {
+      case "ready":
+        return t("decisionReady");
+      case "not_ready":
+        return t("decisionNotReady");
+      case "ready_with_warnings":
+        return t("decisionReadyWithWarnings");
+      case "unknown":
+        return unknown;
+      default: {
+        const _exhaustive: never = decision;
+        return _exhaustive;
+      }
+    }
+  }
+
+  function confidenceDisplay(level: ConfidenceLevel): string {
+    switch (level) {
+      case "high":
+        return t("confidenceHigh");
+      case "medium":
+        return t("confidenceMedium");
+      case "low":
+        return t("confidenceLow");
+      default: {
+        const _exhaustive: never = level;
+        return _exhaustive;
+      }
+    }
+  }
+
+  const releaseDecisionText = releaseDecisionDisplay(intel.releaseDecision);
+  const confidenceText = confidenceDisplay(intel.confidenceScore);
+  const readinessScoreText = formatPercent(
+    d.platformStatus.releaseReadinessPercent,
+    t("scoreUnavailable")
+  );
+
   return (
     <section className="space-y-aistroyka-6" aria-label={t("testingAria")}>
       <DashboardGlassCard className={`p-aistroyka-5 ${releaseDecisionBorderClass(intel.releaseDecision)}`}>
@@ -90,19 +133,19 @@ export function PlatformAdminTestingClient({ dashboard, intelligence }: Props) {
           </div>
           <div className="flex flex-wrap items-center gap-aistroyka-2">
             <Badge variant={releaseDecisionBadgeVariant(intel.releaseDecision)} className="text-sm">
-              {summary.releaseDecisionLabel}
+              {releaseDecisionText}
             </Badge>
             <Badge variant={confidenceBadgeVariant(intel.confidenceScore)}>
-              {t("confidenceBadge", { level: summary.confidenceLabel })}
+              {t("confidenceBadge", { level: confidenceText })}
             </Badge>
             <Badge variant="neutral">{t("readOnly")}</Badge>
           </div>
         </div>
 
         <div className="mt-aistroyka-4 flex flex-wrap gap-aistroyka-2">
-          <SummaryMetric label={t("releaseRecommendation")} value={summary.releaseDecisionLabel} />
-          <SummaryMetric label={t("confidence")} value={summary.confidenceLabel} />
-          <SummaryMetric label={t("readinessScore")} value={summary.readinessScoreLabel} />
+          <SummaryMetric label={t("releaseRecommendation")} value={releaseDecisionText} />
+          <SummaryMetric label={t("confidence")} value={confidenceText} />
+          <SummaryMetric label={t("readinessScore")} value={readinessScoreText} />
           <SummaryMetric label={t("criticalBlockers")} value={String(summary.criticalBlockersCount)} />
           <SummaryMetric label={t("warnings")} value={String(summary.warningCount)} />
           <SummaryMetric
