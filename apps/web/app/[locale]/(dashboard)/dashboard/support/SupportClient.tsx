@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { translateSupportError } from "@/lib/i18n/live-surface-api-errors";
 
 type SupportTicket = {
   id: string;
@@ -105,7 +106,7 @@ export function SupportClient({ skin = "default" }: { skin?: "default" | "canon"
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setError(json.error ?? t("createFailed"));
+        setError(translateSupportError(json.error, t, "createFailed"));
         return;
       }
       setSubject("");
@@ -133,7 +134,7 @@ export function SupportClient({ skin = "default" }: { skin?: "default" | "canon"
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setError(json.error ?? t("sendFailed"));
+        setError(translateSupportError(json.error, t, "sendFailed"));
         return;
       }
       setReply("");

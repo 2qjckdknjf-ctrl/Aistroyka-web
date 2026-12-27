@@ -12,6 +12,10 @@ import { getAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit } from "@/lib/platform/rate-limit/rate-limit.service";
 import { buildPasswordRecoveryRedirectUrl, isAuthLocale } from "@/lib/auth/password-recovery";
 import { getRequestClientIp } from "@/lib/platform-owner/client-ip";
+import {
+  localizePasswordRecoveryApiMessage,
+  resolvePasswordRecoveryLocale,
+} from "@/lib/i18n/password-recovery-api-errors";
 
 type CookieToSet = { name: string; value: string; options?: Record<string, unknown> };
 
@@ -29,7 +33,11 @@ export async function POST(request: NextRequest) {
       const ip = getRequestClientIp(request) ?? "unknown";
       const result = await checkRateLimit(admin, { tenantId: null, ip, endpoint: "/api/auth/forgot-password" });
       if (result.limited) {
-        return NextResponse.json({ ok: false, message: result.message }, { status: 429 });
+        const locale = resolvePasswordRecoveryLocale(request);
+        return NextResponse.json(
+          { ok: false, message: localizePasswordRecoveryApiMessage(result.message, locale) },
+          { status: 429 }
+        );
       }
     } catch {
       logStructured({ event: "rate_limit_unavailable", endpoint: "/api/auth/forgot-password", tenant_id: null, request_id: traceId });
@@ -37,21 +45,33 @@ export async function POST(request: NextRequest) {
   }
 
   if (!hasSupabaseEnv()) {
-    return NextResponse.json({ ok: false, message: "Supabase env missing." }, { status: 503 });
+    const locale = resolvePasswordRecoveryLocale(request);
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage("Supabase env missing.", locale) },
+      { status: 503 }
+    );
   }
 
   let body: { email?: string; locale?: string };
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ ok: false, message: "Invalid JSON body." }, { status: 400 });
+    const locale = resolvePasswordRecoveryLocale(request);
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage("Invalid JSON body.", locale) },
+      { status: 400 }
+    );
   }
 
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const locale = typeof body.locale === "string" && isAuthLocale(body.locale) ? body.locale : "en";
+  const messageLocale = resolvePasswordRecoveryLocale(request, body.locale);
 
   if (!email || !EMAIL_PATTERN.test(email)) {
-    return NextResponse.json({ ok: false, message: "A valid email is required." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage("A valid email is required.", messageLocale) },
+      { status: 400 }
+    );
   }
 
   const origin = new URL(request.url).origin;
@@ -81,7 +101,10 @@ export async function POST(request: NextRequest) {
       duration_ms: Date.now() - startMs,
       error_type: "supabase",
     });
-    return NextResponse.json({ ok: false, message: "Unable to send reset email. Please try again later." }, { status: 500 });
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage("Unable to send reset email. Please try again later.", messageLocale) },
+      { status: 500 }
+    );
   }
 
   logStructured({

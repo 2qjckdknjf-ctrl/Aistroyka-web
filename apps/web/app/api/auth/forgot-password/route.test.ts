@@ -45,6 +45,24 @@ describe("POST /api/auth/forgot-password", () => {
     });
     const response = await POST(request as never);
     expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: false,
+      message: "Укажите корректный email.",
+    });
+  });
+
+  it("localizes invalid email from the request locale", async () => {
+    const request = new Request("https://aistroyka.ai/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "not-an-email", locale: "es" }),
+    });
+    const response = await POST(request as never);
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: false,
+      message: "Indique un correo válido.",
+    });
   });
 
   it("sends reset email with recovery callback", async () => {
