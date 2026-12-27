@@ -17,10 +17,8 @@ final class ManagerSessionState: ObservableObject {
     /// Live E2E: block tab shell until programmatic sign-in + token are ready (avoids 401 on first API load).
     @Published var isE2EBootstrapping = false
     @Published var signedInEmail: String?
-    /// Paid org / pilot access. Apps are free; product requires a website plan.
+    /// Server-controlled organization entitlement; never unlocked by a local action.
     @Published var hasSubscriptionAccess = true
-    @Published var choosePlanURL: URL?
-    @Published var subscriptionGateUsesRegisterCTA = false
     private var sessionCheckTask: Task<Void, Never>?
     private var sessionCheckSequence = 0
     private var unauthorizedObserver: NSObjectProtocol?
@@ -186,8 +184,6 @@ final class ManagerSessionState: ObservableObject {
             roleFailureMessage = nil
             signedInEmail = nil
             hasSubscriptionAccess = true
-            choosePlanURL = nil
-            subscriptionGateUsesRegisterCTA = false
             isCheckingSession = false
             return
         }
@@ -287,26 +283,20 @@ final class ManagerSessionState: ObservableObject {
         roleFailureMessage = nil
         authErrorMessage = nil
         hasSubscriptionAccess = true
-        choosePlanURL = nil
-        subscriptionGateUsesRegisterCTA = false
     }
 
-    /// Recheck after returning from website Checkout / login→subscribe.
+    /// Recheck when access changes through the organization administrator.
     func recheckSubscriptionAccess() {
         guard isLoggedIn, !hasSubscriptionAccess, !isCheckingSession else { return }
-        Task {
-            isCheckingSession = true
-            defer { isCheckingSession = false }
-            await refreshSubscriptionAccess()
-        }
+        // A denied session skipped /me. Resume the same membership/role check
+        // after access is restored; entitlement alone must not open the shell.
+        checkSession()
     }
 
     private func refreshSubscriptionAccess() async {
         do {
             let status = try await BillingAccessService.fetchStatus()
             hasSubscriptionAccess = status.allowed
-            choosePlanURL = BillingWebsiteURLs.resolveChoosePlan(from: status)
-            subscriptionGateUsesRegisterCTA = status.reason == "plan_required"
         } catch {
             // Offline and server errors are not an unpaid plan. Keep access so a
             // signed-in session can continue into the role check and retry.
@@ -345,7 +335,5 @@ final class ManagerSessionState: ObservableObject {
         roleFailureMessage = nil
         authErrorMessage = NSLocalizedString("mgr_err_session_expired", comment: "")
         hasSubscriptionAccess = true
-        choosePlanURL = nil
-        subscriptionGateUsesRegisterCTA = false
     }
 }

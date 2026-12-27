@@ -5,35 +5,32 @@
 
 import SwiftUI
 
-/// Blocking screen: native apps are free to install; org plan is purchased on the website.
+/// Blocking companion screen. Access is determined by the server, not a local action.
 public struct SubscriptionRequiredGateView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     public let title: String
     public let bodyText: String
-    public let choosePlanTitle: String
+    public let recheckTitle: String
     public let signOutTitle: String
-    public let choosePlanURL: URL
     public let onSignOut: () -> Void
-    /// Called when the app returns to foreground after website Checkout / login→subscribe.
+    /// Rechecks server access on request and when the app returns to the foreground.
     public let onRecheckAccess: (() -> Void)?
     public let accessibilityId: String
 
     public init(
         title: String,
         bodyText: String,
-        choosePlanTitle: String,
+        recheckTitle: String,
         signOutTitle: String,
-        choosePlanURL: URL,
         accessibilityId: String = "subscription_required",
         onSignOut: @escaping () -> Void,
         onRecheckAccess: (() -> Void)? = nil
     ) {
         self.title = title
         self.bodyText = bodyText
-        self.choosePlanTitle = choosePlanTitle
+        self.recheckTitle = recheckTitle
         self.signOutTitle = signOutTitle
-        self.choosePlanURL = choosePlanURL
         self.accessibilityId = accessibilityId
         self.onSignOut = onSignOut
         self.onRecheckAccess = onRecheckAccess
@@ -50,8 +47,10 @@ public struct SubscriptionRequiredGateView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
-            Link(destination: choosePlanURL) {
-                Text(choosePlanTitle)
+            Button {
+                onRecheckAccess?()
+            } label: {
+                Text(recheckTitle)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -60,7 +59,8 @@ public struct SubscriptionRequiredGateView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .padding(.horizontal, 24)
-            .accessibilityIdentifier("\(accessibilityId)_open_website")
+            .disabled(onRecheckAccess == nil)
+            .accessibilityIdentifier("\(accessibilityId)_recheck")
             Button(signOutTitle, action: onSignOut)
                 .padding(.top, 8)
                 .accessibilityIdentifier("\(accessibilityId)_sign_out")

@@ -383,6 +383,7 @@ struct WorkerCanonRow: View {
                         Spacer(minLength: 8)
                         ManagerV43StatusPill(text: presenceLabel, kind: presenceKind)
                     }
+                    .contentShape(.interaction, Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("pilot_manager_worker_\(worker.userId)")

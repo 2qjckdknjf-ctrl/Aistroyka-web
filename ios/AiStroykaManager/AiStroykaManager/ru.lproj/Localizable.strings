@@ -348,7 +348,6 @@
 "mgr_v43_today" = "Сегодня";
 "mgr_v43_reports_waiting" = "отчёта ждут решения";
 "mgr_v43_avg_review" = "Среднее время проверки";
-"mgr_v43_ai_remarks_fmt" = "%d отчёта с замечаниями";
 "mgr_v43_photos_fmt" = "%d фото";
 "mgr_v43_no_remarks" = "Без замечаний";
 "mgr_v43_ai_possible_deviation" = "AI: возможное отклонение";
@@ -356,7 +355,7 @@
 "mgr_v43_generate_report" = "Сформировать отчёт";
 "mgr_v43_report_for_fmt" = "Отчёт за %@";
 "mgr_v43_sent_fmt" = "отправлен %@";
-"mgr_v43_foreman_comment" = "Комментарий прораба";
+"mgr_v43_foreman_comment" = "Комментарий работника";
 "mgr_v43_your_decision" = "Ваше решение";
 "mgr_v43_manager_comment" = "Комментарий руководителя";
 "mgr_v43_comment_optional" = "Введите комментарий (необязательно)";
@@ -395,7 +394,6 @@
 "mgr_v43_language" = "Язык";
 "mgr_v43_help_support" = "Помощь и поддержка";
 "mgr_v43_about_fmt" = "О приложении · версия %@";
-"mgr_v43_manage_plan" = "Управление подпиской";
 "mgr_v43_plan_fmt" = "%d проектов";
 "mgr_v43_permission_denied" = "Недостаточно прав для этого раздела.";
 "mgr_v43_mark_read" = "Отметить прочитанным";
@@ -520,12 +518,9 @@
 "mgr_recon_section" = "Журнал находок";
 "mgr_recon_disclaimer" = "Находки сверки тендера. Не меняет сметы.";
 "mgr_recon_empty" = "Пока нет находок сверки.";
-"mgr_subscription_required_title" = "Выберите пакет";
-"mgr_subscription_required_body" = "Приложение бесплатное для установки. Зарегистрируйтесь на сайте и купите платный пакет для вашей организации.";
-"mgr_subscription_choose_plan" = "Открыть тарифы на сайте";
-"mgr_subscription_register_and_pay" = "Регистрация и оплата на сайте";
-"mgr_login_no_invite_hint" = "Скачали из магазина без аккаунта? Зарегистрируйтесь на сайте и оплатите пакет.";
-"mgr_login_register_on_website" = "Регистрация и оплата на сайте";
+"mgr_subscription_required_title" = "Нет доступа к организации";
+"mgr_subscription_required_body" = "Обратитесь к администратору организации, чтобы проверить участие и доступ. Затем проверьте доступ снова.";
+"mgr_login_no_invite_hint" = "Войдите с аккаунтом вашей организации. Если нужен доступ или приглашение, обратитесь к администратору организации.";
 "mgr_privacy_policy" = "Политика конфиденциальности";
 "mgr_terms" = "Условия использования";
 "mgr_delete_account" = "Удалить аккаунт";
@@ -533,3 +528,7 @@
 "mgr_delete_account_body" = "Это навсегда удаляет вход и персональные данные. Записи по проекту могут остаться без вашего имени.";
 "mgr_delete_account_action" = "Удалить аккаунт";
 "mgr_delete_account_failed" = "Не удалось удалить аккаунт. Попробуйте ещё раз.";
+
+"mgr_subscription_recheck" = "Проверить доступ";
+"mgr_content_unavailable" = "Не удалось открыть содержимое. Повторите попытку.";
+"mgr_v43_demo_workspace" = "Демонстрационное пространство";

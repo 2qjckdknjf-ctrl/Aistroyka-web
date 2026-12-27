@@ -63,11 +63,11 @@ struct AITabView: View {
                 id: id,
                 title: localizedJobTitle(job.type),
                 projectName: projectName(for: job),
-                severity: (job.status ?? "").contains("fail") ? "high" : "medium",
-                probability: 50,
-                delayDays: 0,
+                severity: "unknown",
+                probability: nil,
+                delayDays: nil,
                 budgetImpact: nil,
-                confidence: 70,
+                confidence: nil,
                 summary: job.lastError ?? job.entity ?? job.type ?? "",
                 recommendation: NSLocalizedString("mgr_v43_ai_disclaimer", comment: ""),
                 jobStatus: job.status
@@ -87,7 +87,7 @@ struct AITabView: View {
                 }
                 HStack {
                     kpi("\(jobs.count)", NSLocalizedString("mgr_v43_under_watch", comment: ""), ManagerV43.textPrimary)
-                    kpi("\(risks.filter { $0.severity == "high" }.count)", NSLocalizedString("mgr_v43_high_risk", comment: ""), ManagerV43.danger)
+                    kpi(ManagerV43Preview.isEnabled ? "\(risks.filter { $0.severity == "high" }.count)" : "—", NSLocalizedString("mgr_v43_high_risk", comment: ""), ManagerV43.danger)
                     kpi(
                         ManagerV43Preview.isEnabled ? "81%" : "—",
                         NSLocalizedString("mgr_v43_on_time", comment: ""),
@@ -97,43 +97,50 @@ struct AITabView: View {
                 if let top = risks.first {
                     NavigationLink(destination: AIRiskDetailView(risk: top)) {
                         ManagerV43Card(borderColor: ManagerV43.aiViolet.opacity(0.6)) {
-                            HStack(alignment: .top, spacing: 12) {
-                                if ManagerV43Preview.isEnabled {
-                                    Image("DemoSiteNight")
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 56, height: 56)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack(alignment: .top, spacing: 12) {
+                                    if ManagerV43Preview.isEnabled {
+                                        Image("DemoSiteNight")
+                                            .resizable()
+                                            .scaledToFill()
+                                            .frame(width: 56, height: 56)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    }
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text(top.title)
+                                            .font(.system(size: 16, weight: .semibold))
+                                            .foregroundStyle(ManagerV43.textPrimary)
+                                            .lineLimit(2)
+                                        Text(top.summary)
+                                            .font(.caption)
+                                            .foregroundStyle(ManagerV43.textSecondary)
+                                            .lineLimit(3)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .layoutPriority(1)
+                                    Spacer(minLength: 0)
+                                    if let confidence = top.confidence {
+                                        ManagerProgressRing(progress: Double(confidence) / 100, size: 56, tint: ManagerV43.aiViolet)
+                                            .fixedSize()
+                                    }
                                 }
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(top.title)
-                                        .font(.system(size: 16, weight: .semibold))
-                                        .foregroundStyle(ManagerV43.textPrimary)
-                                        .lineLimit(2)
-                                    Text(top.summary)
-                                        .font(.caption)
-                                        .foregroundStyle(ManagerV43.textSecondary)
-                                        .lineLimit(3)
-                                }
-                                Spacer(minLength: 8)
-                                ManagerProgressRing(progress: Double(top.confidence) / 100, size: 56, tint: ManagerV43.aiViolet)
+                                Text(NSLocalizedString("mgr_v43_open_solution", comment: ""))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity, minHeight: 40)
+                                    .background(ManagerV43.aiViolet)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             }
-                            Text(NSLocalizedString("mgr_v43_open_solution", comment: ""))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, minHeight: 40)
-                                .background(ManagerV43.aiViolet)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
                     }
                     .buttonStyle(.plain)
                 }
-                Text(NSLocalizedString("mgr_v43_key_risks", comment: ""))
+                Text(NSLocalizedString(ManagerV43Preview.isEnabled ? "mgr_v43_key_risks" : "mgr_ai_jobs_section", comment: ""))
                     .font(.headline)
                     .foregroundStyle(ManagerV43.textPrimary)
                 if risks.isEmpty {
                     EmptyStateView(
-                        title: NSLocalizedString("mgr_v43_key_risks", comment: ""),
+                        title: NSLocalizedString(ManagerV43Preview.isEnabled ? "mgr_v43_key_risks" : "mgr_ai_jobs_section", comment: ""),
                         subtitle: NSLocalizedString("mgr_v43_ai_fallback", comment: "")
                     )
                     .frame(minHeight: 140)
@@ -141,8 +148,8 @@ struct AITabView: View {
                 ForEach(risks) { risk in
                     NavigationLink(destination: AIRiskDetailView(risk: risk)) {
                         HStack {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(risk.severity == "high" ? ManagerV43.danger : ManagerV43.warning)
+                            Image(systemName: risk.hasRiskAssessment ? "exclamationmark.triangle.fill" : "sparkles")
+                                .foregroundStyle(risk.hasRiskAssessment ? (risk.severity == "high" ? ManagerV43.danger : ManagerV43.warning) : ManagerV43.textSecondary)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(risk.title).foregroundStyle(ManagerV43.textPrimary).lineLimit(2)
                                 Text(risk.projectName).font(.caption).foregroundStyle(ManagerV43.textSecondary)

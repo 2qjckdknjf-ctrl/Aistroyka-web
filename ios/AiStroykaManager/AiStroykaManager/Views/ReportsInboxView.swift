@@ -69,9 +69,15 @@ struct ReportsInboxView: View {
     }
 
     private var filtered: [ReportListItemDTO] {
+        reportsMatching(queue: queueFilter)
+    }
+
+    /// The chip count and visible rows must use the same queue predicate.
+    /// Returned reports remain available in All, but no longer await a decision.
+    private func reportsMatching(queue: String) -> [ReportListItemDTO] {
         reports.filter { report in
             let bucket = ManagerV43Formatters.reportQueueBucket(from: report.status)
-            let matchesQueue = queueFilter == "all" || bucket == queueFilter || (queueFilter == "review" && bucket == "returned")
+            let matchesQueue = queue == "all" || bucket == queue
             return matchesQueue && matchesProjectAndDay(report)
         }
     }
@@ -81,10 +87,7 @@ struct ReportsInboxView: View {
     }
 
     private var reviewCount: Int {
-        reports.filter { report in
-            ManagerV43Formatters.reportQueueBucket(from: report.status) == "review"
-                && matchesProjectAndDay(report)
-        }.count
+        reportsMatching(queue: "review").count
     }
 
     private func matchesProjectAndDay(_ report: ReportListItemDTO) -> Bool {
@@ -146,6 +149,7 @@ struct ReportsInboxView: View {
                             Text("\(reviewCount)")
                                 .font(.system(size: 28, weight: .semibold))
                                 .foregroundStyle(ManagerV43.textPrimary)
+                                .accessibilityIdentifier("pilot_manager_reports_review_count")
                             Text(NSLocalizedString("mgr_v43_reports_waiting", comment: ""))
                                 .font(.caption)
                                 .foregroundStyle(ManagerV43.textSecondary)
@@ -162,7 +166,11 @@ struct ReportsInboxView: View {
                             }
                             HStack(spacing: 6) {
                                 ManagerAIBadge(size: 18)
-                                Text(String(format: NSLocalizedString("mgr_v43_ai_remarks_fmt", comment: ""), aiRemarkCount))
+                                Text(String(
+                                    format: NSLocalizedString("mgr_v43_ai_remarks_fmt", comment: ""),
+                                    locale: Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en"),
+                                    arguments: [aiRemarkCount]
+                                ))
                                     .font(.caption2)
                                     .foregroundStyle(ManagerV43.textSecondary)
                             }
@@ -196,12 +204,14 @@ struct ReportsInboxView: View {
             .padding(.horizontal, ManagerV43.screenX)
             .padding(.bottom, 24)
         }
+        .accessibilityIdentifier("pilot_manager_reports_content")
     }
 
     private func queueChip(_ id: String, _ title: String) -> some View {
         ManagerV43Chip(title: title, selected: queueFilter == id) {
             withAnimation(.easeInOut(duration: ManagerV43.motion)) { queueFilter = id }
         }
+        .accessibilityIdentifier("pilot_manager_reports_queue_\(id)")
     }
 
     private func filterMenuLabel(_ icon: String, _ title: String) -> some View {
@@ -295,60 +305,66 @@ struct ReportCanonCard: View {
 
     var body: some View {
         ManagerV43Card {
-            HStack(alignment: .top, spacing: 12) {
-                if ManagerV43Preview.isEnabled {
-                    Image("DemoRebar")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 72, height: 72)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .accessibilityHidden(true)
-                } else {
-                    Image(systemName: "doc.text.fill")
-                        .font(.title2)
-                        .foregroundStyle(ManagerV43.dataBlue)
-                        .frame(width: 72, height: 72)
-                        .background(ManagerV43.cardStrong)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text(projectName)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(ManagerV43.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(ManagerV43.textSecondary)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
+                    if ManagerV43Preview.isEnabled {
+                        Image("DemoRebar")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 72, height: 72)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .accessibilityHidden(true)
+                    } else {
+                        Image(systemName: "doc.text.fill")
+                            .font(.title2)
+                            .foregroundStyle(ManagerV43.dataBlue)
+                            .frame(width: 72, height: 72)
+                            .background(ManagerV43.cardStrong)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .accessibilityHidden(true)
                     }
-                    Text(ManagerV43Formatters.shortIdentifier(report.id))
-                        .font(.caption)
-                        .foregroundStyle(ManagerV43.textSecondary)
-                    HStack(spacing: 8) {
-                        if let created = ManagerV43Formatters.parseISODate(report.createdAt) {
-                            Text(ManagerV43Formatters.relativeTime(created))
-                                .font(.caption)
-                                .foregroundStyle(ManagerV43.textSecondary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(projectName)
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(ManagerV43.textPrimary)
+                                .lineLimit(2)
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(ManagerV43.textSecondary)
                         }
-                        ManagerV43StatusPill(
-                            text: String(format: NSLocalizedString("mgr_v43_photos_fmt", comment: ""), report.mediaCount ?? 0),
-                            kind: .info
-                        )
+                        Text(ManagerV43Formatters.shortIdentifier(report.id))
+                            .font(.caption)
+                            .foregroundStyle(ManagerV43.textSecondary)
+                        HStack(spacing: 8) {
+                            if let created = ManagerV43Formatters.parseISODate(report.createdAt) {
+                                Text(ManagerV43Formatters.relativeTime(created))
+                                    .font(.caption)
+                                    .foregroundStyle(ManagerV43.textSecondary)
+                            }
+                            ManagerV43StatusPill(
+                                text: String(format: NSLocalizedString("mgr_v43_photos_fmt", comment: ""), report.mediaCount ?? 0),
+                                kind: .info
+                            )
+                            .fixedSize(horizontal: true, vertical: false)
+                        }
+                        statusChip
                     }
-                    statusChip
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .layoutPriority(1)
                 }
-            }
-            if let actual = report.actualVolume, let planned = report.plannedVolume {
-                Text(String(format: NSLocalizedString("mgr_volume_pair_fmt", comment: ""), actual, planned))
-                    .font(.caption2)
-                    .foregroundStyle(ManagerV43.textSecondary)
-            } else if let actual = report.actualVolume {
-                Text(String(format: NSLocalizedString("mgr_volume_m3_fmt", comment: ""), actual))
-                    .font(.caption2)
-                    .foregroundStyle(ManagerV43.textSecondary)
-            } else if let planned = report.plannedVolume {
-                Text(String(format: NSLocalizedString("mgr_volume_m3_fmt", comment: ""), planned))
-                    .font(.caption2)
-                    .foregroundStyle(ManagerV43.textSecondary)
+                if let actual = report.actualVolume, let planned = report.plannedVolume {
+                    Text(String(format: NSLocalizedString("mgr_volume_pair_fmt", comment: ""), actual, planned))
+                        .font(.caption2)
+                        .foregroundStyle(ManagerV43.textSecondary)
+                } else if let actual = report.actualVolume {
+                    Text(String(format: NSLocalizedString("mgr_volume_m3_fmt", comment: ""), actual))
+                        .font(.caption2)
+                        .foregroundStyle(ManagerV43.textSecondary)
+                } else if let planned = report.plannedVolume {
+                    Text(String(format: NSLocalizedString("mgr_volume_m3_fmt", comment: ""), planned))
+                        .font(.caption2)
+                        .foregroundStyle(ManagerV43.textSecondary)
+                }
             }
         }
     }

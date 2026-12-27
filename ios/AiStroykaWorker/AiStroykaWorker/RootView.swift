@@ -29,15 +29,8 @@ struct RootView: View {
                 SubscriptionRequiredGateView(
                     title: NSLocalizedString("worker_subscription_required_title", comment: ""),
                     bodyText: NSLocalizedString("worker_subscription_required_body", comment: ""),
-                    choosePlanTitle: NSLocalizedString(
-                        appState.subscriptionGateUsesRegisterCTA
-                            ? "worker_subscription_register_and_pay"
-                            : "worker_subscription_choose_plan",
-                        comment: ""
-                    ),
+                    recheckTitle: NSLocalizedString("worker_subscription_recheck", comment: ""),
                     signOutTitle: NSLocalizedString("worker_sign_out", comment: ""),
-                    choosePlanURL: appState.choosePlanURL
-                        ?? BillingWebsiteURLs.registerAndSubscribe(),
                     accessibilityId: "worker_subscription_required",
                     onSignOut: { appState.logout() },
                     onRecheckAccess: { appState.recheckSubscriptionAccess() }

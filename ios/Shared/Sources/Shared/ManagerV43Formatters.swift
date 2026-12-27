@@ -44,10 +44,37 @@ public enum ManagerV43Formatters {
     }
 
     public static func delayLabel(days: Int, locale: Locale = .current) -> String {
-        let ru = isRussian(locale)
-        if days == 0 { return ru ? "По плану" : "On schedule" }
+        // Callers displaying app copy pass the bundle's selected localization;
+        // keep the current-locale default for existing non-UI callers.
+        let magnitude = days.magnitude // Unlike abs(Int), safe even for Int.min.
+        let onSchedule: String
+        let unit: String
+        switch locale.languageCode {
+        case "es":
+            onSchedule = "En plazo"
+            unit = magnitude == 1 ? "día" : "días"
+        case "it":
+            onSchedule = "Nei tempi previsti"
+            unit = magnitude == 1 ? "giorno" : "giorni"
+        case "ru":
+            onSchedule = "По плану"
+            let lastTwo = magnitude % 100
+            let last = magnitude % 10
+            if (11...14).contains(lastTwo) {
+                unit = "дней"
+            } else if last == 1 {
+                unit = "день"
+            } else if (2...4).contains(last) {
+                unit = "дня"
+            } else {
+                unit = "дней"
+            }
+        default:
+            onSchedule = "On schedule"
+            unit = magnitude == 1 ? "day" : "days"
+        }
+        if days == 0 { return onSchedule }
         let sign = days > 0 ? "+" : ""
-        let unit = ru ? "дней" : (abs(days) == 1 ? "day" : "days")
         return "\(sign)\(days) \(unit)"
     }
 

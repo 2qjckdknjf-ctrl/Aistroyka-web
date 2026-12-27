@@ -347,7 +347,6 @@
 "mgr_v43_today" = "Oggi";
 "mgr_v43_reports_waiting" = "report in attesa di decisione";
 "mgr_v43_avg_review" = "Tempo medio di revisione";
-"mgr_v43_ai_remarks_fmt" = "%d report con osservazioni";
 "mgr_v43_photos_fmt" = "%d foto";
 "mgr_v43_no_remarks" = "Nessuna osservazione";
 "mgr_v43_ai_possible_deviation" = "AI: possibile scostamento";
@@ -355,7 +354,7 @@
 "mgr_v43_generate_report" = "Genera report";
 "mgr_v43_report_for_fmt" = "Report del %@";
 "mgr_v43_sent_fmt" = "inviato %@";
-"mgr_v43_foreman_comment" = "Commento del capocantiere";
+"mgr_v43_foreman_comment" = "Commento del lavoratore";
 "mgr_v43_your_decision" = "La tua decisione";
 "mgr_v43_manager_comment" = "Commento del responsabile";
 "mgr_v43_comment_optional" = "Inserisci un commento (facoltativo)";
@@ -394,7 +393,6 @@
 "mgr_v43_language" = "Lingua";
 "mgr_v43_help_support" = "Aiuto e supporto";
 "mgr_v43_about_fmt" = "Informazioni · versione %@";
-"mgr_v43_manage_plan" = "Gestisci piano";
 "mgr_v43_plan_fmt" = "%d progetti";
 "mgr_v43_permission_denied" = "Non hai accesso a questa sezione.";
 "mgr_v43_mark_read" = "Segna come letto";
@@ -519,12 +517,9 @@
 "mgr_recon_section" = "Registro findings";
 "mgr_recon_disclaimer" = "Findings di riconciliazione. Non modifica i preventivi.";
 "mgr_recon_empty" = "Ancora nessun finding di riconciliazione.";
-"mgr_subscription_required_title" = "Scegli un piano";
-"mgr_subscription_required_body" = "L’app è gratuita. Registrati sul sito e acquista un piano a pagamento per la tua organizzazione.";
-"mgr_subscription_choose_plan" = "Apri i piani sul sito";
-"mgr_subscription_register_and_pay" = "Registrati e abbonati sul sito";
-"mgr_login_no_invite_hint" = "Scaricata dallo store senza account? Registrati sul sito e paga un piano.";
-"mgr_login_register_on_website" = "Registrati e abbonati sul sito";
+"mgr_subscription_required_title" = "Accesso all’organizzazione non disponibile";
+"mgr_subscription_required_body" = "Contatta l’amministratore della tua organizzazione per verificare la tua appartenenza e l’accesso. Poi verifica di nuovo l’accesso.";
+"mgr_login_no_invite_hint" = "Accedi con l’account della tua organizzazione. Se hai bisogno di accesso o di un invito, contatta l’amministratore della tua organizzazione.";
 "mgr_privacy_policy" = "Informativa sulla privacy";
 "mgr_terms" = "Termini di utilizzo";
 "mgr_delete_account" = "Elimina account";
@@ -532,3 +527,7 @@
 "mgr_delete_account_body" = "Questa azione elimina in modo permanente l'accesso e i dati personali. I record di progetto possono restare senza il tuo nome.";
 "mgr_delete_account_action" = "Elimina account";
 "mgr_delete_account_failed" = "Impossibile eliminare l'account. Riprova.";
+
+"mgr_subscription_recheck" = "Verifica accesso";
+"mgr_content_unavailable" = "Il contenuto non è disponibile. Riprova.";
+"mgr_v43_demo_workspace" = "Area di lavoro demo";

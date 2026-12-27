@@ -151,6 +151,7 @@ struct NotificationsView: View {
                                 onDone: { markRead(item.id) },
                                 onMute: { mute(item.id) }
                             )
+                            .accessibilityIdentifier("pilot_manager_notification_\(item.id)")
                         }
                     }
                 }

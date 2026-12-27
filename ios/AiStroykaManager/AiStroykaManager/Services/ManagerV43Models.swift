@@ -211,13 +211,16 @@ struct ManagerAIRiskItem: Identifiable, Hashable {
     var title: String
     var projectName: String
     var severity: String
-    var probability: Int
-    var delayDays: Int
+    /// Absent when the source is an analysis job without a risk assessment.
+    var probability: Int?
+    var delayDays: Int?
     var budgetImpact: Double?
-    var confidence: Int
+    var confidence: Int?
     var summary: String
     var recommendation: String
     var jobStatus: String?
+
+    var hasRiskAssessment: Bool { probability != nil && confidence != nil }
 }
 
 struct ManagerDocumentItem: Identifiable, Hashable {
@@ -368,7 +371,7 @@ enum ManagerDemoCatalog {
                 tasksAssignedToday: 6,
                 tasksCompletedToday: 2,
                 tasksOpenToday: 4,
-                tasksOverdue: 4
+                tasksOverdue: tasks.filter { ManagerV43Formatters.isTaskOverdue(status: $0.status, dueDate: $0.dueDate) }.count
             ),
             queues: .init(
                 reportsPendingReview: [

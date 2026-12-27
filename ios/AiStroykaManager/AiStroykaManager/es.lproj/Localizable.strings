@@ -347,7 +347,6 @@
 "mgr_v43_today" = "Hoy";
 "mgr_v43_reports_waiting" = "informes esperan decisión";
 "mgr_v43_avg_review" = "Tiempo medio de revisión";
-"mgr_v43_ai_remarks_fmt" = "%d informes con observaciones";
 "mgr_v43_photos_fmt" = "%d fotos";
 "mgr_v43_no_remarks" = "Sin observaciones";
 "mgr_v43_ai_possible_deviation" = "IA: posible desviación";
@@ -355,7 +354,7 @@
 "mgr_v43_generate_report" = "Generar informe";
 "mgr_v43_report_for_fmt" = "Informe del %@";
 "mgr_v43_sent_fmt" = "enviado %@";
-"mgr_v43_foreman_comment" = "Comentario del capataz";
+"mgr_v43_foreman_comment" = "Comentario del trabajador";
 "mgr_v43_your_decision" = "Su decisión";
 "mgr_v43_manager_comment" = "Comentario del responsable";
 "mgr_v43_comment_optional" = "Escriba un comentario (opcional)";
@@ -394,7 +393,6 @@
 "mgr_v43_language" = "Idioma";
 "mgr_v43_help_support" = "Ayuda y soporte";
 "mgr_v43_about_fmt" = "Acerca de · versión %@";
-"mgr_v43_manage_plan" = "Gestionar plan";
 "mgr_v43_plan_fmt" = "%d proyectos";
 "mgr_v43_permission_denied" = "No tiene acceso a esta sección.";
 "mgr_v43_mark_read" = "Marcar como leído";
@@ -519,12 +517,9 @@
 "mgr_recon_section" = "Libro de hallazgos";
 "mgr_recon_disclaimer" = "Hallazgos de conciliación. No modifica presupuestos.";
 "mgr_recon_empty" = "Aún no hay hallazgos de conciliación.";
-"mgr_subscription_required_title" = "Elija un plan";
-"mgr_subscription_required_body" = "La app es gratuita. Regístrese en el sitio y compre un plan de pago para su organización.";
-"mgr_subscription_choose_plan" = "Abrir planes en la web";
-"mgr_subscription_register_and_pay" = "Registrarse y suscribirse en la web";
-"mgr_login_no_invite_hint" = "¿Descargó de la tienda sin cuenta? Regístrese en el sitio y pague un plan.";
-"mgr_login_register_on_website" = "Registrarse y suscribirse en la web";
+"mgr_subscription_required_title" = "Acceso a la organización no disponible";
+"mgr_subscription_required_body" = "Contacte con el administrador de su organización para comprobar su pertenencia y acceso. Después, compruebe el acceso de nuevo.";
+"mgr_login_no_invite_hint" = "Inicie sesión con la cuenta de su organización. Si necesita acceso o una invitación, contacte con el administrador de su organización.";
 "mgr_privacy_policy" = "Política de privacidad";
 "mgr_terms" = "Términos de uso";
 "mgr_delete_account" = "Eliminar cuenta";
@@ -532,3 +527,7 @@
 "mgr_delete_account_body" = "Esto elimina de forma permanente tu acceso y tus datos personales. Los registros del proyecto pueden conservarse sin tu nombre.";
 "mgr_delete_account_action" = "Eliminar cuenta";
 "mgr_delete_account_failed" = "No se pudo eliminar la cuenta. Inténtalo de nuevo.";
+
+"mgr_subscription_recheck" = "Comprobar acceso";
+"mgr_content_unavailable" = "El contenido no está disponible. Inténtelo de nuevo.";
+"mgr_v43_demo_workspace" = "Espacio de demostración";
