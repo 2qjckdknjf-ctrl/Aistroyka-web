@@ -117,6 +117,20 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
   }
 
   const { handover, readiness } = q.data!;
+  const localizeBlocker = (b: Blocker): Blocker => {
+    const titleKey = `readinessBlocker_${b.code}_title`;
+    const detailKey = `readinessBlocker_${b.code}_detail`;
+    const titleT = tPack(titleKey);
+    const detailT = tPack(detailKey);
+    const titleMissing = titleT === titleKey || titleT === `handoverPack.${titleKey}`;
+    const detailMissing = detailT === detailKey || detailT === `handoverPack.${detailKey}`;
+    return {
+      ...b,
+      title: titleMissing ? b.title : titleT,
+      detail: detailMissing ? b.detail : detailT,
+    };
+  };
+  const blockers = readiness.blockers.map(localizeBlocker);
   const NEXT_LABEL: Record<string, string> = {
     in_progress: tDetail("markReadyForHandover"),
     handover_ready: tDetail("recordHandoverToClient"),
@@ -173,7 +187,7 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
             <p className="mt-1 text-sm text-aistroyka-text-secondary">{tDetail("handoverPhysicalReadyNotAuthorized")}</p>
           ) : null}
           <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-aistroyka-text-secondary">
-            {readiness.blockers.map((b) => (
+            {blockers.map((b) => (
               <li key={b.code}>
                 <span className="font-medium text-aistroyka-text-primary">{localizeBlockerText(tPack, b.code, "title", b.title)}</span>
                 {b.count > 1 ? ` (${b.count})` : ""} — {localizeBlockerText(tPack, b.code, "detail", b.detail)}
@@ -194,7 +208,7 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
       )}
 
       {(() => {
-        const protocolBlockers = readiness.blockers.filter((b) => b.code.includes("protocol") || b.code.includes("act"));
+        const protocolBlockers = blockers.filter((b) => b.code.includes("protocol") || b.code.includes("act"));
         if (protocolBlockers.length === 0 && readiness.ready) return null;
         return (
           <div className="mt-4 rounded-lg border border-aistroyka-border-subtle p-3">
