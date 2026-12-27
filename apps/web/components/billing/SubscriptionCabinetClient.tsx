@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { mapBillingCabinetError } from "@/lib/i18n/billing-cabinet-api-errors";
 
 type Subscription = {
   plan: string;
@@ -35,10 +36,10 @@ export function SubscriptionCabinetClient() {
     try {
       const r = await fetch("/api/v1/billing/subscription", { cache: "no-store" });
       const data = await r.json();
-      if (!r.ok) throw new Error(data.error);
+      if (!r.ok) throw new Error(mapBillingCabinetError(data.error));
       setSub(data.subscription);
       if (data.subscription) { setPlan(data.subscription.plan); setExtraSeats(data.subscription.extraSeats); }
-    } catch (e) { setError(e instanceof Error ? e.message : "billing_unavailable"); }
+    } catch (e) { setError(mapBillingCabinetError(e instanceof Error ? e.message : "billing_unavailable")); }
     finally { setLoading(false); }
   }
   useEffect(() => { void load(); }, []);
@@ -49,11 +50,11 @@ export function SubscriptionCabinetClient() {
     try {
       const r = await fetch("/api/v1/billing/subscription", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(retry && sub?.retryChange ? { ...sub.retryChange, confirm: true } : { plan, extraSeats, confirm, revision: quote?.revision }) });
       const data = await r.json();
-      if (!r.ok) throw new Error(data.error);
+      if (!r.ok) throw new Error(mapBillingCabinetError(data.error));
       if (!confirm) setQuote(data);
       else if (data.url) window.location.assign(data.url);
       else { setQuote(null); setNotice(data.scheduled ? t("scheduledSuccess") : t("processing")); await load(); }
-    } catch (e) { setError(e instanceof Error ? e.message : "billing_unavailable"); }
+    } catch (e) { setError(mapBillingCabinetError(e instanceof Error ? e.message : "billing_unavailable")); }
     finally { setBusy(false); }
   }
   async function portal() {
@@ -79,10 +80,10 @@ export function SubscriptionCabinetClient() {
         }),
       });
       const data = await r.json();
-      if (!r.ok || !data.url) throw new Error(typeof data.error === "string" ? data.error : "billing_unavailable");
+      if (!r.ok || !data.url) throw new Error(mapBillingCabinetError(typeof data.error === "string" ? data.error : "billing_unavailable"));
       window.location.assign(data.url);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "billing_unavailable");
+      setError(mapBillingCabinetError(e instanceof Error ? e.message : "billing_unavailable"));
       setBusy(false);
     }
   }

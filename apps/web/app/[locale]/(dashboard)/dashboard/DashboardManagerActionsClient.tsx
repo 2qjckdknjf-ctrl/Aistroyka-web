@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { Link } from "@/i18n/navigation";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 import { Button, ErrorState, Skeleton } from "@/components/ui";
@@ -74,6 +75,7 @@ function ActionRow({
 
 export function DashboardManagerActionsClient() {
   const t = useTranslations("dashboard");
+  const tErr = useTranslations("apiErrors");
   const [expandedPhone, setExpandedPhone] = useState(false);
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ["dashboard-manager-actions"],
@@ -90,7 +92,7 @@ export function DashboardManagerActionsClient() {
   if (isError) {
     return (
       <ErrorState
-        message={error instanceof Error ? error.message : t("managerActionsFailed")}
+        message={error instanceof Error ? translateApiError(error.message, tErr) : t("managerActionsFailed")}
         onRetry={() => refetch()}
       />
     );

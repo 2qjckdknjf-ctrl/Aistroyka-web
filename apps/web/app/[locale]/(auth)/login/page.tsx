@@ -148,7 +148,7 @@ function LoginForm() {
           ) : null}
           {envOk === false && (
             <Alert
-              message="Supabase env missing. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (e.g. in .env.local or Cloudflare build env)."
+              message={t("supabaseEnvMissing")}
               style="error"
               className="mb-aistroyka-4"
             />

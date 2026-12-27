@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge, Button } from "@/components/ui";
 import type { ClientRequestKind, ClientRequestManager } from "@/lib/domain/client-requests/client-requests.types";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 async function fetchRequests(projectId: string): Promise<ClientRequestManager[]> {
   const res = await fetch(`/api/v1/projects/${projectId}/client-requests`, { credentials: "include" });
@@ -19,6 +20,7 @@ async function fetchRequests(projectId: string): Promise<ClientRequestManager[]>
 
 export function ClientRequestsManagerPanel({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const queryClient = useQueryClient();
   const [openForm, setOpenForm] = useState(false);
   const [title, setTitle] = useState("");
@@ -237,7 +239,7 @@ export function ClientRequestsManagerPanel({ projectId }: { projectId: string })
                 <div>
                   <span className="font-medium text-aistroyka-text-primary">{r.title}</span>
                   <span className="ml-2 text-aistroyka-text-tertiary">
-                    {r.kind.replace(/_/g, " ")} · {r.status}
+                    {r.kind.replace(/_/g, " ")} · {formatPortalStatus(r.status, "clientRequest", tPortal)}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">

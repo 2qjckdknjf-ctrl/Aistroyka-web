@@ -17,11 +17,14 @@ import {
 } from "@/components/ui";
 import { exportTableToCsv } from "@/lib/cockpit/csvExport";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface OutboxRow {
   id: string;
   tenant_id: string;
   user_id: string;
+  user_label?: string;
   platform: string;
   type: string;
   status: string;
@@ -33,6 +36,7 @@ interface OutboxRow {
 
 export function AdminPushOutboxClient() {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const [data, setData] = useState<OutboxRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -87,7 +91,7 @@ export function AdminPushOutboxClient() {
       r.user_id,
       r.platform,
       r.type,
-      r.status,
+      formatPortalStatus(r.status, "push", tPortal),
       r.attempts,
       r.last_error ?? "",
       r.next_retry_at ?? "",
@@ -154,12 +158,12 @@ export function AdminPushOutboxClient() {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono text-aistroyka-caption truncate max-w-[80px] block" title={r.user_id}>{r.user_id.slice(0, 8)}…</span>
+                    <span className="text-aistroyka-caption truncate max-w-[120px] block" title={r.user_id}>{actorDisplayLabel(r.user_id, r.user_label)}</span>
                   </TableCell>
                   <TableCell>{r.platform}</TableCell>
                   <TableCell>{r.type}</TableCell>
                   <TableCell>
-                    <Badge variant={r.status === "sent" ? "success" : r.status === "failed" ? "danger" : "warning"}>{r.status}</Badge>
+                    <Badge variant={r.status === "sent" ? "success" : r.status === "failed" ? "danger" : "warning"}>{formatPortalStatus(r.status, "push", tPortal)}</Badge>
                   </TableCell>
                   <TableCell className="tabular-nums">{r.attempts}</TableCell>
                   <TableCell>

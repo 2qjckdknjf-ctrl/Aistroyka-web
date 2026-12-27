@@ -141,4 +141,12 @@
     <string name="manager_subscription_register_and_pay">Registrati e abbonati sul sito</string>
     <string name="manager_login_no_invite_hint">Scaricata dallo store senza account? Registrati sul sito e paga un piano.</string>
     <string name="manager_login_register_on_website">Registrati e abbonati sul sito</string>
+    <string name="account_privacy_policy">Informativa sulla privacy</string>
+    <string name="account_terms">Termini di utilizzo</string>
+    <string name="account_delete">Elimina account</string>
+    <string name="account_delete_title">Eliminare l\'account?</string>
+    <string name="account_delete_body">Questa azione elimina in modo permanente l\'accesso e i dati personali. I record di progetto possono restare senza il tuo nome.</string>
+    <string name="account_delete_action">Elimina account</string>
+    <string name="account_delete_failed">Impossibile eliminare l\'account. Riprova.</string>
+    <string name="account_cancel">Annulla</string>
 </resources>

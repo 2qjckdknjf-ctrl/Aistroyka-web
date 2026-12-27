@@ -1,12 +1,18 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { bindRequestLocale } from "@/lib/i18n/bind-request-locale";
 import { createClient } from "@/lib/supabase/server";
 import { getSystemMetrics } from "@/lib/observability/metrics";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminSystemPage() {
-  const tDetail = await getTranslations("dashboardDetail");
+export default async function AdminSystemPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await bindRequestLocale(params);
+  const tDetail = await getTranslations({ locale, namespace: "dashboardDetail" });
   const supabase = await createClient();
 
   const metrics = await getSystemMetrics(supabase);
