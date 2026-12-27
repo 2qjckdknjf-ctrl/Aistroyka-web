@@ -8,6 +8,7 @@ import { Button, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { changeOrderStatusBadgeClass } from "../../statusBadgeStyles";
 import { formatChangeOrderKind, formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { ChangeImpactPreviewPanel } from "@/components/change-orders/ChangeImpactPreviewPanel";
 
 type Event = {
   id: string;
@@ -125,6 +126,7 @@ export function ManagerChangeOrderDetailClient({
           budget_impact_summary: budgetSummary.trim() || null,
           schedule_delta_days: scheduleDays === "" ? null : Number(scheduleDays),
           budget_delta_amount: budgetAmt === "" ? null : Number(budgetAmt),
+          expected_updated_at: d?.updated_at,
         }),
       });
       if (!res.ok) {
@@ -315,6 +317,8 @@ export function ManagerChangeOrderDetailClient({
           </dl>
         </DashboardGlassCard>
       )}
+
+      <ChangeImpactPreviewPanel projectId={projectId} changeOrderId={changeOrderId} audience="manager" />
 
       {options.length > 0 ? (
         <DashboardGlassCard className="p-4 space-y-3">

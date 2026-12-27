@@ -17,6 +17,18 @@ type Blocker = {
   href: string | null;
 };
 
+function localizeBlockerText(
+  tPack: ReturnType<typeof useTranslations>,
+  code: string,
+  field: "title" | "detail",
+  fallback: string
+): string {
+  const key = `readinessBlocker_${code}_${field}`;
+  const translated = tPack(key);
+  if (translated === key || translated === `handoverPack.${key}`) return fallback;
+  return translated;
+}
+
 type ManagerPayload = {
   handover: { id: string; status: string; handover_notes: string | null; handed_over_at: string | null; completed_at: string | null };
   readiness: {
@@ -24,6 +36,7 @@ type ManagerPayload = {
     physicalReady?: boolean;
     outcome?: "READY" | "BLOCKED" | "UNKNOWN";
     checkedAt?: string;
+    fingerprint?: string;
     blockers: Blocker[];
   };
 };
@@ -62,6 +75,7 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
       if (current?.outcome && current.checkedAt) {
         body.expected_outcome = current.outcome;
         body.expected_checked_at = current.checkedAt;
+        if (current.fingerprint) body.expected_fingerprint = current.fingerprint;
       }
       const res = await fetch(`/api/v1/projects/${projectId}/handover/transition`, {
         method: "POST",
@@ -175,8 +189,8 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
           <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-aistroyka-text-secondary">
             {blockers.map((b) => (
               <li key={b.code}>
-                <span className="font-medium text-aistroyka-text-primary">{b.title}</span>
-                {b.count > 1 ? ` (${b.count})` : ""} — {b.detail}
+                <span className="font-medium text-aistroyka-text-primary">{localizeBlockerText(tPack, b.code, "title", b.title)}</span>
+                {b.count > 1 ? ` (${b.count})` : ""} — {localizeBlockerText(tPack, b.code, "detail", b.detail)}
                 {b.href ? (
                   <>
                     {" "}
@@ -206,7 +220,7 @@ export function HandoverManagerPanel({ projectId }: { projectId: string }) {
               <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-aistroyka-text-secondary">
                 {protocolBlockers.map((b) => (
                   <li key={`proto-${b.code}`}>
-                    <span className="font-medium text-aistroyka-text-primary">{b.title}</span> — {b.detail}
+                    <span className="font-medium text-aistroyka-text-primary">{localizeBlockerText(tPack, b.code, "title", b.title)}</span> — {localizeBlockerText(tPack, b.code, "detail", b.detail)}
                     {b.href ? (
                       <>
                         {" "}
