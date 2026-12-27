@@ -5,6 +5,10 @@ import { computeProjection } from "@/lib/intelligence/projection";
 import { computeGovernance } from "@/lib/intelligence/governance";
 import { computeStrategicRisk } from "@/lib/intelligence/strategicRisk";
 import { computeHealthScore } from "@/lib/intelligence/healthScore";
+import {
+  constructionHealthSummaryParts,
+  localizeHealthClassification,
+} from "@/lib/intelligence/intelligence-copy";
 import { validateAnalysisResult } from "@/lib/api/validateAnalysisResult";
 import type { AnalysisSnapshot } from "@/lib/intelligence/metrics";
 import type { AiAnalysis } from "@/lib/types";
@@ -33,6 +37,7 @@ export function ConstructionHealthOverview({
   healthAdjustment?: number;
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tHealth = useTranslations("health");
   if (history.length === 0 && !latestAnalysis) {
     return (
       <div className="card text-sm text-aistroyka-text-secondary">
@@ -109,10 +114,19 @@ export function ConstructionHealthOverview({
           )}
         </div>
         <div>
-          <span className="text-aistroyka-text-tertiary">{tDetail("classification")}:</span> <span className={classificationClass}>{displayClassification}</span>
+          <span className="text-aistroyka-text-tertiary">{tDetail("classification")}:</span> <span className={classificationClass}>{localizeHealthClassification(displayClassification, tHealth)}</span>
         </div>
       </div>
-      <p className="mt-3 max-w-prose text-aistroyka-text-primary leading-relaxed">{healthResult.executiveSummary}</p>
+      <p className="mt-3 max-w-prose text-aistroyka-text-primary leading-relaxed">
+        {constructionHealthSummaryParts({
+          healthClassification: displayClassification,
+          riskLevel: strategicResult.strategicRiskIndex,
+          delayProbabilityHigh: proj.delayProbability === "high",
+          slowdownTrend: proj.slowdownTrend,
+        })
+          .map((part) => tDetail(part.keys[0]))
+          .join(" ")}
+      </p>
     </div>
   );
 }

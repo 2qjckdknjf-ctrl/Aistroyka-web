@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "./Button";
 
 export function ErrorState({
@@ -11,6 +12,7 @@ export function ErrorState({
   onRetry?: () => void;
   className?: string;
 }) {
+  const t = useTranslations("common");
   return (
     <div
       className={`flex flex-col items-center justify-center gap-[var(--aistroyka-space-5)] py-[var(--aistroyka-empty-padding)] text-center ${className}`.trim()}
@@ -35,7 +37,7 @@ export function ErrorState({
       </p>
       {onRetry ? (
         <Button variant="primary" onClick={onRetry}>
-          Retry
+          {t("retry")}
         </Button>
       ) : null}
     </div>

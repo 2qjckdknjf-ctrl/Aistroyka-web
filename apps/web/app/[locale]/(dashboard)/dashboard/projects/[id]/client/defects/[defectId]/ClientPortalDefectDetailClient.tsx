@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { Badge, Skeleton, EmptyState } from "@/components/ui";
 import { blockingBadgeClass, defectStatusBadgeClass } from "../../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 type PublicDetail = {
@@ -35,6 +36,7 @@ async function fetchDetail(projectId: string, defectId: string): Promise<PublicD
 export function ClientPortalDefectDetailClient({ projectId, defectId }: { projectId: string; defectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
   const q = useQuery({
     queryKey: ["project-defect", projectId, defectId],
     queryFn: () => fetchDetail(projectId, defectId),
@@ -54,7 +56,7 @@ export function ClientPortalDefectDetailClient({ projectId, defectId }: { projec
         <EmptyState
           icon={<span className="text-2xl">📌</span>}
           title={tDetail("itemUnavailable")}
-          subtitle={q.error instanceof Error ? q.error.message : ""}
+          subtitle={translateApiError(q.error instanceof Error ? q.error.message : undefined, tErr)}
         />
       </DashboardGlassCard>
     );

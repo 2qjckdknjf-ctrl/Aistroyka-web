@@ -1,0 +1,49 @@
+# Customer: privacy/terms links and in-app delete confirmation. Does not delete the account.
+appId: ai.aistroyka.customer
+---
+- clearState
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: pilot_customer_email
+    timeout: 45000
+- scrollUntilVisible:
+    element:
+      id: pilot_account_privacy
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: pilot_account_terms
+- tapOn:
+    id: pilot_customer_email
+- inputText: ${SMOKE_EMAIL}
+- hideKeyboard
+- tapOn:
+    id: pilot_customer_password
+- inputText: ${SMOKE_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: pilot_customer_sign_in
+- extendedWaitUntil:
+    visible:
+      id: pilot_customer_tab_profile
+    timeout: 90000
+- tapOn:
+    id: pilot_customer_tab_profile
+- scrollUntilVisible:
+    element:
+      id: pilot_account_delete
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: pilot_account_privacy
+- assertVisible:
+    id: pilot_account_terms
+- tapOn:
+    id: pilot_account_delete
+- extendedWaitUntil:
+    visible: "Delete your account?"
+    timeout: 10000
+- tapOn: "Cancel"
+- assertVisible:
+    id: pilot_account_delete
