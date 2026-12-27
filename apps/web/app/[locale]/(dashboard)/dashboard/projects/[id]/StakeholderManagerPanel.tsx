@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Badge } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface Row {
   id: string;
@@ -41,6 +42,7 @@ async function fetchDelivery(projectId: string): Promise<DeliveryRow[]> {
 
 export function StakeholderManagerPanel({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"client_viewer" | "client_decision_maker">("client_viewer");
@@ -200,11 +202,11 @@ export function StakeholderManagerPanel({ projectId }: { projectId: string }) {
                 <div>
                   <span className="font-medium">{r.email}</span>
                   <span className="ml-2 text-aistroyka-text-tertiary">
-                    {r.stakeholder_role === "client_decision_maker" ? tDetail("decisionMaker") : tDetail("viewer")} · {r.status}
+                    {r.stakeholder_role === "client_decision_maker" ? tDetail("decisionMaker") : tDetail("viewer")} · {formatPortalStatus(r.status, "stakeholder", tPortal)}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Badge className="bg-aistroyka-surface-raised text-aistroyka-text-secondary">{r.status}</Badge>
+                  <Badge className="bg-aistroyka-surface-raised text-aistroyka-text-secondary">{formatPortalStatus(r.status, "stakeholder", tPortal)}</Badge>
                   {r.status === "invited" ? (
                     <Button
                       type="button"

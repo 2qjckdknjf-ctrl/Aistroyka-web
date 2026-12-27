@@ -5,10 +5,12 @@ import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import ai.aistroyka.shared.AccountDeletionApi
 import ai.aistroyka.shared.ApiError
 import ai.aistroyka.shared.AuthService
 import ai.aistroyka.shared.BillingAccessApi
 import ai.aistroyka.shared.BillingWebsiteUrls
+import ai.aistroyka.shared.ProductLegalLinks
 import ai.aistroyka.shared.ChangeOrderDetailDto
 import ai.aistroyka.shared.ChangeOrderListItemDto
 import ai.aistroyka.shared.CustomerApi
@@ -164,6 +166,31 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             AuthService.signOut()
             _state.value = CustomerUiState()
+        }
+    }
+
+    fun openPrivacyPolicy() {
+        openUrl(ProductLegalLinks.pageUrl(ProductLegalLinks.Page.PRIVACY))
+    }
+
+    fun openTerms() {
+        openUrl(ProductLegalLinks.pageUrl(ProductLegalLinks.Page.TERMS))
+    }
+
+    fun deleteAccount() {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, banner = null) }
+            try {
+                val result = AccountDeletionApi.deleteOwnAccount()
+                if (!result.deleted) {
+                    _state.update { it.copy(busy = false, banner = app.getString(R.string.account_delete_failed)) }
+                    return@launch
+                }
+                AuthService.signOut()
+                _state.value = CustomerUiState()
+            } catch (_: Exception) {
+                _state.update { it.copy(busy = false, banner = app.getString(R.string.account_delete_failed)) }
+            }
         }
     }
 
@@ -363,10 +390,12 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     fun respondChangeOrder(decision: String) {
         val projectId = _state.value.selectedProjectId ?: return
         val changeOrderId = _state.value.selectedChangeOrder?.id ?: return
+        val expectedUpdatedAt = _state.value.selectedChangeOrder?.updatedAt?.trim().orEmpty()
+        if (expectedUpdatedAt.isEmpty()) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, actionMessage = null) }
             try {
-                val detail = CustomerApi.respondToChangeOrder(projectId, changeOrderId, decision)
+                val detail = CustomerApi.respondToChangeOrder(projectId, changeOrderId, decision, expectedUpdatedAt)
                 _state.update {
                     it.copy(
                         busy = false,
