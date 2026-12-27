@@ -20,11 +20,13 @@ import { useFilterParams } from "@/lib/cockpit/useFilterParams";
 import { parseTablePagination } from "@/lib/cockpit/useTablePagination";
 import { Link } from "@/i18n/navigation";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 interface UploadSessionRow {
   id: string;
   tenant_id: string;
   user_id: string;
+  user_label?: string;
   purpose: string;
   status: string;
   created_at: string;
@@ -278,7 +280,7 @@ export function UploadsDashboardClient({ skin = "default" }: { skin?: "default" 
                 <td className="canon-hide-mobile">{purposeLabel(row.purpose, tDetail)}</td>
                 <td className="canon-hide-mobile">
                   <Link href={`/dashboard/workers/${row.user_id}`} className="text-[var(--canon-cyan)] hover:underline">
-                    {row.user_id.slice(0, 8)}…
+                    {actorDisplayLabel(row.user_id, row.user_label)}
                   </Link>
                 </td>
                 <td className="text-xs tabular-nums">{formatDate(row.created_at, locale)}</td>
@@ -326,7 +328,7 @@ export function UploadsDashboardClient({ skin = "default" }: { skin?: "default" 
                   className="font-mono text-aistroyka-caption text-aistroyka-accent hover:underline"
                   title={row.user_id}
                 >
-                  {row.user_id.slice(0, 8)}…
+                  {actorDisplayLabel(row.user_id, row.user_label)}
                 </Link>
               </TableCell>
               <TableCell className="font-mono text-aistroyka-caption text-aistroyka-text-secondary">

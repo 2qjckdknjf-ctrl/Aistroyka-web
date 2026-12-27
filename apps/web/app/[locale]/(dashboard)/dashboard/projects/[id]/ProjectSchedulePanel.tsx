@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { Skeleton, EmptyState, Button } from "@/components/ui";
@@ -47,6 +48,7 @@ function statusBadge(status: string, targetDate: string): string {
 
 export function ProjectSchedulePanel({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [targetDate, setTargetDate] = useState("");
@@ -157,7 +159,7 @@ export function ProjectSchedulePanel({ projectId }: { projectId: string }) {
           </span>
         </div>
         <p className="mt-1 text-sm text-aistroyka-text-secondary">
-          {tDetail("target")}: {new Date(m.target_date).toLocaleDateString()}
+          {tDetail("target")}: {formatLocaleDate(m.target_date, locale)}
           {overdue ? <span className="ml-2 font-medium text-aistroyka-error">{tDetail("overdue")}</span> : null}
         </p>
         {m.description ? <p className="mt-1 text-xs text-aistroyka-text-tertiary">{m.description}</p> : null}
@@ -235,7 +237,7 @@ export function ProjectSchedulePanel({ projectId }: { projectId: string }) {
               }`}
             >
               <p className="text-[10px] font-medium uppercase text-aistroyka-text-tertiary">
-                {new Date(`${day.date}T12:00:00`).toLocaleDateString(undefined, { weekday: "short" })}
+                {formatLocaleDate(day.date, locale, { weekday: "short" })}
               </p>
               <p className="mt-0.5 text-aistroyka-caption tabular-nums text-aistroyka-text-primary">
                 {new Date(`${day.date}T12:00:00`).getDate()}

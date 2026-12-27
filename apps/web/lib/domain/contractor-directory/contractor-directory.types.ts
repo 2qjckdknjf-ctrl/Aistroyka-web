@@ -32,6 +32,7 @@ export type ContractorQualityMetrics = {
 
 export type ContractorDirectoryListItem = {
   user_id: string;
+  user_label?: string;
   profile: TenantContractorProfileRow | null;
   metrics: ContractorQualityMetrics;
 };
