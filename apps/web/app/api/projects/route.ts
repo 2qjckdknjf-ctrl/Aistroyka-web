@@ -44,12 +44,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, error: msg }, { status: 400 });
   }
   const supabase = await createClientFromRequest(request);
-  const result = await createProject(supabase, ctx, parsed.data.name);
+  const result = await createProject(supabase, ctx, parsed.data.name, {
+    address: parsed.data.address,
+    client_label: parsed.data.client_label,
+    notes: parsed.data.notes,
+  });
   if ("error" in result) {
     const status = result.error.includes("Insufficient") ? 403 : 400;
     return NextResponse.json({ success: false, error: result.error }, { status });
   }
-  const res = NextResponse.json({ success: true, data: { id: result.id } });
+  const res = NextResponse.json({
+    success: true,
+    data: { id: result.id, setup_persisted: result.setup_persisted },
+  });
   setLegacyApiHeaders(res.headers);
   res.headers.set("Link", "</api/v1/projects>; rel=\"successor\"");
   return res;
