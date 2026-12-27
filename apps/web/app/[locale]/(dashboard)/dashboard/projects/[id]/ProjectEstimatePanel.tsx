@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime, formatLocaleNumber } from "@/lib/i18n/format-locale";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Skeleton, EmptyState, Button, Input } from "@/components/ui";
 import { CustomerEstimatesManagerPanel } from "./CustomerEstimatesManagerPanel";
@@ -87,6 +88,7 @@ export function ProjectEstimatePanel({
   skin?: "default" | "canon";
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const isCanon = skin === "canon";
   const queryClient = useQueryClient();
   const [imageUrl, setImageUrl] = useState("");
@@ -144,15 +146,15 @@ export function ProjectEstimatePanel({
           </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <span>
-              {tDetail("planned")}: {budget.planned_total.toLocaleString()} {budget.currency}
+              {tDetail("planned")}: {formatLocaleNumber(budget.planned_total, locale)} {budget.currency}
             </span>
             <span>
-              {tDetail("actual")}: {budget.actual_total.toLocaleString()} {budget.currency}
+              {tDetail("actual")}: {formatLocaleNumber(budget.actual_total, locale)} {budget.currency}
             </span>
             {budget.variance_amount !== 0 && (
               <span>
                 {tDetail("variance")}: {budget.variance_amount > 0 ? "+" : ""}
-                {budget.variance_amount.toLocaleString()} {budget.currency}
+                {formatLocaleNumber(budget.variance_amount, locale)} {budget.currency}
               </span>
             )}
             <span>{budget.over_budget ? tDetail("overBudget") : tDetail("onBudget")}</span>
@@ -174,14 +176,14 @@ export function ProjectEstimatePanel({
           <p className="text-aistroyka-caption text-aistroyka-text-tertiary mt-1">
             {tDetail("source")}: {latest.source_type}
             {latest.created_at && (
-              <> · {new Date(latest.created_at).toLocaleString()}</>
+              <> · {formatLocaleDateTime(latest.created_at, locale)}</>
             )}
           </p>
           <div className="mt-2 space-y-1">
             {latest.rough_range_min != null && latest.rough_range_max != null && (
               <p>
-                {tDetail("roughRange")}: {latest.rough_range_min.toLocaleString()} –{" "}
-                {latest.rough_range_max.toLocaleString()}{" "}
+                {tDetail("roughRange")}: {formatLocaleNumber(latest.rough_range_min, locale)} –{" "}
+                {formatLocaleNumber(latest.rough_range_max, locale)}{" "}
                 {latest.currency_hint ?? ""}
               </p>
             )}

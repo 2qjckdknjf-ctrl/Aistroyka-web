@@ -91,7 +91,7 @@ function ResetPasswordForm() {
             <p className="mt-aistroyka-1 text-aistroyka-subheadline text-aistroyka-text-secondary">{t("resetPasswordHint")}</p>
           </div>
           {envOk === false ? (
-            <Alert message="Supabase env missing." style="error" className="mb-aistroyka-4" />
+            <Alert message={t("supabaseEnvMissing")} style="error" className="mb-aistroyka-4" />
           ) : null}
           {!sessionReady ? (
             <div className="space-y-aistroyka-4">

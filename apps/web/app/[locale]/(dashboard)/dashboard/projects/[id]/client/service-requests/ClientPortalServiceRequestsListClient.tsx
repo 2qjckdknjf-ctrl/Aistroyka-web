@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Button, Badge, Skeleton, EmptyState, Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/ui";
 import { serviceRequestStatusBadgeClass } from "../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 type Row = {
@@ -34,6 +35,7 @@ async function fetchList(projectId: string): Promise<Row[]> {
 export function ClientPortalServiceRequestsListClient({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -83,7 +85,7 @@ export function ClientPortalServiceRequestsListClient({ projectId }: { projectId
         <EmptyState
           icon={<span className="text-2xl">🛠️</span>}
           title={tDetail("couldNotLoadAftercare")}
-          subtitle={q.error instanceof Error ? q.error.message : ""}
+          subtitle={translateApiError(q.error instanceof Error ? q.error.message : undefined, tErr)}
         />
       </DashboardGlassCard>
     );
@@ -125,7 +127,7 @@ export function ClientPortalServiceRequestsListClient({ projectId }: { projectId
               {createMutation.isPending ? tDetail("submitting") : tDetail("submit")}
             </Button>
             {createMutation.isError ? (
-              <p className="text-xs text-aistroyka-error">{(createMutation.error as Error).message}</p>
+              <p className="text-xs text-aistroyka-error">{translateApiError((createMutation.error as Error).message, tErr)}</p>
             ) : null}
           </div>
         ) : null}

@@ -88,6 +88,70 @@ export async function uploadProjectDocumentFile(
   return payload as ProjectDocumentRow;
 }
 
+export type DocumentAnalysisObservation = {
+  kind: string;
+  label: string;
+  uncertainty: string;
+};
+
+export type DocumentAnalysisPayload = {
+  document_id: string;
+  status: "advisory" | "unknown" | "failed";
+  reason: string | null;
+  human_review_required: true;
+  file_kind: string;
+  file_readable: boolean;
+  source: string;
+  observations: DocumentAnalysisObservation[];
+  vision: {
+    stage: string;
+    risk_level: string;
+    detected_issues: string[];
+    recommendations: string[];
+  } | null;
+};
+
+export async function fetchProjectDocumentAnalysis(
+  projectId: string,
+  documentId: string
+): Promise<DocumentAnalysisPayload> {
+  const res = await fetch(
+    `/api/v1/projects/${projectId}/documents/${documentId}/analysis`,
+    { credentials: "include" }
+  );
+  const json = (await res.json().catch(() => ({}))) as {
+    data?: DocumentAnalysisPayload;
+    error?: string;
+  };
+  if (!res.ok || !json.data) {
+    throw new Error(json.error ?? "ANALYSIS_FAILED");
+  }
+  return json.data;
+}
+
+export async function runProjectDocumentAnalysis(
+  projectId: string,
+  documentId: string
+): Promise<DocumentAnalysisPayload> {
+  const res = await fetch(
+    `/api/v1/projects/${projectId}/documents/${documentId}/analysis`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ include_vision: true }),
+    }
+  );
+  const json = (await res.json().catch(() => ({}))) as {
+    data?: DocumentAnalysisPayload;
+    error?: string;
+  };
+  if (!res.ok || !json.data) {
+    throw new Error(json.error ?? "ANALYSIS_FAILED");
+  }
+  return json.data;
+}
+
 export async function updateProjectDocument(
   projectId: string,
   documentId: string,
