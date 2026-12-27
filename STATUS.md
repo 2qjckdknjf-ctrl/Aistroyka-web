@@ -1,5 +1,9 @@
 # STATUS — AISTROYKA
 
+## Autonomous continuation — 2026-12-19
+
+Main tip observed: `27337cec` (#619). Open implementation PRs awaiting non-author approval: #627–#635 and earlier store/docs PRs. CORE-1202-01 local Mac verdict **UNKNOWN** — [inventory](docs/audit/CORE_1202_01_DOCKER_SANDBOXES_APPLICABILITY_2026-12-19.md). Hosted `project_acceptance_records` apply, store uploads, Gemini/ZDR, device smoke, and live billing E2E remain OWNER_GATE. Do not treat this pointer as merge/deploy proof.
+
 ## Plan-exec Dubai — 2026-11-30
 
 MERGED through #595 T11 (`0319468d`). Next: T15 protocol revoke on `fix/handover-protocol-revoked-t15`. Evidence `docs/reports/plan-exec-delta-2026-11-30/`. Device/Play/Gemini OWNER_GATE.
