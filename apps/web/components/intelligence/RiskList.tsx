@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { localizeGeneratedIntelligenceText } from "@/lib/intelligence/intelligence-copy";
 import { getResourceHref } from "@/lib/intelligence/resource-links";
 import type { RiskSignalData } from "./types";
 import { SeverityBadge } from "./SeverityBadge";
@@ -36,12 +37,12 @@ export function RiskList({
             <div className="flex flex-wrap items-center gap-2">
               <SeverityBadge severity={r.severity} />
               <span className="text-aistroyka-subheadline font-medium text-aistroyka-text-primary">
-                {r.title}
+                {localizeGeneratedIntelligenceText(r.title, tDetail)}
               </span>
             </div>
             {r.description && (
               <p className="text-aistroyka-caption text-aistroyka-text-secondary">
-                {r.description}
+                {localizeGeneratedIntelligenceText(r.description, tDetail)}
               </p>
             )}
             {href && (

@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Button, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { discussionStatusBadgeClass } from "../../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 type Entry = { id: string; entry_kind: string; body: string; created_at: string };
@@ -43,6 +44,7 @@ export function ClientPortalDiscussionDetailClient({
 }) {
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
   const [kind, setKind] = useState<"feedback" | "clarification" | "option_selected">("feedback");
@@ -88,7 +90,7 @@ export function ClientPortalDiscussionDetailClient({
         <EmptyState
           icon={<span className="text-2xl">💬</span>}
           title={tDetail("discussionUnavailable")}
-          subtitle={q.error instanceof Error ? q.error.message : tDetail("accessDeniedHint")}
+          subtitle={q.error instanceof Error ? translateApiError(q.error.message, tErr) : tDetail("accessDeniedHint")}
         />
       </DashboardGlassCard>
     );
@@ -163,7 +165,7 @@ export function ClientPortalDiscussionDetailClient({
             placeholder={tDetail("yourStructuredResponse")}
           />
           {addMutation.isError && addMutation.error instanceof Error ? (
-            <p className="mt-2 text-sm text-aistroyka-error">{addMutation.error.message}</p>
+            <p className="mt-2 text-sm text-aistroyka-error">{translateApiError(addMutation.error.message, tErr)}</p>
           ) : null}
           <Button
             type="button"

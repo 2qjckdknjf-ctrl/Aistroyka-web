@@ -45,6 +45,7 @@ export interface DefectListItem {
   status: DefectStatus;
   is_blocking: boolean;
   due_date: string | null;
+  severity: DefectSeverity | null;
   updated_at: string;
 }
 

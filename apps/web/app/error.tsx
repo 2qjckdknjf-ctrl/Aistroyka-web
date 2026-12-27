@@ -3,7 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
 import { ErrorState } from "@/components/ui/ErrorState";
+import en from "@/messages/en.json";
+import es from "@/messages/es.json";
+import it from "@/messages/it.json";
+import ru from "@/messages/ru.json";
+
+const ERROR_MESSAGES = { en, es, it, ru } as const;
 
 const IS_DEV =
   typeof process !== "undefined" && process.env.NODE_ENV !== "production";
@@ -59,18 +66,20 @@ export default function Error({
   const loginHref = `/${locale}/login`;
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-5 px-4">
-      <ErrorState message={message} onRetry={reset} />
-      <div className="flex flex-wrap justify-center gap-3">
-        {isAuthRelated && (
-          <Link href={loginHref} className="btn-primary">
-            Log in again
+    <NextIntlClientProvider locale={locale} messages={ERROR_MESSAGES[locale as keyof typeof ERROR_MESSAGES]}>
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-5 px-4">
+        <ErrorState message={message} onRetry={reset} />
+        <div className="flex flex-wrap justify-center gap-3">
+          {isAuthRelated && (
+            <Link href={loginHref} className="btn-primary">
+              Log in again
+            </Link>
+          )}
+          <Link href="/" className="btn-secondary">
+            Go home
           </Link>
-        )}
-        <Link href="/" className="btn-secondary">
-          Go home
-        </Link>
+        </div>
       </div>
-    </div>
+    </NextIntlClientProvider>
   );
 }
