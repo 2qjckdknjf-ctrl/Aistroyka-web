@@ -95,7 +95,7 @@ export default function AIRequestDetailPage() {
     if (!id) return;
     fetch(`/api/v1/ai/requests/${id}`, { credentials: "include" })
       .then((res) => {
-        if (!res.ok) throw new Error("Not found");
+        if (!res.ok) throw new Error("not_found");
         return res.json();
       })
       .then((json: { data: AIDetail }) => {
@@ -103,7 +103,11 @@ export default function AIRequestDetailPage() {
         setError(null);
       })
       .catch((e) => {
-        setError(e instanceof Error ? e.message : "Failed to load");
+        setError(
+          e instanceof Error && e.message !== "not_found" && e.message !== "Failed to load"
+            ? e.message
+            : tDetail("failedLoad"),
+        );
         setData(null);
       })
       .finally(() => setLoading(false));

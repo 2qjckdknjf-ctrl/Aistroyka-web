@@ -5,14 +5,21 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Badge, Skeleton, ErrorState } from "@/components/ui";
 import type { PortfolioReviewPack } from "@/lib/domain/review-packs/review-packs.types";
-import { formatPortfolioStateLabel, portfolioStateBadgeClass } from "./portfolioStateStyles";
+import { portfolioStateBadgeClass } from "./portfolioStateStyles";
+import {
+  localizePortfolioActionFocus,
+  localizePortfolioExpectedAction,
+  localizePortfolioNarrative,
+  localizePortfolioPrimaryReason,
+  localizePortfolioState,
+  localizePortfolioSummaryLine,
+} from "./portfolio-copy";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 async function fetchPack(): Promise<PortfolioReviewPack> {
   const res = await fetch("/api/v1/portfolio/review-pack", { credentials: "include" });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(typeof err.error === "string" ? err.error : "Failed to load");
+    throw new Error("portfolio_review_pack_load_failed");
   }
   const j = await res.json();
   return j.data;
@@ -20,6 +27,7 @@ async function fetchPack(): Promise<PortfolioReviewPack> {
 
 export function PortfolioReviewPackSection() {
   const tDetail = useTranslations("dashboardDetail");
+  const tCanon = useTranslations("canon");
   const q = useQuery({ queryKey: ["portfolio-review-pack"], queryFn: fetchPack, staleTime: 60 * 1000 });
 
   if (q.isPending) {
@@ -35,7 +43,7 @@ export function PortfolioReviewPackSection() {
     return (
       <DashboardGlassCard className="mb-aistroyka-8 border-l-4 border-l-aistroyka-info p-4">
         <ErrorState
-          message={q.error instanceof Error ? q.error.message : tDetail("failedLoad")}
+          message={tDetail("failedLoad")}
           onRetry={() => q.refetch()}
         />
       </DashboardGlassCard>
@@ -49,18 +57,24 @@ export function PortfolioReviewPackSection() {
       <div className="flex flex-wrap items-center gap-2 justify-between">
         <div>
           <h2 className="text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{tDetail("portfolioReviewPack")}</h2>
-          <p className="mt-1 text-sm text-aistroyka-text-secondary">{pack.header.summaryLine}</p>
+          <p className="mt-1 text-sm text-aistroyka-text-secondary">
+            {localizePortfolioSummaryLine(pack.header.summaryLine, (key, values) =>
+              tDetail(key, values),
+            )}
+          </p>
         </div>
         <Badge className={portfolioStateBadgeClass(pack.header.executiveSignal)}>
-          {formatPortfolioStateLabel(pack.header.executiveSignal)}
+          {localizePortfolioState(pack.header.executiveSignal, (key) => tDetail(key))}
         </Badge>
       </div>
-      <p className="mt-3 text-sm text-aistroyka-text-primary">{pack.header.narrative}</p>
+      <p className="mt-3 text-sm text-aistroyka-text-primary">
+        {localizePortfolioNarrative(pack.header.narrative, (key, values) => tDetail(key, values))}
+      </p>
       {pack.governanceEscalations && pack.governanceEscalations.openCount > 0 ? (
         <p className="mt-3 text-sm text-aistroyka-text-secondary border-t border-aistroyka-border-subtle pt-3">
           <strong>{pack.governanceEscalations.openCount}</strong> {tDetail("openCrossProjectGovernanceCases")}
           {pack.governanceEscalations.criticalOpenCount > 0
-            ? ` (${pack.governanceEscalations.criticalOpenCount} critical)`
+            ? ` (${pack.governanceEscalations.criticalOpenCount} ${tDetail("critical")})`
             : ""}
           .{" "}
           <Link href="/dashboard/governance" className="text-aistroyka-accent font-medium hover:underline">
@@ -77,7 +91,9 @@ export function PortfolioReviewPackSection() {
           . {tDetail("reviewProjectCommercialTabs")}
         </p>
       ) : null}
-      <p className="mt-2 text-xs text-aistroyka-text-tertiary">{pack.header.meta.expectedAction}</p>
+      <p className="mt-2 text-xs text-aistroyka-text-tertiary">
+        {localizePortfolioExpectedAction(pack.header.meta.expectedAction, (key) => tDetail(key))}
+      </p>
 
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         <div>
@@ -91,7 +107,9 @@ export function PortfolioReviewPackSection() {
                   <Link href={p.projectHref} className="font-medium text-aistroyka-accent hover:underline">
                     {p.name}
                   </Link>
-                  <p className="text-aistroyka-text-secondary mt-0.5">{p.primaryReason}</p>
+                  <p className="text-aistroyka-text-secondary mt-0.5">
+                    {localizePortfolioPrimaryReason(p.primaryReason, (key) => tCanon(key))}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -108,7 +126,9 @@ export function PortfolioReviewPackSection() {
                   <Link href={p.projectHref} className="font-medium text-aistroyka-accent hover:underline">
                     {p.name}
                   </Link>
-                  <p className="text-aistroyka-text-secondary mt-0.5">{p.primaryReason}</p>
+                  <p className="text-aistroyka-text-secondary mt-0.5">
+                    {localizePortfolioPrimaryReason(p.primaryReason, (key) => tCanon(key))}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -120,7 +140,9 @@ export function PortfolioReviewPackSection() {
         <p className="text-aistroyka-caption font-semibold uppercase text-aistroyka-text-tertiary mb-2">{tDetail("actionFocus")}</p>
         <ul className="list-disc pl-4 text-sm text-aistroyka-text-secondary space-y-1">
           {pack.actionFocus.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line}>
+              {localizePortfolioActionFocus(line, (key, values) => tDetail(key, values))}
+            </li>
           ))}
         </ul>
         <p className="mt-2 text-xs text-aistroyka-text-tertiary">
