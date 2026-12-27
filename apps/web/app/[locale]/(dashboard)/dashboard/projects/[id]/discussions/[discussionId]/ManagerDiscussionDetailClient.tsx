@@ -8,6 +8,7 @@ import { Button, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { discussionStatusBadgeClass } from "../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 type Entry = {
   id: string;
@@ -15,6 +16,7 @@ type Entry = {
   body: string;
   created_at: string;
   author_user_id: string;
+  author_label?: string;
 };
 
 type Detail = {
@@ -24,6 +26,7 @@ type Detail = {
   title: string;
   context: string | null;
   created_by: string;
+  created_by_label?: string | null;
   entries: Entry[];
   resolution_summary: string | null;
   resolved_at: string | null;
@@ -156,7 +159,7 @@ export function ManagerDiscussionDetailClient({
           <h1 className="text-aistroyka-title3 font-semibold">{d.title}</h1>
           <Badge className={discussionStatusBadgeClass(d.status)}>{formatPortalStatus(d.status, "discussion", tPortal)}</Badge>
         </div>
-        <p className="mt-1 text-xs text-aistroyka-text-tertiary">{tDetail("createdByUser")} {d.created_by.slice(0, 8)}…</p>
+        <p className="mt-1 text-xs text-aistroyka-text-tertiary">{tDetail("createdByUser")} {actorDisplayLabel(d.created_by, d.created_by_label)}</p>
         {d.context ? <p className="mt-3 text-sm whitespace-pre-wrap">{d.context}</p> : null}
       </DashboardGlassCard>
 
@@ -166,7 +169,7 @@ export function ManagerDiscussionDetailClient({
           {d.entries.map((e) => (
             <li key={e.id} className="rounded border border-aistroyka-border-subtle p-2">
               <span className="text-xs text-aistroyka-text-tertiary">
-                {e.entry_kind} · {tDetail("author")} {e.author_user_id.slice(0, 8)}…
+                {e.entry_kind} · {tDetail("author")} {actorDisplayLabel(e.author_user_id, e.author_label)}
               </span>
               <p className="mt-1 whitespace-pre-wrap">{e.body}</p>
             </li>

@@ -8,12 +8,14 @@ import { Button, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { serviceRequestStatusBadgeClass } from "../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 type Event = {
   id: string;
   from_status: string | null;
   to_status: string;
   actor_user_id: string;
+  actor_label?: string;
   note: string | null;
   created_at: string;
 };
@@ -32,6 +34,7 @@ type Detail = {
   linked_defect_id: string | null;
   linked_discussion_id: string | null;
   created_by: string;
+  created_by_label?: string | null;
   events: Event[];
 };
 
@@ -177,7 +180,7 @@ export function ManagerServiceRequestDetailClient({ projectId, requestId }: { pr
           <Badge className={serviceRequestStatusBadgeClass(row.status)}>{formatPortalStatus(row.status, "serviceRequest", tPortal)}</Badge>
         </div>
         <p className="mt-1 text-xs text-aistroyka-text-tertiary">
-          {tDetail("createdBy")} {row.created_by.slice(0, 8)}…
+          {tDetail("createdBy")} {actorDisplayLabel(row.created_by, row.created_by_label)}
           {row.linked_handover_id ? ` · ${tDetail("linkedToHandoverRecord")}` : ""}
         </p>
       </DashboardGlassCard>
@@ -298,7 +301,7 @@ export function ManagerServiceRequestDetailClient({ projectId, requestId }: { pr
           {row.events.map((e) => (
             <li key={e.id} className="rounded border border-aistroyka-border-subtle p-2">
               <span className="text-xs text-aistroyka-text-tertiary">
-                {e.from_status ?? "—"} → {e.to_status} · {e.actor_user_id.slice(0, 8)}… · {new Date(e.created_at).toLocaleString()}
+                {e.from_status ?? "—"} → {e.to_status} · {actorDisplayLabel(e.actor_user_id, e.actor_label)} · {new Date(e.created_at).toLocaleString()}
               </span>
               {e.note ? <p className="mt-1">{e.note}</p> : null}
             </li>

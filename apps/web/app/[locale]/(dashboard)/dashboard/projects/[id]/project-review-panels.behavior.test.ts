@@ -13,8 +13,11 @@ import { ProjectPreprojectExtractionPanel } from "./ProjectPreprojectExtractionP
 import { ProjectQuantitiesPanel } from "./ProjectQuantitiesPanel";
 
 const translation = vi.hoisted(() => ({ messages: {} as Record<string, string> }));
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string, values?: Record<string, unknown>) =>
-  (translation.messages[key] ?? key).replace(/\{([^}]+)\}/g, (_, name: string) => String(values?.[name] ?? `{${name}}`)) }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
+    (translation.messages[key] ?? key).replace(/\{([^}]+)\}/g, (_, name: string) => String(values?.[name] ?? `{${name}}`)),
+  useLocale: () => "en",
+}));
 vi.mock("@/components/ui", () => ({
   Button: (props: Record<string, unknown>) => createElement("button", props),
   Input: (props: Record<string, unknown>) => createElement("input", props),
