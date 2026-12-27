@@ -4984,7 +4984,20 @@
     "trustLevelMedium": "Medium",
     "trustSeverityCritical": "Critical",
     "trustSeverityInfo": "Info",
-    "trustSeverityWarning": "Warning"
+    "trustSeverityWarning": "Warning",
+    "adminAiAuthTokenRequired": "Admin AI request is missing authorization.",
+    "adminAiEndpointNotConfigured": "Admin AI is not configured.",
+    "adminAiForbidden": "Only tenant owners and admins can view Admin AI.",
+    "adminAiLoadFailed": "Could not load Admin AI data. Try again.",
+    "adminAiUnauthorized": "Sign in again to view Admin AI.",
+    "reportsExportAuthRequired": "Sign in to export reports.",
+    "reportsExportInsufficientRights": "You do not have permission to export reports.",
+    "reportsExportInvalidFromDate": "Invalid start date.",
+    "reportsExportInvalidRange": "Invalid export range.",
+    "reportsExportInvalidStatus": "Invalid report status filter.",
+    "reportsExportInvalidToDate": "Invalid end date.",
+    "reportsExportNoMembership": "No workspace membership for report export.",
+    "reportsExportNotFound": "Project not found."
   },
   "governancePage": {
     "listSubtitle": "Cross-project governance and escalation across active projects.",

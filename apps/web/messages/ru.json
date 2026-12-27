@@ -4984,7 +4984,20 @@
     "billingPilotSessionStale": "Войдите снова, чтобы продолжить.",
     "billingPilotUnavailable": "Диагностика пилота оплаты временно недоступна.",
     "billingPilotWorkspaceInvalid": "Укажите корректный UUID рабочего пространства.",
-    "billingPilotWorkspaceRequired": "Укажите ID рабочего пространства."
+    "billingPilotWorkspaceRequired": "Укажите ID рабочего пространства.",
+    "adminAiAuthTokenRequired": "В запросе Admin AI нет авторизации.",
+    "adminAiEndpointNotConfigured": "Admin AI не настроен.",
+    "adminAiForbidden": "Admin AI доступен только владельцу и администратору компании.",
+    "adminAiLoadFailed": "Не удалось загрузить данные Admin AI. Повторите попытку.",
+    "adminAiUnauthorized": "Войдите снова, чтобы открыть Admin AI.",
+    "reportsExportAuthRequired": "Войдите, чтобы экспортировать отчёты.",
+    "reportsExportInsufficientRights": "Недостаточно прав для экспорта отчётов.",
+    "reportsExportInvalidFromDate": "Некорректная дата начала.",
+    "reportsExportInvalidRange": "Некорректный диапазон экспорта.",
+    "reportsExportInvalidStatus": "Некорректный фильтр статуса отчёта.",
+    "reportsExportInvalidToDate": "Некорректная дата окончания.",
+    "reportsExportNoMembership": "Нет членства в компании для экспорта отчётов.",
+    "reportsExportNotFound": "Проект не найден."
   },
   "governancePage": {
     "listSubtitle": "Кросс-проектное управление и эскалации по активным проектам.",

@@ -4959,7 +4959,20 @@
     "billingPilotSessionStale": "Vuelva a iniciar sesión para continuar.",
     "billingPilotUnavailable": "El diagnóstico del piloto de facturación no está disponible temporalmente.",
     "billingPilotWorkspaceInvalid": "Indique un UUID de espacio de trabajo válido.",
-    "billingPilotWorkspaceRequired": "Indique un ID de espacio de trabajo."
+    "billingPilotWorkspaceRequired": "Indique un ID de espacio de trabajo.",
+    "adminAiAuthTokenRequired": "La solicitud de Admin AI no tiene autorización.",
+    "adminAiEndpointNotConfigured": "Admin AI no está configurado.",
+    "adminAiForbidden": "Solo los propietarios y administradores del tenant pueden ver Admin AI.",
+    "adminAiLoadFailed": "No se pudieron cargar los datos de Admin AI. Inténtelo de nuevo.",
+    "adminAiUnauthorized": "Vuelva a iniciar sesión para ver Admin AI.",
+    "reportsExportAuthRequired": "Inicie sesión para exportar informes.",
+    "reportsExportInsufficientRights": "No tiene permiso para exportar informes.",
+    "reportsExportInvalidFromDate": "Fecha de inicio no válida.",
+    "reportsExportInvalidRange": "Intervalo de exportación no válido.",
+    "reportsExportInvalidStatus": "Filtro de estado del informe no válido.",
+    "reportsExportInvalidToDate": "Fecha de fin no válida.",
+    "reportsExportNoMembership": "No hay pertenencia al espacio para exportar informes.",
+    "reportsExportNotFound": "Proyecto no encontrado."
   },
   "governancePage": {
     "listSubtitle": "Gobernanza y escalaciones entre proyectos activos.",

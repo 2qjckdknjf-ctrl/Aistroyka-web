@@ -4959,7 +4959,20 @@
     "billingPilotSessionStale": "Accedi di nuovo per continuare.",
     "billingPilotUnavailable": "La diagnostica del pilota di fatturazione non è disponibile al momento.",
     "billingPilotWorkspaceInvalid": "Inserisci un UUID dello spazio di lavoro valido.",
-    "billingPilotWorkspaceRequired": "Inserisci un ID dello spazio di lavoro."
+    "billingPilotWorkspaceRequired": "Inserisci un ID dello spazio di lavoro.",
+    "adminAiAuthTokenRequired": "La richiesta Admin AI non ha autorizzazione.",
+    "adminAiEndpointNotConfigured": "Admin AI non è configurato.",
+    "adminAiForbidden": "Solo i titolari e gli amministratori del tenant possono vedere Admin AI.",
+    "adminAiLoadFailed": "Impossibile caricare i dati Admin AI. Riprova.",
+    "adminAiUnauthorized": "Accedi di nuovo per vedere Admin AI.",
+    "reportsExportAuthRequired": "Accedi per esportare i report.",
+    "reportsExportInsufficientRights": "Non hai i permessi per esportare i report.",
+    "reportsExportInvalidFromDate": "Data di inizio non valida.",
+    "reportsExportInvalidRange": "Intervallo di esportazione non valido.",
+    "reportsExportInvalidStatus": "Filtro stato report non valido.",
+    "reportsExportInvalidToDate": "Data di fine non valida.",
+    "reportsExportNoMembership": "Nessuna appartenenza allo spazio per esportare i report.",
+    "reportsExportNotFound": "Progetto non trovato."
   },
   "governancePage": {
     "listSubtitle": "Governo ed escalation trasversali tra progetti attivi.",
