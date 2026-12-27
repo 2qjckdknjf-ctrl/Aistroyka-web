@@ -9,6 +9,7 @@ import {
   CONSTRUCTION_VISION_USER_MESSAGE,
 } from "@/lib/ai/prompts";
 import { resolveAiProviderCredentials } from "@/lib/platform/ai/credentials/resolve-ai-provider-credentials";
+import { assertAiProviderDestinationBinding } from "@/lib/platform/ai-governance/provider-destination-binding";
 import type { VisionResult, VisionOptions } from "./provider.interface";
 import { ProviderRequestError } from "./provider.errors";
 
@@ -95,6 +96,11 @@ export async function invokeVision(
   };
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(resolvedModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  assertAiProviderDestinationBinding({
+    provider: "gemini",
+    url,
+    tenantId: options?.tenantId ?? null,
+  });
 
   let res: Response;
   try {
