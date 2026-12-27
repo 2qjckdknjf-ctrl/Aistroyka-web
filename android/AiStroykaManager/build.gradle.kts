@@ -41,11 +41,11 @@ val resolvedVersionCode =
 
 android {
     namespace = "ai.aistroyka.manager"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "ai.aistroyka.manager"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = resolvedVersionCode
         versionName = "1.0.0"
         buildConfigField("String", "BASE_URL", "\"${configuredValue("BASE_URL", "https://www.aistroyka.ai")}\"")

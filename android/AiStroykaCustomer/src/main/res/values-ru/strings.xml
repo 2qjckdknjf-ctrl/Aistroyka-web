@@ -31,6 +31,8 @@
     <string name="customer_change_order_what_changed">Что изменилось</string>
     <string name="customer_documents_title">Документы</string>
     <string name="customer_documents_empty">Документы ещё не опубликованы.</string>
+    <string name="customer_document_status_published">Опубликован</string>
+    <string name="customer_document_status_unavailable">Статус недоступен</string>
     <string name="customer_approve">Одобрить</string>
     <string name="customer_reject">Отклонить</string>
     <string name="customer_respond_ok">Ответ отправлен.</string>
@@ -62,10 +64,20 @@
     <string name="customer_profile_what_you_see_body">Прогресс проекта, общие документы, опубликованные фото, сметы и допработы на согласование. Внутренние затраты подрядчика скрыты.</string>
     <string name="customer_profile_native_hint">Как устроено приложение</string>
     <string name="customer_profile_native_hint_body">Проекты — ваши объекты, Решения — ожидающие согласования. Нужно приглашение подрядчика в портал.</string>
-    <string name="customer_subscription_required_title">Выберите пакет</string>
-    <string name="customer_subscription_required_body">Приложение бесплатное для установки. Зарегистрируйтесь на сайте и купите платный пакет — или откройте ссылку-приглашение от подрядчика.</string>
-    <string name="customer_subscription_choose_plan">Открыть тарифы на сайте</string>
-    <string name="customer_subscription_register_and_pay">Регистрация и оплата на сайте</string>
-    <string name="customer_login_no_invite_hint">Скачали без приглашения? Зарегистрируйтесь на сайте и оплатите подписку — или попросите у подрядчика ссылку в портал.</string>
-    <string name="customer_login_register_on_website">Регистрация и оплата на сайте</string>
+    <string name="customer_login_no_invite_hint">Доступ в портал заказчика — по приглашению. Попросите подрядчика прислать вам приглашение.</string>
+    <string name="customer_access_unavailable_title">Нет доступа</string>
+    <string name="customer_access_unavailable_body">Свяжитесь с подрядчиком, чтобы проверить доступ к проекту. Если у вас ещё нет приглашения, попросите подрядчика прислать его.</string>
+    <string name="customer_access_recheck">Проверить доступ снова</string>
+    <string name="account_delete_action">Удалить аккаунт</string>
+    <string name="account_delete_title">Удалить ваш аккаунт?</string>
+    <string name="account_delete_explanation">Доступ к аккаунту будет удалён навсегда. Общая история проекта может сохраниться, если это необходимо. Несинхронизированные данные на этом устройстве будут удалены. Отменить действие нельзя.</string>
+    <string name="account_delete_confirm">Удалить навсегда</string>
+    <string name="account_delete_cancel">Отмена</string>
+    <string name="account_delete_working">Удаление…</string>
+    <string name="account_delete_auth_required">Войдите снова перед удалением аккаунта.</string>
+    <string name="account_delete_blocked">Аккаунт не удалось удалить. Обратитесь к администратору проекта или в поддержку. Вы остались в аккаунте.</string>
+    <string name="account_delete_unavailable">Удаление не подтверждено. Вход и локальные черновики сохранены. Проверьте соединение и повторите попытку.</string>
+    <string name="account_delete_success">Ваш аккаунт удалён.</string>
+    <string name="account_delete_local_cleanup">Аккаунт удалён, но очистка устройства не завершена. Нажмите ещё раз, чтобы завершить локальную очистку.</string>
+    <string name="account_delete_unresolved">Результат удаления неизвестен. Локальные черновики сохранены; другой аккаунт не сможет их отправить. Повторите попытку с текущим аккаунтом. Если сессия недоступна, обратитесь в поддержку для проверки удаления перед новым входом.</string>
 </resources>

@@ -57,10 +57,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ai.aistroyka.manager.COMPLETENESS_EVIDENCE_KINDS
+import ai.aistroyka.manager.ManagerUiState
 import ai.aistroyka.manager.ManagerViewModel
+import ai.aistroyka.manager.managerAnalysisStatusResource
+import ai.aistroyka.manager.managerReportStatusResource
 import ai.aistroyka.shared.GetStartedDto
 import ai.aistroyka.shared.HelpAssistantRiskSignalDto
 import ai.aistroyka.shared.HelpHintDto
+import ai.aistroyka.shared.ReportAnalysisStatusDto
+import ai.aistroyka.shared.ReportDetailDto
+import ai.aistroyka.shared.ReportListItemDto
 import ai.aistroyka.shared.ReportMediaItemDto
 import coil.compose.AsyncImage
 
@@ -81,55 +87,70 @@ fun ManagerApp() {
     var showGuide by rememberSaveable { mutableStateOf(!prefs.getBoolean(MANAGER_FIRST_LAUNCH_KEY, false)) }
 
     AiStroykaManagerTheme {
-        Scaffold(
-            containerColor = V43.navy,
-            topBar = {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.manager_topbar_title)) },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = V43.elevated,
-                        titleContentColor = V43.textPrimary,
-                        actionIconContentColor = V43.yellow,
-                    ),
-                    actions = {
-                        if (state.screen != "login" && state.screen != "subscription_required") {
-                            TextButton(onClick = { vm.logout() }) {
-                                Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
-                            }
+        ManagerAppShell(
+            screen = state.screen,
+            onSignOut = vm::logout,
+            accountAction = { AccountDeletionAction(vm.accountDeletion) },
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                when (state.screen) {
+                    "login" -> LoginScreen(vm)
+                    "access_inactive" -> ManagerAccessInactiveScreen(vm)
+                    "home" -> HomeScreen(vm)
+                    "reports" -> ReportsScreen(vm)
+                    "detail" -> DetailScreen(vm)
+                    "completeness" -> CompletenessReconScreen(vm)
+                    "defects" -> DefectsListScreen(vm)
+                    "defect_detail" -> DefectDetailScreen(vm)
+                    else -> LoginScreen(vm)
+                }
+                if (showGuide && state.screen != "login" && state.screen != "access_inactive") {
+                    FirstLaunchGuide(
+                        onDismiss = {
+                            prefs.edit().putBoolean(MANAGER_FIRST_LAUNCH_KEY, true).apply()
+                            showGuide = false
                         }
-                    }
-                )
-            }
-        ) { padding ->
-            Surface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                color = V43.navy
-            ) {
-                Box(Modifier.fillMaxSize()) {
-                    when (state.screen) {
-                        "login" -> LoginScreen(vm)
-                        "subscription_required" -> ManagerSubscriptionRequiredScreen(vm)
-                        "home" -> HomeScreen(vm)
-                        "reports" -> ReportsScreen(vm)
-                        "detail" -> DetailScreen(vm)
-                        "completeness" -> CompletenessReconScreen(vm)
-                        "defects" -> DefectsListScreen(vm)
-                        "defect_detail" -> DefectDetailScreen(vm)
-                        else -> LoginScreen(vm)
-                    }
-                    if (showGuide && state.screen != "login" && state.screen != "subscription_required") {
-                        FirstLaunchGuide(
-                            onDismiss = {
-                                prefs.edit().putBoolean(MANAGER_FIRST_LAUNCH_KEY, true).apply()
-                                showGuide = false
-                            }
-                        )
-                    }
+                    )
                 }
             }
         }
+    }
+}
+
+/** The production navigation/inset shell, also reused by offline UI captures. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ManagerAppShell(
+    screen: String,
+    onSignOut: () -> Unit,
+    accountAction: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Scaffold(
+        containerColor = V43.navy,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.manager_topbar_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = V43.elevated,
+                    titleContentColor = V43.textPrimary,
+                    actionIconContentColor = V43.yellow,
+                ),
+                actions = {
+                    if (screen != "login") accountAction()
+                    if (screen != "login" && screen != "access_inactive") {
+                        TextButton(onClick = onSignOut) {
+                            Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
+                        }
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Surface(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            color = V43.navy,
+        ) { content() }
     }
 }
 
@@ -174,13 +195,29 @@ private fun FirstLaunchGuide(onDismiss: () -> Unit) {
 @Composable
 private fun LoginScreen(vm: ManagerViewModel) {
     val state by vm.state.collectAsState()
+    ManagerLoginContent(
+        state = state,
+        onEmailChange = vm::setEmail,
+        onPasswordChange = vm::setPassword,
+        onSignIn = vm::login,
+    )
+}
+
+/** State-only content also used by offline Compose fixtures. */
+@Composable
+internal fun ManagerLoginContent(
+    state: ManagerUiState,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onSignIn: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(V43.screenX)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         V43Card {
             Column(
@@ -188,77 +225,74 @@ private fun LoginScreen(vm: ManagerViewModel) {
                 verticalArrangement = Arrangement.spacedBy(V43.space3),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-        Text(
-            stringResource(R.string.manager_login_prompt),
-            style = MaterialTheme.typography.bodyLarge,
-            color = V43.textPrimary,
-        )
-        V43TextField(
-            value = state.email,
-            onValueChange = { vm.setEmail(it) },
-            label = stringResource(R.string.label_email),
-            modifier = Modifier.pilotAutomatorTag("pilot_manager_email"),
-            enabled = !state.busy,
-        )
-        V43TextField(
-            value = state.password,
-            onValueChange = { vm.setPassword(it) },
-            label = stringResource(R.string.label_password),
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.pilotAutomatorTag("pilot_manager_password"),
-            enabled = !state.busy,
-        )
-        state.banner?.let {
-            Text(it, color = V43.danger)
-        }
-        V43PrimaryButton(
-            onClick = { vm.login() },
-            enabled = !state.busy,
-            modifier = Modifier.pilotAutomatorTag("pilot_manager_sign_in"),
-        ) {
-            if (state.busy) {
-                CircularProgressIndicator(
-                    Modifier.size(24.dp),
-                    color = V43.yellowInk
-                )
-            } else {
-                Text(stringResource(R.string.action_sign_in))
-            }
-        }
                 Text(
-                    text = stringResource(R.string.manager_login_no_invite_hint),
+                    stringResource(R.string.manager_login_prompt),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = V43.textPrimary,
+                )
+                V43TextField(
+                    value = state.email,
+                    onValueChange = onEmailChange,
+                    label = stringResource(R.string.label_email),
+                    modifier = Modifier.pilotAutomatorTag("pilot_manager_email"),
+                    enabled = !state.busy,
+                )
+                V43TextField(
+                    value = state.password,
+                    onValueChange = onPasswordChange,
+                    label = stringResource(R.string.label_password),
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.pilotAutomatorTag("pilot_manager_password"),
+                    enabled = !state.busy,
+                )
+                state.banner?.let { Text(it, color = V43.danger) }
+                V43PrimaryButton(
+                    onClick = onSignIn,
+                    enabled = !state.busy,
+                    modifier = Modifier.pilotAutomatorTag("pilot_manager_sign_in"),
+                ) {
+                    if (state.busy) {
+                        CircularProgressIndicator(Modifier.size(24.dp), color = V43.yellowInk)
+                    } else {
+                        Text(stringResource(R.string.action_sign_in))
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.manager_login_workspace_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = V43.textSecondary,
                 )
-                TextButton(
-                    onClick = { vm.openRegisterOnWebsite() },
-                    modifier = Modifier.pilotAutomatorTag("pilot_manager_register_website"),
-                ) {
-                    Text(stringResource(R.string.manager_login_register_on_website))
-                }
             }
         }
     }
 }
 
 @Composable
-private fun ManagerSubscriptionRequiredScreen(vm: ManagerViewModel) {
+private fun ManagerAccessInactiveScreen(vm: ManagerViewModel) {
     val state by vm.state.collectAsState()
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                vm.recheckSubscriptionAccess()
+                vm.recheckAccess()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    val ctaRes = if (state.gateUsesRegisterCta) {
-        R.string.manager_subscription_register_and_pay
-    } else {
-        R.string.manager_subscription_choose_plan
-    }
+    ManagerAccessInactiveContent(
+        state = state,
+        onRecheck = vm::recheckAccess,
+        onSignOut = vm::logout,
+    )
+}
+
+@Composable
+internal fun ManagerAccessInactiveContent(
+    state: ManagerUiState,
+    onRecheck: () -> Unit,
+    onSignOut: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -268,26 +302,33 @@ private fun ManagerSubscriptionRequiredScreen(vm: ManagerViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = stringResource(R.string.manager_subscription_required_title),
+            text = stringResource(R.string.manager_access_inactive_title),
             style = MaterialTheme.typography.titleLarge,
             color = V43.textPrimary,
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.manager_subscription_required_body),
+            text = stringResource(R.string.manager_access_inactive_body),
             style = MaterialTheme.typography.bodyMedium,
             color = V43.textSecondary,
         )
         Spacer(Modifier.height(20.dp))
         V43PrimaryButton(
-            onClick = { vm.openChoosePlan() },
-            enabled = true,
-            modifier = Modifier.fillMaxWidth(),
+            onClick = onRecheck,
+            enabled = !state.busy,
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_recheck_access"),
         ) {
-            Text(stringResource(ctaRes))
+            if (state.busy) {
+                CircularProgressIndicator(Modifier.size(24.dp), color = V43.yellowInk)
+            } else {
+                Text(stringResource(R.string.manager_access_recheck))
+            }
         }
         Spacer(Modifier.height(12.dp))
-        TextButton(onClick = { vm.logout() }) {
+        TextButton(
+            onClick = onSignOut,
+            modifier = Modifier.pilotAutomatorTag("pilot_manager_inactive_sign_out"),
+        ) {
             Text(stringResource(R.string.action_sign_out))
         }
     }
@@ -296,6 +337,27 @@ private fun ManagerSubscriptionRequiredScreen(vm: ManagerViewModel) {
 @Composable
 private fun HomeScreen(vm: ManagerViewModel) {
     val state by vm.state.collectAsState()
+    ManagerHomeContent(
+        state = state,
+        onDismissBanner = vm::clearBanner,
+        onSelectProject = vm::selectProject,
+        onOpenReports = vm::openReports,
+        onOpenCompleteness = vm::openCompletenessRecon,
+        onOpenDefects = vm::openDefects,
+        onRefresh = vm::refreshBootstrap,
+    )
+}
+
+@Composable
+internal fun ManagerHomeContent(
+    state: ManagerUiState,
+    onDismissBanner: () -> Unit,
+    onSelectProject: (String?) -> Unit,
+    onOpenReports: () -> Unit,
+    onOpenCompleteness: () -> Unit,
+    onOpenDefects: () -> Unit,
+    onRefresh: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -318,7 +380,7 @@ private fun HomeScreen(vm: ManagerViewModel) {
         )
         state.banner?.let {
             Text(it, color = V43.danger)
-            TextButton(onClick = { vm.clearBanner() }) {
+            TextButton(onClick = onDismissBanner) {
                 Text(stringResource(R.string.action_dismiss), color = V43.textSecondary)
             }
         }
@@ -330,12 +392,12 @@ private fun HomeScreen(vm: ManagerViewModel) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { vm.selectProject(null) },
+                .clickable { onSelectProject(null) },
             verticalAlignment = Alignment.CenterVertically
         ) {
             RadioButton(
                 selected = state.selectedProjectId == null,
-                onClick = { vm.selectProject(null) }
+                onClick = { onSelectProject(null) }
             )
             Text(stringResource(R.string.manager_all_projects), Modifier.padding(start = V43.space2), color = V43.textPrimary)
         }
@@ -343,39 +405,39 @@ private fun HomeScreen(vm: ManagerViewModel) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { vm.selectProject(p.id) },
+                    .clickable { onSelectProject(p.id) },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
                     selected = state.selectedProjectId == p.id,
-                    onClick = { vm.selectProject(p.id) }
+                    onClick = { onSelectProject(p.id) }
                 )
                 Text(p.name ?: p.id, Modifier.padding(start = V43.space2), color = V43.textPrimary)
             }
         }
         V43PrimaryButton(
-            onClick = { vm.openReports() },
+            onClick = onOpenReports,
             enabled = !state.busy,
             modifier = Modifier.pilotAutomatorTag("pilot_manager_reports_inbox"),
         ) {
             Text(stringResource(R.string.manager_reports_inbox))
         }
         V43SecondaryButton(
-            onClick = { vm.openCompletenessRecon() },
+            onClick = onOpenCompleteness,
             enabled = !state.busy && !state.selectedProjectId.isNullOrBlank(),
             modifier = Modifier.pilotAutomatorTag("pilot_manager_completeness_recon"),
         ) {
             Text(stringResource(R.string.manager_completeness_recon_open))
         }
         V43SecondaryButton(
-            onClick = { vm.openDefects() },
+            onClick = onOpenDefects,
             enabled = !state.busy && !state.selectedProjectId.isNullOrBlank(),
             modifier = Modifier.pilotAutomatorTag("pilot_manager_defects"),
         ) {
             Text(stringResource(R.string.manager_defects_open))
         }
         V43SecondaryButton(
-            onClick = { vm.refreshBootstrap() },
+            onClick = onRefresh,
             enabled = !state.busy,
             modifier = Modifier.pilotAutomatorTag("pilot_manager_refresh"),
         ) {
@@ -756,41 +818,47 @@ private fun ReportsScreen(vm: ManagerViewModel) {
                 verticalArrangement = Arrangement.spacedBy(V43.space3)
             ) {
                 itemsIndexed(state.reports, key = { _, r -> r.id }) { index, r ->
-                    // Row keeps pilot testTag on one merged node (Card swallowed tag for Maestro).
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .pilotAutomatorTag("pilot_manager_report_row_$index")
-                            .clickable { vm.openReportDetail(r.id) }
-                    ) {
-                        V43Card {
-                            Column(Modifier.padding(V43.space3)) {
-                                Text(
-                                    r.id,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = V43.textPrimary,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    stringResource(
-                                        R.string.manager_report_row_status,
-                                        managerStatusLabel(r.status),
-                                        r.mediaCount ?: 0
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = V43.textSecondary,
-                                )
-                                r.analysisStatus?.let { s ->
-                                    Text(
-                                        stringResource(R.string.manager_report_row_ai, s),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = V43.textSecondary,
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    ManagerReportRow(r, index, vm::openReportDetail)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ManagerReportRow(report: ReportListItemDto, index: Int, onOpenReport: (String) -> Unit) {
+    // Keep the ID for routing and the pilot tag on the original merged row node.
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .pilotAutomatorTag("pilot_manager_report_row_$index")
+            .clickable { onOpenReport(report.id) }
+    ) {
+        V43Card {
+            Column(Modifier.padding(V43.space3)) {
+                // The current report contract has no friendly title field.
+                Text(
+                    stringResource(R.string.manager_report_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = V43.textPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    stringResource(
+                        R.string.manager_report_row_status,
+                        managerStatusLabel(report.status),
+                        report.mediaCount ?: 0
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = V43.textSecondary,
+                )
+                report.analysisStatus?.let { status ->
+                    Text(
+                        stringResource(R.string.manager_report_row_ai, managerAnalysisStatusLabel(status)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = V43.textSecondary,
+                    )
                 }
             }
         }
@@ -837,28 +905,7 @@ private fun DetailScreen(vm: ManagerViewModel) {
                 Text(it, color = MaterialTheme.colorScheme.error)
                 Spacer(Modifier.height(8.dp))
             }
-            Text(
-                stringResource(R.string.manager_report_title, detail.id ?: "—"),
-                style = MaterialTheme.typography.titleLarge
-            )
-            Text(stringResource(R.string.manager_status_line, managerStatusLabel(detail.status)), style = MaterialTheme.typography.bodyMedium)
-            detail.submittedAt?.let { Text(stringResource(R.string.manager_submitted_line, it), style = MaterialTheme.typography.bodySmall) }
-            detail.reviewedAt?.let { Text(stringResource(R.string.manager_reviewed_line, it), style = MaterialTheme.typography.bodySmall) }
-            detail.managerNote?.let { Text(stringResource(R.string.manager_note_line, it), style = MaterialTheme.typography.bodySmall) }
-            Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.manager_ai_analysis_jobs), style = MaterialTheme.typography.titleMedium)
-            state.analysisStatus?.let { a ->
-                Text(
-                    stringResource(R.string.manager_pipeline_line, managerAnalysisStatusLabel(a.status), a.jobCount ?: 0),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                a.summary?.let { s ->
-                    Text(
-                        stringResource(R.string.manager_media_jobs_line, s.mediaTotal ?: 0, s.analyzed ?: 0, s.failed ?: 0),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            } ?: Text(stringResource(R.string.manager_no_analysis_status), style = MaterialTheme.typography.bodySmall)
+            ManagerReportSummary(detail, state.analysisStatus)
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.manager_media), style = MaterialTheme.typography.titleMedium)
             val media = detail.media.orEmpty()
@@ -866,7 +913,7 @@ private fun DetailScreen(vm: ManagerViewModel) {
                 Text(stringResource(R.string.manager_no_media_rows), style = MaterialTheme.typography.bodySmall)
             } else {
                 media.forEach { m ->
-                    MediaRow(m, state.mediaPreviewUrls)
+                    ManagerReportMediaRow(m, state.mediaPreviewUrls)
                     Spacer(Modifier.height(12.dp))
                 }
             }
@@ -932,16 +979,37 @@ private fun DetailScreen(vm: ManagerViewModel) {
 }
 
 @Composable
-private fun MediaRow(item: ReportMediaItemDto, urlById: Map<String, String>) {
+internal fun ManagerReportSummary(detail: ReportDetailDto, analysisStatus: ReportAnalysisStatusDto?) {
+    Text(
+        stringResource(R.string.manager_report_title),
+        style = MaterialTheme.typography.titleLarge
+    )
+    Text(stringResource(R.string.manager_status_line, managerStatusLabel(detail.status)), style = MaterialTheme.typography.bodyMedium)
+    detail.submittedAt?.let { Text(stringResource(R.string.manager_submitted_line, it), style = MaterialTheme.typography.bodySmall) }
+    detail.reviewedAt?.let { Text(stringResource(R.string.manager_reviewed_line, it), style = MaterialTheme.typography.bodySmall) }
+    detail.managerNote?.let { Text(stringResource(R.string.manager_note_line, it), style = MaterialTheme.typography.bodySmall) }
+    Spacer(Modifier.height(16.dp))
+    Text(stringResource(R.string.manager_ai_analysis_jobs), style = MaterialTheme.typography.titleMedium)
+    analysisStatus?.let { analysis ->
+        Text(
+            stringResource(R.string.manager_pipeline_line, managerAnalysisStatusLabel(analysis.status), analysis.jobCount ?: 0),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        analysis.summary?.let { summary ->
+            Text(
+                stringResource(R.string.manager_media_jobs_line, summary.mediaTotal ?: 0, summary.analyzed ?: 0, summary.failed ?: 0),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    } ?: Text(stringResource(R.string.manager_no_analysis_status), style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+internal fun ManagerReportMediaRow(item: ReportMediaItemDto, urlById: Map<String, String>) {
     val mid = item.mediaId
     val url = mid?.let { urlById[it] }
     V43Card {
         Column(Modifier.padding(V43.space2)) {
-            Text(
-                stringResource(R.string.manager_media_id_line, mid ?: "—", item.uploadSessionId ?: "—"),
-                style = MaterialTheme.typography.bodySmall,
-                color = V43.textSecondary,
-            )
             if (url != null) {
                 AsyncImage(
                     model = url,
@@ -964,23 +1032,10 @@ private fun MediaRow(item: ReportMediaItemDto, urlById: Map<String, String>) {
 
 @Composable
 private fun managerStatusLabel(status: String?): String {
-    return when (status?.lowercase()) {
-        "submitted" -> stringResource(R.string.manager_status_submitted)
-        "approved" -> stringResource(R.string.manager_status_approved)
-        "rejected" -> stringResource(R.string.manager_status_rejected)
-        "changes_requested" -> stringResource(R.string.manager_status_changes_requested)
-        "open" -> stringResource(R.string.manager_status_open)
-        else -> status ?: stringResource(R.string.manager_status_unknown)
-    }
+    return stringResource(managerReportStatusResource(status))
 }
 
 @Composable
 private fun managerAnalysisStatusLabel(status: String?): String {
-    return when (status?.lowercase()) {
-        "pending" -> stringResource(R.string.manager_analysis_status_pending)
-        "running" -> stringResource(R.string.manager_analysis_status_running)
-        "done", "completed", "success" -> stringResource(R.string.manager_analysis_status_completed)
-        "failed", "error" -> stringResource(R.string.manager_analysis_status_failed)
-        else -> status ?: stringResource(R.string.manager_status_unknown)
-    }
+    return stringResource(managerAnalysisStatusResource(status))
 }

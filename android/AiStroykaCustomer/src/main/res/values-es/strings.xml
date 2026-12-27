@@ -31,6 +31,8 @@
     <string name="customer_change_order_what_changed">Qué cambió</string>
     <string name="customer_documents_title">Documentos</string>
     <string name="customer_documents_empty">Aún no hay documentos compartidos.</string>
+    <string name="customer_document_status_published">Publicado</string>
+    <string name="customer_document_status_unavailable">Estado no disponible</string>
     <string name="customer_approve">Aprobar</string>
     <string name="customer_reject">Rechazar</string>
     <string name="customer_respond_ok">Respuesta enviada.</string>
@@ -62,10 +64,20 @@
     <string name="customer_profile_what_you_see_body">Progreso, documentos compartidos, fotos publicadas, presupuestos y cambios. Los costes internos del contratista permanecen ocultos.</string>
     <string name="customer_profile_native_hint">Cómo funciona</string>
     <string name="customer_profile_native_hint_body">Use Proyectos y Acciones. Necesita una invitación del contratista.</string>
-    <string name="customer_subscription_required_title">Elija un plan</string>
-    <string name="customer_subscription_required_body">La app es gratuita. Regístrese en el sitio y compre un plan, o abra el enlace de invitación de su contratista.</string>
-    <string name="customer_subscription_choose_plan">Abrir planes en la web</string>
-    <string name="customer_subscription_register_and_pay">Registrarse y suscribirse en la web</string>
-    <string name="customer_login_no_invite_hint">¿Descargó la app sin invitación? Regístrese en el sitio y pague el plan, o pida a su contratista un enlace al portal.</string>
-    <string name="customer_login_register_on_website">Registrarse y suscribirse en la web</string>
+    <string name="customer_login_no_invite_hint">El acceso al portal del cliente es por invitación. Pida a su contratista que le envíe una invitación.</string>
+    <string name="customer_access_unavailable_title">Acceso no disponible</string>
+    <string name="customer_access_unavailable_body">Contacte con su contratista para comprobar su acceso al proyecto. Si aún no ha recibido una invitación, pídasela a su contratista.</string>
+    <string name="customer_access_recheck">Volver a comprobar el acceso</string>
+    <string name="account_delete_action">Eliminar cuenta</string>
+    <string name="account_delete_title">¿Eliminar tu cuenta?</string>
+    <string name="account_delete_explanation">Se eliminará permanentemente tu acceso. Algunos registros compartidos del proyecto pueden conservarse cuando sea necesario. Los datos no sincronizados de este dispositivo se eliminarán. No se puede deshacer.</string>
+    <string name="account_delete_confirm">Eliminar definitivamente</string>
+    <string name="account_delete_cancel">Cancelar</string>
+    <string name="account_delete_working">Eliminando…</string>
+    <string name="account_delete_auth_required">Vuelve a iniciar sesión antes de eliminar tu cuenta.</string>
+    <string name="account_delete_blocked">No se pudo eliminar la cuenta. Contacta con el administrador del proyecto o soporte. Tu sesión se ha conservado.</string>
+    <string name="account_delete_unavailable">No se confirmó la eliminación. Tu sesión y borradores locales se han conservado. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="account_delete_success">Tu cuenta se ha eliminado.</string>
+    <string name="account_delete_local_cleanup">Tu cuenta está eliminada, pero falta limpiar este dispositivo. Pulsa de nuevo para finalizar la limpieza local.</string>
+    <string name="account_delete_unresolved">No se conoce el resultado de la eliminación. Tus borradores locales se conservan y ninguna otra cuenta puede enviarlos. Reintenta con esta cuenta. Si no hay sesión, contacta con soporte para resolver la eliminación antes de volver a entrar.</string>
 </resources>

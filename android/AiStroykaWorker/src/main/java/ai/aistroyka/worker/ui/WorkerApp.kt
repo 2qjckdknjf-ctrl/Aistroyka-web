@@ -70,6 +70,8 @@ private fun Modifier.pilotAutomatorTag(tag: String): Modifier =
 fun WorkerApp() {
     val vm: WorkerViewModel = viewModel()
     val state by vm.state.collectAsState()
+    val deletionState by vm.accountDeletion.state.collectAsState()
+    val effectiveScreen = if (vm.requiresDeletionRecovery() && !deletionState.deleting) "account_recovery" else state.screen
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(WORKER_PREFS, 0) }
     var showGuide by rememberSaveable { mutableStateOf(!prefs.getBoolean(WORKER_FIRST_LAUNCH_KEY, false)) }
@@ -80,7 +82,7 @@ fun WorkerApp() {
     var guideRiskSignals by remember { mutableStateOf<List<HelpAssistantRiskSignalDto>>(emptyList()) }
 
     LaunchedEffect(state.screen) {
-        if (state.screen != "home" || !SessionStore.hasSession()) return@LaunchedEffect
+        if (state.screen != "home" || !SessionStore.hasSession() || vm.requiresDeletionRecovery()) return@LaunchedEffect
         val activation = try {
             HelpApi.activationStatus()
         } catch (_: Exception) {
@@ -132,15 +134,33 @@ fun WorkerApp() {
 
     AiStroykaWorkerTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            when (state.screen) {
-                "login" -> WorkerLoginScreen(vm, state)
-                "subscription_required" -> WorkerSubscriptionRequiredScreen(vm)
+            when (effectiveScreen) {
+                "account_recovery" -> WorkerAccountRecoveryScreen(vm)
+                "login" -> WorkerLoginScreen(
+                    state = state,
+                    onEmailChange = vm::setEmail,
+                    onPasswordChange = vm::setPassword,
+                    onSignIn = vm::login,
+                )
+                "access_inactive" -> WorkerInactiveAccessScreen(vm, state)
                 "report" -> WorkerReportScreen(vm, state)
                 "resubmit" -> WorkerResubmitScreen(vm, state)
                 "shift_start_safety" -> WorkerShiftStartSafetyScreen(vm, state)
                 "shift_end_photo" -> WorkerShiftEndPhotoScreen(vm, state)
-                else -> WorkerHomeScaffold(
-                    vm = vm,
+                else -> WorkerHomeScreen(
+                    accountAction = { AccountDeletionAction(vm.accountDeletion) },
+                    actions = WorkerHomeActions(
+                        onSignOut = vm::logout,
+                        onDismissBanner = vm::clearBanner,
+                        onStartShift = vm::openShiftStartSafety,
+                        onEndShift = vm::openShiftEndPhoto,
+                        onSelectProject = vm::selectProject,
+                        onSelectTask = vm::selectTask,
+                        onResubmitReport = vm::openResubmit,
+                        onRefresh = vm::refreshBootstrap,
+                        onSync = vm::runSync,
+                        onCreateReport = vm::startNewReport,
+                    ),
                     state = state,
                     getStarted = getStarted,
                     hints = hints,
@@ -150,7 +170,7 @@ fun WorkerApp() {
                 )
             }
 
-            if (showGuide && state.screen != "login" && state.screen != "subscription_required") {
+            if (showGuide && effectiveScreen != "login" && effectiveScreen != "access_inactive" && effectiveScreen != "account_recovery") {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -193,16 +213,30 @@ fun WorkerApp() {
     }
 }
 
+internal data class WorkerHomeActions(
+    val onSignOut: () -> Unit,
+    val onDismissBanner: () -> Unit,
+    val onStartShift: () -> Unit,
+    val onEndShift: () -> Unit,
+    val onSelectProject: (String?) -> Unit,
+    val onSelectTask: (String?) -> Unit,
+    val onResubmitReport: (String) -> Unit,
+    val onRefresh: () -> Unit,
+    val onSync: () -> Unit,
+    val onCreateReport: () -> Unit,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WorkerHomeScaffold(
-    vm: WorkerViewModel,
+internal fun WorkerHomeScreen(
+    accountAction: @Composable () -> Unit = {},
+    actions: WorkerHomeActions,
     state: WorkerUiState,
-    getStarted: GetStartedDto?,
-    hints: List<HelpHintDto>,
-    guideSummary: String?,
-    guideConfidence: Int?,
-    guideRiskSignals: List<HelpAssistantRiskSignalDto>,
+    getStarted: GetStartedDto? = null,
+    hints: List<HelpHintDto> = emptyList(),
+    guideSummary: String? = null,
+    guideConfidence: Int? = null,
+    guideRiskSignals: List<HelpAssistantRiskSignalDto> = emptyList(),
 ) {
     Scaffold(
         containerColor = V43.navy,
@@ -215,7 +249,8 @@ private fun WorkerHomeScaffold(
                     actionIconContentColor = V43.yellow,
                 ),
                 actions = {
-                    TextButton(onClick = { vm.logout() }) {
+                    accountAction()
+                    TextButton(onClick = { actions.onSignOut() }) {
                         Text(stringResource(R.string.action_sign_out), color = V43.textSecondary)
                     }
                 },
@@ -234,9 +269,8 @@ private fun WorkerHomeScaffold(
             }
             state.banner?.let { msg ->
                 Text(text = msg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { vm.clearBanner() }) { Text(stringResource(R.string.action_dismiss)) }
+                TextButton(onClick = { actions.onDismissBanner() }) { Text(stringResource(R.string.action_dismiss)) }
             }
-            state.configHint?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
             WorkerStartGuidanceCard(
                 getStarted = getStarted,
@@ -256,14 +290,14 @@ private fun WorkerHomeScaffold(
             )
             Column(verticalArrangement = Arrangement.spacedBy(V43.space2)) {
                 V43PrimaryButton(
-                    onClick = { vm.openShiftStartSafety() },
+                    onClick = { actions.onStartShift() },
                     enabled = state.shiftDayId == null && !state.busy,
                     modifier = Modifier.pilotAutomatorTag("pilot_worker_open_shift_start"),
                 ) {
                     Text(stringResource(R.string.worker_start_shift))
                 }
                 V43SecondaryButton(
-                    onClick = { vm.openShiftEndPhoto() },
+                    onClick = { actions.onEndShift() },
                     enabled = state.shiftDayId != null && !state.busy,
                     modifier = Modifier.pilotAutomatorTag("pilot_worker_end_shift"),
                 ) {
@@ -281,7 +315,7 @@ private fun WorkerHomeScaffold(
                         modifier = Modifier
                             .fillMaxWidth()
                             .pilotAutomatorTag("pilot_worker_project_row_$index")
-                            .clickable { vm.selectProject(p.id) }
+                            .clickable { actions.onSelectProject(p.id) }
                             .padding(vertical = 4.dp),
                     ) {
                         Text(
@@ -299,7 +333,7 @@ private fun WorkerHomeScaffold(
             } else {
                 state.tasks.forEach { t ->
                     val sel = t.id == state.selectedTaskId
-                    TextButton(onClick = { vm.selectTask(t.id) }) {
+                    TextButton(onClick = { actions.onSelectTask(t.id) }) {
                         Text(if (sel) "✓ ${t.title}" else t.title)
                     }
                 }
@@ -317,7 +351,7 @@ private fun WorkerHomeScaffold(
                     val statusLabel = workerStatusLabel(report.status)
                     TextButton(
                         onClick = {
-                            if (report.status == "changes_requested") vm.openResubmit(report.id)
+                            if (report.status == "changes_requested") actions.onResubmitReport(report.id)
                         }
                     ) {
                         Text(
@@ -330,24 +364,24 @@ private fun WorkerHomeScaffold(
 
             Text(stringResource(R.string.worker_sync_section_title), style = MaterialTheme.typography.titleSmall)
             Text(
-                text = stringResource(R.string.worker_sync_status_fmt, workerSyncStatusLabel(state.syncStatus), state.syncCursor),
+                text = stringResource(R.string.worker_sync_status_fmt, workerSyncStatusLabel(state.syncStatus)),
                 style = MaterialTheme.typography.bodySmall
             )
             if (!state.syncError.isNullOrBlank()) {
                 Text(text = state.syncError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
 
-            V43SecondaryButton(onClick = { vm.refreshBootstrap() }) {
+            V43SecondaryButton(onClick = { actions.onRefresh() }) {
                 Text(stringResource(R.string.action_refresh_config))
             }
             V43SecondaryButton(
-                onClick = { vm.runSync() },
+                onClick = { actions.onSync() },
                 enabled = !state.busy,
             ) {
                 Text(stringResource(R.string.worker_sync_now))
             }
             V43PrimaryButton(
-                onClick = { vm.startNewReport() },
+                onClick = { actions.onCreateReport() },
                 modifier = Modifier.pilotAutomatorTag("pilot_worker_create_report"),
                 enabled = !state.busy,
             ) {
@@ -425,11 +459,17 @@ private fun WorkerResubmitScreen(vm: WorkerViewModel, state: WorkerUiState) {
 }
 
 @Composable
-private fun WorkerLoginScreen(vm: WorkerViewModel, state: WorkerUiState) {
+internal fun WorkerLoginScreen(
+    state: WorkerUiState,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onSignIn: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(V43.screenX),
+            .padding(V43.screenX)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -453,58 +493,78 @@ private fun WorkerLoginScreen(vm: WorkerViewModel, state: WorkerUiState) {
                 state.banner?.let { Text(it, color = V43.danger) }
                 V43TextField(
                     value = state.email,
-                    onValueChange = { vm.setEmail(it) },
+                    onValueChange = onEmailChange,
                     label = stringResource(R.string.label_email),
                     modifier = Modifier.pilotAutomatorTag("pilot_worker_email"),
                 )
                 V43TextField(
                     value = state.password,
-                    onValueChange = { vm.setPassword(it) },
+                    onValueChange = onPasswordChange,
                     label = stringResource(R.string.label_password),
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.pilotAutomatorTag("pilot_worker_password"),
                 )
                 V43PrimaryButton(
-                    onClick = { vm.login() },
+                    onClick = onSignIn,
                     modifier = Modifier.pilotAutomatorTag("pilot_worker_sign_in"),
                     enabled = !state.busy,
                 ) {
                     Text(stringResource(R.string.action_sign_in))
                 }
                 Text(
-                    text = stringResource(R.string.worker_login_no_invite_hint),
+                    text = stringResource(R.string.worker_login_access_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = V43.textSecondary,
                 )
-                TextButton(
-                    onClick = { vm.openRegisterOnWebsite() },
-                    modifier = Modifier.pilotAutomatorTag("pilot_worker_register_website"),
-                ) {
-                    Text(stringResource(R.string.worker_login_register_on_website))
-                }
             }
         }
     }
 }
 
 @Composable
-private fun WorkerSubscriptionRequiredScreen(vm: WorkerViewModel) {
-    val state by vm.state.collectAsState()
+private fun WorkerAccountRecoveryScreen(vm: WorkerViewModel) {
+    val deletion by vm.accountDeletion.state.collectAsState()
+    Column(
+        modifier = Modifier.fillMaxSize().padding(V43.screenX).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(stringResource(R.string.account_delete_title), style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(if (deletion.failure == ai.aistroyka.shared.AccountDeletionFailure.LOCAL_CLEANUP)
+            R.string.account_delete_local_cleanup else R.string.account_delete_unresolved))
+        Spacer(Modifier.height(16.dp))
+        AccountDeletionAction(vm.accountDeletion)
+    }
+}
+
+@Composable
+private fun WorkerInactiveAccessScreen(vm: WorkerViewModel, state: WorkerUiState) {
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                vm.recheckSubscriptionAccess()
+                vm.recheckWorkspaceAccess()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    val ctaRes = if (state.gateUsesRegisterCta) {
-        R.string.worker_subscription_register_and_pay
-    } else {
-        R.string.worker_subscription_choose_plan
-    }
+    WorkerInactiveAccessContent(
+        accountAction = { AccountDeletionAction(vm.accountDeletion) },
+        state = state,
+        onRecheck = vm::recheckWorkspaceAccess,
+        onSignOut = vm::logout,
+    )
+}
+
+@Composable
+internal fun WorkerInactiveAccessContent(
+    accountAction: @Composable () -> Unit = {},
+    state: WorkerUiState,
+    onRecheck: () -> Unit,
+    onSignOut: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -514,28 +574,36 @@ private fun WorkerSubscriptionRequiredScreen(vm: WorkerViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = stringResource(R.string.worker_subscription_required_title),
+            text = stringResource(R.string.worker_access_inactive_title),
             style = MaterialTheme.typography.titleLarge,
             color = V43.textPrimary,
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.worker_subscription_required_body),
+            text = stringResource(R.string.worker_access_inactive_body),
             style = MaterialTheme.typography.bodyMedium,
             color = V43.textSecondary,
         )
+        if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = V43.yellow)
+        state.banner?.let { Text(it, color = V43.danger) }
         Spacer(Modifier.height(20.dp))
         V43PrimaryButton(
-            onClick = { vm.openChoosePlan() },
-            enabled = true,
-            modifier = Modifier.fillMaxWidth(),
+            onClick = onRecheck,
+            enabled = !state.busy,
+            modifier = Modifier
+                .fillMaxWidth()
+                .pilotAutomatorTag("pilot_worker_recheck_access"),
         ) {
-            Text(stringResource(ctaRes))
+            Text(stringResource(R.string.worker_access_recheck))
         }
         Spacer(Modifier.height(12.dp))
-        TextButton(onClick = { vm.logout() }) {
+        TextButton(
+            onClick = onSignOut,
+            modifier = Modifier.pilotAutomatorTag("pilot_worker_access_sign_out"),
+        ) {
             Text(stringResource(R.string.action_sign_out))
         }
+        accountAction()
     }
 }
 

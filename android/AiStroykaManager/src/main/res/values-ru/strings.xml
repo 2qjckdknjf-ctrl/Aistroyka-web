@@ -19,7 +19,7 @@
     <string name="manager_report_row_ai">ИИ: %1$s</string>
     <string name="manager_no_report">Нет отчёта</string>
     <string name="action_back">Назад</string>
-    <string name="manager_report_title">Отчёт %1$s</string>
+    <string name="manager_report_title">Отчёт о работе</string>
     <string name="label_status">Статус</string>
     <string name="manager_status_line">Статус: %1$s</string>
     <string name="label_submitted">Отправлен</string>
@@ -86,6 +86,7 @@
     <string name="manager_status_open">открыт</string>
     <string name="manager_status_unknown">неизвестно</string>
     <string name="manager_analysis_status_pending">в ожидании</string>
+    <string name="manager_analysis_status_not_requested">не запрошен</string>
     <string name="manager_analysis_status_running">в обработке</string>
     <string name="manager_analysis_status_completed">завершён</string>
     <string name="manager_analysis_status_failed">ошибка</string>
@@ -135,10 +136,20 @@
     <string name="manager_defect_status_ready_for_verification">Готов к проверке</string>
     <string name="manager_defect_status_resolved">Устранён</string>
     <string name="manager_defect_status_closed">Закрыт</string>
-    <string name="manager_subscription_required_title">Выберите пакет</string>
-    <string name="manager_subscription_required_body">Приложение бесплатное для установки. Зарегистрируйтесь на сайте и купите платный пакет для вашей организации.</string>
-    <string name="manager_subscription_choose_plan">Открыть тарифы на сайте</string>
-    <string name="manager_subscription_register_and_pay">Регистрация и оплата на сайте</string>
-    <string name="manager_login_no_invite_hint">Скачали из магазина без аккаунта? Зарегистрируйтесь на сайте и оплатите пакет.</string>
-    <string name="manager_login_register_on_website">Регистрация и оплата на сайте</string>
+    <string name="manager_login_workspace_hint">Войдите с учётной записью, предоставленной администратором рабочего пространства.</string>
+    <string name="manager_access_inactive_title">Доступ к рабочему пространству неактивен</string>
+    <string name="manager_access_inactive_body">Обратитесь к администратору рабочего пространства для восстановления доступа. Затем проверьте доступ ещё раз.</string>
+    <string name="manager_access_recheck">Проверить доступ снова</string>
+    <string name="account_delete_action">Удалить аккаунт</string>
+    <string name="account_delete_title">Удалить ваш аккаунт?</string>
+    <string name="account_delete_explanation">Доступ к аккаунту будет удалён навсегда. Общая история проекта может сохраниться, если это необходимо. Несинхронизированные данные на этом устройстве будут удалены. Отменить действие нельзя.</string>
+    <string name="account_delete_confirm">Удалить навсегда</string>
+    <string name="account_delete_cancel">Отмена</string>
+    <string name="account_delete_working">Удаление…</string>
+    <string name="account_delete_auth_required">Войдите снова перед удалением аккаунта.</string>
+    <string name="account_delete_blocked">Аккаунт не удалось удалить. Обратитесь к администратору проекта или в поддержку. Вы остались в аккаунте.</string>
+    <string name="account_delete_unavailable">Удаление не подтверждено. Вход и локальные черновики сохранены. Проверьте соединение и повторите попытку.</string>
+    <string name="account_delete_success">Ваш аккаунт удалён.</string>
+    <string name="account_delete_local_cleanup">Аккаунт удалён, но очистка устройства не завершена. Нажмите ещё раз, чтобы завершить локальную очистку.</string>
+    <string name="account_delete_unresolved">Результат удаления неизвестен. Локальные черновики сохранены; другой аккаунт не сможет их отправить. Повторите попытку с текущим аккаунтом. Если сессия недоступна, обратитесь в поддержку для проверки удаления перед новым входом.</string>
 </resources>

@@ -3,7 +3,10 @@ package ai.aistroyka.worker.ui
 import ai.aistroyka.worker.R
 import ai.aistroyka.worker.WorkerUiState
 import ai.aistroyka.worker.WorkerViewModel
+import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,6 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import java.io.File
 import java.text.SimpleDateFormat
@@ -154,6 +158,30 @@ fun WorkerShiftEndPhotoScreen(vm: WorkerViewModel, state: WorkerUiState) {
         } else if (!ok) {
             localError = context.getString(R.string.worker_shift_end_photo_required)
         }
+        pendingCaptureUri = null
+    }
+
+    fun launchCamera() {
+        val uri = createShiftPhotoUri(context)
+        pendingCaptureUri = uri
+        localError = null
+        try {
+            takePicture.launch(uri)
+        } catch (_: ActivityNotFoundException) {
+            pendingCaptureUri = null
+            localError = context.getString(R.string.worker_shift_end_camera_unavailable)
+        } catch (_: SecurityException) {
+            pendingCaptureUri = null
+            localError = context.getString(R.string.worker_shift_end_camera_permission_required)
+        }
+    }
+
+    val requestCameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            launchCamera()
+        } else {
+            localError = context.getString(R.string.worker_shift_end_camera_permission_required)
+        }
     }
 
     Scaffold(
@@ -205,9 +233,11 @@ fun WorkerShiftEndPhotoScreen(vm: WorkerViewModel, state: WorkerUiState) {
             )
             V43SecondaryButton(
                 onClick = {
-                    val uri = createShiftPhotoUri(context)
-                    pendingCaptureUri = uri
-                    takePicture.launch(uri)
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        launchCamera()
+                    } else {
+                        requestCameraPermission.launch(Manifest.permission.CAMERA)
+                    }
                 },
                 modifier = Modifier.pilotAutomatorTag("pilot_worker_shift_end_take_photo"),
             ) {

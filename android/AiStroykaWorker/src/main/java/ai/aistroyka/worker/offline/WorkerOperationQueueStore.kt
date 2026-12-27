@@ -45,6 +45,16 @@ class WorkerOperationQueueStore(context: Context) {
         }
     }
 
+    @Synchronized
+    fun clearAfterAccountDeletion() {
+        // Empty the durable operation list before deleting media: nothing can replay for a new login.
+        save(emptyList())
+        if (photosDir.exists()) {
+            val photos = checkNotNull(photosDir.listFiles()) { "Queued photo enumeration failed" }
+            photos.forEach { check(it.deleteRecursively()) { "Queued photo cleanup failed" } }
+        }
+    }
+
     fun writeJpeg(bytes: ByteArray): Pair<String, String> {
         val photoId = UUID.randomUUID().toString()
         val relative = "photos/$photoId.jpg"
