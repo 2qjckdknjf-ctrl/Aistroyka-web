@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime } from "@/lib/i18n/format-locale";
 
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui";
@@ -19,6 +20,7 @@ type Event = {
 
 export function GovernanceAlerts({ events }: { events: Event[] }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [pending, setPending] = useState<Set<string>>(new Set());
 
   const handleAck = async (id: string) => {
@@ -68,7 +70,7 @@ export function GovernanceAlerts({ events }: { events: Event[] }) {
               <span className="ml-2 text-aistroyka-caption text-aistroyka-text-tertiary">{ev.event_type}</span>
               <p className="mt-1 text-aistroyka-subheadline text-aistroyka-text-primary">{ev.summary ?? ev.event_type}</p>
               <p className="mt-0.5 text-aistroyka-caption text-aistroyka-text-tertiary">
-                {new Date(ev.created_at).toLocaleString()}
+                {formatLocaleDateTime(ev.created_at, locale)}
               </p>
             </div>
             <Button
