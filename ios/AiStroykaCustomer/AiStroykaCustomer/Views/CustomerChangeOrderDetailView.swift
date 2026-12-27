@@ -171,10 +171,16 @@ struct CustomerChangeOrderDetailView: View {
         responding = true
         respondMessage = nil
         do {
+            guard let expectedUpdatedAt = detail?.updatedAt, !expectedUpdatedAt.isEmpty else {
+                respondMessage = NSLocalizedString("cust_change_order_respond_error", comment: "")
+                responding = false
+                return
+            }
             detail = try await CustomerAPI.respondToChangeOrder(
                 projectId: projectId,
                 changeOrderId: changeOrderId,
-                decision: decision
+                decision: decision,
+                expectedUpdatedAt: expectedUpdatedAt
             )
             respondMessage = NSLocalizedString("cust_change_order_respond_ok", comment: "")
         } catch let apiError as APIError {

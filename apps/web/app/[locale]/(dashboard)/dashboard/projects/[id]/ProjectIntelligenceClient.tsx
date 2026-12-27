@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { localizeGeneratedIntelligenceText } from "@/lib/intelligence/intelligence-copy";
 import { getResourceHref } from "@/lib/intelligence/resource-links";
 import {
   ProjectHealthPanel,
@@ -195,12 +196,12 @@ export function ProjectIntelligenceClient({
               return (
                 <li key={me.id} className="flex flex-col gap-0.5">
                   <span className="text-aistroyka-subheadline font-medium text-aistroyka-text-primary">
-                    {me.title}
+                    {localizeGeneratedIntelligenceText(me.title, tDetail)}
                   </span>
-                  <p className="text-aistroyka-caption text-aistroyka-text-secondary">{me.explanation}</p>
-                  <p className="text-xs text-aistroyka-text-tertiary">{me.recommendedAction}</p>
+                  <p className="text-aistroyka-caption text-aistroyka-text-secondary">{localizeGeneratedIntelligenceText(me.explanation, tDetail)}</p>
+                  <p className="text-xs text-aistroyka-text-tertiary">{localizeGeneratedIntelligenceText(me.recommendedAction, tDetail)}</p>
                   {me.missingDataDisclaimer && (
-                    <p className="text-xs text-aistroyka-warning">{me.missingDataDisclaimer}</p>
+                    <p className="text-xs text-aistroyka-warning">{localizeGeneratedIntelligenceText(me.missingDataDisclaimer, tDetail)}</p>
                   )}
                   {href && (
                     <Link
@@ -226,12 +227,12 @@ export function ProjectIntelligenceClient({
               return (
                 <li key={r.id} className="flex flex-col gap-0.5">
                   <span className="text-aistroyka-subheadline font-medium text-aistroyka-text-primary">
-                    #{r.rank} {r.title}
+                    #{r.rank} {localizeGeneratedIntelligenceText(r.title, tDetail)}
                   </span>
-                  <p className="text-aistroyka-caption text-aistroyka-text-secondary">{r.explanation}</p>
-                  <p className="text-xs text-aistroyka-text-tertiary">{r.recommendedAction}</p>
+                  <p className="text-aistroyka-caption text-aistroyka-text-secondary">{localizeGeneratedIntelligenceText(r.explanation, tDetail)}</p>
+                  <p className="text-xs text-aistroyka-text-tertiary">{localizeGeneratedIntelligenceText(r.recommendedAction, tDetail)}</p>
                   {r.missingDataDisclaimer && (
-                    <p className="text-xs text-aistroyka-warning">{r.missingDataDisclaimer}</p>
+                    <p className="text-xs text-aistroyka-warning">{localizeGeneratedIntelligenceText(r.missingDataDisclaimer, tDetail)}</p>
                   )}
                   {href && (
                     <Link
@@ -253,8 +254,8 @@ export function ProjectIntelligenceClient({
           <ul className="space-y-2 text-sm">
             {projectHealthScore.factorContributions.map((f, i) => (
               <li key={i}>
-                <span className="font-medium">{f.factor}:</span>{" "}
-                <span className="text-aistroyka-text-secondary">{f.explanation}</span>
+                <span className="font-medium">{localizeGeneratedIntelligenceText(f.factor, tDetail)}:</span>{" "}
+                <span className="text-aistroyka-text-secondary">{localizeGeneratedIntelligenceText(f.explanation, tDetail)}</span>
               </li>
             ))}
           </ul>
@@ -267,9 +268,9 @@ export function ProjectIntelligenceClient({
             {insights.slice(0, 5).map((i) => (
               <li key={i.id} className="flex flex-col gap-0.5">
                 <span className="text-aistroyka-subheadline font-medium text-aistroyka-text-primary">
-                  {i.title}
+                  {localizeGeneratedIntelligenceText(i.title, tDetail)}
                 </span>
-                <p className="text-aistroyka-caption text-aistroyka-text-secondary">{i.body}</p>
+                <p className="text-aistroyka-caption text-aistroyka-text-secondary">{localizeGeneratedIntelligenceText(i.body, tDetail)}</p>
               </li>
             ))}
           </ul>
