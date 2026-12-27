@@ -4862,7 +4862,13 @@
     "reviewPackStatusBlocked": "Blocked",
     "reviewPackStatusCompleted": "Completed",
     "reviewPackStatusDraft": "Draft",
-    "reviewPackSummary": "Portfolio control posture, budget, handover, aftercare, and recent client/stakeholder activity."
+    "reviewPackSummary": "Portfolio control posture, budget, handover, aftercare, and recent client/stakeholder activity.",
+    "trustLevelHigh": "High",
+    "trustLevelLow": "Low",
+    "trustLevelMedium": "Medium",
+    "trustSeverityCritical": "Critical",
+    "trustSeverityInfo": "Info",
+    "trustSeverityWarning": "Warning"
   },
   "governancePage": {
     "listSubtitle": "Cross-project governance and escalation across active projects.",
