@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleNumber } from "@/lib/i18n/format-locale";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Skeleton,
@@ -54,6 +55,7 @@ function statusLabel(s: CommercialItemStatus, row: CommercialItemRow): string {
 
 export function ProjectCommercialPanel({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const KINDS: { value: CommercialItemKind; label: string }[] = [
     { value: "invoice", label: tDetail("invoice") },
     { value: "expected_revenue", label: tDetail("expectedRevenue") },
@@ -217,7 +219,7 @@ export function ProjectCommercialPanel({ projectId }: { projectId: string }) {
                 <TableCell className="font-medium text-aistroyka-text-primary">{row.title}</TableCell>
                 <TableCell className="text-aistroyka-text-secondary">{row.kind.replace(/_/g, " ")}</TableCell>
                 <TableCell>
-                  {row.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })} {row.currency}
+                  {formatLocaleNumber(row.amount, locale, { maximumFractionDigits: 2 })} {row.currency}
                 </TableCell>
                 <TableCell>{row.due_date ?? "—"}</TableCell>
                 <TableCell>
