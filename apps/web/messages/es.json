@@ -12,7 +12,8 @@
     "noData": "Sin datos",
     "goHome": "Ir al inicio",
     "pageNotFound": "Página no encontrada",
-    "pageNotFoundHint": "La página que busca no existe o se ha movido."
+    "pageNotFoundHint": "La página que busca no existe o se ha movido.",
+    "somethingWentWrongPleaseRetry": "Algo salió mal. Inténtalo de nuevo."
   },
   "canon": {
     "screen01Label": "Cartera",

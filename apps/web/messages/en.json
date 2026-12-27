@@ -12,7 +12,8 @@
     "noData": "No data",
     "goHome": "Go home",
     "pageNotFound": "Page not found",
-    "pageNotFoundHint": "The page you’re looking for doesn’t exist or was moved."
+    "pageNotFoundHint": "The page you’re looking for doesn’t exist or was moved.",
+    "somethingWentWrongPleaseRetry": "Something went wrong. Please try again."
   },
   "canon": {
     "screen01Label": "Portfolio",
