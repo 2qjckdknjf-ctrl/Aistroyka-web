@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui";
 import { Button } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { translateOnboardingError } from "@/lib/i18n/live-surface-api-errors";
 
 const STEPS = ["persona", "company"] as const;
 const PERSONA_OPTIONS = [
@@ -56,7 +57,7 @@ export function OnboardingWizard({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? t("defaultError"));
+        setError(translateOnboardingError(typeof data.error === "string" ? data.error : undefined, t));
         return;
       }
       onComplete?.();

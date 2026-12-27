@@ -5,4 +5,7 @@ export interface Project {
   created_at?: string;
   client_portal_enabled?: boolean | null;
   client_show_budget_summary?: boolean | null;
+  address?: string | null;
+  client_label?: string | null;
+  setup_notes?: string | null;
 }

@@ -12,6 +12,7 @@ import { getOrCreateTraceId, logStructured } from "@/lib/observability";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit } from "@/lib/platform/rate-limit/rate-limit.service";
 import { recordLoginSuccess } from "@/lib/growth/product-events";
+import { localizeLoginApiMessage, resolveLoginLocale } from "@/lib/i18n/login-api-errors";
 
 type CookieToSet = { name: string; value: string; options?: Record<string, unknown> };
 
@@ -31,6 +32,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, traceId: string): Promi
 export async function POST(request: NextRequest) {
   const traceId = getOrCreateTraceId(request);
   const startMs = Date.now();
+  const locale = resolveLoginLocale(request);
 
   const admin = getAdminClient();
   if (admin) {
@@ -42,7 +44,10 @@ export async function POST(request: NextRequest) {
         traceId
       );
       if (result.limited) {
-        return NextResponse.json({ ok: false, message: result.message }, { status: 429 });
+        return NextResponse.json(
+          { ok: false, message: localizeLoginApiMessage(result.message, locale) },
+          { status: 429 }
+        );
       }
     } catch {
       logStructured({ event: "rate_limit_unavailable", endpoint: "/api/auth/login", tenant_id: null, request_id: traceId });
@@ -55,7 +60,7 @@ export async function POST(request: NextRequest) {
       console.error("[login] env missing", { traceId, step: "env_check", status: "error", code: "missing_env" });
     }
     return NextResponse.json(
-      { ok: false, message: "Supabase env missing. Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY." },
+      { ok: false, message: localizeLoginApiMessage("Supabase env missing. Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.", locale) },
       { status: 503 }
     );
   }
@@ -64,7 +69,10 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ ok: false, message: "Invalid JSON body." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, message: localizeLoginApiMessage("Invalid JSON body.", locale) },
+      { status: 400 }
+    );
   }
 
   const email = typeof body.email === "string" ? body.email.trim() : "";
@@ -72,7 +80,10 @@ export async function POST(request: NextRequest) {
   const clientTraceId = typeof body.traceId === "string" ? body.traceId : traceId;
 
   if (!email || !password) {
-    return NextResponse.json({ ok: false, message: "Email and password are required." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, message: localizeLoginApiMessage("Email and password are required.", locale) },
+      { status: 400 }
+    );
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -103,7 +114,7 @@ export async function POST(request: NextRequest) {
   } catch (timeoutErr) {
     const msg = timeoutErr instanceof Error ? timeoutErr.message : "Request timed out.";
     logStructured({ event: "auth_login", traceId, route: "/api/auth/login", status: 408, duration_ms: Date.now() - startMs, error_type: "timeout" });
-    return NextResponse.json({ ok: false, message: msg }, { status: 408 });
+    return NextResponse.json({ ok: false, message: localizeLoginApiMessage(msg, locale) }, { status: 408 });
   }
 
   if (error) {
@@ -119,7 +130,7 @@ export async function POST(request: NextRequest) {
     }
     logStructured({ event: "auth_login", traceId, route: "/api/auth/login", status: 401, duration_ms: Date.now() - startMs, error_type: "auth" });
     return NextResponse.json(
-      { ok: false, message: error.message },
+      { ok: false, message: localizeLoginApiMessage(error.message, locale) },
       { status: 401 }
     );
   }

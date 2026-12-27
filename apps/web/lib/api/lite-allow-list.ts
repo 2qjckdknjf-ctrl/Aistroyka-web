@@ -40,6 +40,8 @@ function isPathAllowed(pathname: string, method: string): boolean {
   if (pathname === "/api/v1/billing/access-status" && m === "GET") return true;
   // Own-account deletion only. Handler uses the session user and ignores any body user id.
   if (pathname === "/api/v1/account" && m === "DELETE") return true;
+  // In-workspace UGC reports of content or another member.
+  if (pathname === "/api/v1/ugc/reports" && (m === "GET" || m === "POST")) return true;
   if (pathname === "/api/v1/notifications" && m === "GET") return true;
   if (pathname === "/api/v1/notifications/unread-count" && m === "GET") return true;
   if (pathname === "/api/v1/notifications/read-all" && (m === "PATCH" || m === "POST")) return true;

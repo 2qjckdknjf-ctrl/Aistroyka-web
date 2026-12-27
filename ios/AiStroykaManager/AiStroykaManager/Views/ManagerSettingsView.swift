@@ -95,6 +95,13 @@ struct ManagerSettingsView: View {
 
                 if sessionState.isLoggedIn {
                     ManagerV43Card {
+                        NavigationLink {
+                            UgcReportView()
+                        } label: {
+                            Text(NSLocalizedString("ugc_report_title", comment: ""))
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .accessibilityIdentifier("pilot_ugc_report_link")
                         AccountComplianceSection(
                             privacyTitle: NSLocalizedString("mgr_privacy_policy", comment: ""),
                             termsTitle: NSLocalizedString("mgr_terms", comment: ""),

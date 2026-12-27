@@ -101,6 +101,12 @@ describe("checkLiteAllowList", () => {
     expect(checkLiteAllowList("/api/v1/account/other", "DELETE", "ios_worker")).not.toBeNull();
   });
 
+  it("allows lite clients to submit and list in-workspace UGC reports", () => {
+    expect(checkLiteAllowList("/api/v1/ugc/reports", "POST", "ios_worker")).toBeNull();
+    expect(checkLiteAllowList("/api/v1/ugc/reports", "GET", "android_worker")).toBeNull();
+    expect(checkLiteAllowList("/api/v1/ugc/reports/other", "POST", "ios_worker")).not.toBeNull();
+  });
+
   it("returns null for lite activation + help paths (worker intelligence surfaces)", () => {
     expect(checkLiteAllowList("/api/v1/activation/status", "GET", "ios_lite")).toBeNull();
     expect(checkLiteAllowList("/api/v1/help/hints", "POST", "android_lite")).toBeNull();

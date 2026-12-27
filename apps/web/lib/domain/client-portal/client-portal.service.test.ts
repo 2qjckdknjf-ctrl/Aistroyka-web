@@ -78,6 +78,9 @@ describe("client-portal.service", () => {
         name: "Build",
         tenant_id: "t1",
         client_portal_enabled: true,
+        address: "Internal street",
+        client_label: "Internal client",
+        setup_notes: "Internal kickoff notes",
       } as any);
       vi.mocked(projectSummary.getProjectSummary).mockResolvedValue({
         tasksDone: 2,
@@ -118,6 +121,10 @@ describe("client-portal.service", () => {
       expect(json).not.toContain("planned_total");
       expect(json).not.toContain("actual_total");
       expect(json).not.toContain("over_budget");
+      expect(json).not.toContain("Internal street");
+      expect(json).not.toContain("Internal client");
+      expect(json).not.toContain("Internal kickoff notes");
+      expect(data?.project).toEqual({ id: "p1", name: "Build" });
     });
   });
 

@@ -9,6 +9,7 @@ import { getTenantContextFromRequest, requireTenant, TenantRequiredError, Tenant
 import * as reportRepo from "@/lib/domain/reports/report.repository";
 import { canReviewReport } from "@/lib/domain/reports/report.policy";
 import { listAuditLogsForResource } from "@/lib/observability/audit.service";
+import { actorLabelForId, resolveTenantActorLabels } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -50,14 +51,19 @@ export async function GET(
   }
 
   const rows = await listAuditLogsForResource(supabase, ctx.tenantId!, "report", id, 50);
-  const events = rows
-    .filter((r) => REPORT_ACTIONS.includes(r.action))
-    .map((r) => ({
-      action: r.action,
-      user_id: r.user_id,
-      created_at: r.created_at,
-      details: r.details ?? {},
-    }));
+  const filtered = rows.filter((r) => REPORT_ACTIONS.includes(r.action));
+  const labels = await resolveTenantActorLabels(
+    supabase,
+    ctx.tenantId!,
+    filtered.map((r) => r.user_id).filter((userId): userId is string => Boolean(userId))
+  );
+  const events = filtered.map((r) => ({
+    action: r.action,
+    user_id: r.user_id,
+    user_label: actorLabelForId(r.user_id, labels),
+    created_at: r.created_at,
+    details: r.details ?? {},
+  }));
 
   return NextResponse.json({ data: { report_id: id, events } });
 }

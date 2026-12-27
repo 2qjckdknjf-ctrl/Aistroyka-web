@@ -6,14 +6,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { Button, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { changeOrderStatusBadgeClass } from "../../statusBadgeStyles";
-import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { formatChangeOrderKind, formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { ChangeImpactPreviewPanel } from "@/components/change-orders/ChangeImpactPreviewPanel";
 
 type Event = {
   id: string;
   from_status: string | null;
   to_status: string;
   actor_user_id: string;
+  actor_label?: string;
   note: string | null;
   created_at: string;
 };
@@ -35,8 +38,10 @@ type Detail = {
   linked_request_id: string | null;
   linked_milestone_id: string | null;
   created_by: string;
+  created_by_label?: string | null;
   implemented_at: string | null;
   implemented_by: string | null;
+  implemented_by_label?: string | null;
   created_at: string;
   updated_at: string;
   events: Event[];
@@ -125,6 +130,7 @@ export function ManagerChangeOrderDetailClient({
           budget_impact_summary: budgetSummary.trim() || null,
           schedule_delta_days: scheduleDays === "" ? null : Number(scheduleDays),
           budget_delta_amount: budgetAmt === "" ? null : Number(budgetAmt),
+          expected_updated_at: d?.updated_at,
         }),
       });
       if (!res.ok) {
@@ -195,7 +201,7 @@ export function ManagerChangeOrderDetailClient({
           <Badge className={changeOrderStatusBadgeClass(row.status)}>{formatPortalStatus(row.status, "changeOrder", tPortal)}</Badge>
         </div>
         <p className="mt-1 text-xs text-aistroyka-text-tertiary">
-          {tDetail("kind")}: {row.kind.replace(/_/g, " ")} · {tDetail("createdBy")} {row.created_by.slice(0, 8)}…
+          {tDetail("kind")}: {formatChangeOrderKind(row.kind, tDetail)} · {tDetail("createdBy")} {actorDisplayLabel(row.created_by, row.created_by_label)}
         </p>
       </DashboardGlassCard>
 
@@ -316,6 +322,8 @@ export function ManagerChangeOrderDetailClient({
         </DashboardGlassCard>
       )}
 
+      <ChangeImpactPreviewPanel projectId={projectId} changeOrderId={changeOrderId} audience="manager" />
+
       {options.length > 0 ? (
         <DashboardGlassCard className="p-4 space-y-3">
           <h2 className="font-semibold">{tDetail("statusTransition")}</h2>
@@ -368,7 +376,7 @@ export function ManagerChangeOrderDetailClient({
           {row.events.map((e) => (
             <li key={e.id} className="rounded border border-aistroyka-border-subtle p-2">
               <span className="text-xs text-aistroyka-text-tertiary">
-                {e.from_status ?? "—"} → {e.to_status} · {e.actor_user_id.slice(0, 8)}… ·{" "}
+                {e.from_status ?? "—"} → {e.to_status} · {actorDisplayLabel(e.actor_user_id, e.actor_label)} ·{" "}
                 {new Date(e.created_at).toLocaleString()}
               </span>
               {e.note ? <p className="mt-1">{e.note}</p> : null}
