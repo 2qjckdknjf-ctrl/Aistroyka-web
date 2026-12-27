@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { SectionHeader, EmptyState } from "@/components/ui";
 import type { BillingPilotWorkspaceSummary } from "@/lib/platform/billing-readiness/billing-pilot-ops.types";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { translateBillingPilotError } from "@/lib/i18n/billing-pilot-api-errors";
 
 type WorkspaceDiagnostics = {
   workspaceId: string;
@@ -48,7 +49,7 @@ export function AdminBillingPilotClient({
     try {
       const res = await fetch(`/api/v1/admin/billing/workspace-status?workspaceId=${encodeURIComponent(workspaceId)}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? tDetail("failedToFetch"));
+      if (!res.ok) throw new Error(translateBillingPilotError(data.error, tDetail));
       setDiagnostics(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : tDetail("unknownError"));
@@ -68,7 +69,7 @@ export function AdminBillingPilotClient({
         body: JSON.stringify({ workspaceId }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? tDetail("failed"));
+      if (!res.ok) throw new Error(translateBillingPilotError(data.error, tDetail));
       setActionResult(`${tDetail("processed")}: ${data.processed}, ${tDetail("failed")}: ${data.failed}, ${tDetail("noop")}: ${data.noop}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : tDetail("unknownError"));
@@ -88,7 +89,7 @@ export function AdminBillingPilotClient({
         body: JSON.stringify({ workspaceId }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? tDetail("failed"));
+      if (!res.ok) throw new Error(translateBillingPilotError(data.error, tDetail));
       setActionResult(tDetail("workspaceAddedToPilot"));
     } catch (e) {
       setError(e instanceof Error ? e.message : tDetail("unknownError"));
@@ -104,7 +105,7 @@ export function AdminBillingPilotClient({
     try {
       const res = await fetch(`/api/v1/admin/billing/pilot-workspaces/${workspaceId}`, { method: "DELETE" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? tDetail("failed"));
+      if (!res.ok) throw new Error(translateBillingPilotError(data.error, tDetail));
       setActionResult(tDetail("workspaceRemovedFromPilot"));
     } catch (e) {
       setError(e instanceof Error ? e.message : tDetail("unknownError"));

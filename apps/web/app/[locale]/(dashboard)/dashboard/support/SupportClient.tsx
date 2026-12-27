@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { translateSupportError } from "@/lib/i18n/live-surface-api-errors";
 
 type SupportTicket = {
   id: string;
@@ -21,6 +23,7 @@ type TicketMessage = {
 
 export function SupportClient({ skin = "default" }: { skin?: "default" | "canon" }) {
   const t = useTranslations("dashboard.supportPage");
+  const tUgc = useTranslations("dashboard.ugcReport");
   const locale = useLocale();
   const isCanon = skin === "canon";
   const statusLabel = (status: string) => {
@@ -103,7 +106,7 @@ export function SupportClient({ skin = "default" }: { skin?: "default" | "canon"
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setError(json.error ?? t("createFailed"));
+        setError(translateSupportError(json.error, t, "createFailed"));
         return;
       }
       setSubject("");
@@ -131,7 +134,7 @@ export function SupportClient({ skin = "default" }: { skin?: "default" | "canon"
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setError(json.error ?? t("sendFailed"));
+        setError(translateSupportError(json.error, t, "sendFailed"));
         return;
       }
       setReply("");
@@ -148,6 +151,9 @@ export function SupportClient({ skin = "default" }: { skin?: "default" | "canon"
         <h1 className="text-aistroyka-title2 font-bold text-aistroyka-text-primary">{t("title")}</h1>
         <p className="mt-2 text-aistroyka-subheadline text-aistroyka-text-secondary">
           {t("subtitle")}
+        </p>
+        <p className="mt-2 text-sm">
+          <Link href="/dashboard/ugc-report">{tUgc("supportLink")}</Link>
         </p>
       </header>
 

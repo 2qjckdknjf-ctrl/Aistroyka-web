@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Alert } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
+import { translateCheckoutError } from "@/lib/i18n/live-surface-api-errors";
 import { CheckoutSummary } from "@/components/public/v43/CheckoutSummary";
 import {
   formatPlanPrice,
@@ -64,7 +65,7 @@ export function SubscribePlansClient({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string; url?: string };
       if (!res.ok || !json.url) {
-        setError(json.error ?? t("errors.generic"));
+        setError(translateCheckoutError(json.error, t));
         return;
       }
       window.location.assign(json.url);

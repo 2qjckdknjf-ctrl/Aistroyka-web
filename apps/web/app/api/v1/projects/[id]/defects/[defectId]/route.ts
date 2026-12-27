@@ -12,6 +12,8 @@ import {
 } from "@/lib/tenant";
 import { getDefectDetail, patchDefectManager } from "@/lib/domain/defects/defects.service";
 import { canManageDefects } from "@/lib/domain/defects/defects.policy";
+import { actorDisplayLabel, actorLabelForId, resolveTenantActorLabels } from "@/lib/domain/team/tenant-actor-labels";
+import { parseDefectSeverity } from "@/lib/domain/defects/defects.severity";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,27 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!data) return NextResponse.json({ error: error || "Not found" }, { status: 404 });
 
   const isManager = await canManageDefects(supabase, ctx, projectId);
+  if (isManager && data && "events" in data && Array.isArray(data.events) && "created_by" in data) {
+    const labels = await resolveTenantActorLabels(supabase, ctx.tenantId!, [
+      ...data.events.map((e) => e.actor_user_id),
+      data.created_by,
+      data.assigned_to ?? "",
+      data.resolved_by ?? "",
+    ]);
+    return NextResponse.json({
+      data: {
+        ...data,
+        created_by_label: actorLabelForId(data.created_by, labels),
+        assigned_to_label: actorLabelForId(data.assigned_to, labels),
+        resolved_by_label: actorLabelForId(data.resolved_by, labels),
+        events: data.events.map((e) => ({
+          ...e,
+          actor_label: actorDisplayLabel(e.actor_user_id, labels[e.actor_user_id]),
+        })),
+      },
+      audience: "manager",
+    });
+  }
   return NextResponse.json({ data, audience: isManager ? "manager" : "stakeholder" });
 }
 
@@ -67,6 +90,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
+  let severity: ReturnType<typeof parseDefectSeverity> | undefined;
+  if (body.severity !== undefined) {
+    severity = parseDefectSeverity(body.severity);
+    if (!severity.ok) return NextResponse.json({ error: "Invalid severity" }, { status: 400 });
+  }
+
   const supabase = await createClientFromRequest(request);
   const { ok, error } = await patchDefectManager(supabase, ctx, projectId, defectId, {
     title: typeof body.title === "string" ? body.title : undefined,
@@ -78,6 +107,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     linked_document_id: body.linked_document_id === undefined ? undefined : typeof body.linked_document_id === "string" ? body.linked_document_id : null,
     linked_discussion_id: body.linked_discussion_id === undefined ? undefined : typeof body.linked_discussion_id === "string" ? body.linked_discussion_id : null,
     linked_request_id: body.linked_request_id === undefined ? undefined : typeof body.linked_request_id === "string" ? body.linked_request_id : null,
+    severity: severity?.ok ? severity.severity : undefined,
   });
   if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
   if (!ok) return NextResponse.json({ error: error || "Update failed" }, { status: 400 });
