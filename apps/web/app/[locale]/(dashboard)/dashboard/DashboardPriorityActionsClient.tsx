@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { Skeleton, ErrorState } from "@/components/ui";
-import { buildPriorityItems } from "@/lib/dashboard/priority-actions";
+import { buildPriorityItems, localizePriorityItems } from "@/lib/dashboard/priority-actions";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 interface OpsOverview {
@@ -18,7 +18,7 @@ interface OpsOverview {
     tasksOverdue?: { id: string; title: string; due_date: string }[];
     tasksOpenToday?: { id: string; title: string; due_date: string }[];
     reportsPendingReview: { id: string }[];
-    workersOpenShiftNoReportToday?: { user_id: string; day_date: string }[];
+    workersOpenShiftNoReportToday?: { user_id: string; user_label?: string; day_date: string }[];
     stuckUploads: { id: string }[];
     aiFailed?: { id: string }[];
   };
@@ -57,7 +57,7 @@ export function DashboardPriorityActionsClient() {
     );
   }
 
-  const items = buildPriorityItems(data);
+  const items = localizePriorityItems(buildPriorityItems(data), t);
 
   return (
     <DashboardGlassCard className="p-4" aria-label={t("operationsQueueAria")}>

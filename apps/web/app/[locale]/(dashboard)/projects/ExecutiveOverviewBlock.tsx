@@ -3,6 +3,11 @@
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui-lite";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import {
+  localizeExecutiveSummary,
+  localizeHealthClassification,
+  localizeStrategicClassification,
+} from "@/lib/intelligence/intelligence-copy";
 
 type HealthClassification = "Healthy" | "Moderate" | "Unstable" | "Critical";
 type StrategicClassification = "Stable" | "Watch" | "Critical";
@@ -52,6 +57,7 @@ export function ExecutiveOverviewBlock({
   hasData: boolean;
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tHealth = useTranslations("health");
   if (!hasData) {
     return (
       <DashboardGlassCard>
@@ -74,7 +80,7 @@ export function ExecutiveOverviewBlock({
           </span>
           <span className="text-lg font-medium text-aistroyka-text-tertiary sm:text-xl">{tDetail("healthScore")}</span>
           <Badge variant={badgeVariant} className="px-2.5 py-1 font-semibold">
-            {healthClassification}
+            {localizeHealthClassification(healthClassification, tHealth)}
           </Badge>
         </div>
         {/* Secondary: Strategic Risk */}
@@ -83,7 +89,7 @@ export function ExecutiveOverviewBlock({
             <span className="text-aistroyka-text-tertiary">{tDetail("strategicRisk")} </span>
             <span className="font-semibold text-aistroyka-text-primary">{strategicRiskIndex}</span>
             <Badge variant={strategicBadgeVariant(strategicClassification)} className="ml-1.5">
-              {strategicClassification}
+              {localizeStrategicClassification(strategicClassification, tDetail)}
             </Badge>
           </div>
           <span className="text-aistroyka-text-tertiary">|</span>
@@ -106,7 +112,7 @@ export function ExecutiveOverviewBlock({
       </div>
       {executiveSummary ? (
         <p className="mt-4 max-w-prose border-t border-aistroyka-border-subtle/80 pt-4 text-sm leading-relaxed text-aistroyka-text-primary">
-          {executiveSummary}
+          {localizeExecutiveSummary(executiveSummary, tDetail)}
         </p>
       ) : null}
     </DashboardGlassCard>

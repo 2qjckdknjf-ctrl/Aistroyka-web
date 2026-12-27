@@ -8,16 +8,58 @@ import { TriggerAnalysisButton } from "./TriggerAnalysisButton";
 import {
   deriveJobState,
   isTerminalState,
-  TERMINAL_STATE_MESSAGES,
+  type JobUIState,
 } from "@/lib/jobStateMachine";
 import { validateAnalysisResult } from "@/lib/api/validateAnalysisResult";
 import {
   computeGovernance,
-  getGovernanceLabelDisplay,
+  type GovernanceLabel,
   type PreviousSnapshot,
 } from "@/lib/intelligence/governance";
 import type { MediaWithJob } from "@/lib/types";
 import type { ValidationOutcome } from "@/lib/api/validateAnalysisResult";
+
+type Translate = (key: string, values?: Record<string, string | number | Date>) => string;
+
+function localizeTerminalState(state: JobUIState, t: Translate): string | null {
+  switch (state) {
+    case "succeeded":
+      return t("analysisCompletedSuccessfully");
+    case "failed":
+      return t("analysisFailedCheckError");
+    case "network_error":
+      return t("networkErrorPleaseTryAgain");
+    case "invalid_result":
+      return t("invalidResultCannotDisplay");
+    case "timeout":
+      return t("analysisTimedOut");
+    case "idle":
+    case "ready_to_run":
+    case "triggering":
+    case "queued":
+    case "processing":
+      return null;
+    default: {
+      const exhaustive: never = state;
+      return exhaustive;
+    }
+  }
+}
+
+function localizeGovernanceLabel(label: GovernanceLabel, t: Translate): string {
+  switch (label) {
+    case "valid":
+      return t("governanceLabelValid");
+    case "suspicious":
+      return t("governanceLabelSuspicious");
+    case "inconsistent":
+      return t("governanceLabelInconsistent");
+    default: {
+      const exhaustive: never = label;
+      return exhaustive;
+    }
+  }
+}
 
 export function MediaAnalysisRow({
   projectId,
@@ -56,11 +98,7 @@ export function MediaAnalysisRow({
   );
 
   const isActive = state === "queued" || state === "processing" || state === "triggering";
-  const showTerminalMessage = isTerminalState(state);
-  const terminalMessage =
-    showTerminalMessage && state in TERMINAL_STATE_MESSAGES
-      ? TERMINAL_STATE_MESSAGES[state as keyof typeof TERMINAL_STATE_MESSAGES]
-      : null;
+  const terminalMessage = isTerminalState(state) ? localizeTerminalState(state, t) : null;
 
   return (
     <li className="rounded-lg border border-aistroyka-border-subtle bg-aistroyka-surface p-4">
@@ -130,7 +168,7 @@ export function MediaAnalysisRow({
           { ...validationOutcome.data, created_at: analysis.created_at },
           previousAnalysis
         );
-        const labelDisplay = getGovernanceLabelDisplay(gov.label);
+        const labelDisplay = localizeGovernanceLabel(gov.label, t);
         const badgeClass =
           gov.label === "valid"
             ? "bg-aistroyka-success/20 text-aistroyka-success"
@@ -142,7 +180,7 @@ export function MediaAnalysisRow({
             <div className="mb-2 flex items-center gap-2">
               <span
                 className={`inline-flex rounded px-2 py-0.5 text-xs font-medium ${badgeClass}`}
-                title={`Confidence: ${gov.confidenceScore}`}
+                title={`${t("confidence")}: ${gov.confidenceScore}`}
               >
                 {labelDisplay}
               </span>
