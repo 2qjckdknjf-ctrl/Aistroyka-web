@@ -2681,6 +2681,7 @@
     "acceptanceTitle": "Registros de aceptación",
     "acceptanceIntro": "Registros internos del contratista sobre frentes, entregas parciales y traspasos de zona. No visibles en el portal del cliente.",
     "acceptanceLoadError": "No se pudieron cargar los registros de aceptación.",
+    "acceptanceSchemaUnavailable": "Los registros de aceptación no están disponibles hasta aplicar el almacén project_acceptance_records en este entorno.",
     "acceptanceSaveError": "No se pudo guardar",
     "acceptanceSaved": "Guardado.",
     "acceptanceSave": "Guardar",

@@ -2681,6 +2681,7 @@
     "acceptanceTitle": "Registrazioni di accettazione",
     "acceptanceIntro": "Registrazioni interne dell'appaltatore su fronti, consegne parziali e passaggi di zona. Non visibili nel portale cliente.",
     "acceptanceLoadError": "Impossibile caricare le registrazioni di accettazione.",
+    "acceptanceSchemaUnavailable": "Le registrazioni di accettazione non sono disponibili finché non viene applicato l'archivio project_acceptance_records in questo ambiente.",
     "acceptanceSaveError": "Impossibile salvare",
     "acceptanceSaved": "Salvato.",
     "acceptanceSave": "Salva",

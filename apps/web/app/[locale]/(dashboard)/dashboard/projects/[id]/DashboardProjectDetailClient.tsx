@@ -42,6 +42,7 @@ import { ProjectIssuesPanel } from "./ProjectIssuesPanel";
 import { ProjectCommercialPanel } from "./ProjectCommercialPanel";
 import { TelegramConnectCard } from "@/components/integrations/TelegramConnectCard";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 import { AiActionPanel } from "@/components/ai/AiActionPanel";
 import {
   CanonPageHeader,
@@ -434,7 +435,7 @@ function ProjectWorkersPanel({
   onPageChange,
 }: {
   projectId: string;
-  query: { data?: { data: { user_id: string; role: string; status: string; created_at: string }[]; total: number }; isPending: boolean; isError: boolean };
+  query: { data?: { data: { user_id: string; user_label?: string; role: string; status: string; created_at: string }[]; total: number }; isPending: boolean; isError: boolean };
   page: number;
   onPageChange: (p: number) => void;
 }) {
@@ -460,8 +461,8 @@ function ProjectWorkersPanel({
           {rows.map((r) => (
             <TableRow key={r.user_id}>
               <TableCell>
-                <Link href={`/dashboard/workers/${r.user_id}`} className="text-aistroyka-accent hover:underline font-mono text-sm">
-                  {r.user_id.slice(0, 8)}…
+                <Link href={`/dashboard/workers/${r.user_id}`} className="text-aistroyka-accent hover:underline text-sm" title={r.user_id}>
+                  {actorDisplayLabel(r.user_id, r.user_label)}
                 </Link>
               </TableCell>
               <TableCell>{r.role}</TableCell>
@@ -488,7 +489,7 @@ function ProjectContractorsPanel({
   onPageChange,
 }: {
   projectId: string;
-  query: { data?: { data: { user_id: string; role: string; status: string; created_at: string }[]; total: number }; isPending: boolean; isError: boolean };
+  query: { data?: { data: { user_id: string; user_label?: string; role: string; status: string; created_at: string }[]; total: number }; isPending: boolean; isError: boolean };
   page: number;
   onPageChange: (p: number) => void;
 }) {
@@ -523,8 +524,8 @@ function ProjectContractorsPanel({
           {rows.map((r) => (
             <TableRow key={r.user_id}>
               <TableCell>
-                <Link href={`/dashboard/workers/${r.user_id}`} className="text-aistroyka-accent hover:underline font-mono text-sm">
-                  {r.user_id.slice(0, 8)}…
+                <Link href={`/dashboard/workers/${r.user_id}`} className="text-aistroyka-accent hover:underline text-sm" title={r.user_id}>
+                  {actorDisplayLabel(r.user_id, r.user_label)}
                 </Link>
               </TableCell>
               <TableCell>{r.status}</TableCell>
@@ -559,7 +560,7 @@ function ProjectReportsPanel({
   canExportReports,
 }: {
   projectId: string;
-  query: { data?: { data: { id: string; user_id: string; status: string; created_at: string; submitted_at: string | null }[]; total: number }; isPending: boolean; isError: boolean };
+  query: { data?: { data: { id: string; user_id: string; user_label?: string; status: string; created_at: string; submitted_at: string | null }[]; total: number }; isPending: boolean; isError: boolean };
   page: number;
   onPageChange: (p: number) => void;
   canExportReports: boolean;
@@ -604,8 +605,8 @@ function ProjectReportsPanel({
                 </Link>
               </TableCell>
               <TableCell>
-                <Link href={`/dashboard/workers/${r.user_id}`} className="text-aistroyka-accent hover:underline font-mono text-sm">
-                  {r.user_id.slice(0, 8)}…
+                <Link href={`/dashboard/workers/${r.user_id}`} className="text-aistroyka-accent hover:underline text-sm" title={r.user_id}>
+                  {actorDisplayLabel(r.user_id, r.user_label)}
                 </Link>
               </TableCell>
               <TableCell>{r.status}</TableCell>
@@ -680,7 +681,7 @@ function ProjectUploadsPanel({
   page,
   onPageChange,
 }: {
-  query: { data?: { data: { id: string; user_id: string; status: string; created_at: string }[]; total: number }; isPending: boolean; isError: boolean };
+  query: { data?: { data: { id: string; user_id: string; user_label?: string; status: string; created_at: string }[]; total: number }; isPending: boolean; isError: boolean };
   page: number;
   onPageChange: (p: number) => void;
 }) {
@@ -707,8 +708,8 @@ function ProjectUploadsPanel({
             <TableRow key={r.id}>
               <TableCell className="font-mono text-sm">{r.id.slice(0, 8)}…</TableCell>
               <TableCell>
-                <Link href={`/dashboard/workers/${r.user_id}`} className="text-aistroyka-accent hover:underline font-mono text-sm">
-                  {r.user_id.slice(0, 8)}…
+                <Link href={`/dashboard/workers/${r.user_id}`} className="text-aistroyka-accent hover:underline text-sm" title={r.user_id}>
+                  {actorDisplayLabel(r.user_id, r.user_label)}
                 </Link>
               </TableCell>
               <TableCell>{r.status}</TableCell>
