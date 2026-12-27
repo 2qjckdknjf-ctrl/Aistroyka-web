@@ -123,6 +123,8 @@ struct ProfileOfflineSettingsView: View {
                         privacyTitle: NSLocalizedString("worker_privacy_policy", comment: ""),
                         termsTitle: NSLocalizedString("worker_terms", comment: ""),
                         deleteTitle: NSLocalizedString("worker_delete_account", comment: ""),
+                        unavailableTitle: NSLocalizedString("worker_content_unavailable", comment: ""),
+                        retryTitle: NSLocalizedString("worker_retry", comment: ""),
                         linkColor: WorkerV43.dataBlue,
                         deleteColor: WorkerV43.danger,
                         isDeleting: isDeletingAccount,

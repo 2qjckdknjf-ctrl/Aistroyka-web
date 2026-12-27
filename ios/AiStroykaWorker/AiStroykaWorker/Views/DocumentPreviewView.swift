@@ -3,6 +3,7 @@
 //  AiStroykaWorker
 //
 
+import Shared
 import QuickLook
 import SwiftUI
 import UIKit
@@ -10,8 +11,6 @@ import UIKit
 struct DocumentPreviewView: View {
     let document: WorkerDocumentDTO
     @State private var localURL: URL?
-    @State private var loading = false
-    @State private var errorMessage: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -21,15 +20,14 @@ struct DocumentPreviewView: View {
             Text("\(WorkerV43Copy.documentType(document.type)) · \(WorkerV43Copy.documentStatus(document.status))")
                 .font(.system(size: 14))
                 .foregroundStyle(WorkerV43.cyan)
-            if let errorMessage {
-                Text(errorMessage)
-                    .font(.system(size: 14))
-                    .foregroundStyle(WorkerV43.warning)
-            }
-            if loading {
-                ProgressView().tint(WorkerV43.yellow)
-            }
-            if let localURL {
+            if let remote = document.previewURL, !remote.isFileURL {
+                CompanionContentView(
+                    url: remote, kind: .evidence, title: document.title,
+                    unavailableTitle: NSLocalizedString("worker_content_unavailable", comment: ""),
+                    retryTitle: NSLocalizedString("worker_retry", comment: "")
+                )
+                .frame(maxWidth: .infinity, minHeight: 360)
+            } else if let localURL {
                 WorkerQuickLook(url: localURL)
                     .frame(maxWidth: .infinity, minHeight: 360)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -54,27 +52,6 @@ struct DocumentPreviewView: View {
         guard let remote = document.previewURL else { return }
         if remote.isFileURL {
             localURL = remote
-            return
-        }
-        loading = true
-        errorMessage = nil
-        Task {
-            do {
-                let (data, response) = try await URLSession.shared.data(from: remote)
-                let ext = (response.url?.pathExtension).flatMap { $0.isEmpty ? nil : $0 } ?? "pdf"
-                let file = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("\(document.id).\(ext)")
-                try data.write(to: file, options: .atomic)
-                await MainActor.run {
-                    localURL = file
-                    loading = false
-                }
-            } catch {
-                await MainActor.run {
-                    errorMessage = WorkerV43Copy.userFacing(error)
-                    loading = false
-                }
-            }
         }
     }
 }

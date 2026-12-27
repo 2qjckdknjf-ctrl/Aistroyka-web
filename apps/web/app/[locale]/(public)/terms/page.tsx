@@ -37,7 +37,7 @@ export default async function TermsPage({ params }: Props) {
         { id: "general", title: tLegal("generalTitle"), body: [tLegal("generalBody")] },
         { id: "accept", title: t("section1Title"), body: [t("section1Body")] },
         { id: "use", title: t("section2Title"), body: [t("section2Body")] },
-        { id: "store", title: tLegal("storeTitle"), body: [t("section3Body")] },
+        { id: "store", title: t("section3Title"), body: [t("section3Body")] },
         { id: "rights", title: tLegal("rightsTitle"), body: [tLegal("termsRightsBody")] },
         { id: "contacts", title: tLegal("contactsTitle"), body: [tLegal("contactsBody")] },
       ]}

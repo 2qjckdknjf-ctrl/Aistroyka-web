@@ -203,14 +203,7 @@ struct ManagerMoreView: View {
                     .foregroundStyle(network.isConnected ? ManagerV43.success : ManagerV43.warning)
             }
             Spacer()
-            Button(action: openCabinetDashboard) {
-                Text(NSLocalizedString("mgr_v43_manage_plan", comment: ""))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(ManagerV43.yellow)
-                    .padding(.horizontal, 10)
-                    .frame(minHeight: 36)
-                    .overlay(Capsule().stroke(ManagerV43.yellow, lineWidth: 1))
-            }
+
         }
         .padding(16)
         .background(ManagerV43.card)
@@ -383,15 +376,6 @@ struct ManagerMoreView: View {
         }
     }
 
-    private func openCabinetDashboard() {
-        let raw = Locale.current.language.languageCode?.identifier ?? "en"
-        let locale = ["en", "ru", "es", "it"].contains(raw) ? raw : "en"
-        let base = Config.baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        if let url = URL(string: "\(base)/\(locale)/dashboard") {
-            UIApplication.shared.open(url)
-        }
-    }
-
     private var profileTitle: String {
         if ManagerV43Preview.showsCatalogWithoutAuth {
             return NSLocalizedString("mgr_v43_profile_name", comment: "")
@@ -400,6 +384,9 @@ struct ManagerMoreView: View {
     }
 
     private var profileSubtitle: String {
+        if ManagerV43Preview.showsCatalogWithoutAuth {
+            return NSLocalizedString("mgr_v43_demo_workspace", comment: "")
+        }
         if let meRole, !meRole.isEmpty {
             return meRole
         }

@@ -20,7 +20,12 @@ struct CustomerProfileView: View {
                         Text(NSLocalizedString("cust_profile_title", comment: ""))
                             .font(.system(size: 28, weight: .semibold))
                             .foregroundStyle(CustomerTokens.textPrimary)
-                        if let email = sessionState.signedInEmail, !email.isEmpty {
+                        if CustomerStorePreview.isEnabled {
+                            Text(NSLocalizedString("cust_preview_profile_role", comment: ""))
+                                .font(.system(size: 15))
+                                .foregroundStyle(CustomerTokens.yellow)
+                                .accessibilityIdentifier("pilot_customer_profile_email")
+                        } else if let email = sessionState.signedInEmail, !email.isEmpty {
                             Text(email)
                                 .font(.system(size: 15))
                                 .foregroundStyle(CustomerTokens.yellow)
@@ -51,6 +56,8 @@ struct CustomerProfileView: View {
                         privacyTitle: NSLocalizedString("cust_privacy_policy", comment: ""),
                         termsTitle: NSLocalizedString("cust_terms", comment: ""),
                         deleteTitle: NSLocalizedString("cust_delete_account", comment: ""),
+                        unavailableTitle: NSLocalizedString("cust_content_unavailable", comment: ""),
+                        retryTitle: NSLocalizedString("cust_retry", comment: ""),
                         linkColor: CustomerTokens.yellow,
                         deleteColor: CustomerTokens.danger,
                         isDeleting: isDeletingAccount,

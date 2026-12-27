@@ -131,6 +131,11 @@ final class WorkerSmokeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["pilot_worker_sign_in"].exists)
         XCTAssertFalse(app.textFields["pilot_worker_phone"].exists)
         XCTAssertFalse(app.buttons["pilot_worker_phone_submit"].exists)
+        XCTAssertTrue(app.buttons["pilot_worker_apple_sign_in"].exists)
+        XCTAssertTrue(app.buttons["pilot_worker_google_sign_in"].exists)
+        XCTAssertTrue(app.staticTexts["pilot_worker_invite_hint"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["pilot_worker_register_website"].exists)
+        XCTAssertEqual(app.links.count, 0, "Companion login must not offer commerce destinations")
     }
 
     /// Layer B: live API login and worker home/report entry (no photo upload in simulator).

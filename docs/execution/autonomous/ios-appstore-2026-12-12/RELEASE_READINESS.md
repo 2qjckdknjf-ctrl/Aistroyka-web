@@ -2,14 +2,16 @@
 
 **Verdict:** `PARTIAL_EXTERNAL_BLOCKERS`
 
-The three apps compile, the Shared tests pass, and App Store IPAs were exported locally with store profiles (`get-task-allow` false). They are not submitted.
+Attached builds are Manager `2026122605`, Worker `2026122605`, and Customer `2026122606`. Listing screenshots and usage previews for Russian, English, Spanish, and Italian are in App Store Connect. Review demo accounts signed in against production `90a1fa4`. The apps are not submitted and not approved.
 
 Publication still needs:
 
-- Migration applied on the live database.
-- Web deploy of `DELETE /api/v1/account` so reviewers can actually delete an account.
-- Owner upload approval and either Transporter/Xcode upload or an App Store Connect API key.
-- App Store Connect metadata and a review demo account.
-- Device check is a process launch of the development builds on a connected iPhone 17 Pro. It is not a login or deletion walkthrough.
+- Published App Privacy nutrition labels.
+- A content-rights declaration backed by image provenance.
+- Live privacy and terms pages that match counsel-approved text. Production and staging still serve the August draft.
+- A live public account-deletion page. Production and staging `/ru/account-deletion` currently return 404. The page is in open PR #677.
+- Legal owner confirmation.
+
+Device check: the iPhone is unavailable. Local simulator bundles contain the Russian names `АИСТРОЙКА Прораб`, `АИСТРОЙКА Менеджер`, and `АИСТРОЙКА Заказчик`. The device home-screen label was not visually confirmed.
 
 Do not describe this as App Store approved, TestFlight live, or production GA.

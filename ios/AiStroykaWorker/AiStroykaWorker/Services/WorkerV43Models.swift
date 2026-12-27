@@ -516,6 +516,20 @@ enum WorkerShiftEvidenceStore {
             UserDefaults.standard.set(data, forKey: key)
         }
     }
+
+    /// Preview catalogs keep a shift start on disk. A start left from an earlier
+    /// session otherwise renders as thousands of hours on Today.
+    static func refreshPreviewShiftIfStale(now: Date = Date()) {
+        var evidence = load()
+        let formatter = ISO8601DateFormatter()
+        let started = evidence.startedAt.flatMap { formatter.date(from: $0) }
+        let age = started.map { now.timeIntervalSince($0) } ?? .infinity
+        if evidence.endedAt != nil || age > 12 * 60 * 60 || age < 0 {
+            evidence.startedAt = formatter.string(from: now.addingTimeInterval(-3 * 60 * 60 - 20 * 60))
+            evidence.endedAt = nil
+            save(evidence)
+        }
+    }
 }
 
 struct WorkerTaskProgress: Codable, Equatable {

@@ -103,7 +103,11 @@ struct ShiftEndPhotoView: View {
         }
         ending = true
         errorMessage = nil
-        let savedPath = WorkerShiftPhotoStore.saveEndPhoto(captured)
+        guard let savedPath = WorkerShiftPhotoStore.saveEndPhoto(captured) else {
+            ending = false
+            errorMessage = NSLocalizedString("worker_error_generic", comment: "")
+            return
+        }
         if WorkerV43Preview.isEnabled {
             var evidence = WorkerShiftEvidenceStore.load()
             evidence.endedAt = ISO8601DateFormatter().string(from: Date())

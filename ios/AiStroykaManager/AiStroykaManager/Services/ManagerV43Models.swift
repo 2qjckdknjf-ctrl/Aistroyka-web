@@ -211,13 +211,16 @@ struct ManagerAIRiskItem: Identifiable, Hashable {
     var title: String
     var projectName: String
     var severity: String
-    var probability: Int
-    var delayDays: Int
+    /// Absent when the source is an analysis job without a risk assessment.
+    var probability: Int?
+    var delayDays: Int?
     var budgetImpact: Double?
-    var confidence: Int
+    var confidence: Int?
     var summary: String
     var recommendation: String
     var jobStatus: String?
+
+    var hasRiskAssessment: Bool { probability != nil && confidence != nil }
 }
 
 struct ManagerDocumentItem: Identifiable, Hashable {
@@ -264,7 +267,12 @@ struct ProjectEstimateResponse: Decodable {
 enum ManagerDemoCatalog {
     static let workspaceName = "StroyInvest"
     static let featuredProjectId = "demo-lcd-solnechniy"
-    static let featuredProjectName = "LCD Solnechniy"
+    static var featuredProjectName: String {
+        NSLocalizedString("mgr_demo_project_solnechniy", comment: "")
+    }
+    static var secondProjectName: String {
+        NSLocalizedString("mgr_demo_project_severniy", comment: "")
+    }
     static let featuredProgress = 0.78
     static let featuredBudget = 562_400_000.0
     static let featuredPlan = 640_000_000.0
@@ -273,7 +281,7 @@ enum ManagerDemoCatalog {
     static var projects: [ProjectDTO] {
         [
             ProjectDTO(id: featuredProjectId, name: featuredProjectName),
-            ProjectDTO(id: "demo-tc-severniy", name: "TC Severniy"),
+            ProjectDTO(id: "demo-tc-severniy", name: secondProjectName),
         ]
     }
 
@@ -281,11 +289,12 @@ enum ManagerDemoCatalog {
         let iso = ISO8601DateFormatter()
         let today = iso.string(from: Date())
         let yesterday = iso.string(from: Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date())
+        let overdue = iso.string(from: Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? Date())
         return [
-            TaskDTO(id: "demo-task-rebar", title: NSLocalizedString("mgr_v43_risk_rebar_title", comment: ""), status: "pending", projectId: featuredProjectId, dueDate: "2000-01-01T00:00:00Z"),
+            TaskDTO(id: "demo-task-rebar", title: NSLocalizedString("mgr_v43_risk_rebar_title", comment: ""), status: "pending", projectId: featuredProjectId, dueDate: overdue),
             TaskDTO(id: "demo-task-finish", title: NSLocalizedString("mgr_v43_risk_finish_title", comment: ""), status: "in_progress", projectId: featuredProjectId, dueDate: today),
             TaskDTO(id: "demo-task-review", title: NSLocalizedString("mgr_v43_chip_review", comment: ""), status: "review", projectId: featuredProjectId, dueDate: today),
-            TaskDTO(id: "demo-task-yesterday", title: NSLocalizedString("mgr_v43_risk_finish_title", comment: ""), status: "pending", projectId: featuredProjectId, dueDate: yesterday),
+            TaskDTO(id: "demo-task-yesterday", title: NSLocalizedString("mgr_demo_task_windows", comment: ""), status: "pending", projectId: featuredProjectId, dueDate: yesterday),
         ]
     }
 
@@ -368,7 +377,7 @@ enum ManagerDemoCatalog {
                 tasksAssignedToday: 6,
                 tasksCompletedToday: 2,
                 tasksOpenToday: 4,
-                tasksOverdue: 4
+                tasksOverdue: tasks.filter { ManagerV43Formatters.isTaskOverdue(status: $0.status, dueDate: $0.dueDate) }.count
             ),
             queues: .init(
                 reportsPendingReview: [

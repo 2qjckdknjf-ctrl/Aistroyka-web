@@ -1,5 +1,6 @@
 import XCTest
 import Network
+import UIKit
 
 final class CustomerSmokeUITests: XCTestCase {
     func testLiveDeploymentHealth() async throws {
@@ -170,13 +171,92 @@ final class CustomerSmokeUITests: XCTestCase {
 
     @MainActor
     func testLoginScreen_reachableWithPilotIdentifiers() {
+        continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchEnvironment["AISTROYKA_E2E"] = "0"
         app.launch()
-        XCTAssertTrue(app.textFields["pilot_customer_email"].waitForExistence(timeout: 20))
+        let email = app.textFields["pilot_customer_email"]
+        XCTAssertTrue(email.waitForExistence(timeout: 20))
         XCTAssertTrue(app.secureTextFields["pilot_customer_password"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_sign_in"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_apple_sign_in"].exists)
         XCTAssertTrue(app.buttons["pilot_customer_google_sign_in"].exists)
+        XCTAssertTrue(app.staticTexts["pilot_customer_invite_hint"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["pilot_customer_register_website"].exists)
+        XCTAssertEqual(app.links.count, 0, "Customer login must not link to contractor commerce")
+        captureEmptyLogin(app)
+
+        // Exercise the real form's local validation without a password or auth request.
+        email.tap()
+        email.typeText("invited@example.invalid")
+        app.buttons["pilot_customer_sign_in"].tap()
+        XCTAssertTrue(app.staticTexts["pilot_customer_login_error"].waitForExistence(timeout: 5))
+        XCTAssertEqual(email.value as? String, "invited@example.invalid")
+        XCTAssertTrue(app.secureTextFields["pilot_customer_password"].exists)
+        XCTAssertTrue(app.buttons["pilot_customer_sign_in"].isEnabled)
+        XCTAssertEqual(app.links.count, 0)
+    }
+
+    @MainActor
+    private func captureEmptyLogin(_ app: XCUIApplication) {
+        let email = app.textFields["pilot_customer_email"]
+        let password = app.secureTextFields["pilot_customer_password"]
+        let emailValue = email.value as? String ?? ""
+        let passwordValue = password.value as? String ?? ""
+        guard app.textFields["pilot_customer_email"].isHittable,
+              (emailValue.isEmpty || emailValue == email.placeholderValue),
+              (passwordValue.isEmpty || passwordValue == password.placeholderValue),
+              app.secureTextFields["pilot_customer_password"].exists,
+              app.buttons["pilot_customer_sign_in"].exists,
+              app.staticTexts["pilot_customer_invite_hint"].exists,
+              !app.staticTexts["pilot_customer_login_error"].exists,
+              !app.keyboards.firstMatch.exists, !app.alerts.firstMatch.exists,
+              !app.activityIndicators.firstMatch.exists,
+              !XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists else {
+            XCTFail("Customer login capture must precede input and show an unobscured ready form")
+            return
+        }
+        let captureName = "customer-01-login-en"
+        let screenshot = XCUIScreen.main.screenshot()
+        let data = screenshot.pngRepresentation
+        guard data.count >= 24, Array(data.prefix(8)) == [137, 80, 78, 71, 13, 10, 26, 10] else {
+            XCTFail("Customer screenshot must be a valid PNG")
+            return
+        }
+        let width = data[16..<20].reduce(0) { ($0 << 8) | Int($1) }
+        let height = data[20..<24].reduce(0) { ($0 << 8) | Int($1) }
+        let manifest: [String: Any] = [
+            "role": "customer", "locale": "en", "coverage": "login-only", "synthetic": false,
+            "expected": [captureName], "expected_count": 1, "captured_count": 1,
+            "captures": [["name": captureName, "width": width, "height": height]]
+        ]
+        guard let jsonData = try? JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys]),
+              let json = String(data: jsonData, encoding: .utf8) else {
+            XCTFail("Customer capture manifest must serialize")
+            return
+        }
+        let frame = XCTAttachment(screenshot: screenshot)
+        frame.name = captureName
+        frame.lifetime = .keepAlways
+        add(frame)
+        let inventory = XCTAttachment(string: json)
+        inventory.name = "customer-capture-manifest-login-only"
+        inventory.lifetime = .keepAlways
+        add(inventory)
+    }
+
+    private func pasteIntoSecureField(_ field: XCUIElement, text: String, app: XCUIApplication) {
+        UIPasteboard.general.string = text
+        field.tap()
+        field.press(forDuration: 1.1)
+        let paste = app.menuItems["Paste"].exists ? app.menuItems["Paste"] : app.menuItems["Вставить"]
+        if paste.waitForExistence(timeout: 3) {
+            paste.tap()
+        } else {
+            field.typeText(text)
+        }
+        UIPasteboard.general.string = ""
     }
 
     private func signOutFromCustomerCabinet(_ app: XCUIApplication) {
@@ -223,6 +303,160 @@ final class CustomerSmokeUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         signOutFromCustomerCabinet(app)
         XCTAssertTrue(app.textFields["pilot_customer_email"].waitForExistence(timeout: 20))
+    }
+
+    func testStoreUsageVideoRussian() {
+        recordStoreUsageVideo(appleLanguages: "(ru)", appleLocale: "ru_RU", actionsTab: "Решения", profileTab: "Профиль", projectsTab: "Проекты")
+    }
+
+    func testStoreUsageVideoEnglish() {
+        recordStoreUsageVideo(appleLanguages: "(en)", appleLocale: "en_US", actionsTab: "Actions", profileTab: "Profile", projectsTab: "Projects")
+    }
+
+    func testStoreUsageVideoSpanish() {
+        recordStoreUsageVideo(appleLanguages: "(es)", appleLocale: "es_ES", actionsTab: "Acciones", profileTab: "Perfil", projectsTab: "Proyectos")
+    }
+
+    func testStoreUsageVideoItalian() {
+        recordStoreUsageVideo(appleLanguages: "(it)", appleLocale: "it_IT", actionsTab: "Azioni", profileTab: "Profilo", projectsTab: "Progetti")
+    }
+
+    func testReviewDemoLogin() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let email = env["CUSTOMER_E2E_EMAIL"], !email.isEmpty,
+              let password = env["CUSTOMER_E2E_PASSWORD"], !password.isEmpty else {
+            throw XCTSkip("Review demo login is not configured")
+        }
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        signOutFromCustomerCabinet(app)
+        let emailField = app.textFields["pilot_customer_email"]
+        XCTAssertTrue(emailField.waitForExistence(timeout: 20))
+        emailField.tap()
+        emailField.typeText(email)
+        let passwordField = app.secureTextFields["pilot_customer_password"]
+        XCTAssertTrue(passwordField.waitForExistence(timeout: 5))
+        pasteIntoSecureField(passwordField, text: password, app: app)
+        app.buttons["pilot_customer_sign_in"].tap()
+        let loginError = app.staticTexts["pilot_customer_login_error"]
+        if loginError.waitForExistence(timeout: 4) {
+            XCTFail("Customer review login failed: \(loginError.label)")
+            return
+        }
+        XCTAssertFalse(app.descendants(matching: .any)["customer_subscription_required"].waitForExistence(timeout: 3))
+        XCTAssertTrue(
+            app.descendants(matching: .any)["pilot_customer_projects_list"].waitForExistence(timeout: 40),
+            "Customer review account must open the portal project list"
+        )
+        XCTAssertTrue(
+            app.descendants(matching: .any)["pilot_customer_project_b4e8c210-6a11-4f2d-9c3e-0a1b2c3d4e5f"].waitForExistence(timeout: 15),
+            "Customer review account must show the synthetic demo project"
+        )
+        let shot = app.screenshot().pngRepresentation
+        try? shot.write(to: URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/sim/customer-live-home.png"))
+    }
+
+    private func recordStoreUsageVideo(
+        appleLanguages: String,
+        appleLocale: String,
+        actionsTab: String,
+        profileTab: String,
+        projectsTab: String
+    ) {
+        let app = XCUIApplication()
+        app.launchEnvironment["AISTROYKA_UI_TEST"] = "1"
+        app.launchEnvironment["AISTROYKA_CUSTOMER_PREVIEW"] = "1"
+        app.launchArguments += ["-AISTROYKA_CUSTOMER_PREVIEW", "-AISTROYKA_UI_TEST", "-AppleLanguages", appleLanguages, "-AppleLocale", appleLocale]
+        app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for title in ["Не разрешать", "Don’t Allow", "Don't Allow", "No permitir", "Non consentire"] {
+            let button = springboard.buttons[title]
+            if button.waitForExistence(timeout: 2) { button.tap(); break }
+        }
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_customer_projects_list"].waitForExistence(timeout: 20))
+        let ready = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/video/customer-video-ready")
+        let started = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/video/customer-video-started")
+        let finished = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/video/customer-video-finished")
+        try? FileManager.default.removeItem(at: started)
+        try? FileManager.default.removeItem(at: finished)
+        FileManager.default.createFile(atPath: ready.path, contents: Data())
+        let deadline = Date().addingTimeInterval(20)
+        while !FileManager.default.fileExists(atPath: started.path), Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: started.path))
+        sleep(4)
+        tapCustomerTab(app, actionsTab, fallbackIndex: 1)
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_customer_actions_list"].waitForExistence(timeout: 8))
+        sleep(3)
+        tapCustomerTab(app, profileTab, fallbackIndex: 2)
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_customer_profile"].waitForExistence(timeout: 8))
+        sleep(3)
+        tapCustomerTab(app, projectsTab, fallbackIndex: 0)
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_customer_projects_list"].waitForExistence(timeout: 8))
+        sleep(3)
+        FileManager.default.createFile(atPath: finished.path, contents: Data())
+        sleep(2)
+    }
+
+    func testStoreCaptureRussian() {
+        captureStoreScreens(appleLanguages: "(ru)", appleLocale: "ru_RU", folder: "ru", actionsTab: "Решения", profileTab: "Профиль")
+    }
+
+    func testStoreCaptureEnglish() {
+        captureStoreScreens(appleLanguages: "(en)", appleLocale: "en_US", folder: "en", actionsTab: "Actions", profileTab: "Profile")
+    }
+
+    func testStoreCaptureSpanish() {
+        captureStoreScreens(appleLanguages: "(es)", appleLocale: "es_ES", folder: "es", actionsTab: "Acciones", profileTab: "Perfil")
+    }
+
+    func testStoreCaptureItalian() {
+        captureStoreScreens(appleLanguages: "(it)", appleLocale: "it_IT", folder: "it", actionsTab: "Azioni", profileTab: "Profilo")
+    }
+
+    private func captureStoreScreens(appleLanguages: String, appleLocale: String, folder: String, actionsTab: String, profileTab: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["AISTROYKA_UI_TEST"] = "1"
+        app.launchEnvironment["AISTROYKA_CUSTOMER_PREVIEW"] = "1"
+        app.launchArguments += ["-AISTROYKA_CUSTOMER_PREVIEW", "-AISTROYKA_UI_TEST", "-AppleLanguages", appleLanguages, "-AppleLocale", appleLocale]
+        app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for title in ["Не разрешать", "Don’t Allow", "Don't Allow", "No permitir", "Non consentire"] {
+            let button = springboard.buttons[title]
+            if button.waitForExistence(timeout: 2) { button.tap(); break }
+        }
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_customer_projects_list"].waitForExistence(timeout: 20))
+        storeShot("customer-01-projects", folder: folder)
+        tapCustomerTab(app, actionsTab, fallbackIndex: 1)
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_customer_actions_list"].waitForExistence(timeout: 8))
+        storeShot("customer-02-actions", folder: folder)
+        tapCustomerTab(app, profileTab, fallbackIndex: 2)
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_customer_profile"].waitForExistence(timeout: 8))
+        storeShot("customer-03-profile", folder: folder)
+    }
+
+    private func tapCustomerTab(_ app: XCUIApplication, _ title: String, fallbackIndex: Int) {
+        let labeled = app.buttons[title].firstMatch
+        if labeled.waitForExistence(timeout: 3) {
+            labeled.tap()
+            return
+        }
+        if app.tabBars.buttons[title].waitForExistence(timeout: 2) {
+            app.tabBars.buttons[title].tap()
+            return
+        }
+        app.tabBars.buttons.element(boundBy: fallbackIndex).tap()
+    }
+
+    private func storeShot(_ name: String, folder: String = "ru") {
+        let data = XCUIScreen.main.screenshot().pngRepresentation
+        let width = data.count >= 20 ? data[16..<20].reduce(0) { ($0 << 8) | Int($1) } : 0
+        let device = width >= 2000 ? "ipad" : "iphone"
+        let dir = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/sim/\(device)/\(folder)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try? data.write(to: dir.appendingPathComponent("\(name).png"))
     }
 
 }
