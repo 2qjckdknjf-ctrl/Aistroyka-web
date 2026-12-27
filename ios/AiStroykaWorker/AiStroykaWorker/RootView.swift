@@ -22,6 +22,7 @@ struct RootView: View {
                     onLeaveProject: {}
                 )
                 .environmentObject(appState)
+                .onAppear { WorkerShiftEvidenceStore.refreshPreviewShiftIfStale() }
             } else if appState.isLoggedIn, appState.isCheckingAccess {
                 ProgressView(NSLocalizedString("worker_checking_session", comment: ""))
                     .accessibilityIdentifier("pilot_worker_checking_session")

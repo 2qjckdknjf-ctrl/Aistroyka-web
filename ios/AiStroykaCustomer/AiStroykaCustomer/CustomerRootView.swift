@@ -7,7 +7,9 @@ struct CustomerRootView: View {
 
     var body: some View {
         Group {
-            if sessionState.isCheckingSession {
+            if CustomerStorePreview.isEnabled {
+                CustomerTabShell()
+            } else if sessionState.isCheckingSession {
                 CustomerStatusView(kind: .loading, message: NSLocalizedString("cust_checking_session", comment: ""))
                     .accessibilityIdentifier("pilot_customer_checking_session")
             } else if !sessionState.isLoggedIn {
@@ -52,10 +54,29 @@ struct CustomerRootView: View {
             guard !didStartSession else { return }
             didStartSession = true
             Task { @MainActor in
+                guard !CustomerStorePreview.isEnabled else { return }
                 await AppRuntime.configureSharedNetworkingForCustomer()
                 await APIClient.shared.setTokenProvider { await AuthService.shared.getAccessToken() }
                 sessionState.checkSession()
             }
         }
+    }
+}
+
+enum CustomerStorePreview {
+    /// Sample cabinet for UI tests and store captures. Never shown in a normal launch.
+    static var isEnabled: Bool {
+        let env = ProcessInfo.processInfo.environment
+        let args = ProcessInfo.processInfo.arguments
+        let preview = env["AISTROYKA_CUSTOMER_PREVIEW"] == "1" || args.contains("-AISTROYKA_CUSTOMER_PREVIEW")
+        let uiTest = env["AISTROYKA_UI_TEST"] == "1" || args.contains("-AISTROYKA_UI_TEST")
+        return preview && uiTest
+    }
+
+    static var projects: [CustomerAPI.PortalProject] {
+        [
+            CustomerAPI.PortalProject(id: "preview-riverside", name: NSLocalizedString("cust_preview_project_riverside", comment: "")),
+            CustomerAPI.PortalProject(id: "preview-workshop", name: NSLocalizedString("cust_preview_project_workshop", comment: "")),
+        ]
     }
 }

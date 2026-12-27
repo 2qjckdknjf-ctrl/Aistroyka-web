@@ -177,3 +177,9 @@
 
 "cust_subscription_recheck" = "Check access";
 "cust_content_unavailable" = "Content is unavailable. Please try again.";
+
+"cust_preview_project_riverside" = "Riverside housing, block B";
+"cust_preview_project_workshop" = "North yard workshop fit-out";
+"cust_preview_action_lobby" = "Approve the lobby finish";
+"cust_preview_action_windows" = "Review the window change";
+"cust_preview_profile_role" = "Demo customer";

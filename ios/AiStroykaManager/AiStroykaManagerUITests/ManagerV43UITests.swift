@@ -558,4 +558,114 @@ final class ManagerV43UITests: XCTestCase {
         guard !email.isEmpty, !password.isEmpty else { return nil }
         return (email, password)
     }
+
+    func testStoreUsageVideoRussian() {
+        recordStoreUsageVideo(appleLanguages: "(ru)", appleLocale: "ru_RU")
+    }
+
+    func testStoreUsageVideoEnglish() {
+        recordStoreUsageVideo(appleLanguages: "(en)", appleLocale: "en_US")
+    }
+
+    func testStoreUsageVideoSpanish() {
+        recordStoreUsageVideo(appleLanguages: "(es)", appleLocale: "es_ES")
+    }
+
+    func testStoreUsageVideoItalian() {
+        recordStoreUsageVideo(appleLanguages: "(it)", appleLocale: "it_IT")
+    }
+
+    private func recordStoreUsageVideo(appleLanguages: String, appleLocale: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["AISTROYKA_UI_TEST"] = "1"
+        app.launchEnvironment["AISTROYKA_MANAGER_V43_PREVIEW"] = "1"
+        app.launchArguments += ["-AISTROYKA_MANAGER_V43_PREVIEW", "-AppleLanguages", appleLanguages, "-AppleLocale", appleLocale]
+        app.launch()
+        dismissStoreNotificationPrompt()
+        XCTAssertTrue(app.buttons["pilot_manager_tab_home"].waitForExistence(timeout: 25))
+        let ready = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/video/manager-video-ready")
+        let started = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/video/manager-video-started")
+        let finished = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/video/manager-video-finished")
+        try? FileManager.default.removeItem(at: started)
+        try? FileManager.default.removeItem(at: finished)
+        FileManager.default.createFile(atPath: ready.path, contents: Data())
+        let deadline = Date().addingTimeInterval(20)
+        while !FileManager.default.fileExists(atPath: started.path), Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: started.path))
+        sleep(4)
+        app.buttons["pilot_manager_tab_projects"].tap()
+        sleep(3)
+        app.buttons["pilot_manager_tab_tasks"].tap()
+        sleep(3)
+        app.buttons["pilot_manager_tab_ai"].tap()
+        sleep(3)
+        app.buttons["pilot_manager_tab_more"].tap()
+        sleep(3)
+        app.buttons["pilot_manager_tab_home"].tap()
+        sleep(3)
+        FileManager.default.createFile(atPath: finished.path, contents: Data())
+        sleep(2)
+    }
+
+    func testStoreCaptureRussian() {
+        captureStoreScreens(appleLanguages: "(ru)", appleLocale: "ru_RU", folder: "ru")
+    }
+
+    func testStoreCaptureEnglish() {
+        captureStoreScreens(appleLanguages: "(en)", appleLocale: "en_US", folder: "en")
+    }
+
+    func testStoreCaptureSpanish() {
+        captureStoreScreens(appleLanguages: "(es)", appleLocale: "es_ES", folder: "es")
+    }
+
+    func testStoreCaptureItalian() {
+        captureStoreScreens(appleLanguages: "(it)", appleLocale: "it_IT", folder: "it")
+    }
+
+    private func captureStoreScreens(appleLanguages: String, appleLocale: String, folder: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["AISTROYKA_UI_TEST"] = "1"
+        app.launchEnvironment["AISTROYKA_MANAGER_V43_PREVIEW"] = "1"
+        app.launchEnvironment["AISTROYKA_STORE_LOCALE"] = folder
+        app.launchArguments += ["-AISTROYKA_MANAGER_V43_PREVIEW", "-AppleLanguages", appleLanguages, "-AppleLocale", appleLocale]
+        app.launch()
+        dismissStoreNotificationPrompt()
+        XCTAssertTrue(app.buttons["pilot_manager_tab_home"].waitForExistence(timeout: 25))
+        storeShot("manager-01-home", folder: folder)
+        app.buttons["pilot_manager_tab_projects"].tap()
+        sleep(1)
+        storeShot("manager-02-projects", folder: folder)
+        app.buttons["pilot_manager_tab_tasks"].tap()
+        sleep(1)
+        storeShot("manager-03-tasks", folder: folder)
+        app.buttons["pilot_manager_tab_ai"].tap()
+        sleep(1)
+        storeShot("manager-04-ai", folder: folder)
+        app.buttons["pilot_manager_tab_more"].tap()
+        sleep(1)
+        storeShot("manager-05-more", folder: folder)
+    }
+
+    private func dismissStoreNotificationPrompt() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for title in ["Не разрешать", "Don’t Allow", "Don't Allow", "No permitir", "Non consentire"] {
+            let button = springboard.buttons[title]
+            if button.waitForExistence(timeout: 2) {
+                button.tap()
+                return
+            }
+        }
+    }
+
+    private func storeShot(_ name: String, folder: String) {
+        let data = XCUIScreen.main.screenshot().pngRepresentation
+        let width = data.count >= 20 ? data[16..<20].reduce(0) { ($0 << 8) | Int($1) } : 0
+        let device = width >= 2000 ? "ipad" : "iphone"
+        let dir = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/sim/\(device)/\(folder)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try? data.write(to: dir.appendingPathComponent("\(name).png"))
+    }
 }

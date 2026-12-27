@@ -452,4 +452,116 @@ final class WorkerV43UITests: XCTestCase {
         if digits.hasPrefix("7"), digits.count == 11 { return "+\(digits)" }
         return "+\(digits)"
     }
+
+    func testStoreUsageVideoRussian() {
+        recordStoreUsageVideo(appleLanguages: "(ru)", appleLocale: "ru_RU")
+    }
+
+    func testStoreUsageVideoEnglish() {
+        recordStoreUsageVideo(appleLanguages: "(en)", appleLocale: "en_US")
+    }
+
+    func testStoreUsageVideoSpanish() {
+        recordStoreUsageVideo(appleLanguages: "(es)", appleLocale: "es_ES")
+    }
+
+    func testStoreUsageVideoItalian() {
+        recordStoreUsageVideo(appleLanguages: "(it)", appleLocale: "it_IT")
+    }
+
+    private func recordStoreUsageVideo(appleLanguages: String, appleLocale: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["AISTROYKA_WORKER_V43_PREVIEW"] = "1"
+        app.launchEnvironment["AISTROYKA_WORKER_V43_TAB"] = "today"
+        app.launchArguments += ["-AppleLanguages", appleLanguages, "-AppleLocale", appleLocale]
+        app.launch()
+        dismissNotificationPrompt()
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_home_scroll"].waitForExistence(timeout: 20))
+        let ready = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/video/worker-video-ready")
+        let started = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/video/worker-video-started")
+        let finished = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/video/worker-video-finished")
+        try? FileManager.default.removeItem(at: started)
+        try? FileManager.default.removeItem(at: finished)
+        FileManager.default.createFile(atPath: ready.path, contents: Data())
+        let deadline = Date().addingTimeInterval(20)
+        while !FileManager.default.fileExists(atPath: started.path), Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: started.path))
+        sleep(4)
+        app.descendants(matching: .any)["pilot_worker_tab_tasks"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_task_preview-task-1"].waitForExistence(timeout: 8))
+        sleep(3)
+        app.descendants(matching: .any)["pilot_worker_tab_messages"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_chat_preview-task-1"].waitForExistence(timeout: 8))
+        sleep(3)
+        app.descendants(matching: .any)["pilot_worker_tab_more"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["pilot_worker_more_issues"].waitForExistence(timeout: 8))
+        sleep(3)
+        app.descendants(matching: .any)["pilot_worker_tab_today"].firstMatch.tap()
+        sleep(3)
+        FileManager.default.createFile(atPath: finished.path, contents: Data())
+        sleep(2)
+    }
+
+    func testStoreCaptureRussian() {
+        captureStoreScreens(appleLanguages: "(ru)", appleLocale: "ru_RU", folder: "ru")
+    }
+
+    func testStoreCaptureEnglish() {
+        captureStoreScreens(appleLanguages: "(en)", appleLocale: "en_US", folder: "en")
+    }
+
+    func testStoreCaptureSpanish() {
+        captureStoreScreens(appleLanguages: "(es)", appleLocale: "es_ES", folder: "es")
+    }
+
+    func testStoreCaptureItalian() {
+        captureStoreScreens(appleLanguages: "(it)", appleLocale: "it_IT", folder: "it")
+    }
+
+    private func captureStoreScreens(appleLanguages: String, appleLocale: String, folder: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["AISTROYKA_WORKER_V43_PREVIEW"] = "1"
+        app.launchEnvironment["AISTROYKA_WORKER_V43_TAB"] = "today"
+        app.launchArguments += ["-AppleLanguages", appleLanguages, "-AppleLocale", appleLocale]
+        app.launch()
+        dismissNotificationPrompt()
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_home_scroll"].waitForExistence(timeout: 20))
+        storeShot("worker-01-today", folder: folder)
+        app.descendants(matching: .any)["pilot_worker_tab_tasks"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_task_preview-task-1"].waitForExistence(timeout: 8))
+        storeShot("worker-02-tasks", folder: folder)
+        app.descendants(matching: .any)["pilot_worker_task_preview-task-1"].firstMatch.tap()
+        sleep(1)
+        storeShot("worker-03-task", folder: folder)
+        if app.navigationBars.buttons.firstMatch.exists { app.navigationBars.buttons.firstMatch.tap() }
+        app.descendants(matching: .any)["pilot_worker_tab_messages"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pilot_worker_chat_preview-task-1"].waitForExistence(timeout: 8))
+        storeShot("worker-04-messages", folder: folder)
+        app.descendants(matching: .any)["pilot_worker_tab_more"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["pilot_worker_more_issues"].waitForExistence(timeout: 8))
+        storeShot("worker-05-more", folder: folder)
+    }
+
+    private func dismissNotificationPrompt() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for title in ["Не разрешать", "Don’t Allow", "Don't Allow", "No permitir", "Non consentire"] {
+            let button = springboard.buttons[title]
+            if button.waitForExistence(timeout: 2) {
+                button.tap()
+                return
+            }
+        }
+    }
+
+    private func storeShot(_ name: String, folder: String = "ru") {
+        let shot = XCUIScreen.main.screenshot()
+        let data = shot.pngRepresentation
+        let width = data.count >= 20 ? data[16..<20].reduce(0) { ($0 << 8) | Int($1) } : 0
+        let device = width >= 2000 ? "ipad" : "iphone"
+        let dir = URL(fileURLWithPath: "/tmp/aistroyka-store-dec19/sim/\(device)/\(folder)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try? data.write(to: dir.appendingPathComponent("\(name).png"))
+    }
 }

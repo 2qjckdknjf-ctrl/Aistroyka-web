@@ -345,29 +345,27 @@ struct HomeDashboardView: View {
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(ManagerV43.textPrimary)
                 .padding(.horizontal, ManagerV43.screenX)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    attentionCard(
-                        icon: "doc.text",
-                        tint: ManagerV43.dataBlue,
-                        title: String(format: NSLocalizedString("mgr_v43_reports_review_fmt", comment: ""), reports),
-                        subtitle: NSLocalizedString("mgr_v43_reports_review_sub", comment: "")
-                    ) { openAttentionReports() }
-                    attentionCard(
-                        icon: "exclamationmark.triangle.fill",
-                        tint: ManagerV43.danger,
-                        title: String(format: NSLocalizedString("mgr_v43_high_risks_fmt", comment: ""), risks),
-                        subtitle: NSLocalizedString("mgr_v43_high_risks_sub", comment: "")
-                    ) { openAttentionRisks() }
-                    attentionCard(
-                        icon: "clock.badge.exclamationmark",
-                        tint: ManagerV43.yellow,
-                        title: String(format: NSLocalizedString("mgr_v43_overdue_fmt", comment: ""), overdue),
-                        subtitle: NSLocalizedString("mgr_v43_overdue_sub", comment: "")
-                    ) { openAttentionOverdue() }
-                }
-                .padding(.horizontal, ManagerV43.screenX)
+            HStack(alignment: .top, spacing: 8) {
+                attentionCard(
+                    icon: "doc.text",
+                    tint: ManagerV43.dataBlue,
+                    title: String(format: NSLocalizedString("mgr_v43_reports_review_fmt", comment: ""), reports),
+                    subtitle: NSLocalizedString("mgr_v43_reports_review_sub", comment: "")
+                ) { openAttentionReports() }
+                attentionCard(
+                    icon: "exclamationmark.triangle.fill",
+                    tint: ManagerV43.danger,
+                    title: String(format: NSLocalizedString("mgr_v43_high_risks_fmt", comment: ""), risks),
+                    subtitle: NSLocalizedString("mgr_v43_high_risks_sub", comment: "")
+                ) { openAttentionRisks() }
+                attentionCard(
+                    icon: "clock.badge.exclamationmark",
+                    tint: ManagerV43.yellow,
+                    title: String(format: NSLocalizedString("mgr_v43_overdue_fmt", comment: ""), overdue),
+                    subtitle: NSLocalizedString("mgr_v43_overdue_sub", comment: "")
+                ) { openAttentionOverdue() }
             }
+            .padding(.horizontal, ManagerV43.screenX)
         }
     }
 
@@ -385,7 +383,7 @@ struct HomeDashboardView: View {
                     .lineLimit(2)
             }
             .padding(12)
-            .frame(width: 168, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 108, alignment: .topLeading)
             .background(ManagerV43.card)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }

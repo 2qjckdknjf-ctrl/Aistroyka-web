@@ -1,20 +1,25 @@
 # Blockers — iOS App Store readiness
 
-## Applied 2026-12-12
+Updated 2026-12-27.
 
-- Migration applied on AISTROYKA (`vthfrxehrursfloevnlp`) as remote `20261212004541` / `account_self_deletion`.
-- Preflight verdict was `CANDIDATE_NOT_PROVEN_APPLIED`, exit 0. RLS is on. `anon` and `authenticated` cannot read the tombstone table or execute `prepare_account_deletion`. `service_role` can execute it.
-- The Next.js route is not on production until this branch is merged and deployed. Until then the app still gets 404 from `/api/v1/account`.
+## Closed in this slice
 
-## OWNER_APPROVAL_REQUIRED
-- Deploy the web build that contains `DELETE /api/v1/account` to staging, then production, on the normal staging-proven SHA path.
-- `APPROVE_TESTFLIGHT_UPLOAD=YES` is not set. No IPA was uploaded.
-- App Store Connect API key directory `local-secrets/app-store-connect` is empty. Upload and ASC metadata cannot be scripted.
-- App Store screenshots, review notes, age rating, and a review demo account are not in App Store Connect from this session.
-- Sign in with Apple token revocation needs the Apple private key in the Supabase Apple provider. This session does not revoke Apple tokens itself.
+- Account deletion API is live: unauthenticated `DELETE /api/v1/account` returns 401 `auth_required`.
+- Listing screenshots for `ru`, `en-US`, `es-ES`, and `it` are COMPLETE on iPhone 6.9 and iPad.
+- Usage previews for `ru`, `en-US`, `es-ES`, and `it` are COMPLETE on iPhone 6.7.
+- Italian App Store localization is present, including support and marketing URLs.
+- Review demo accounts are filled. On 2026-12-27 the same synthetic accounts signed in against production `90a1fa4` and opened only `Demo Apartment Renovation — Eixample`.
+- Local simulator bundles now include Russian home-screen names for Worker, Manager, and Customer.
 
-## Not blockers for the code slice
+## Still blocking submission
 
-- Apple Distribution identity is installed.
-- App Store provisioning profiles exist locally for `ai.aistroyka.manager`, `ai.aistroyka.worker`, and `ai.aistroyka.customer`.
-- App icons are opaque RGB (no alpha channel).
+- Content rights declaration is empty on all three apps.
+- App Privacy nutrition labels were not confirmed published. The public API has no privacy-label resource, and App Store Connect web login failed here.
+- Live privacy and terms pages still show the August draft banner. Live public account-deletion URLs return 404. PR #677 holds the public page and factual copy, and it is not merged or deployed.
+- Legal owner confirmation in `docs/06_PRIVACY_LEGAL_STATUS.md` is still open.
+- The physical iPhone is unavailable, so the device home-screen name is unconfirmed.
+- Attached App Store builds are `2026122605` / `2026122606`. This worktree still carries local `CFBundleVersion` `2026121916` and has not been rebuilt or reattached.
+
+## Not submission
+
+Attached builds and COMPLETE screenshots are not App Review approval.

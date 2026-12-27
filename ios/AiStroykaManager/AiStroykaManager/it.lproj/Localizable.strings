@@ -531,3 +531,6 @@
 "mgr_subscription_recheck" = "Verifica accesso";
 "mgr_content_unavailable" = "Il contenuto non è disponibile. Riprova.";
 "mgr_v43_demo_workspace" = "Area di lavoro demo";
+"mgr_demo_project_solnechniy" = "Residenza Solnechny";
+"mgr_demo_project_severniy" = "Centro Severny";
+"mgr_demo_task_windows" = "Sostituire le finestre dell'atrio";

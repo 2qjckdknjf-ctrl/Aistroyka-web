@@ -20,7 +20,12 @@ struct CustomerProfileView: View {
                         Text(NSLocalizedString("cust_profile_title", comment: ""))
                             .font(.system(size: 28, weight: .semibold))
                             .foregroundStyle(CustomerTokens.textPrimary)
-                        if let email = sessionState.signedInEmail, !email.isEmpty {
+                        if CustomerStorePreview.isEnabled {
+                            Text(NSLocalizedString("cust_preview_profile_role", comment: ""))
+                                .font(.system(size: 15))
+                                .foregroundStyle(CustomerTokens.yellow)
+                                .accessibilityIdentifier("pilot_customer_profile_email")
+                        } else if let email = sessionState.signedInEmail, !email.isEmpty {
                             Text(email)
                                 .font(.system(size: 15))
                                 .foregroundStyle(CustomerTokens.yellow)

@@ -532,3 +532,6 @@
 "mgr_subscription_recheck" = "Check access";
 "mgr_content_unavailable" = "Content is unavailable. Please try again.";
 "mgr_v43_demo_workspace" = "Demo workspace";
+"mgr_demo_project_solnechniy" = "Solnechny Residences";
+"mgr_demo_project_severniy" = "Severny Centre";
+"mgr_demo_task_windows" = "Replace lobby windows";

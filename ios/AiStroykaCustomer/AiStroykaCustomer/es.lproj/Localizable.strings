@@ -177,3 +177,9 @@
 
 "cust_subscription_recheck" = "Comprobar acceso";
 "cust_content_unavailable" = "El contenido no está disponible. Inténtelo de nuevo.";
+
+"cust_preview_project_riverside" = "Viviendas Riverside, bloque B";
+"cust_preview_project_workshop" = "Nave norte, reforma";
+"cust_preview_action_lobby" = "Aprobar el acabado del vestíbulo";
+"cust_preview_action_windows" = "Revisar el cambio de ventanas";
+"cust_preview_profile_role" = "Cliente de demostración";

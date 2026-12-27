@@ -177,3 +177,9 @@
 
 "cust_subscription_recheck" = "Проверить доступ";
 "cust_content_unavailable" = "Не удалось открыть содержимое. Повторите попытку.";
+
+"cust_preview_project_riverside" = "Жилой дом, блок B";
+"cust_preview_project_workshop" = "Цех, северная площадка";
+"cust_preview_action_lobby" = "Согласовать отделку холла";
+"cust_preview_action_windows" = "Проверить замену окон";
+"cust_preview_profile_role" = "Демонстрационный заказчик";

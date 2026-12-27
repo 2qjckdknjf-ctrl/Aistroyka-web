@@ -177,3 +177,9 @@
 
 "cust_subscription_recheck" = "Verifica accesso";
 "cust_content_unavailable" = "Il contenuto non è disponibile. Riprova.";
+
+"cust_preview_project_riverside" = "Residenze Riverside, blocco B";
+"cust_preview_project_workshop" = "Capannone nord, ristrutturazione";
+"cust_preview_action_lobby" = "Approvare la finitura dell'atrio";
+"cust_preview_action_windows" = "Controllare la sostituzione delle finestre";
+"cust_preview_profile_role" = "Cliente dimostrativo";

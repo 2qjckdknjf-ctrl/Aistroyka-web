@@ -64,7 +64,14 @@ struct CustomerActionsView: View {
                     .refreshable { await load() }
                     .accessibilityIdentifier("pilot_customer_actions_empty")
                 case .loaded:
-                    List(items) { item in
+                    List {
+                        Text(NSLocalizedString("cust_actions_title", comment: ""))
+                            .font(.system(size: 28, weight: .semibold))
+                            .foregroundStyle(CustomerTokens.textPrimary)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                        ForEach(items) { item in
                         Button {
                             path.append(ProjectRoute(id: item.projectId, name: item.projectName))
                         } label: {
@@ -83,6 +90,7 @@ struct CustomerActionsView: View {
                         }
                         .listRowBackground(CustomerTokens.card)
                         .accessibilityIdentifier("pilot_customer_action_\(item.id)")
+                        }
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
@@ -91,7 +99,8 @@ struct CustomerActionsView: View {
                 }
             }
             .background(CustomerTokens.bg.ignoresSafeArea())
-            .navigationTitle(NSLocalizedString("cust_actions_title", comment: ""))
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(CustomerTokens.elevated, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
@@ -103,6 +112,30 @@ struct CustomerActionsView: View {
     }
 
     private func load() async {
+        if CustomerStorePreview.isEnabled {
+            let riverside = NSLocalizedString("cust_preview_project_riverside", comment: "")
+            let workshop = NSLocalizedString("cust_preview_project_workshop", comment: "")
+            items = [
+                ActionItem(
+                    id: "preview-lobby",
+                    projectId: "preview-riverside",
+                    projectName: riverside,
+                    title: NSLocalizedString("cust_preview_action_lobby", comment: ""),
+                    subtitle: NSLocalizedString("cust_actions_kind_request", comment: ""),
+                    kind: .request
+                ),
+                ActionItem(
+                    id: "preview-windows",
+                    projectId: "preview-workshop",
+                    projectName: workshop,
+                    title: NSLocalizedString("cust_preview_action_windows", comment: ""),
+                    subtitle: NSLocalizedString("cust_actions_kind_change_order", comment: ""),
+                    kind: .changeOrder
+                ),
+            ]
+            loadState = .loaded
+            return
+        }
         loadGeneration += 1
         let generation = loadGeneration
         loadState = .loading

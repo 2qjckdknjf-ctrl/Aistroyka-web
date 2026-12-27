@@ -65,6 +65,9 @@ struct TodayHomeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .refreshable { load() }
             .onAppear {
+                if WorkerV43Preview.showsCatalogWithoutAuth {
+                    WorkerShiftEvidenceStore.refreshPreviewShiftIfStale()
+                }
                 let cached = store.state.cachedTodayTasks(forUserId: KeychainHelper.get(key: KeychainHelper.sessionUserIdKey))
                 if todayTasks.isEmpty, !cached.isEmpty {
                     todayTasks = cached

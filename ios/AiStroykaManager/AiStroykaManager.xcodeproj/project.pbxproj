@@ -40,6 +40,7 @@
 		MGRPRIV /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = MGRPRIVF; };
 		MGR035 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = MGR170 /* Localizable.strings */; };
 		MGR044 /* Localizable.stringsdict in Resources */ = {isa = PBXBuildFile; fileRef = MGR180 /* Localizable.stringsdict */; };
+		MGRIP01 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = MGR185 /* InfoPlist.strings */; };
 		MGR029 /* Shared in Frameworks */ = {isa = PBXBuildFile; productRef = MGR130; };
 		MGR036 /* ManagerOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGR132 /* ManagerOnboardingView.swift */; };
 		MGR037 /* ManagerUITestLaunchHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = MGR133 /* ManagerUITestLaunchHooks.swift */; };
@@ -103,6 +104,7 @@
 		MGR182 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = ru; path = ru.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		MGR183 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = es; path = es.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		MGR184 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = it; path = it.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
+		MGR186 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		MGR133 /* ManagerUITestLaunchHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerUITestLaunchHooks.swift; sourceTree = "<group>"; };
 		MGR134 /* ManagerIntelligenceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerIntelligenceModels.swift; sourceTree = "<group>"; };
 		MGR135 /* ManagerCopilotService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerCopilotService.swift; sourceTree = "<group>"; };
@@ -140,7 +142,7 @@
 /* Begin PBXGroup section */
 		MGR041 /* AiStroykaManager */ = {
 			isa = PBXGroup;
-			children = ( MGR101, MGR143 /* AiStroykaManagerAppDelegate.swift */, MGR102, MGR103, MGR133 /* ManagerUITestLaunchHooks.swift */, MGR051S, MGR051D, MGR051V, MGR129, MGRPRIVF, MGR170 /* Localizable.strings */, MGR180 /* Localizable.stringsdict */, MGR128 );
+			children = ( MGR101, MGR143 /* AiStroykaManagerAppDelegate.swift */, MGR102, MGR103, MGR133 /* ManagerUITestLaunchHooks.swift */, MGR051S, MGR051D, MGR051V, MGR129, MGRPRIVF, MGR170 /* Localizable.strings */, MGR180 /* Localizable.stringsdict */, MGR185 /* InfoPlist.strings */, MGR128 );
 			path = AiStroykaManager;
 			sourceTree = "<group>";
 		};
@@ -249,7 +251,7 @@
 		MGR032 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( MGR035, MGR044, MGR028, MGRPRIV );
+			files = ( MGR035, MGR044, MGRIP01, MGR028, MGRPRIV );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		MGRUT23 /* Resources */ = {
@@ -309,6 +311,14 @@
 			isa = PBXVariantGroup;
 			children = ( MGR171 /* en */, MGR172 /* ru */, MGR173 /* es */, MGR174 /* it */ );
 			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		MGR185 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				MGR186 /* ru */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

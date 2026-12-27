@@ -37,12 +37,20 @@ struct CustomerHomeView: View {
                     .refreshable { await loadProjects() }
                     .accessibilityIdentifier("pilot_customer_home_empty")
                 case .loaded:
-                    List(projects) { project in
-                        NavigationLink(value: project) {
-                            CustomerProjectCard(project: project)
+                    List {
+                        Text(NSLocalizedString("cust_home_title", comment: ""))
+                            .font(.system(size: 28, weight: .semibold))
+                            .foregroundStyle(CustomerTokens.textPrimary)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 8, leading: CustomerTokens.screenX, bottom: 8, trailing: CustomerTokens.screenX))
+                        ForEach(projects) { project in
+                            NavigationLink(value: project) {
+                                CustomerProjectCard(project: project)
+                            }
+                            .listRowBackground(CustomerTokens.card)
+                            .listRowSeparatorTint(CustomerTokens.border)
                         }
-                        .listRowBackground(CustomerTokens.card)
-                        .listRowSeparatorTint(CustomerTokens.border)
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
@@ -51,7 +59,8 @@ struct CustomerHomeView: View {
                 }
             }
             .background(CustomerTokens.bg.ignoresSafeArea())
-            .navigationTitle(NSLocalizedString("cust_home_title", comment: ""))
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(CustomerTokens.elevated, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
@@ -79,6 +88,11 @@ struct CustomerHomeView: View {
     }
 
     private func loadProjects() async {
+        if CustomerStorePreview.isEnabled {
+            projects = CustomerStorePreview.projects
+            loadState = .loaded
+            return
+        }
         loadGeneration += 1
         let generation = loadGeneration
         let replaceWithFullPageLoading: Bool

@@ -296,7 +296,7 @@ enum WorkerV43PreviewCatalog {
     static func reports() -> [WorkerSyncReportRow] {
         [
             WorkerSyncReportRow(
-                id: "preview-report-1",
+                id: "A1842K91",
                 status: "changes_requested",
                 createdAt: ISO8601DateFormatter().string(from: Date()),
                 submittedAt: nil

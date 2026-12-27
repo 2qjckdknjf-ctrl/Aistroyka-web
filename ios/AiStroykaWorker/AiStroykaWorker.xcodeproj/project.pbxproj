@@ -36,6 +36,7 @@
 		WRKPRIV /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = WRKPRIVF /* PrivacyInfo.xcprivacy */; };
 		WRK025 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = WRK125 /* Preview Assets.xcassets */; };
 		WRK027 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = WRK170 /* Localizable.strings */; };
+		WRKIP01 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = WRK175 /* InfoPlist.strings */; };
 		WRK026 /* Shared in Frameworks */ = {isa = PBXBuildFile; productRef = WRK126 /* Shared */; };
 		WRK029B /* UITestLaunchHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRK133 /* UITestLaunchHooks.swift */; };
 		WRK034 /* WorkerSemanticColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRK134 /* WorkerSemanticColors.swift */; };
@@ -102,6 +103,7 @@
 		WRK172 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
 		WRK173 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		WRK174 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
+		WRK176 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		WRK133 /* UITestLaunchHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestLaunchHooks.swift; sourceTree = "<group>"; };
 		WRK134 /* WorkerSemanticColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkerSemanticColors.swift; sourceTree = "<group>"; };
 		WRKUT10 /* AiStroykaWorkerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AiStroykaWorkerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -168,6 +170,7 @@
 				WRK129 /* AiStroykaWorker.entitlements */,
 				WRK124 /* Assets.xcassets */,
 				WRK170 /* Localizable.strings */,
+				WRK175 /* InfoPlist.strings */,
 				WRK051Preview /* Preview Content */,
 			);
 			path = AiStroykaWorker;
@@ -361,6 +364,7 @@
 			files = (
 				WRK024 /* Assets.xcassets in Resources */,
 				WRK027 /* Localizable.strings in Resources */,
+				WRKIP01 /* InfoPlist.strings in Resources */,
 				WRK025 /* Preview Assets.xcassets in Resources */,
 				WRKPRIV /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -451,6 +455,14 @@
 				WRK174 /* it */,
 			);
 			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		WRK175 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				WRK176 /* ru */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
