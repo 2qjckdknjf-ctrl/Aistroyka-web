@@ -9,7 +9,10 @@
     "delete": "Delete",
     "clear": "Clear",
     "loading": "Loading…",
-    "noData": "No data"
+    "noData": "No data",
+    "goHome": "Go home",
+    "pageNotFound": "Page not found",
+    "pageNotFoundHint": "The page you’re looking for doesn’t exist or was moved."
   },
   "canon": {
     "screen01Label": "Portfolio",
@@ -4914,5 +4917,34 @@
     "accessCheckUnavailableTitle": "Access check unavailable",
     "accessCheckUnavailableMessage": "We could not confirm which workspace areas your account may open. Access stays closed until the check succeeds. Try again in a moment.",
     "accessCheckUnavailableRetry": "Try again"
+  },
+  "platformAdmin": {
+    "activeUsers": "Active users",
+    "auditLog": "Audit log",
+    "diagnostics": "Technical diagnostics",
+    "loadFailed": "Could not load platform admin data.",
+    "none": "none",
+    "openSupportEvents": "Open support events",
+    "ownerApi": "owner_api",
+    "ownerReply": "Owner reply",
+    "pendingInvites": "Pending invites",
+    "replyFailed": "Could not send the support reply.",
+    "selectTicket": "Select a support ticket.",
+    "sendReply": "Send platform reply",
+    "statusClosed": "Closed",
+    "statusFailed": "Could not update the ticket status.",
+    "statusInProgress": "In progress",
+    "statusOpen": "Open",
+    "statusResolved": "Resolved",
+    "statusWaitingUser": "Waiting for user",
+    "subtitle": "Isolated platform admin surface for cross-tenant operations, support, diagnostics, and audit.",
+    "supportThread": "Support thread",
+    "supportTickets": "Support tickets",
+    "tenantMeta": "{id} · members {members} · invites {invites} · projects {projects}",
+    "tenants": "Tenants",
+    "title": "Platform admin overview",
+    "untitledTenant": "Untitled tenant",
+    "userMeta": "memberships {memberships} · owner grant {grant}",
+    "users": "Users"
   }
 }

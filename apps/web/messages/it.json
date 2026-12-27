@@ -9,7 +9,10 @@
     "delete": "Elimina",
     "clear": "Svuota",
     "loading": "Caricamento…",
-    "noData": "Nessun dato"
+    "noData": "Nessun dato",
+    "goHome": "Torna alla home",
+    "pageNotFound": "Pagina non trovata",
+    "pageNotFoundHint": "La pagina che cerchi non esiste o è stata spostata."
   },
   "canon": {
     "screen01Label": "Portafoglio",
@@ -4914,5 +4917,34 @@
     "limitsMobileWorkers": "Operatori mobile",
     "limitsAiRequests": "Richieste IA/mese",
     "reviewPlansLink": "Vedi i piani disponibili"
+  },
+  "platformAdmin": {
+    "activeUsers": "Utenti attivi",
+    "auditLog": "Registro di audit",
+    "diagnostics": "Diagnostica tecnica",
+    "loadFailed": "Impossibile caricare i dati di amministrazione piattaforma.",
+    "none": "nessuno",
+    "openSupportEvents": "Eventi di supporto aperti",
+    "ownerApi": "owner_api",
+    "ownerReply": "Risposta del proprietario",
+    "pendingInvites": "Inviti in sospeso",
+    "replyFailed": "Impossibile inviare la risposta di supporto.",
+    "selectTicket": "Seleziona un ticket di supporto.",
+    "sendReply": "Invia risposta piattaforma",
+    "statusClosed": "Chiuso",
+    "statusFailed": "Impossibile aggiornare lo stato del ticket.",
+    "statusInProgress": "In corso",
+    "statusOpen": "Aperto",
+    "statusResolved": "Risolto",
+    "statusWaitingUser": "In attesa dell'utente",
+    "subtitle": "Superficie isolata di amministrazione piattaforma per operazioni tra tenant, supporto, diagnostica e audit.",
+    "supportThread": "Conversazione di supporto",
+    "supportTickets": "Ticket di supporto",
+    "tenantMeta": "{id} · membri {members} · inviti {invites} · progetti {projects}",
+    "tenants": "Tenant",
+    "title": "Panoramica amministrazione piattaforma",
+    "untitledTenant": "Tenant senza nome",
+    "userMeta": "appartenenze {memberships} · grant proprietario {grant}",
+    "users": "Utenti"
   }
 }

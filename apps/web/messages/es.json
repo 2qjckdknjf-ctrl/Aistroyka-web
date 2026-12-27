@@ -9,7 +9,10 @@
     "delete": "Eliminar",
     "clear": "Limpiar",
     "loading": "Cargando…",
-    "noData": "Sin datos"
+    "noData": "Sin datos",
+    "goHome": "Ir al inicio",
+    "pageNotFound": "Página no encontrada",
+    "pageNotFoundHint": "La página que busca no existe o se ha movido."
   },
   "canon": {
     "screen01Label": "Cartera",
@@ -4914,5 +4917,34 @@
     "limitsMobileWorkers": "Trabajadores móviles",
     "limitsAiRequests": "Solicitudes IA/mes",
     "reviewPlansLink": "Ver planes disponibles"
+  },
+  "platformAdmin": {
+    "activeUsers": "Usuarios activos",
+    "auditLog": "Registro de auditoría",
+    "diagnostics": "Diagnóstico técnico",
+    "loadFailed": "No se pudieron cargar los datos de administración de plataforma.",
+    "none": "ninguna",
+    "openSupportEvents": "Eventos de soporte abiertos",
+    "ownerApi": "owner_api",
+    "ownerReply": "Respuesta del propietario",
+    "pendingInvites": "Invitaciones pendientes",
+    "replyFailed": "No se pudo enviar la respuesta de soporte.",
+    "selectTicket": "Seleccione un ticket de soporte.",
+    "sendReply": "Enviar respuesta de plataforma",
+    "statusClosed": "Cerrado",
+    "statusFailed": "No se pudo actualizar el estado del ticket.",
+    "statusInProgress": "En curso",
+    "statusOpen": "Abierto",
+    "statusResolved": "Resuelto",
+    "statusWaitingUser": "Esperando al usuario",
+    "subtitle": "Superficie aislada de administración de plataforma para operaciones entre inquilinos, soporte, diagnóstico y auditoría.",
+    "supportThread": "Hilo de soporte",
+    "supportTickets": "Tickets de soporte",
+    "tenantMeta": "{id} · miembros {members} · invitaciones {invites} · proyectos {projects}",
+    "tenants": "Inquilinos",
+    "title": "Resumen de administración de plataforma",
+    "untitledTenant": "Inquilino sin nombre",
+    "userMeta": "membresías {memberships} · concesión de propietario {grant}",
+    "users": "Usuarios"
   }
 }
