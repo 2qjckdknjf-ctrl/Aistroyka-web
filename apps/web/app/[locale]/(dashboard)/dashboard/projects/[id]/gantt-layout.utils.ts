@@ -1,3 +1,4 @@
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 import { addDaysIso, isMilestoneOverdue, type ScheduleMilestone } from "./schedule-health";
 
 export type GanttMonthHeader = {
@@ -93,7 +94,7 @@ export function buildGanttBars<T extends ScheduleMilestone & { id: string }>(
   });
 }
 
-export function buildGanttMonthHeaders(range: GanttRange): GanttMonthHeader[] {
+export function buildGanttMonthHeaders(range: GanttRange, locale = "en"): GanttMonthHeader[] {
   const headers: GanttMonthHeader[] = [];
   let cursor = range.start.slice(0, 7);
   const endMonth = range.end.slice(0, 7);
@@ -111,7 +112,7 @@ export function buildGanttMonthHeaders(range: GanttRange): GanttMonthHeader[] {
 
     headers.push({
       key: cursor,
-      label: labelDate.toLocaleDateString(undefined, { month: "short", year: "numeric" }),
+      label: formatLocaleDate(labelDate, locale, { month: "short", year: "numeric" }),
       leftPercent,
       widthPercent: Math.max(widthPercent, 4),
     });

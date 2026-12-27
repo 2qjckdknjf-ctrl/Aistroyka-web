@@ -17,6 +17,7 @@ import {
 } from "@/lib/domain/defects/defects.service";
 import { canManageDefects, canReportDefectAsStakeholder } from "@/lib/domain/defects/defects.policy";
 import type { DefectStatus } from "@/lib/domain/defects/defects.types";
+import { parseDefectSeverity } from "@/lib/domain/defects/defects.severity";
 import { getAdminClient } from "@/lib/supabase/admin";
 import {
   getCachedResponse,
@@ -91,6 +92,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const supabase = await createClientFromRequest(request);
 
   if (await canManageDefects(supabase, ctx, projectId)) {
+    const severityParsed = parseDefectSeverity(body.severity);
+    if (!severityParsed.ok) return NextResponse.json({ error: "Invalid severity" }, { status: 400 });
     const { data, error } = await createDefectManager(supabase, ctx, projectId, {
       title: typeof body.title === "string" ? body.title : "",
       description: typeof body.description === "string" ? body.description : null,
@@ -103,6 +106,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       linked_request_id: typeof body.linked_request_id === "string" ? body.linked_request_id : null,
       initial_status: body.initial_status as DefectStatus | undefined,
       recurrence_of: typeof body.recurrence_of === "string" ? body.recurrence_of : null,
+      severity: severityParsed.severity,
     });
     if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
     if (!data) return NextResponse.json({ error: error || "Create failed" }, { status: 400 });

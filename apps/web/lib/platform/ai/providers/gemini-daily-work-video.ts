@@ -8,6 +8,7 @@ import {
   buildDailyWorkVideoUserMessage,
 } from "@/lib/ai/prompts";
 import { resolveAiProviderCredentials } from "@/lib/platform/ai/credentials/resolve-ai-provider-credentials";
+import { assertAiProviderDestinationBinding } from "@/lib/platform/ai-governance/provider-destination-binding";
 import { ProviderRequestError } from "./provider.errors";
 import type { VisionResult } from "./provider.interface";
 
@@ -55,6 +56,7 @@ async function uploadVideoFile(
   mimeType: string
 ): Promise<{ name: string; uri: string }> {
   const uploadUrl = `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`;
+  assertAiProviderDestinationBinding({ provider: "gemini", url: uploadUrl });
   const metadata = { file: { displayName: `aistroyka-daily-${Date.now()}` } };
   const form = new FormData();
   form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
@@ -89,6 +91,7 @@ async function uploadVideoFile(
 
 async function waitForFileActive(apiKey: string, fileName: string): Promise<void> {
   const url = `https://generativelanguage.googleapis.com/v1beta/${encodeURIComponent(fileName)}?key=${encodeURIComponent(apiKey)}`;
+  assertAiProviderDestinationBinding({ provider: "gemini", url });
   for (let i = 0; i < MAX_FILE_POLLS; i++) {
     const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
     const data = (await r.json()) as { file?: { state?: string; error?: { message?: string } }; error?: { message?: string } };
@@ -110,6 +113,7 @@ async function waitForFileActive(apiKey: string, fileName: string): Promise<void
 async function deleteUploadedFile(apiKey: string, fileName: string): Promise<void> {
   try {
     const url = `https://generativelanguage.googleapis.com/v1beta/${encodeURIComponent(fileName)}?key=${encodeURIComponent(apiKey)}`;
+    assertAiProviderDestinationBinding({ provider: "gemini", url });
     await fetch(url, { method: "DELETE", signal: AbortSignal.timeout(15_000) });
   } catch {
     // best-effort cleanup
@@ -166,6 +170,7 @@ export async function invokeGeminiDailyWorkVideoAnalysis(
     };
 
     const genUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    assertAiProviderDestinationBinding({ provider: "gemini", url: genUrl });
 
     let res: Response;
     try {

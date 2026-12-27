@@ -116,15 +116,17 @@ enum CustomerAPI {
     static func respondToChangeOrder(
         projectId: String,
         changeOrderId: String,
-        decision: String
+        decision: String,
+        expectedUpdatedAt: String
     ) async throws -> CustomerChangeOrderDetail {
         struct Body: Encodable {
             let decision: String
+            let expected_updated_at: String
         }
         let env: Envelope<CustomerChangeOrderDetail> = try await APIClient.shared.request(
             path: "portal/projects/\(projectId)/change-orders/\(changeOrderId)/respond",
             method: "POST",
-            body: Body(decision: decision)
+            body: Body(decision: decision, expected_updated_at: expectedUpdatedAt)
         )
         return env.data
     }
