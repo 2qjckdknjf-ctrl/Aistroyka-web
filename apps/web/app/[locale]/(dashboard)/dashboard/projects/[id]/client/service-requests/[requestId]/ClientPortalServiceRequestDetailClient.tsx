@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { Badge, Skeleton, EmptyState } from "@/components/ui";
 import { serviceRequestStatusBadgeClass } from "../../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 type PublicDetail = {
@@ -48,6 +49,7 @@ export function ClientPortalServiceRequestDetailClient({
 }) {
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
   const q = useQuery({
     queryKey: ["project-service-request", projectId, requestId, "portal"],
     queryFn: () => fetchDetail(projectId, requestId),
@@ -67,7 +69,7 @@ export function ClientPortalServiceRequestDetailClient({
         <EmptyState
           icon={<span className="text-2xl">🛠️</span>}
           title={tDetail("requestUnavailable")}
-          subtitle={q.error instanceof Error ? q.error.message : ""}
+          subtitle={translateApiError(q.error instanceof Error ? q.error.message : undefined, tErr)}
         />
       </DashboardGlassCard>
     );

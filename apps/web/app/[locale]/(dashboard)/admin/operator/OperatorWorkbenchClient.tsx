@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Input, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
@@ -90,6 +91,8 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export function OperatorWorkbenchClient() {
+  const t = useTranslations("dashboardDetail");
+  const tCommon = useTranslations("common");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -136,11 +139,11 @@ export function OperatorWorkbenchClient() {
       setOverrideFlagKey((prev) => prev || flagsRes.data?.[0]?.key || "");
       setError(null);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Failed to load operator workbench.");
+      setError(loadError instanceof Error ? loadError.message : t("operatorLoadFailed"));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadAll();
@@ -153,27 +156,27 @@ export function OperatorWorkbenchClient() {
         const details = await worker();
         addLog({ label, ok: true, details });
       } catch (actionError) {
-        const details = actionError instanceof Error ? actionError.message : "Unknown error";
+        const details = actionError instanceof Error ? actionError.message : t("operatorUnknownError");
         addLog({ label, ok: false, details });
       } finally {
         setRunningAction(null);
       }
     },
-    [addLog]
+    [addLog, t]
   );
 
   const runDiagnosticsSnapshot = useCallback(async () => {
-    await runAction("diagnostics", "Diagnostics snapshot", async () => {
+    await runAction("diagnostics", t("operatorDiagnosticsSnapshot"), async () => {
       const payload = await requestJson<DiagnosticsResponse>("/api/v1/admin/ops/diagnostics?hours=24&limit=150");
       setDiagnostics(payload);
       const hints = payload.incident_hints?.length ?? 0;
-      const build = payload.correlation?.build_sha ?? "n/a";
-      return `Diagnostics loaded. Build ${build}. Incident hints: ${hints}.`;
+      const build = payload.correlation?.build_sha ?? t("operatorNotAvailable");
+      return t("operatorDiagnosticsLoaded", { build, hints });
     });
-  }, [runAction]);
+  }, [runAction, t]);
 
   const runSmokeSuite = useCallback(async () => {
-    await runAction("smoke-suite", "Run operator smoke suite", async () => {
+    await runAction("smoke-suite", t("operatorRunSmokeSuite"), async () => {
       const payload = await requestJson<SmokeReport>("/api/v1/admin/operator/smoke", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -181,60 +184,60 @@ export function OperatorWorkbenchClient() {
       setSmokeReport(payload);
       const fail = payload.checks.filter((check) => check.status === "fail").length;
       const warn = payload.checks.filter((check) => check.status === "warn").length;
-      return `Smoke suite ${payload.overall}. ${fail} fail, ${warn} warn checks.`;
+      return t("operatorSmokeSuiteResult", { overall: payload.overall, fail, warn });
     });
-  }, [runAction]);
+  }, [runAction, t]);
 
   const sendTestPush = useCallback(async () => {
-    await runAction("push-test", "Send test push", async () => {
+    await runAction("push-test", t("operatorSendTestPush"), async () => {
       const payload = await requestJson<{ outbox_id?: string }>("/api/v1/admin/push/test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "job_done" }),
       });
-      return `Push queued. Outbox id: ${payload.outbox_id ?? "n/a"}.`;
+      return t("operatorPushQueued", { id: payload.outbox_id ?? t("operatorNotAvailable") });
     });
-  }, [runAction]);
+  }, [runAction, t]);
 
   const resolveAlerts = useCallback(
     async (ids: string[], label: string) => {
-      await runAction(`resolve-alerts-${label}`, `Resolve alerts (${label})`, async () => {
-        if (ids.length === 0) throw new Error("No alerts selected.");
+      await runAction(`resolve-alerts-${label}`, t("operatorResolveAlerts", { label }), async () => {
+        if (ids.length === 0) throw new Error(t("operatorNoAlertsSelected"));
         const payload = await requestJson<{ updated: number }>("/api/v1/admin/alerts", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ids, resolved: true }),
         });
         setAlerts((prev) => prev.filter((alert) => !ids.includes(alert.id)));
-        return `Resolved ${payload.updated ?? 0} alerts.`;
+        return t("operatorResolvedAlerts", { count: payload.updated ?? 0 });
       });
     },
-    [runAction]
+    [runAction, t]
   );
 
   const resolveAnomalies = useCallback(
     async (ids: string[], label: string) => {
-      await runAction(`resolve-anomalies-${label}`, `Resolve anomalies (${label})`, async () => {
-        if (ids.length === 0) throw new Error("No anomalies selected.");
+      await runAction(`resolve-anomalies-${label}`, t("operatorResolveAnomalies", { label }), async () => {
+        if (ids.length === 0) throw new Error(t("operatorNoAnomaliesSelected"));
         const payload = await requestJson<{ updated: number }>("/api/v1/admin/anomalies", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ids, resolved: true }),
         });
         setAnomalies((prev) => prev.filter((anomaly) => !ids.includes(anomaly.id)));
-        return `Resolved ${payload.updated ?? 0} anomalies.`;
+        return t("operatorResolvedAnomalies", { count: payload.updated ?? 0 });
       });
     },
-    [runAction]
+    [runAction, t]
   );
 
   const setTenantOverride = useCallback(async () => {
-    await runAction("tenant-override", "Set tenant flag override", async () => {
+    await runAction("tenant-override", t("operatorSetTenantOverride"), async () => {
       if (!context?.tenant_id) {
-        throw new Error("Tenant context is missing.");
+        throw new Error(t("operatorTenantContextMissing"));
       }
       if (!overrideFlagKey.trim()) {
-        throw new Error("Choose a flag first.");
+        throw new Error(t("operatorChooseFlagFirst"));
       }
       await requestJson<{ success: boolean }>(`/api/v1/admin/tenants/${context.tenant_id}/flags`, {
         method: "POST",
@@ -245,9 +248,9 @@ export function OperatorWorkbenchClient() {
           variant: overrideVariant.trim() || null,
         }),
       });
-      return `Tenant override saved for ${overrideFlagKey}.`;
+      return t("operatorTenantOverrideSaved", { key: overrideFlagKey });
     });
-  }, [context?.tenant_id, overrideEnabled, overrideFlagKey, overrideVariant, runAction]);
+  }, [context?.tenant_id, overrideEnabled, overrideFlagKey, overrideVariant, runAction, t]);
 
   if (loading) {
     return (
@@ -260,10 +263,10 @@ export function OperatorWorkbenchClient() {
   if (error) {
     return (
       <DashboardGlassCard>
-        <EmptyState title="Operator workbench unavailable" subtitle={error} icon={<span className="text-2xl">⚠️</span>} />
+        <EmptyState title={t("operatorUnavailable")} subtitle={error} icon={<span className="text-2xl">⚠️</span>} />
         <div className="mt-4">
           <Button variant="secondary" onClick={() => void loadAll()}>
-            Retry
+            {tCommon("retry")}
           </Button>
         </div>
       </DashboardGlassCard>
@@ -273,30 +276,30 @@ export function OperatorWorkbenchClient() {
   return (
     <div className="space-y-6">
       <DashboardGlassCard>
-        <h2 className="text-aistroyka-headline font-semibold text-aistroyka-text-primary">Operator command bridge</h2>
+        <h2 className="text-aistroyka-headline font-semibold text-aistroyka-text-primary">{t("operatorCommandBridge")}</h2>
         <p className="mt-1 text-aistroyka-subheadline text-aistroyka-text-secondary">
-          Tenant-scoped operations, diagnostics, and safe rollout overrides.
+          {t("operatorCommandBridgeHint")}
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <div className="rounded-[var(--aistroyka-radius-md)] border border-aistroyka-border-subtle p-3">
-            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">Open alerts</p>
+            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">{t("operatorOpenAlerts")}</p>
             <p className="text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{alerts.length}</p>
           </div>
           <div className="rounded-[var(--aistroyka-radius-md)] border border-aistroyka-border-subtle p-3">
-            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">Open anomalies</p>
+            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">{t("operatorOpenAnomalies")}</p>
             <p className="text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{anomalies.length}</p>
           </div>
           <div className="rounded-[var(--aistroyka-radius-md)] border border-aistroyka-border-subtle p-3">
-            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">Failed jobs</p>
+            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">{t("operatorFailedJobs")}</p>
             <p className="text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{jobs.length}</p>
           </div>
         </div>
       </DashboardGlassCard>
 
       <DashboardGlassCard>
-        <h3 className="text-aistroyka-subheadline font-semibold text-aistroyka-text-primary">Operations & testing</h3>
+        <h3 className="text-aistroyka-subheadline font-semibold text-aistroyka-text-primary">{t("operatorOpsTesting")}</h3>
         <p className="mt-1 text-aistroyka-caption text-aistroyka-text-secondary">
-          Tenant health checks only. Cross-tenant cron controls moved to platform admin.
+          {t("operatorOpsTestingHint")}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
@@ -304,7 +307,7 @@ export function OperatorWorkbenchClient() {
             loading={runningAction === "diagnostics"}
             disabled={runningAction !== null}
           >
-            Run diagnostics snapshot
+            {t("operatorRunDiagnostics")}
           </Button>
           <Button
             variant="secondary"
@@ -312,7 +315,7 @@ export function OperatorWorkbenchClient() {
             loading={runningAction === "smoke-suite"}
             disabled={runningAction !== null}
           >
-            Run smoke suite
+            {t("operatorRunSmokeSuite")}
           </Button>
           <Button
             variant="ghost"
@@ -320,19 +323,22 @@ export function OperatorWorkbenchClient() {
             loading={runningAction === "push-test"}
             disabled={runningAction !== null}
           >
-            Send test push
+            {t("operatorSendTestPush")}
           </Button>
         </div>
         {diagnostics ? (
           <div className="mt-4 rounded-[var(--aistroyka-radius-md)] border border-aistroyka-border-subtle p-3">
             <p className="text-aistroyka-caption text-aistroyka-text-tertiary">
-              Build: {diagnostics.correlation?.build_sha ?? "n/a"} · env: {diagnostics.correlation?.app_env ?? "n/a"}
+              {t("operatorBuildEnv", {
+                build: diagnostics.correlation?.build_sha ?? t("operatorNotAvailable"),
+                env: diagnostics.correlation?.app_env ?? t("operatorNotAvailable"),
+              })}
             </p>
             <ul className="mt-2 space-y-1 text-aistroyka-subheadline text-aistroyka-text-secondary">
               {(diagnostics.incident_hints ?? []).length > 0 ? (
                 (diagnostics.incident_hints ?? []).map((hint) => <li key={hint}>- {hint}</li>)
               ) : (
-                <li>- No incident hints in current window.</li>
+                <li>- {t("operatorNoIncidentHints")}</li>
               )}
             </ul>
           </div>
@@ -340,7 +346,7 @@ export function OperatorWorkbenchClient() {
         {smokeReport ? (
           <div className="mt-4 rounded-[var(--aistroyka-radius-md)] border border-aistroyka-border-subtle p-3">
             <p className="text-aistroyka-subheadline font-medium text-aistroyka-text-primary">
-              Smoke suite: {smokeReport.overall}
+              {t("operatorSmokeSuiteStatus", { status: smokeReport.overall })}
             </p>
             <ul className="mt-2 space-y-1 text-aistroyka-caption text-aistroyka-text-secondary">
               {smokeReport.checks.map((check) => (
@@ -354,7 +360,7 @@ export function OperatorWorkbenchClient() {
       </DashboardGlassCard>
 
       <DashboardGlassCard>
-        <h3 className="text-aistroyka-subheadline font-semibold text-aistroyka-text-primary">Incident resolution console</h3>
+        <h3 className="text-aistroyka-subheadline font-semibold text-aistroyka-text-primary">{t("operatorIncidentConsole")}</h3>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
             variant="secondary"
@@ -362,7 +368,7 @@ export function OperatorWorkbenchClient() {
             loading={runningAction === "resolve-alerts-critical"}
             disabled={runningAction !== null || alerts.filter((a) => a.severity === "critical").length === 0}
           >
-            Resolve critical alerts
+            {t("operatorResolveCriticalAlerts")}
           </Button>
           <Button
             variant="secondary"
@@ -370,12 +376,12 @@ export function OperatorWorkbenchClient() {
             loading={runningAction === "resolve-anomalies-critical"}
             disabled={runningAction !== null || anomalies.filter((a) => a.severity === "critical").length === 0}
           >
-            Resolve critical anomalies
+            {t("operatorResolveCriticalAnomalies")}
           </Button>
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="rounded-[var(--aistroyka-radius-md)] border border-aistroyka-border-subtle p-3">
-            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">Recent alerts</p>
+            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">{t("operatorRecentAlerts")}</p>
             <div className="mt-2 space-y-2">
               {alerts.slice(0, 5).map((alert) => (
                 <div key={alert.id} className="rounded-[var(--aistroyka-radius-sm)] border border-aistroyka-border-subtle p-2">
@@ -387,26 +393,26 @@ export function OperatorWorkbenchClient() {
                     className="mt-2"
                     variant="ghost"
                     onClick={() =>
-                      void runAction(`resolve-alert-${alert.id}`, `Resolve alert ${alert.id}`, async () => {
+                      void runAction(`resolve-alert-${alert.id}`, t("operatorResolveAlert"), async () => {
                         await requestJson<{ success: boolean }>(`/api/v1/admin/alerts/${alert.id}/resolve`, {
                           method: "POST",
                           headers: { "Content-Type": "application/json" },
                         });
                         setAlerts((prev) => prev.filter((row) => row.id !== alert.id));
-                        return "Alert resolved.";
+                        return t("operatorAlertResolved");
                       })
                     }
                     loading={runningAction === `resolve-alert-${alert.id}`}
                     disabled={runningAction !== null}
                   >
-                    Resolve
+                    {t("operatorResolve")}
                   </Button>
                 </div>
               ))}
             </div>
           </div>
           <div className="rounded-[var(--aistroyka-radius-md)] border border-aistroyka-border-subtle p-3">
-            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">Recent anomalies</p>
+            <p className="text-aistroyka-caption text-aistroyka-text-tertiary">{t("operatorRecentAnomalies")}</p>
             <div className="mt-2 space-y-2">
               {anomalies.slice(0, 5).map((anomaly) => (
                 <div key={anomaly.id} className="rounded-[var(--aistroyka-radius-sm)] border border-aistroyka-border-subtle p-2">
@@ -421,7 +427,7 @@ export function OperatorWorkbenchClient() {
                     loading={runningAction === `resolve-anomalies-${anomaly.id}`}
                     disabled={runningAction !== null}
                   >
-                    Resolve
+                    {t("operatorResolve")}
                   </Button>
                 </div>
               ))}
@@ -431,17 +437,17 @@ export function OperatorWorkbenchClient() {
       </DashboardGlassCard>
 
       <DashboardGlassCard>
-        <h3 className="text-aistroyka-subheadline font-semibold text-aistroyka-text-primary">Tenant feature overrides</h3>
+        <h3 className="text-aistroyka-subheadline font-semibold text-aistroyka-text-primary">{t("operatorTenantOverrides")}</h3>
         <p className="mt-1 text-aistroyka-caption text-aistroyka-text-secondary">
-          Global flag rollout is platform-admin only. Tenant admins may set overrides for the current tenant.
+          {t("operatorTenantOverridesHint")}
         </p>
         <div className="mt-3 max-w-md space-y-2 rounded-[var(--aistroyka-radius-md)] border border-aistroyka-border-subtle p-3">
-          <p className="text-aistroyka-caption text-aistroyka-text-tertiary">Tenant override</p>
+          <p className="text-aistroyka-caption text-aistroyka-text-tertiary">{t("operatorTenantOverride")}</p>
           <select
             value={overrideFlagKey}
             onChange={(event) => setOverrideFlagKey(event.target.value)}
             className="w-full rounded-[var(--aistroyka-radius-md)] border border-aistroyka-border-subtle bg-aistroyka-bg-primary px-3 py-2 text-aistroyka-body"
-            aria-label="Select flag for override"
+            aria-label={t("operatorSelectFlag")}
           >
             {flags.map((flag) => (
               <option key={flag.key} value={flag.key}>
@@ -455,13 +461,13 @@ export function OperatorWorkbenchClient() {
               checked={overrideEnabled}
               onChange={(event) => setOverrideEnabled(event.target.checked)}
             />
-            Enabled for current tenant
+            {t("operatorEnabledForTenant")}
           </label>
           <Input
             value={overrideVariant}
             onChange={(event) => setOverrideVariant(event.target.value)}
-            placeholder="Optional variant"
-            aria-label="Override variant"
+            placeholder={t("operatorOptionalVariant")}
+            aria-label={t("operatorOverrideVariant")}
           />
           <Button
             variant="secondary"
@@ -469,15 +475,15 @@ export function OperatorWorkbenchClient() {
             loading={runningAction === "tenant-override"}
             disabled={runningAction !== null}
           >
-            Apply tenant override
+            {t("operatorApplyOverride")}
           </Button>
         </div>
       </DashboardGlassCard>
 
       <DashboardGlassCard>
-        <h3 className="text-aistroyka-subheadline font-semibold text-aistroyka-text-primary">Operator action log</h3>
+        <h3 className="text-aistroyka-subheadline font-semibold text-aistroyka-text-primary">{t("operatorActionLog")}</h3>
         {actionLog.length === 0 ? (
-          <p className="mt-2 text-aistroyka-caption text-aistroyka-text-secondary">No actions executed in this session.</p>
+          <p className="mt-2 text-aistroyka-caption text-aistroyka-text-secondary">{t("operatorNoActions")}</p>
         ) : (
           <div className="mt-3 space-y-2">
             {actionLog.map((entry) => (
@@ -490,7 +496,7 @@ export function OperatorWorkbenchClient() {
                   <p className="text-aistroyka-caption text-aistroyka-text-secondary">{entry.details}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant={entry.ok ? "success" : "danger"}>{entry.ok ? "ok" : "failed"}</Badge>
+                  <Badge variant={entry.ok ? "success" : "danger"}>{entry.ok ? t("operatorOk") : t("operatorFailed")}</Badge>
                   <span className="text-aistroyka-caption text-aistroyka-text-tertiary">
                     {new Date(entry.createdAt).toLocaleTimeString()}
                   </span>

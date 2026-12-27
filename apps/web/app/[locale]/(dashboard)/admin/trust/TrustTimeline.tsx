@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
@@ -10,6 +10,7 @@ type Point = { day: string; ai_trust_index: number; governance_risk_index: numbe
 
 export function TrustTimeline({ timeline }: { timeline: Point[] }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [days, setDays] = useState(30);
   const [metric, setMetric] = useState<"ati" | "gri">("ati");
 
@@ -73,7 +74,7 @@ export function TrustTimeline({ timeline }: { timeline: Point[] }) {
               key={p.day}
               className="flex-1 min-w-0 rounded-t bg-aistroyka-accent/60 hover:bg-aistroyka-accent"
               style={{ height: `${Math.max(4, h)}%` }}
-              title={`${p.day}: ${(v * 100).toFixed(0)}%`}
+              title={`${new Date(`${p.day}T12:00:00`).toLocaleDateString(locale)}: ${(v * 100).toFixed(0)}%`}
             />
           )
         })}

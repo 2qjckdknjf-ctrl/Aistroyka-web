@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
+import { localizeGeneratedIntelligenceText } from "@/lib/intelligence/intelligence-copy";
 import { getResourceHref } from "@/lib/intelligence/resource-links";
 import { useProjects } from "@/lib/projects/useProjects";
 import {
@@ -267,11 +268,11 @@ export function DashboardAIOperatingCenterClient() {
                       return (
                         <li key={r.id} className="flex flex-col gap-0.5">
                           <span className="text-aistroyka-subheadline font-medium text-aistroyka-text-primary">
-                            #{r.rank} {r.title}
+                            #{r.rank} {localizeGeneratedIntelligenceText(r.title, tDetail)}
                           </span>
-                          <p className="text-xs text-aistroyka-text-tertiary">{r.recommendedAction}</p>
+                          <p className="text-xs text-aistroyka-text-tertiary">{localizeGeneratedIntelligenceText(r.recommendedAction, tDetail)}</p>
                           {r.missingDataDisclaimer && (
-                            <p className="text-xs text-aistroyka-warning">{r.missingDataDisclaimer}</p>
+                            <p className="text-xs text-aistroyka-warning">{localizeGeneratedIntelligenceText(r.missingDataDisclaimer, tDetail)}</p>
                           )}
                           {href && (
                             <Link href={href} className="text-sm font-medium text-aistroyka-accent hover:underline">
