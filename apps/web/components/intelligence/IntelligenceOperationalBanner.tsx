@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
+import { localizeGeneratedIntelligenceText } from "@/lib/intelligence/intelligence-copy";
 import type { ManagerOperationalContextData } from "./types";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
@@ -38,7 +39,7 @@ export function IntelligenceOperationalBanner({
             <span className="mx-2 text-aistroyka-text-tertiary">·</span>
             <span className="font-medium">{tDetail(`trustBand_${operational.trust_band}`)}</span>
           </p>
-          <p className="mt-1 text-sm text-aistroyka-text-secondary">{operational.trust_summary}</p>
+          <p className="mt-1 text-sm text-aistroyka-text-secondary">{localizeGeneratedIntelligenceText(operational.trust_summary, tDetail)}</p>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <p className="text-xs text-aistroyka-text-tertiary font-mono">
@@ -57,7 +58,7 @@ export function IntelligenceOperationalBanner({
       {operational.disclaimers.length > 0 && (
         <ul className="mt-3 list-disc pl-5 text-sm text-aistroyka-warning space-y-1">
           {operational.disclaimers.map((d, i) => (
-            <li key={i}>{d}</li>
+            <li key={i}>{localizeGeneratedIntelligenceText(d, tDetail)}</li>
           ))}
         </ul>
       )}
@@ -69,7 +70,7 @@ export function IntelligenceOperationalBanner({
           </p>
           <ul className="mt-1 list-disc pl-5 text-sm text-aistroyka-text-secondary space-y-1">
             {operational.why_bullets.map((b, i) => (
-              <li key={i}>{b}</li>
+              <li key={i}>{localizeGeneratedIntelligenceText(b, tDetail)}</li>
             ))}
           </ul>
         </div>
@@ -82,7 +83,7 @@ export function IntelligenceOperationalBanner({
           </p>
           <ol className="mt-1 list-decimal pl-5 text-sm text-aistroyka-text-primary space-y-1">
             {operational.next_step_hints.map((h, i) => (
-              <li key={i}>{h}</li>
+              <li key={i}>{localizeGeneratedIntelligenceText(h, tDetail)}</li>
             ))}
           </ol>
         </div>

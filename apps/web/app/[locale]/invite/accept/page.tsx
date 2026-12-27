@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
+import { translateAcceptInviteError, translateInviteRole } from "@/lib/i18n/invite-api-errors";
 
 type InvitePreview = {
   tenantName: string;
@@ -71,7 +72,7 @@ function AcceptInviteContent() {
         .then((data) => {
           if (data.error) {
             setStatus("error");
-            setErrorMessage(data.error);
+            setErrorMessage(translateAcceptInviteError(data.error, t));
             return;
           }
           setStatus("success");
@@ -101,7 +102,7 @@ function AcceptInviteContent() {
           <h1 className="text-aistroyka-title2 font-bold text-aistroyka-text-primary">{t("acceptInviteTitle")}</h1>
           <p className="mt-aistroyka-2 text-aistroyka-subheadline text-aistroyka-text-secondary">
             {invitePreview?.tenantName
-              ? `${invitePreview.tenantName} · ${invitePreview.role}`
+              ? `${invitePreview.tenantName} · ${translateInviteRole(invitePreview.role, t)}`
               : t("signInToAccept")}
           </p>
           <p className="mt-aistroyka-2 text-aistroyka-caption text-aistroyka-text-tertiary">
