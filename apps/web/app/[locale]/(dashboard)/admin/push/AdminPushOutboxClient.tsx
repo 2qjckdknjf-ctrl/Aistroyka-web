@@ -17,11 +17,13 @@ import {
 } from "@/components/ui";
 import { exportTableToCsv } from "@/lib/cockpit/csvExport";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 interface OutboxRow {
   id: string;
   tenant_id: string;
   user_id: string;
+  user_label?: string;
   platform: string;
   type: string;
   status: string;
@@ -154,7 +156,7 @@ export function AdminPushOutboxClient() {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono text-aistroyka-caption truncate max-w-[80px] block" title={r.user_id}>{r.user_id.slice(0, 8)}…</span>
+                    <span className="text-aistroyka-caption truncate max-w-[120px] block" title={r.user_id}>{actorDisplayLabel(r.user_id, r.user_label)}</span>
                   </TableCell>
                   <TableCell>{r.platform}</TableCell>
                   <TableCell>{r.type}</TableCell>

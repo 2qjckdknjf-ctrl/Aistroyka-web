@@ -4524,7 +4524,13 @@
     "intelWhyHighRisks": "Il radar rischi mostra {count, plural, one {# segnale ad alta gravità} other {# segnali ad alta gravità}} nella finestra attuale.",
     "intelWhyInsufficient": "Per questo progetto sono registrati pochi operatori, attività o report.",
     "intelWhyLowConfidence": "La confidenza del modello di salute è bassa: confronta con la realtà di cantiere.",
-    "intelWhyPartial": "In alcune aree mancano report o evidenze; non ogni rischio è ugualmente visibile."
+    "intelWhyPartial": "In alcune aree mancano report o evidenze; non ogni rischio è ugualmente visibile.",
+    "approvalEventArchived": "Archiviato",
+    "approvalEventReviewed": "Revisionato",
+    "approvalEventSubmitted": "Inviato in revisione",
+    "approvalEventUploaded": "Caricato",
+    "approvalHistory": "Cronologia approvazioni",
+    "approvalHistoryEmpty": "Nessun evento di governance registrato per questo documento."
   },
   "governancePage": {
     "listSubtitle": "Governance ed escalation trasversali tra progetti attivi.",

@@ -4524,7 +4524,13 @@
     "intelWhyHighRisks": "El radar de riesgos muestra {count, plural, one {# señal de alta gravedad} other {# señales de alta gravedad}} en la ventana actual.",
     "intelWhyInsufficient": "Hay pocos trabajadores, tareas o informes registrados en este proyecto.",
     "intelWhyLowConfidence": "La confianza del modelo de salud es baja: contraste con la realidad de obra.",
-    "intelWhyPartial": "Faltan informes o evidencia en algunas áreas; no todos los riesgos son igual de visibles."
+    "intelWhyPartial": "Faltan informes o evidencia en algunas áreas; no todos los riesgos son igual de visibles.",
+    "approvalEventArchived": "Archivado",
+    "approvalEventReviewed": "Revisado",
+    "approvalEventSubmitted": "Enviado a revisión",
+    "approvalEventUploaded": "Subido",
+    "approvalHistory": "Historial de aprobación",
+    "approvalHistoryEmpty": "Aún no hay eventos de gobernanza para este documento."
   },
   "governancePage": {
     "listSubtitle": "Gobernanza y escalaciones entre proyectos activos.",

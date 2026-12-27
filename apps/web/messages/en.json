@@ -4549,7 +4549,13 @@
     "intelWhyHighRisks": "Risk radar shows {count, plural, one {# high-severity signal} other {# high-severity signals}} in the current window.",
     "intelWhyInsufficient": "Few workers, tasks, or reports are recorded for this project.",
     "intelWhyLowConfidence": "Health model confidence is low — cross-check with site reality.",
-    "intelWhyPartial": "Reports or evidence are missing in some areas; not every risk is equally visible."
+    "intelWhyPartial": "Reports or evidence are missing in some areas; not every risk is equally visible.",
+    "approvalEventArchived": "Archived",
+    "approvalEventReviewed": "Reviewed",
+    "approvalEventSubmitted": "Submitted for review",
+    "approvalEventUploaded": "Uploaded",
+    "approvalHistory": "Approval history",
+    "approvalHistoryEmpty": "No governance events recorded for this document yet."
   },
   "governancePage": {
     "listSubtitle": "Cross-project governance and escalation across active projects.",
