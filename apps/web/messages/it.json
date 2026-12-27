@@ -8,7 +8,8 @@
     "save": "Salva",
     "delete": "Elimina",
     "clear": "Svuota",
-    "loading": "Caricamento…"
+    "loading": "Caricamento…",
+    "noData": "Nessun dato"
   },
   "canon": {
     "screen01Label": "Portafoglio",

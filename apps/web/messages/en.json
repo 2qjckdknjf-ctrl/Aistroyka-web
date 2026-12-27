@@ -8,7 +8,8 @@
     "save": "Save",
     "delete": "Delete",
     "clear": "Clear",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "noData": "No data"
   },
   "canon": {
     "screen01Label": "Portfolio",
