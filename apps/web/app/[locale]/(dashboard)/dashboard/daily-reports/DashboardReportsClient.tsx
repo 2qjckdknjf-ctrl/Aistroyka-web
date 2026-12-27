@@ -26,6 +26,7 @@ import {
   reportStatusBadgeVariant,
 } from "./reports-list.utils";
 import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface ReportRow {
   id: string;
@@ -75,6 +76,7 @@ export function DashboardReportsClient({
 }) {
   const tDashboard = useTranslations("dashboard");
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const reportStatusOptions = [
     { value: "", label: tDetail("all") },
     { value: "submitted", label: tDetail("pendingApproval") },
@@ -191,10 +193,10 @@ export function DashboardReportsClient({
     const headers = [tDetail("reportId"), tDetail("status"), tDetail("worker"), tDetail("project"), tDetail("ai"), tDetail("volume"), tDetail("media"), tDetail("age"), tDetail("created")];
     const rows = data.slice(0, 500).map((r) => [
       r.id,
-      r.status,
+      formatPortalStatus(r.status, "report", tPortal),
       actorDisplayLabel(r.user_id, r.user_label),
       r.project_id ?? "",
-      r.analysis_status ?? "",
+      r.analysis_status ? formatPortalStatus(r.analysis_status, "ai", tPortal) : "",
       r.actual_volume != null || r.planned_volume != null
         ? formatReportVolume(r.actual_volume, r.planned_volume, tDetail)
         : "",
@@ -316,7 +318,7 @@ export function DashboardReportsClient({
                             ? "canon-risk-badge--high"
                             : "canon-risk-badge--medium"
                       }`}>
-                        {r.status}
+                        {formatPortalStatus(r.status, "report", tPortal)}
                       </span>
                     </td>
                     <td className="canon-hide-mobile text-xs tabular-nums">
@@ -375,7 +377,7 @@ export function DashboardReportsClient({
               </TableCell>
               <TableCell>
                 <Badge variant={reportStatusBadgeVariant(r.status)}>
-                  {r.status}
+                  {formatPortalStatus(r.status, "report", tPortal)}
                 </Badge>
               </TableCell>
               <TableCell>
@@ -394,7 +396,7 @@ export function DashboardReportsClient({
               </TableCell>
               <TableCell>
                 {r.analysis_status && r.analysis_status !== "none" ? (
-                  <Badge variant={r.analysis_status === "success" ? "success" : r.analysis_status === "failed" ? "danger" : "warning"}>{r.analysis_status}</Badge>
+                  <Badge variant={r.analysis_status === "success" ? "success" : r.analysis_status === "failed" ? "danger" : "warning"}>{formatPortalStatus(r.analysis_status, "ai", tPortal)}</Badge>
                 ) : (
                   "—"
                 )}

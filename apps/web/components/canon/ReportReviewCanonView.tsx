@@ -19,6 +19,7 @@ import { CanonPageHeader, CanonReportDecisionPanel } from "@/components/canon";
 import { getCanonProjectGradient } from "@/components/canon/canon-project-visual";
 import { ReportPublicationControls } from "@/components/canon/ReportPublicationControls";
 import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 export interface ReportReviewCanonData {
   id: string;
@@ -67,6 +68,7 @@ export function ReportReviewCanonView({
 }: ReportReviewCanonViewProps) {
   const t = useTranslations("canon");
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const canReview = report.status === "submitted";
   const mediaCount = report.media?.length ?? 0;
   const mediaUrls = (report.media ?? []).map((m) => m.file_url).filter((u): u is string => Boolean(u));
@@ -357,7 +359,7 @@ export function ReportReviewCanonView({
             </p>
             {analysis ? (
               <div className="mt-2">
-                <Badge variant={analysisStatusBadgeVariant(analysis.status)}>{analysis.status}</Badge>
+                <Badge variant={analysisStatusBadgeVariant(analysis.status)}>{formatPortalStatus(analysis.status, "ai", tPortal)}</Badge>
                 {analysis.summary ? (
                   <p className="mt-2 text-xs text-[var(--canon-text-muted)]">
                     {analysis.summary.analyzed}/{analysis.summary.mediaTotal} {tDetail("analyzed")}
@@ -438,7 +440,7 @@ export function ReportReviewCanonView({
 
       <div className="canon-glass p-3 text-xs text-[var(--canon-text-muted)] sm:p-4">
         <span className="font-medium text-[var(--canon-text-secondary)]">{tDetail("status")}: </span>
-        <Badge variant={reportStatusBadgeVariant(report.status)}>{report.status}</Badge>
+        <Badge variant={reportStatusBadgeVariant(report.status)}>{formatPortalStatus(report.status, "report", tPortal)}</Badge>
         <span className="mx-2">·</span>
         <span>{tDetail("reportIdLabel")}</span>
         <span className="font-mono">{report.id.slice(0, 8)}…</span>

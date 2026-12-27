@@ -43,6 +43,7 @@ import { ProjectCommercialPanel } from "./ProjectCommercialPanel";
 import { TelegramConnectCard } from "@/components/integrations/TelegramConnectCard";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { AiActionPanel } from "@/components/ai/AiActionPanel";
 import {
   CanonPageHeader,
@@ -440,6 +441,7 @@ function ProjectWorkersPanel({
   onPageChange: (p: number) => void;
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   if (query.isPending) return <Skeleton className="h-48" />;
   if (query.isError) return <p className="text-aistroyka-text-secondary p-4">{tDetail("failedLoadWorkers")}</p>;
   const { data: rows = [], total } = query.data ?? { data: [], total: 0 };
@@ -466,7 +468,7 @@ function ProjectWorkersPanel({
                 </Link>
               </TableCell>
               <TableCell>{r.role}</TableCell>
-              <TableCell>{r.status}</TableCell>
+              <TableCell>{formatPortalStatus(r.status, "membership", tPortal)}</TableCell>
               <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
             </TableRow>
           ))}
@@ -494,6 +496,7 @@ function ProjectContractorsPanel({
   onPageChange: (p: number) => void;
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   if (query.isPending) return <Skeleton className="h-48" />;
   if (query.isError) return <p className="text-aistroyka-text-secondary p-4">{tDetail("failedLoadContractors")}</p>;
   const { data: rows = [], total } = query.data ?? { data: [], total: 0 };
@@ -528,7 +531,7 @@ function ProjectContractorsPanel({
                   {actorDisplayLabel(r.user_id, r.user_label)}
                 </Link>
               </TableCell>
-              <TableCell>{r.status}</TableCell>
+              <TableCell>{formatPortalStatus(r.status, "membership", tPortal)}</TableCell>
               <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
               <TableCell>
                 <Link
@@ -566,6 +569,7 @@ function ProjectReportsPanel({
   canExportReports: boolean;
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   if (query.isPending) {
     return (
       <div className="p-4">
@@ -609,7 +613,7 @@ function ProjectReportsPanel({
                   {actorDisplayLabel(r.user_id, r.user_label)}
                 </Link>
               </TableCell>
-              <TableCell>{r.status}</TableCell>
+              <TableCell>{formatPortalStatus(r.status, "report", tPortal)}</TableCell>
               <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
             </TableRow>
           ))}
@@ -686,6 +690,7 @@ function ProjectUploadsPanel({
   onPageChange: (p: number) => void;
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   if (query.isPending) return <Skeleton className="h-48" />;
   if (query.isError) return <p className="text-aistroyka-text-secondary p-4">{tDetail("failedLoadUploads")}</p>;
   const { data: rows = [], total } = query.data ?? { data: [], total: 0 };
@@ -712,7 +717,7 @@ function ProjectUploadsPanel({
                   {actorDisplayLabel(r.user_id, r.user_label)}
                 </Link>
               </TableCell>
-              <TableCell>{r.status}</TableCell>
+              <TableCell>{formatPortalStatus(r.status, "upload", tPortal)}</TableCell>
               <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
             </TableRow>
           ))}
@@ -739,6 +744,7 @@ function ProjectAiPanel({
   onPageChange: (p: number) => void;
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const tPage = useTranslations("dashboardPageMeta");
   const tProject = useTranslations("projectDetail");
 
@@ -787,7 +793,7 @@ function ProjectAiPanel({
                   <TableRow key={r.id}>
                     <TableCell className="font-mono text-sm">{r.id.slice(0, 8)}…</TableCell>
                     <TableCell className="font-mono text-sm">{r.media_id.slice(0, 8)}…</TableCell>
-                    <TableCell>{r.status}</TableCell>
+                    <TableCell>{formatPortalStatus(r.status, "ai", tPortal)}</TableCell>
                     <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
                   </TableRow>
                 ))}

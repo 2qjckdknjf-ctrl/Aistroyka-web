@@ -10,7 +10,13 @@ export type PortalStatusGroup =
   | "issue"
   | "customerEstimate"
   | "report"
-  | "task";
+  | "task"
+  | "job"
+  | "ai"
+  | "push"
+  | "upload"
+  | "membership"
+  | "stakeholder";
 
 type Translate = (key: string, values?: Record<string, string | number | Date>) => string;
 

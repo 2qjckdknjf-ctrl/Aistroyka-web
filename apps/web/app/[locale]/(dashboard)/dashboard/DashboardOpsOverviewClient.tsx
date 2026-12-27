@@ -15,6 +15,7 @@ import {
   type OpsQueueDensityId,
 } from "./ops-overview-density.utils";
 import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface OpsOverviewKpis {
   activeProjects: number;
@@ -103,6 +104,7 @@ function KpiCardView({
 
 export function DashboardOpsOverviewClient() {
   const t = useTranslations("dashboard");
+  const tPortal = useTranslations("portalStatus");
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ["ops-overview"],
     queryFn: fetchOpsOverview,
@@ -272,7 +274,7 @@ export function DashboardOpsOverviewClient() {
                   href="/dashboard/ai?status=failed"
                   className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline"
                 >
-                  {a.id.slice(0, 8)}… ({a.status})
+                  {a.id.slice(0, 8)}… ({formatPortalStatus(a.status, "ai", tPortal)})
                 </Link>
               </li>
             ))
