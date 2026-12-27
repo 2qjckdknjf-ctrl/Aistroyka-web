@@ -8,6 +8,7 @@ import {
   CONSTRUCTION_VISION_USER_MESSAGE,
 } from "@/lib/ai/prompts";
 import { resolveAiProviderCredentials } from "@/lib/platform/ai/credentials/resolve-ai-provider-credentials";
+import { assertAiProviderDestinationBinding } from "@/lib/platform/ai-governance/provider-destination-binding";
 import type { VisionResult, VisionOptions } from "./provider.interface";
 import { ProviderRequestError } from "./provider.errors";
 
@@ -94,7 +95,13 @@ export async function invokeVision(
 
   let res: Response;
   try {
-    res = await fetch("https://api.anthropic.com/v1/messages", {
+    const anthropicUrl = "https://api.anthropic.com/v1/messages";
+    assertAiProviderDestinationBinding({
+      provider: "anthropic",
+      url: anthropicUrl,
+      tenantId: options?.tenantId ?? null,
+    });
+    res = await fetch(anthropicUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

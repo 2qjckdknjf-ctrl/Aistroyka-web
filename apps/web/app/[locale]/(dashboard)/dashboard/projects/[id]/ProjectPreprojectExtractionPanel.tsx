@@ -7,7 +7,8 @@
  */
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime } from "@/lib/i18n/format-locale";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, EmptyState, Input, Skeleton } from "@/components/ui";
 import { CanonSurface } from "@/components/canon/CanonSurface";
@@ -101,6 +102,7 @@ export function ProjectPreprojectExtractionPanel({
   skin?: "default" | "canon";
 }) {
   const t = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const isCanon = skin === "canon";
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
@@ -216,7 +218,7 @@ export function ProjectPreprojectExtractionPanel({
                   {run.source_kind} · {run.status}
                 </span>
                 <time className="text-xs text-aistroyka-text-secondary" dateTime={run.created_at}>
-                  {new Date(run.created_at).toLocaleString()}
+                  {formatLocaleDateTime(run.created_at, locale)}
                 </time>
               </div>
               <ul className="divide-y divide-aistroyka-border">

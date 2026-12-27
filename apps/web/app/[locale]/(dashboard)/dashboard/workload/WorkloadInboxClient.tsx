@@ -17,7 +17,7 @@ import {
   TableCell,
 } from "@/components/ui";
 import type { WorkloadInboxResult, WorkloadItem } from "@/lib/domain/workload/workload.types";
-import { formatWorkloadPriority, workloadPriorityBadgeClass } from "./statusBadgeStyles";
+import { workloadPriorityBadgeClass } from "./statusBadgeStyles";
 import { CanonSurface } from "@/components/canon/CanonSurface";
 import {
   countWorkloadByPriority,
@@ -26,23 +26,32 @@ import {
   sortWorkloadByPriority,
   type WorkloadPriorityFilter,
 } from "./workload-inbox.utils";
+import {
+  localizeWorkloadPriority,
+  localizeWorkloadReason,
+  localizeWorkloadTitle,
+} from "./workload-copy";
 
 async function fetchWorkload(audience: "manager" | "leadership"): Promise<WorkloadInboxResult> {
   const res = await fetch(`/api/v1/workload?audience=${audience}`, { credentials: "include" });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(typeof err.error === "string" ? err.error : "Failed to load");
+    throw new Error("workload_load_failed");
   }
   const j = await res.json();
   return j.data;
 }
 
-function priBadge(p: string) {
-  return <Badge className={workloadPriorityBadgeClass(p)}>{formatWorkloadPriority(p)}</Badge>;
+function priBadge(p: string, tDetail: ReturnType<typeof useTranslations>) {
+  return (
+    <Badge className={workloadPriorityBadgeClass(p)}>
+      {localizeWorkloadPriority(p, (key) => tDetail(key))}
+    </Badge>
+  );
 }
 
 export function WorkloadInboxClient({ skin = "default" }: { skin?: "default" | "canon" }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tCanon = useTranslations("canon");
   const isCanon = skin === "canon";
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -96,7 +105,7 @@ export function WorkloadInboxClient({ skin = "default" }: { skin?: "default" | "
   if (err) {
     return (
       <ErrorState
-        message={err instanceof Error ? err.message : tDetail("failedLoadInbox")}
+        message={tDetail("failedLoadInbox")}
         onRetry={() => {
           mgr.refetch();
           lead.refetch();
@@ -137,7 +146,7 @@ export function WorkloadInboxClient({ skin = "default" }: { skin?: "default" | "
                 key={chip.id}
                 type="button"
                 aria-pressed={pressed}
-                className={`min-h-aistroyka-touch rounded-[var(--aistroyka-radius-lg)] border px-3 text-aistroyka-caption font-medium capitalize ${
+                className={`min-h-aistroyka-touch rounded-[var(--aistroyka-radius-lg)] border px-3 text-aistroyka-caption font-medium ${
                   pressed
                     ? "border-aistroyka-accent bg-aistroyka-accent-light text-aistroyka-accent"
                     : "border-aistroyka-border-subtle text-aistroyka-text-tertiary hover:text-aistroyka-text-primary"
@@ -159,7 +168,13 @@ export function WorkloadInboxClient({ skin = "default" }: { skin?: "default" | "
           {tDetail("executionInbox")}
         </h2>
         <p className="mb-3 text-sm text-aistroyka-text-secondary">{tDetail("executionInboxHint")}</p>
-        <WorkloadList items={managerItems} empty={tDetail("nothingNeedsAttentionFilter")} tDetail={tDetail} isCanon={isCanon} />
+        <WorkloadList
+          items={managerItems}
+          empty={tDetail("nothingNeedsAttentionFilter")}
+          tDetail={tDetail}
+          tCanon={tCanon}
+          isCanon={isCanon}
+        />
       </section>
 
       {leadershipItems.length > 0 ? (
@@ -174,6 +189,7 @@ export function WorkloadInboxClient({ skin = "default" }: { skin?: "default" | "
             items={leadershipItems}
             empty={tDetail("noCriticalPortfolioProjects")}
             tDetail={tDetail}
+            tCanon={tCanon}
             isCanon={isCanon}
           />
         </section>
@@ -186,11 +202,13 @@ function WorkloadList({
   items,
   empty,
   tDetail,
+  tCanon,
   isCanon,
 }: {
   items: WorkloadItem[];
   empty: string;
   tDetail: ReturnType<typeof useTranslations>;
+  tCanon: ReturnType<typeof useTranslations>;
   isCanon: boolean;
 }) {
   if (items.length === 0) {
@@ -209,7 +227,7 @@ function WorkloadList({
           <li key={w.id}>
             <CanonSurface isCanon={isCanon} contentClassName="space-y-2 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                {priBadge(w.priority)}
+                {priBadge(w.priority, tDetail)}
                 <Link
                   href={w.action_url}
                   className="text-sm font-medium text-aistroyka-accent hover:underline"
@@ -217,8 +235,16 @@ function WorkloadList({
                   {tDetail("openArrow")}
                 </Link>
               </div>
-              <p className="font-medium text-aistroyka-text-primary">{w.title}</p>
-              <p className="text-xs text-aistroyka-text-tertiary">{w.reason}</p>
+              <p className="font-medium text-aistroyka-text-primary">
+                {localizeWorkloadTitle(w.title, (key, values) => tDetail(key, values))}
+              </p>
+              <p className="text-xs text-aistroyka-text-tertiary">
+                {localizeWorkloadReason(
+                  w.reason,
+                  (key, values) => tDetail(key, values),
+                  (key) => tCanon(key),
+                )}
+              </p>
               <p className="text-xs text-aistroyka-text-secondary">
                 {w.project_name ?? "—"}
               </p>
@@ -242,10 +268,18 @@ function WorkloadList({
             <TableBody>
               {items.map((w) => (
                 <TableRow key={w.id}>
-                  <TableCell>{priBadge(w.priority)}</TableCell>
+                  <TableCell>{priBadge(w.priority, tDetail)}</TableCell>
                   <TableCell>
-                    <p className="font-medium text-aistroyka-text-primary">{w.title}</p>
-                    <p className="mt-0.5 text-xs text-aistroyka-text-tertiary">{w.reason}</p>
+                    <p className="font-medium text-aistroyka-text-primary">
+                      {localizeWorkloadTitle(w.title, (key, values) => tDetail(key, values))}
+                    </p>
+                    <p className="mt-0.5 text-xs text-aistroyka-text-tertiary">
+                      {localizeWorkloadReason(
+                        w.reason,
+                        (key, values) => tDetail(key, values),
+                        (key) => tCanon(key),
+                      )}
+                    </p>
                   </TableCell>
                   <TableCell>{w.project_name ?? "—"}</TableCell>
                   <TableCell>

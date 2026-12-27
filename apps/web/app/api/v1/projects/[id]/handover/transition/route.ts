@@ -50,8 +50,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const rawOutcome = typeof body.expected_outcome === "string" ? body.expected_outcome : null;
   const rawCheckedAt = typeof body.expected_checked_at === "string" ? body.expected_checked_at : null;
-  let expectedReadiness: { checkedAt: string; outcome: HandoverReadinessOutcome } | null = null;
-  if (rawOutcome || rawCheckedAt) {
+  const rawFingerprint = typeof body.expected_fingerprint === "string" ? body.expected_fingerprint.trim() : "";
+  let expectedReadiness: {
+    checkedAt: string;
+    outcome: HandoverReadinessOutcome;
+    fingerprint?: string;
+  } | null = null;
+  if (rawOutcome || rawCheckedAt || rawFingerprint) {
     if (!rawOutcome || !(OUTCOMES as readonly string[]).includes(rawOutcome)) {
       return NextResponse.json({ error: "Invalid expected_outcome" }, { status: 400 });
     }
@@ -61,6 +66,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     expectedReadiness = {
       checkedAt: rawCheckedAt,
       outcome: rawOutcome as HandoverReadinessOutcome,
+      fingerprint: rawFingerprint || undefined,
     };
   }
 
