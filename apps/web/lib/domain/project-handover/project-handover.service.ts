@@ -18,6 +18,7 @@ const ORDER: ProjectHandoverStatus[] = ["in_progress", "handover_ready", "handed
 export type ExpectedHandoverReadiness = {
   checkedAt: string;
   outcome: HandoverReadinessOutcome;
+  fingerprint?: string | null;
 };
 
 export type TransitionHandoverResult = {
@@ -118,7 +119,11 @@ export async function transitionHandover(
 
   // T11: offline/stale client decided on an older readiness version — do not overwrite.
   if (expectedReadiness?.outcome) {
-    if (expectedReadiness.outcome !== readiness.outcome) {
+    const fingerprintMismatch =
+      typeof expectedReadiness.fingerprint === "string" &&
+      expectedReadiness.fingerprint.length > 0 &&
+      expectedReadiness.fingerprint !== readiness.fingerprint;
+    if (expectedReadiness.outcome !== readiness.outcome || fingerprintMismatch) {
       return {
         ok: false,
         error:
