@@ -4967,7 +4967,15 @@
     "trustLevelMedium": "Средний",
     "trustSeverityCritical": "Критично",
     "trustSeverityInfo": "Инфо",
-    "trustSeverityWarning": "Предупреждение"
+    "trustSeverityWarning": "Предупреждение",
+    "billingPilotForbidden": "Управлять пилотными пространствами оплаты может только владелец платформы.",
+    "billingPilotInvalidBody": "Запрос пилота оплаты некорректен. Попробуйте ещё раз.",
+    "billingPilotNotInCohort": "Это рабочее пространство не входит в пилотную когорту оплаты.",
+    "billingPilotRateLimited": "Слишком много запросов пилота оплаты. Попробуйте через минуту.",
+    "billingPilotSessionStale": "Войдите снова, чтобы продолжить.",
+    "billingPilotUnavailable": "Диагностика пилота оплаты временно недоступна.",
+    "billingPilotWorkspaceInvalid": "Укажите корректный UUID рабочего пространства.",
+    "billingPilotWorkspaceRequired": "Укажите ID рабочего пространства."
   },
   "governancePage": {
     "listSubtitle": "Кросс-проектное управление и эскалации по активным проектам.",

@@ -4942,7 +4942,15 @@
     "trustLevelMedium": "Medio",
     "trustSeverityCritical": "Critico",
     "trustSeverityInfo": "Info",
-    "trustSeverityWarning": "Avviso"
+    "trustSeverityWarning": "Avviso",
+    "billingPilotForbidden": "Solo il titolare della piattaforma può gestire gli spazi del pilota di fatturazione.",
+    "billingPilotInvalidBody": "La richiesta del pilota di fatturazione non è valida. Riprova.",
+    "billingPilotNotInCohort": "Questo spazio di lavoro non è nella coorte del pilota di fatturazione.",
+    "billingPilotRateLimited": "Troppe richieste del pilota di fatturazione. Riprova tra un minuto.",
+    "billingPilotSessionStale": "Accedi di nuovo per continuare.",
+    "billingPilotUnavailable": "La diagnostica del pilota di fatturazione non è disponibile al momento.",
+    "billingPilotWorkspaceInvalid": "Inserisci un UUID dello spazio di lavoro valido.",
+    "billingPilotWorkspaceRequired": "Inserisci un ID dello spazio di lavoro."
   },
   "governancePage": {
     "listSubtitle": "Governo ed escalation trasversali tra progetti attivi.",
