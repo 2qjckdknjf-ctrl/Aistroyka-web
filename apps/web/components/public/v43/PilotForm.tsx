@@ -7,6 +7,7 @@ import { ArrowRight, Lock } from "lucide-react";
 import { buildPilotLeadPayload } from "../v41/v41-pilot-message";
 import { postPublicContactLead } from "@/lib/public/post-public-contact-lead";
 import { trackGrowthEvent } from "@/lib/growth/track-event";
+import { translateContactError } from "@/lib/i18n/contact-api-errors";
 
 const OBJECT_RANGE_KEYS = ["range1", "range2", "range3"] as const;
 const ROLE_KEYS = ["rolePm", "roleOwner", "roleField", "roleOther"] as const;
@@ -37,7 +38,7 @@ export function PilotForm() {
   const fieldErrors = useMemo(() => {
     const errors: string[] = [];
     if (step >= 1) {
-      if (!values.name.trim()) errors.push(t("name"));
+      if (!values.name.trim()) errors.push(tPilot("name"));
       if (!values.email.trim()) errors.push(tPilot("email"));
       if (!values.company.trim()) errors.push(tPilot("company"));
     }
@@ -79,7 +80,7 @@ export function PilotForm() {
       const result = await postPublicContactLead(payload, locale);
       if (!result.ok) {
         setStatus("error");
-        setErrorMessage(result.error ?? tPilot("error"));
+        setErrorMessage(translateContactError(result.error, tPilot));
         return;
       }
       setStatus("success");

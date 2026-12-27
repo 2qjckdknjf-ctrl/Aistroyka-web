@@ -1,11 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { getEngineError } from "@/lib/engine/normalizeError";
 import type { EngineError } from "@/lib/engine/errors";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { localizeQueryBoundaryError } from "./query-boundary-copy";
 
 export interface QueryBoundaryProps<T> {
   /** Result of useQuery (data, isPending, isError, error, refetch). */
@@ -37,11 +39,14 @@ export function QueryBoundary<T>({
   query,
   children,
   emptyCondition = (d) => d == null,
-  emptyTitle = "No data",
+  emptyTitle,
   emptySubtitle = "",
   emptyAction,
   loadingFallback,
 }: QueryBoundaryProps<T>) {
+  const tCommon = useTranslations("common");
+  const tErr = useTranslations("apiErrors");
+  const tDetail = useTranslations("dashboardDetail");
   const { data, isPending, isError, error, refetch } = query;
 
   if (isPending) {
@@ -49,15 +54,19 @@ export function QueryBoundary<T>({
   }
 
   if (isError) {
-    const { message } = mapQueryErrorToUI(error);
-    return <ErrorState message={message} onRetry={() => refetch()} />;
+    return (
+      <ErrorState
+        message={localizeQueryBoundaryError(error, tErr, tDetail)}
+        onRetry={() => refetch()}
+      />
+    );
   }
 
   if (emptyCondition(data as T)) {
     return (
       <EmptyState
         icon={<span className="text-2xl text-aistroyka-text-tertiary">—</span>}
-        title={emptyTitle}
+        title={emptyTitle ?? tCommon("noData")}
         subtitle={emptySubtitle}
         action={emptyAction}
       />

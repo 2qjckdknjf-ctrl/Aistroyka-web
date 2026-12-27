@@ -22,6 +22,7 @@ const ADMIN_HOST_MARKETING_PREFIXES = [
   "/platform",
   "/pricing",
   "/privacy",
+  "/account-deletion",
   "/projects-showcase",
   "/security",
   "/solutions",

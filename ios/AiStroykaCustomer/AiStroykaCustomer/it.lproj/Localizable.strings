@@ -177,3 +177,12 @@
 "cust_delete_account_action" = "Elimina account";
 "cust_delete_account_failed" = "Impossibile eliminare l'account. Riprova.";
 "cust_cancel" = "Annulla";
+"ugc_report_title" = "Segnala contenuto o un utente";
+"ugc_report_kind" = "Cosa vuoi segnalare?";
+"ugc_report_kind_content" = "Contenuto";
+"ugc_report_kind_user" = "Utente";
+"ugc_report_target" = "Id contenuto o utente";
+"ugc_report_details" = "Dettagli";
+"ugc_report_submit" = "Invia segnalazione";
+"ugc_report_saved" = "Segnalazione salvata per la revisione dello spazio.";
+"ugc_report_failed" = "Impossibile salvare la segnalazione. Verifica che l’obiettivo appartenga a questo spazio.";

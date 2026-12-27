@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { bindRequestLocale } from "@/lib/i18n/bind-request-locale";
 import { createClient } from "@/lib/supabase/server";
 import { JobStatusBadge } from "../projects/JobStatusBadge";
 import { AISystemHealth } from "./AISystemHealth";
@@ -18,9 +19,14 @@ type JobRow = {
   media: { project_id: string } | { project_id: string }[] | null;
 };
 
-export default async function AdminPage() {
-  const tPage = await getTranslations("dashboardPageMeta");
-  const tDetail = await getTranslations("dashboardDetail");
+export default async function AdminPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await bindRequestLocale(params);
+  const tPage = await getTranslations({ locale, namespace: "dashboardPageMeta" });
+  const tDetail = await getTranslations({ locale, namespace: "dashboardDetail" });
   const supabase = await createClient();
   const { data: jobs } = await supabase
     .from("analysis_jobs")

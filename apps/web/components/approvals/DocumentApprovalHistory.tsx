@@ -1,10 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 interface ApprovalEvent {
   action: string;
   user_id: string | null;
+  user_label?: string | null;
   created_at: string;
   details: Record<string, unknown>;
 }
@@ -24,16 +27,20 @@ async function fetchApprovalHistory(projectId: string, documentId: string): Prom
   return json.data;
 }
 
-function eventLabel(action: string, details: Record<string, unknown>): string {
-  if (action === "document_upload") return "Uploaded";
-  if (action === "document_submit_for_review") return "Submitted for review";
+function eventLabel(
+  action: string,
+  details: Record<string, unknown>,
+  t: ReturnType<typeof useTranslations<"dashboardDetail">>
+): string {
+  if (action === "document_upload") return t("approvalEventUploaded");
+  if (action === "document_submit_for_review") return t("approvalEventSubmitted");
   if (action === "document_review") {
     const to = typeof details.to === "string" ? details.to : null;
-    if (to === "approved") return "Approved";
-    if (to === "rejected") return "Rejected";
-    return "Reviewed";
+    if (to === "approved") return t("approved");
+    if (to === "rejected") return t("rejected");
+    return t("approvalEventReviewed");
   }
-  if (action === "document_archive") return "Archived";
+  if (action === "document_archive") return t("approvalEventArchived");
   return action;
 }
 
@@ -44,6 +51,7 @@ export function DocumentApprovalHistory({
   projectId: string;
   documentId: string;
 }) {
+  const t = useTranslations("dashboardDetail");
   const { data, isPending, isError } = useQuery({
     queryKey: ["document-approval-history", projectId, documentId],
     queryFn: () => fetchApprovalHistory(projectId, documentId),
@@ -55,11 +63,11 @@ export function DocumentApprovalHistory({
   return (
     <div className="pt-1">
       <h3 className="text-aistroyka-headline font-semibold text-aistroyka-text-primary mb-2">
-        Approval history
+        {t("approvalHistory")}
       </h3>
       {data.events.length === 0 ? (
         <p className="text-aistroyka-text-tertiary text-sm">
-          No governance events recorded for this document yet.
+          {t("approvalHistoryEmpty")}
         </p>
       ) : (
         <ul className="space-y-2 text-sm">
@@ -69,9 +77,11 @@ export function DocumentApprovalHistory({
                 {new Date(e.created_at).toLocaleString()}
               </span>
               <span className="text-aistroyka-text-secondary">
-                {eventLabel(e.action, e.details)}
+                {eventLabel(e.action, e.details, t)}
                 {e.user_id && (
-                  <span className="text-aistroyka-text-tertiary ml-1">(user {e.user_id.slice(0, 8)}…)</span>
+                  <span className="text-aistroyka-text-tertiary ml-1">
+                    ({actorDisplayLabel(e.user_id, e.user_label)})
+                  </span>
                 )}
               </span>
             </li>
@@ -81,4 +91,3 @@ export function DocumentApprovalHistory({
     </div>
   );
 }
-

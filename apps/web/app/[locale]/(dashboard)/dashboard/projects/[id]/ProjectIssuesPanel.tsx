@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Skeleton,
@@ -42,6 +43,7 @@ export function ProjectIssuesPanel({
   query: { data?: Issue[]; isPending: boolean; isError: boolean };
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const tPortal = useTranslations("portalStatus");
   const queryClient = useQueryClient();
   const [showCreate, setShowCreate] = useState(false);
@@ -143,7 +145,7 @@ export function ProjectIssuesPanel({
                 <Badge className={issueStatusBadgeClass(i.status)}>{formatPortalStatus(i.status, "issue", tPortal)}</Badge>
               </TableCell>
               <TableCell className="text-aistroyka-text-secondary">
-                {new Date(i.created_at).toLocaleDateString()}
+                {formatLocaleDate(i.created_at, locale)}
               </TableCell>
               <TableCell>
                 {i.evidence_url ? (

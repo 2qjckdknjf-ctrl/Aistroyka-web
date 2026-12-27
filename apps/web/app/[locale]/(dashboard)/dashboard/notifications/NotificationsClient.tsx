@@ -27,6 +27,10 @@ import {
   sortNotificationsByAttention,
   type NotificationReadFilter,
 } from "./notifications-workspace.utils";
+import {
+  localizeManagerNotificationBody,
+  localizeManagerNotificationTitle,
+} from "./notifications-copy";
 
 interface Notification {
   id: string;
@@ -47,7 +51,7 @@ interface ListResponse {
 
 async function fetchNotifications(): Promise<ListResponse> {
   const res = await fetch("/api/v1/notifications?limit=50", { credentials: "include" });
-  if (!res.ok) throw new Error("Failed to load notifications");
+  if (!res.ok) throw new Error("notifications_load_failed");
   return res.json();
 }
 
@@ -56,7 +60,7 @@ async function markRead(id: string): Promise<void> {
     method: "PATCH",
     credentials: "include",
   });
-  if (!res.ok) throw new Error("Failed to mark as read");
+  if (!res.ok) throw new Error("notifications_mark_read_failed");
 }
 
 async function markAllRead(): Promise<void> {
@@ -64,7 +68,7 @@ async function markAllRead(): Promise<void> {
     method: "PATCH",
     credentials: "include",
   });
-  if (!res.ok) throw new Error("Failed to mark all as read");
+  if (!res.ok) throw new Error("notifications_mark_all_failed");
 }
 
 export function NotificationsClient({ skin = "default" }: { skin?: "default" | "canon" }) {
@@ -139,7 +143,7 @@ export function NotificationsClient({ skin = "default" }: { skin?: "default" | "
         <EmptyState
           icon={<span className="text-2xl">⚠️</span>}
           title={t("loadFailed")}
-          subtitle={error instanceof Error ? error.message : t("unknownError")}
+          subtitle={t("unknownError")}
           action={
             <Button
               variant="secondary"
@@ -208,6 +212,12 @@ export function NotificationsClient({ skin = "default" }: { skin?: "default" | "
         </div>
       </CanonSurface>
 
+      {markReadMutation.isError || markAllMutation.isError ? (
+        <p className="mb-3 text-sm text-aistroyka-error" role="status">
+          {markAllMutation.isError ? t("markAllReadFailed") : t("markReadFailed")}
+        </p>
+      ) : null}
+
       {notifications.length === 0 ? (
         <CanonSurface isCanon={isCanon}>
           <EmptyState
@@ -234,10 +244,12 @@ export function NotificationsClient({ skin = "default" }: { skin?: "default" | "
                       !n.read_at ? "text-aistroyka-text-primary" : "text-aistroyka-text-secondary"
                     }`}
                   >
-                    {n.title}
+                    {localizeManagerNotificationTitle(n.title, (key, values) => t(key, values))}
                   </Link>
                   {n.body ? (
-                    <p className="line-clamp-2 text-xs text-aistroyka-text-tertiary">{n.body}</p>
+                    <p className="line-clamp-2 text-xs text-aistroyka-text-tertiary">
+                      {localizeManagerNotificationBody(n.body, (key, values) => t(key, values))}
+                    </p>
                   ) : null}
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-aistroyka-text-tertiary">
                     <span>{new Date(n.created_at).toLocaleString()}</span>
@@ -296,11 +308,11 @@ export function NotificationsClient({ skin = "default" }: { skin?: "default" | "
                             : "text-aistroyka-text-secondary"
                         }`}
                       >
-                        {n.title}
+                        {localizeManagerNotificationTitle(n.title, (key, values) => t(key, values))}
                       </Link>
                       {n.body ? (
                         <p className="mt-0.5 line-clamp-1 text-xs text-aistroyka-text-tertiary">
-                          {n.body}
+                          {localizeManagerNotificationBody(n.body, (key, values) => t(key, values))}
                         </p>
                       ) : null}
                     </TableCell>

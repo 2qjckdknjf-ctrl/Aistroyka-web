@@ -13,6 +13,7 @@ import {
 import { getServiceRequestDetail, patchServiceRequestManager } from "@/lib/domain/aftercare/aftercare.service";
 import { canManageAftercareRequests } from "@/lib/domain/aftercare/aftercare.policy";
 import type { ServiceRequestCoverageType } from "@/lib/domain/aftercare/aftercare.types";
+import { actorDisplayLabel, actorLabelForId, resolveTenantActorLabels } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,27 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!data) return NextResponse.json({ error: error || "Not found" }, { status: 404 });
 
   const isManager = await canManageAftercareRequests(supabase, ctx, projectId);
+  if (isManager && data && "events" in data && Array.isArray(data.events) && "created_by" in data) {
+    const labels = await resolveTenantActorLabels(supabase, ctx.tenantId!, [
+      ...data.events.map((e) => e.actor_user_id),
+      data.created_by,
+      data.assigned_to ?? "",
+      data.resolved_by ?? "",
+    ]);
+    return NextResponse.json({
+      data: {
+        ...data,
+        created_by_label: actorLabelForId(data.created_by, labels),
+        assigned_to_label: actorLabelForId(data.assigned_to, labels),
+        resolved_by_label: actorLabelForId(data.resolved_by, labels),
+        events: data.events.map((e) => ({
+          ...e,
+          actor_label: actorDisplayLabel(e.actor_user_id, labels[e.actor_user_id]),
+        })),
+      },
+      audience: "manager",
+    });
+  }
   return NextResponse.json({ data, audience: isManager ? "manager" : "stakeholder" });
 }
 
