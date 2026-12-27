@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { Link } from "@/i18n/navigation";
 import {
   SectionHeader,
@@ -256,6 +257,8 @@ export function OwnerViewClient({ projectId }: { projectId: string }) {
   const tPage = useTranslations("dashboardPageMeta");
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
   const [decisionDoc, setDecisionDoc] = useState<Document | null>(null);
   const [decisionComment, setDecisionComment] = useState("");
@@ -291,7 +294,7 @@ export function OwnerViewClient({ projectId }: { projectId: string }) {
     },
     onError: (err) => {
       if (err instanceof Error && err.message !== "decision_failed") {
-        setDecisionError(err.message);
+        setDecisionError(translateApiError(err.message, tErr));
         return;
       }
       setDecisionError(tDetail("decisionFailed"));
@@ -331,7 +334,7 @@ export function OwnerViewClient({ projectId }: { projectId: string }) {
     onError: (err) => {
       setBulkDecisionFailures([]);
       if (err instanceof Error && err.message !== "decision_failed") {
-        setBulkDecisionError(err.message);
+        setBulkDecisionError(translateApiError(err.message, tErr));
         return;
       }
       setBulkDecisionError(tDetail("bulkDecisionFailed"));
@@ -520,7 +523,9 @@ export function OwnerViewClient({ projectId }: { projectId: string }) {
           title={tDetail("projectNotFound")}
           subtitle={
             projectQuery.error instanceof Error
-              ? projectQuery.error.message
+              ? projectQuery.error.message === "Not found"
+                ? tCommon("pageNotFound")
+                : translateApiError(projectQuery.error.message, tErr)
               : tDetail("youMayNotHaveAccess")
           }
           action={
@@ -932,7 +937,7 @@ export function OwnerViewClient({ projectId }: { projectId: string }) {
                       <li key={`${row.document_id}:${row.error}`} className="text-xs text-aistroyka-error">
                         {tDetail("bulkFailureLine", {
                           id: row.document_id.slice(0, 8),
-                          reason: row.error,
+                          reason: translateApiError(row.error, tErr),
                         })}
                       </li>
                     ))}

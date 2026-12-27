@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
@@ -12,6 +13,8 @@ export function ClientPortalManagerCard({
   projectId: string;
   initialEnabled: boolean;
 }) {
+  const t = useTranslations("dashboardDetail");
+  const tApi = useTranslations("apiErrors");
   const queryClient = useQueryClient();
   const [enabled, setEnabled] = useState(initialEnabled);
 
@@ -35,15 +38,19 @@ export function ClientPortalManagerCard({
     },
   });
 
+  const errorMessage =
+    mutation.error instanceof Error
+      ? mutation.error.message === "Update failed"
+        ? tApi("updateFailed")
+        : mutation.error.message
+      : null;
+
   return (
     <DashboardGlassCard className="border-l-4 border-l-aistroyka-info p-4">
       <h3 className="text-aistroyka-caption font-semibold uppercase tracking-wide text-aistroyka-text-tertiary">
-        Client portal
+        {t("clientPortalCardTitle")}
       </h3>
-      <p className="mt-1 text-sm text-aistroyka-text-secondary">
-        Control what project owners (customer role) can see. Mark individual milestones and documents as visible in their
-        edit panels.
-      </p>
+      <p className="mt-1 text-sm text-aistroyka-text-secondary">{t("clientPortalCardHint")}</p>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="flex items-center gap-2 text-sm text-aistroyka-text-primary">
           <input
@@ -52,20 +59,20 @@ export function ClientPortalManagerCard({
             disabled={mutation.isPending}
             onChange={(e) => mutation.mutate({ client_portal_enabled: e.target.checked })}
           />
-          Enable client portal
+          {t("enableClientPortal")}
         </label>
       </div>
       {enabled && (
         <p className="mt-2 text-xs text-aistroyka-text-tertiary">
-          Preview:{" "}
+          {t("clientPortalPreview")}{" "}
           <Link href={`/dashboard/projects/${projectId}/client`} className="text-aistroyka-accent hover:underline">
-            Open client view
+            {t("openClientView")}
           </Link>
         </p>
       )}
-      {mutation.isError && mutation.error instanceof Error ? (
+      {mutation.isError && errorMessage ? (
         <p className="mt-2 text-sm text-aistroyka-error" role="alert">
-          {mutation.error.message}
+          {errorMessage}
         </p>
       ) : null}
     </DashboardGlassCard>
