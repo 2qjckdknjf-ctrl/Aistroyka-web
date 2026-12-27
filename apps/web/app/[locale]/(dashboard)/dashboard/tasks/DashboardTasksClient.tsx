@@ -25,6 +25,7 @@ import { useFilterParams } from "@/lib/cockpit/useFilterParams";
 import { FilterBar } from "@/components/cockpit/FilterBar";
 import { exportTableToCsv } from "@/lib/cockpit/csvExport";
 import { DashboardTaskDetailClient } from "./[id]/DashboardTaskDetailClient";
+import { workerOptionLabel } from "@/lib/dashboard/worker-option-label";
 import {
   TASK_BOARD_COLUMNS,
   buildTaskDetailHref,
@@ -116,7 +117,7 @@ export function DashboardTasksClient({
   const [error, setError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [assignTaskId, setAssignTaskId] = useState<string | null>(null);
-  const [workers, setWorkers] = useState<{ user_id: string }[]>([]);
+  const [workers, setWorkers] = useState<{ user_id: string; label?: string | null }[]>([]);
   const [assigningWorkerId, setAssigningWorkerId] = useState<string>("");
 
   // V2-WEB-01: stable openCreate + ref for parent register — avoids effect↔setState loops
@@ -192,11 +193,11 @@ export function DashboardTasksClient({
       .then((json: { data?: { id: string; name: string }[] }) => setProjects(json.data ?? []));
   }, []);
 
-  const [workersForFilter, setWorkersForFilter] = useState<{ user_id: string }[]>([]);
+  const [workersForFilter, setWorkersForFilter] = useState<{ user_id: string; label?: string | null }[]>([]);
   useEffect(() => {
     fetch("/api/v1/workers", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : { data: [] }))
-      .then((json: { data?: { user_id: string }[] }) => setWorkersForFilter(json.data ?? []));
+      .then((json: { data?: { user_id: string; label?: string | null }[] }) => setWorkersForFilter(json.data ?? []));
   }, []);
 
   useEffect(() => {
@@ -215,11 +216,11 @@ export function DashboardTasksClient({
     if (projectId) {
       fetch(`/api/v1/projects/${projectId}/workers?limit=100`, { credentials: "include" })
         .then((r) => (r.ok ? r.json() : { data: [] }))
-        .then((json: { data?: { user_id: string }[] }) => setWorkers(json.data ?? []));
+        .then((json: { data?: { user_id: string; label?: string | null }[] }) => setWorkers(json.data ?? []));
     } else {
       fetch("/api/v1/workers", { credentials: "include" })
         .then((r) => (r.ok ? r.json() : { data: [] }))
-        .then((json: { data?: { user_id: string }[] }) => setWorkers(json.data ?? []));
+        .then((json: { data?: { user_id: string; label?: string | null }[] }) => setWorkers(json.data ?? []));
     }
   }, [assignTaskId, createOpen, data, searchParams]);
 
@@ -834,7 +835,7 @@ export function DashboardTasksClient({
                 <option value="">{tDetail("unassigned")}</option>
                 {workers.map((w) => (
                   <option key={w.user_id} value={w.user_id}>
-                    {w.user_id.slice(0, 8)}…
+                    {workerOptionLabel(w)}
                   </option>
                 ))}
               </Select>
@@ -859,7 +860,7 @@ export function DashboardTasksClient({
               <option value="">{tDetail("selectWorker")}</option>
               {workers.map((w) => (
                 <option key={w.user_id} value={w.user_id}>
-                  {w.user_id.slice(0, 8)}…
+                  {workerOptionLabel(w)}
                 </option>
               ))}
             </Select>
