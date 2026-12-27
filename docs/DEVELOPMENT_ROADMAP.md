@@ -114,3 +114,8 @@
 | 4 | Mobile | Sync 409, push send, upload flow |
 | 5 | Dashboard | Admin UI and analytics complete |
 | 6 | Scale/hardening | Cron, deploy verification, migrations, observability, runbooks |
+
+
+## 27.12.2026 — локальный указатель на свежую плановую ветку
+
+Владелец утвердил новые задачи из анализа explAIn. Они внесены в актуальную изолированную docs-only ветку (AISTROYKA/ROMA ab0cfb28): [обновлённый план](</Users/alex/Projects/AISTROYKA-plan-andrey-2026-12-27/docs/DEVELOPMENT_ROADMAP.md>). [Единый указатель проектов](</Users/alex/Projects/AI_PROJECT_PLAN_UPDATES_2026-12-27.md>). Не повторять выполненное, сверить эти пункты перед началом следующей задачи; рабочая ветка/код не переключаются.
