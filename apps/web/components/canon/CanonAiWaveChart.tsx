@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 
 export type AiWavePoint = {
+  key?: string;
   label: string;
   total: number;
   risk: number;
@@ -36,8 +38,15 @@ function buildSmoothPath(points: AiWavePoint[], width: number, height: number, k
   return d;
 }
 
+function wavePointLabel(point: AiWavePoint | undefined, locale: string): string {
+  if (!point) return "";
+  if (point.key) return formatLocaleDate(`${point.key}T12:00:00`, locale, { weekday: "short" });
+  return point.label;
+}
+
 export function CanonAiWaveChart({ points }: { points: AiWavePoint[] }) {
   const t = useTranslations("canon");
+  const locale = useLocale();
   const totalPath = useMemo(() => buildSmoothPath(points, 400, 80, "total"), [points]);
   const riskPath = useMemo(() => buildSmoothPath(points, 400, 80, "risk"), [points]);
 
@@ -63,8 +72,8 @@ export function CanonAiWaveChart({ points }: { points: AiWavePoint[] }) {
       </svg>
       {points.length > 0 ? (
         <div className="mt-1 flex justify-between text-[10px] text-[var(--canon-text-muted)]">
-          <span>{points[0]?.label}</span>
-          <span>{points[points.length - 1]?.label}</span>
+          <span>{wavePointLabel(points[0], locale)}</span>
+          <span>{wavePointLabel(points[points.length - 1], locale)}</span>
         </div>
       ) : (
         <p className="mt-2 text-xs text-[var(--canon-text-muted)]">{t("aiPortfolioChartEmpty")}</p>
