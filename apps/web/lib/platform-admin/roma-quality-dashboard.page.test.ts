@@ -47,8 +47,8 @@ describe("ROMA live quality dashboard", () => {
     expect(clientSrc).toMatch(/platformTimeline/);
     expect(pageSrc).toMatch(/buildRomaEngineeringIntelligence/);
     expect(pageSrc).toMatch(/intelligence={intelligence}/);
-    expect(clientSrc).toMatch(/Owner operator summary/);
-    expect(clientSrc).toMatch(/Why this decision/);
+    expect(clientSrc).toMatch(/ownerOperatorSummary/);
+    expect(clientSrc).toMatch(/whyThisDecision/);
     expect(clientSrc).not.toMatch(/\/admin\//);
   });
 

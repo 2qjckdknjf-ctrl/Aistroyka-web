@@ -24,7 +24,11 @@ const FIELD =
 
 async function fetchRecords(projectId: string): Promise<AcceptanceRecord[]> {
   const res = await fetch(`/api/v1/projects/${projectId}/acceptance-records`, { credentials: "include" });
-  if (!res.ok) throw new Error("load_failed");
+  if (!res.ok) {
+    const json = await res.json().catch(() => ({}));
+    const code = typeof (json as { error?: string }).error === "string" ? (json as { error: string }).error : "load_failed";
+    throw new Error(code);
+  }
   const json = await res.json();
   return json.data ?? [];
 }
@@ -423,9 +427,10 @@ export function AcceptanceRecordsPanel({ projectId }: { projectId: string }) {
 
   if (q.isPending) return <Skeleton className="h-48" />;
   if (q.isError) {
+    const schemaUnavailable = q.error instanceof Error && q.error.message === "SCHEMA_UNAVAILABLE";
     return (
       <p className="p-4 text-aistroyka-text-secondary" role="alert">
-        {t("acceptanceLoadError")}
+        {schemaUnavailable ? t("acceptanceSchemaUnavailable") : t("acceptanceLoadError")}
       </p>
     );
   }

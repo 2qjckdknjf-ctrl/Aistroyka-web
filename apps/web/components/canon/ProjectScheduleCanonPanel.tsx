@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { CalendarDays, LayoutList, Plus } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { EmptyState, Input, Skeleton } from "@/components/ui";
@@ -38,6 +39,7 @@ export function ProjectScheduleCanonPanel({ projectId }: { projectId: string }) 
   const t = useTranslations("canon");
   const tCommon = useTranslations("common");
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const [viewMode, setViewMode] = useState<ScheduleViewMode>("gantt");
   const [lookaheadDays, setLookaheadDays] = useState<ScheduleLookaheadDays>(7);
@@ -79,7 +81,7 @@ export function ProjectScheduleCanonPanel({ projectId }: { projectId: string }) 
     () => buildGanttBars(milestones, range, today),
     [milestones, range, today],
   );
-  const monthHeaders = useMemo(() => buildGanttMonthHeaders(range), [range]);
+  const monthHeaders = useMemo(() => buildGanttMonthHeaders(range, locale), [range, locale]);
   const todayPercent = useMemo(() => todayMarkerPercent(range, today), [range, today]);
   const partitions = useMemo(
     () => partitionScheduleMilestones(milestones, today, lookaheadDays),
@@ -198,7 +200,7 @@ export function ProjectScheduleCanonPanel({ projectId }: { projectId: string }) 
                     }`}
                   >
                     <p className="text-[10px] uppercase text-[var(--canon-text-muted)]">
-                      {new Date(`${day.date}T12:00:00`).toLocaleDateString(undefined, { weekday: "short" })}
+                      {formatLocaleDate(day.date, locale, { weekday: "short" })}
                     </p>
                     <p className="mt-0.5 text-sm tabular-nums">{new Date(`${day.date}T12:00:00`).getDate()}</p>
                     <p className="mt-1 text-xs font-semibold tabular-nums text-[var(--canon-gold)]">{day.count}</p>
@@ -270,7 +272,7 @@ export function ProjectScheduleCanonPanel({ projectId }: { projectId: string }) 
               <p className="text-sm text-[var(--canon-text-muted)]">{t("scheduleProjectedEnd")}</p>
               <p className="text-lg font-semibold text-[var(--canon-text-primary)]">
                 {projectedEnd
-                  ? new Date(`${projectedEnd}T12:00:00`).toLocaleDateString()
+                  ? formatLocaleDate(projectedEnd, locale)
                   : t("deadlinePending")}
               </p>
             </div>
@@ -298,7 +300,7 @@ export function ProjectScheduleCanonPanel({ projectId }: { projectId: string }) 
               </p>
               <p className="mt-1 text-sm text-[var(--canon-text-secondary)]">
                 {tDetail("target")}:{" "}
-                {new Date(`${(selectedMilestone?.target_date ?? selectedBar?.targetDate)!}T12:00:00`).toLocaleDateString()}
+                {formatLocaleDate((selectedMilestone?.target_date ?? selectedBar?.targetDate)!, locale)}
               </p>
               {selectedMilestone?.description ? (
                 <p className="mt-2 text-xs text-[var(--canon-text-muted)]">{selectedMilestone.description}</p>
@@ -349,6 +351,7 @@ function ScheduleMilestoneSections({
   compact?: boolean;
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
 
   const sections: Array<{
     key: "overdue" | "lookahead" | "later" | "done";
@@ -391,7 +394,7 @@ function ScheduleMilestoneSections({
                     >
                       <span className="font-medium text-[var(--canon-text-primary)]">{m.title}</span>
                       <span className="mt-1 block text-xs text-[var(--canon-text-muted)]">
-                        {new Date(`${m.target_date}T12:00:00`).toLocaleDateString()} · {m.status}
+                        {formatLocaleDate(m.target_date, locale)} · {m.status}
                       </span>
                     </button>
                   </li>
