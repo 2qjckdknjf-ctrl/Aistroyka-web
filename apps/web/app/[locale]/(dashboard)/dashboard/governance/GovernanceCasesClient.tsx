@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import {
@@ -64,6 +65,7 @@ function statusBadge(st: string, t: (key: string) => string) {
 
 export function GovernanceCasesClient({ skin = "default" }: { skin?: "default" | "canon" }) {
   const t = useTranslations("governancePage");
+  const tErr = useTranslations("apiErrors");
   const isCanon = skin === "canon";
   const qc = useQueryClient();
   const [showCreate, setShowCreate] = useState(false);
@@ -117,7 +119,7 @@ export function GovernanceCasesClient({ skin = "default" }: { skin?: "default" |
   if (casesQuery.isError) {
     return (
       <ErrorState
-        message={casesQuery.error instanceof Error ? casesQuery.error.message : t("loadFailed")}
+        message={translateApiError(casesQuery.error instanceof Error ? casesQuery.error.message : undefined, tErr)}
         onRetry={() => casesQuery.refetch()}
       />
     );
@@ -217,7 +219,7 @@ export function GovernanceCasesClient({ skin = "default" }: { skin?: "default" |
           </div>
           {createMut.isError ? (
             <p className="text-sm text-aistroyka-error">
-              {createMut.error instanceof Error ? createMut.error.message : t("error")}
+              {createMut.error instanceof Error ? translateApiError(createMut.error.message, tErr) : t("error")}
             </p>
           ) : null}
           <Button

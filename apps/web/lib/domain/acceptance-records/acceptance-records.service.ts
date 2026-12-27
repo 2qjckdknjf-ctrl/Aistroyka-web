@@ -12,6 +12,20 @@ import type { AcceptanceRecord, AcceptanceRecordInput } from "./acceptance-recor
 
 const COLUMNS = "id, tenant_id, project_id, kind, payload, created_by, created_at";
 
+export const ACCEPTANCE_SCHEMA_UNAVAILABLE = "SCHEMA_UNAVAILABLE";
+
+export function isAcceptanceSchemaUnavailable(error: { message?: string; code?: string } | null | undefined): boolean {
+  if (!error) return false;
+  const msg = (error.message ?? "").toLowerCase();
+  const code = error.code ?? "";
+  return (
+    code === "42P01" ||
+    code === "PGRST205" ||
+    msg.includes("schema cache") ||
+    (msg.includes("project_acceptance_records") && (msg.includes("does not exist") || msg.includes("could not find")))
+  );
+}
+
 export function gateAcceptanceAccess(ctx: TenantContext, write: boolean): string | null {
   if (isPortalOnlyStakeholderRole(ctx)) return "Portal access not allowed";
   if (!ctx.tenantId) return "Tenant required";
@@ -39,7 +53,9 @@ export async function listAcceptanceRecords(
   const { data, error } = await q
     .order("created_at", { ascending: false })
     .limit(Math.min(Math.max(opts?.limit ?? 100, 1), 200));
-  if (error) return { data: [], error: "Load failed" };
+  if (error) {
+    return { data: [], error: isAcceptanceSchemaUnavailable(error) ? ACCEPTANCE_SCHEMA_UNAVAILABLE : "Load failed" };
+  }
   return { data: (data ?? []) as AcceptanceRecord[], error: "" };
 }
 
@@ -61,7 +77,7 @@ export async function createAcceptanceRecord(
 
   // T05: crew return must reference an existing front-loss record in this project.
   if (input.kind === "crew_return_confirmation") {
-    const { data: front } = await supabase
+    const { data: front, error: frontError } = await supabase
       .from("project_acceptance_records")
       .select("id")
       .eq("tenant_id", ctx.tenantId)
@@ -69,6 +85,10 @@ export async function createAcceptanceRecord(
       .eq("kind", "front_loss")
       .eq("id", input.payload.front_loss_id)
       .maybeSingle();
+    if (isAcceptanceSchemaUnavailable(frontError)) {
+      return { data: null, error: ACCEPTANCE_SCHEMA_UNAVAILABLE };
+    }
+    if (frontError) return { data: null, error: "Load failed" };
     if (!front) return { data: null, error: "front_loss_id not found" };
   }
 
@@ -83,6 +103,7 @@ export async function createAcceptanceRecord(
     })
     .select(COLUMNS)
     .single();
+  if (isAcceptanceSchemaUnavailable(error)) return { data: null, error: ACCEPTANCE_SCHEMA_UNAVAILABLE };
   if (error || !data) return { data: null, error: "Create failed" };
 
   const row = data as AcceptanceRecord;
@@ -101,6 +122,7 @@ export function acceptanceErrorStatus(error: string): number {
   if (error === "Not found" || error === "Project not found" || error === "front_loss_id not found") return 404;
   if (error === "Insufficient rights" || error === "Portal access not allowed") return 403;
   if (error === "Tenant required") return 401;
+  if (error === ACCEPTANCE_SCHEMA_UNAVAILABLE) return 503;
   if (error === "Create failed" || error === "Load failed") return 500;
   return 400;
 }

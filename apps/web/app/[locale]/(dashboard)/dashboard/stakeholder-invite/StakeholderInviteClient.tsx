@@ -4,12 +4,14 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { Button } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { CanonSurface } from "@/components/canon/CanonSurface";
 
 export function StakeholderInviteClient({ skin = "default" }: { skin?: "default" | "canon" }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tErr = useTranslations("apiErrors");
   const isCanon = skin === "canon";
   const sp = useSearchParams();
   const router = useRouter();
@@ -50,7 +52,7 @@ export function StakeholderInviteClient({ skin = "default" }: { skin?: "default"
       )}
       {mutation.isError ? (
         <p className="mt-2 text-sm text-aistroyka-error" role="alert">
-          {mutation.error instanceof Error ? mutation.error.message : tDetail("error")}
+          {mutation.error instanceof Error ? translateApiError(mutation.error.message, tErr) : tDetail("error")}
         </p>
       ) : null}
       <p className="mt-4 text-sm text-aistroyka-text-secondary">
