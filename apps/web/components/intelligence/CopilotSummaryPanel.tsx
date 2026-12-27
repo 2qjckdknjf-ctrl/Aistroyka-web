@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime } from "@/lib/i18n/format-locale";
 import { useQuery } from "@tanstack/react-query";
 import { IntelligenceCard } from "./IntelligenceCard";
 import { Skeleton } from "@/components/ui";
@@ -35,6 +36,7 @@ async function fetchCopilotBrief(projectId: string, useCase: UseCase): Promise<C
 
 export function CopilotSummaryPanel({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [useCase, setUseCase] = useState<UseCase>("generateManagerBrief");
   const { data, isPending, isError } = useQuery<CopilotResponse>({
     queryKey: ["copilot-brief", projectId, useCase],
@@ -123,7 +125,7 @@ export function CopilotSummaryPanel({ projectId }: { projectId: string }) {
             {brief}
           </p>
           <p className="mt-2 text-aistroyka-caption text-aistroyka-text-tertiary">
-            {tDetail("source")}: {data.source} · {new Date(data.at).toLocaleString()}
+            {tDetail("source")}: {data.source} · {formatLocaleDateTime(data.at, locale)}
           </p>
         </>
       )}

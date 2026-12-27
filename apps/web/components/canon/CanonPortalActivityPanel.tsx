@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDate } from "@/lib/i18n/format-locale";
 import { Link } from "@/i18n/navigation";
 import { selectRecentPortalActivity } from "@/components/canon/select-recent-portal-activity";
 
@@ -28,6 +29,7 @@ async function fetchPortalActivity(projectId: string): Promise<ActivityItem[]> {
 export function CanonPortalActivityPanel({ projectId }: { projectId: string }) {
   const t = useTranslations("canon");
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
 
   const q = useQuery({
     queryKey: ["stakeholder-activity", projectId, "portal-canon"],
@@ -64,7 +66,7 @@ export function CanonPortalActivityPanel({ projectId }: { projectId: string }) {
                 <p className="mt-1 text-xs text-[var(--canon-text-secondary)] line-clamp-2">{item.description}</p>
               ) : null}
               <p className="mt-2 text-[10px] uppercase tracking-wide text-[var(--canon-text-muted)]">
-                {new Date(item.occurredAt).toLocaleDateString()}
+                {formatLocaleDate(item.occurredAt, locale)}
               </p>
             </Link>
           ))}

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { listPushOutbox } from "@/lib/platform/push/push-outbox.repository";
+import { resolveTenantActorLabels, withActorLabel } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -29,5 +30,10 @@ export async function GET(request: Request) {
 
   const supabase = await createClient();
   const { rows, total } = await listPushOutbox(supabase, ctx.tenantId!, { status, from, to, limit, offset });
-  return NextResponse.json({ data: rows, total });
+  const labels = await resolveTenantActorLabels(
+    supabase,
+    ctx.tenantId!,
+    rows.map((r) => r.user_id)
+  );
+  return NextResponse.json({ data: rows.map((r) => withActorLabel(r, labels)), total });
 }
