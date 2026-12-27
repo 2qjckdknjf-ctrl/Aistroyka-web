@@ -119,7 +119,7 @@ describe("handover-pack.service", () => {
       error: "",
     });
     vi.mocked(defectsService.listDefects).mockResolvedValue({
-      data: [{ id: "x1", title: "Paint", status: "open", is_blocking: false, due_date: null, updated_at: "2026-01-01" }],
+      data: [{ id: "x1", title: "Paint", status: "open", is_blocking: false, due_date: null, severity: null, updated_at: "2026-01-01" }],
       error: "",
     });
 
@@ -137,6 +137,7 @@ describe("handover-pack.service", () => {
       outcome: "BLOCKED",
       checkedAt: "2026-11-30T00:00:00.000Z",
       physicalReady: true,
+      fingerprint: "BLOCKED|p1|",
       blockers: [],
     });
     vi.mocked(clientPortal.getClientProjectView).mockResolvedValue({ data: null, error: "no portal" });

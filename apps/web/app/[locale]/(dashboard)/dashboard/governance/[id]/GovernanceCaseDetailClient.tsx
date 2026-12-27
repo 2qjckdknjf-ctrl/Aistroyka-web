@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { Button, Badge, Skeleton, ErrorState } from "@/components/ui";
@@ -26,6 +27,7 @@ export function GovernanceCaseDetailClient({
   skin?: "default" | "canon";
 }) {
   const t = useTranslations("governancePage");
+  const tErr = useTranslations("apiErrors");
   const isCanon = skin === "canon";
 
   const renderStatus = (value: GovernanceCaseStatus) => {
@@ -71,7 +73,7 @@ export function GovernanceCaseDetailClient({
   if (q.isError) {
     return (
       <ErrorState
-        message={q.error instanceof Error ? q.error.message : t("loadFailed")}
+        message={translateApiError(q.error instanceof Error ? q.error.message : undefined, tErr)}
         onRetry={() => q.refetch()}
       />
     );
@@ -161,7 +163,7 @@ export function GovernanceCaseDetailClient({
         </label>
         {updateMut.isError ? (
           <p className="text-sm text-aistroyka-error">
-            {updateMut.error instanceof Error ? updateMut.error.message : t("error")}
+            {updateMut.error instanceof Error ? translateApiError(updateMut.error.message, tErr) : t("error")}
           </p>
         ) : null}
         <Button

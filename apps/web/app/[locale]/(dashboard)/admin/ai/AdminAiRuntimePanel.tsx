@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { useQuery } from "@tanstack/react-query";
 import { SectionHeader, Skeleton } from "@/components/ui";
 import { RequestIdPill } from "@/src/features/admin/components/RequestIdPill";
@@ -47,6 +48,7 @@ async function fetchAiRuntime(hours: number): Promise<AiRuntimeResponse> {
 export function AdminAiRuntimePanel({ tenantId }: { tenantId: string | null }) {
   const tPage = useTranslations("dashboardPageMeta");
   const tDetail = useTranslations("dashboardDetail");
+  const tErr = useTranslations("apiErrors");
   const [hours, setHours] = useState(72);
   const q = useQuery({
     queryKey: ["admin-ai-runtime", tenantId, hours],
@@ -84,7 +86,7 @@ export function AdminAiRuntimePanel({ tenantId }: { tenantId: string | null }) {
       )}
       {q.isError && (
         <DashboardGlassCard className="border-l-4 border-l-aistroyka-error">
-          <p className="text-sm text-aistroyka-error">{(q.error as Error).message}</p>
+          <p className="text-sm text-aistroyka-error">{translateApiError((q.error as Error).message, tErr)}</p>
         </DashboardGlassCard>
       )}
       {q.data && (
