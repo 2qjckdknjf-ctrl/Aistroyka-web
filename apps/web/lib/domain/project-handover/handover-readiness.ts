@@ -15,6 +15,7 @@ import {
   PROJECT_HANDOVER_APPLICABLE_PROTOCOLS,
   blockersForApplicableProtocol,
 } from "./handover-applicable-protocols";
+import { handoverReadinessFingerprint } from "./handover-readiness.fingerprint";
 
 const BLOCKING_CHANGE_ORDER_STATUSES = ["draft", "proposed", "under_review", "approved"] as const;
 
@@ -347,6 +348,7 @@ export async function computeHandoverReadinessFromSummary(
     outcome,
     checkedAt,
     physicalReady,
+    fingerprint: handoverReadinessFingerprint({ outcome, physicalReady, blockers }),
   };
 }
 

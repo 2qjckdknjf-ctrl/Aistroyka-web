@@ -42,9 +42,17 @@ describe("defects.service", () => {
     } as never);
     vi.mocked(repo.insertEvent).mockResolvedValue(undefined as never);
 
-    const r = await createDefectManager(supabase, ctx, "p1", { title: "Scratch", is_blocking: true });
+    const r = await createDefectManager(supabase, ctx, "p1", {
+      title: "Scratch",
+      is_blocking: true,
+      severity: "critical",
+    });
     expect(r.error).toBe("");
     expect(r.data?.id).toBe("d1");
+    expect(repo.insertDefect).toHaveBeenCalledWith(
+      supabase,
+      expect.objectContaining({ title: "Scratch", severity: "critical" })
+    );
     expect(repo.insertEvent).toHaveBeenCalledWith(
       supabase,
       expect.objectContaining({ defect_id: "d1", to_status: "open", from_status: null })
