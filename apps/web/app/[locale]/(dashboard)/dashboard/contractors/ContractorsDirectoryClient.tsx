@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Input, Button, Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell, Skeleton, EmptyState } from "@/components/ui";
 import type { ContractorDirectoryListItem } from "@/lib/domain/contractor-directory/contractor-directory.types";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
 
 async function fetchDirectory(params: { q: string; specialization: string }): Promise<ContractorDirectoryListItem[]> {
   const sp = new URLSearchParams();
@@ -130,12 +131,11 @@ export function ContractorsDirectoryClient({ skin = "default" }: { skin?: "defau
                 {rows.map((row) => {
                   const label =
                     row.profile?.company_name?.trim() ||
-                    `${row.user_id.slice(0, 8)}…`;
+                    actorDisplayLabel(row.user_id, row.user_label);
                   return (
                     <tr key={row.user_id}>
                       <td>
-                        <p className="font-medium text-[var(--canon-text-primary)]">{label}</p>
-                        <p className="text-xs font-mono text-[var(--canon-text-muted)]">{row.user_id}</p>
+                        <p className="font-medium text-[var(--canon-text-primary)]" title={row.user_id}>{label}</p>
                       </td>
                       <td className="tabular-nums">{row.metrics.quality_score}</td>
                       <td className="canon-hide-mobile tabular-nums">{row.metrics.active_projects}</td>
@@ -173,12 +173,11 @@ export function ContractorsDirectoryClient({ skin = "default" }: { skin?: "defau
               {rows.map((row) => {
                 const label =
                   row.profile?.company_name?.trim() ||
-                  `${row.user_id.slice(0, 8)}…`;
+                  actorDisplayLabel(row.user_id, row.user_label);
                 return (
                   <TableRow key={row.user_id}>
                     <TableCell>
-                      <p className="font-medium text-aistroyka-text-primary">{label}</p>
-                      <p className="text-xs font-mono text-aistroyka-text-tertiary">{row.user_id}</p>
+                      <p className="font-medium text-aistroyka-text-primary" title={row.user_id}>{label}</p>
                     </TableCell>
                     <TableCell>{row.metrics.quality_score}</TableCell>
                     <TableCell>{row.metrics.active_projects}</TableCell>
