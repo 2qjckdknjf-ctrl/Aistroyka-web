@@ -15,6 +15,10 @@ export { evaluatePolicy } from "./policy.rules";
 export { redactText } from "./redaction.service";
 export { detectSecrets, containsSecrets } from "./secret-detection";
 export { evaluateSecretSubstitution } from "./secret-binding";
+export {
+  assertAiProviderDestinationBinding,
+  ProviderDestinationBindingError,
+} from "./provider-destination-binding";
 export type {
   OpaqueSecretReference,
   SecretBindingDestination,

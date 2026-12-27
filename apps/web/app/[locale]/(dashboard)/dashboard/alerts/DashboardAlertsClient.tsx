@@ -95,7 +95,11 @@ export function DashboardAlertsClient({ skin = "default" }: { skin?: "default" |
   if (isError) {
     return (
       <ErrorState
-        message={error instanceof Error ? error.message : t("failedLoadAlerts")}
+        message={
+          error instanceof Error && error.message !== "Failed to load alerts"
+            ? error.message
+            : t("failedLoadAlerts")
+        }
         onRetry={() => refetch()}
       />
     );

@@ -7,6 +7,7 @@ import { getFocusableElements, getNextFocusIndex } from "@/components/ui/modal-f
 import { buildPilotLeadPayload } from "./v41-pilot-message";
 import { postPublicContactLead } from "@/lib/public/post-public-contact-lead";
 import { trackGrowthEvent } from "@/lib/growth/track-event";
+import { translateContactError } from "@/lib/i18n/contact-api-errors";
 
 const OBJECT_RANGE_KEYS = ["range1", "range2", "range3"] as const;
 
@@ -72,7 +73,7 @@ export function PilotModal({ onClose, plan = "" }: PilotModalProps) {
       const result = await postPublicContactLead(payload, locale);
       if (!result.ok) {
         setStatus("error");
-        setErrorMessage(result.error ?? t("error"));
+        setErrorMessage(translateContactError(result.error, t));
         return;
       }
       setStatus("success");

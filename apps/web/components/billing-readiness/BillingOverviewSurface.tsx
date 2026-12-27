@@ -66,7 +66,7 @@ export function BillingOverviewSurface() {
     return (
       <DashboardGlassCard className="mb-aistroyka-8 border-l-4 border-l-aistroyka-error">
         <p className="text-aistroyka-subheadline text-aistroyka-text-secondary">
-          {error instanceof Error ? error.message : t("loadFailed")}
+          {t("loadFailed")}
         </p>
       </DashboardGlassCard>
     );

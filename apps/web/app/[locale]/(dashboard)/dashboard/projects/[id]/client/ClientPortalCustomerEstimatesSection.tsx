@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui";
 import type { CustomerEstimatePublic } from "@/lib/domain/customer-estimates/customer-estimates.types";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 
 export function ClientPortalCustomerEstimatesSection({
   projectId,
@@ -20,6 +21,7 @@ export function ClientPortalCustomerEstimatesSection({
 }) {
   const t = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
   const queryClient = useQueryClient();
   const [notes, setNotes] = useState<Record<string, string>>({});
 
@@ -149,7 +151,7 @@ export function ClientPortalCustomerEstimatesSection({
       </ul>
       {respondMutation.isError ? (
         <p className="mt-3 text-sm text-aistroyka-error" role="alert">
-          {(respondMutation.error as Error).message}
+          {translateApiError((respondMutation.error as Error).message, tErr)}
         </p>
       ) : null}
     </section>
