@@ -52,15 +52,17 @@ export async function GET(
 
   const rows = await listAuditLogsForResource(supabase, ctx.tenantId!, "report", id, 50);
   const filtered = rows.filter((r) => REPORT_ACTIONS.includes(r.action));
-  const labels = await resolveTenantActorLabels(
-    supabase,
-    ctx.tenantId!,
-    filtered.map((r) => r.user_id).filter((userId): userId is string => Boolean(userId))
-  );
+  const labels = isManager
+    ? await resolveTenantActorLabels(
+        supabase,
+        ctx.tenantId!,
+        filtered.map((r) => r.user_id).filter((userId): userId is string => Boolean(userId))
+      )
+    : {};
   const events = filtered.map((r) => ({
     action: r.action,
     user_id: r.user_id,
-    user_label: actorLabelForId(r.user_id, labels),
+    user_label: isManager ? actorLabelForId(r.user_id, labels) : undefined,
     created_at: r.created_at,
     details: r.details ?? {},
   }));

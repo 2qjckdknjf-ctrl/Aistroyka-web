@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { TenantContext } from "@/lib/tenant/tenant.types";
 import { canManageProjects, isPortalOnlyStakeholderRole } from "@/lib/tenant/tenant.policy";
+import { resolveTenantActorLabels, withActorLabel } from "@/lib/domain/team/tenant-actor-labels";
 import { buildMetricsMap } from "./contractor-directory.metrics";
 import type {
   ContractorDirectoryDetail,
@@ -101,13 +102,19 @@ function matchesFilters(
   const spec = params.specialization?.trim().toLowerCase();
   const company = (item.profile?.company_name ?? "").toLowerCase();
   const notes = (item.profile?.notes ?? "").toLowerCase();
+  const label = (item.user_label ?? "").toLowerCase();
   const specs = item.profile?.specializations ?? [];
   if (spec) {
     const hit = specs.some((s) => s.toLowerCase().includes(spec));
     if (!hit) return false;
   }
   if (q) {
-    if (!item.user_id.toLowerCase().includes(q) && !company.includes(q) && !notes.includes(q)) {
+    if (
+      !item.user_id.toLowerCase().includes(q) &&
+      !company.includes(q) &&
+      !notes.includes(q) &&
+      !label.includes(q)
+    ) {
       const specHit = specs.some((s) => s.toLowerCase().includes(q));
       if (!specHit) return false;
     }
@@ -141,6 +148,13 @@ export async function listContractorDirectory(
     profile: profileByUser.get(user_id) ?? null,
     metrics: metricsMap.get(user_id)!,
   }));
+
+  const labels = await resolveTenantActorLabels(
+    supabase,
+    tenantId,
+    items.map((it) => it.user_id)
+  );
+  items = items.map((it) => withActorLabel(it, labels));
 
   items = items.filter((it) => matchesFilters(it, filters));
 
