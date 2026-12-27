@@ -1,0 +1,50 @@
+# Manager: privacy/terms links and in-app delete confirmation. Does not delete the account.
+appId: ai.aistroyka.manager
+---
+- clearState
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: pilot_manager_email
+    timeout: 45000
+- scrollUntilVisible:
+    element:
+      id: pilot_account_privacy
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: pilot_account_terms
+- tapOn:
+    id: pilot_manager_email
+- inputText: ${SMOKE_EMAIL}
+- hideKeyboard
+- tapOn:
+    id: pilot_manager_password
+- inputText: ${SMOKE_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: pilot_manager_sign_in
+- tapOn:
+    id: pilot_manager_guide_start
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: pilot_manager_reports_inbox
+    timeout: 90000
+- scrollUntilVisible:
+    element:
+      id: pilot_account_delete
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: pilot_account_privacy
+- assertVisible:
+    id: pilot_account_terms
+- tapOn:
+    id: pilot_account_delete
+- extendedWaitUntil:
+    visible: "Delete your account?"
+    timeout: 10000
+- tapOn: "Cancel"
+- assertVisible:
+    id: pilot_account_delete

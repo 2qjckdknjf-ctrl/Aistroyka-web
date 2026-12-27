@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { SectionHeader, Skeleton, EmptyState, Badge } from "@/components/ui";
 import { discussionStatusBadgeClass } from "../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 type Row = {
@@ -30,6 +31,7 @@ export function ClientPortalDiscussionsListClient({ projectId }: { projectId: st
   const tPage = useTranslations("dashboardPageMeta");
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
   const q = useQuery({
     queryKey: ["stakeholder-discussions", projectId],
     queryFn: () => fetchList(projectId),
@@ -49,7 +51,7 @@ export function ClientPortalDiscussionsListClient({ projectId }: { projectId: st
         <EmptyState
           icon={<span className="text-2xl">💬</span>}
           title={tDetail("unableToLoadDiscussions")}
-          subtitle={q.error instanceof Error ? q.error.message : tDetail("tryAgainLater")}
+          subtitle={q.error instanceof Error ? translateApiError(q.error.message, tErr) : tDetail("tryAgainLater")}
         />
       </DashboardGlassCard>
     );

@@ -45,15 +45,17 @@ vi.mock("@/lib/supabase/server", () => {
     },
     catch: vi.fn(),
   };
-  return {
-    createClient: vi.fn().mockResolvedValue({
-      from: vi.fn().mockReturnValue({
-        select: vi.fn().mockImplementation((_cols: string, opts?: { count?: string }) => {
-          if (opts?.count) return countChain;
-          return listChain;
-        }),
+  const supabase = {
+    from: vi.fn().mockReturnValue({
+      select: vi.fn().mockImplementation((_cols: string, opts?: { count?: string }) => {
+        if (opts?.count) return countChain;
+        return listChain;
       }),
     }),
+  };
+  return {
+    createClient: vi.fn().mockResolvedValue(supabase),
+    createClientFromRequest: vi.fn().mockResolvedValue(supabase),
   };
 });
 vi.mock("@/lib/supabase/admin", () => {
@@ -119,6 +121,7 @@ describe("GET /api/v1/devices", () => {
     expect(body.data).toHaveLength(1);
     const row = body.data[0];
     expect(row).toHaveProperty("user_id", "user-1");
+    expect(row).toHaveProperty("user_label");
     expect(row).toHaveProperty("device_id", "device-abc");
     expect(row).toHaveProperty("platform", "ios");
     expect(row).not.toHaveProperty("token");

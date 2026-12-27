@@ -14,6 +14,8 @@ import {
   sortOpsQueuesByPhoneDensity,
   type OpsQueueDensityId,
 } from "./ops-overview-density.utils";
+import { actorDisplayLabel } from "@/lib/domain/team/tenant-actor-label";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface OpsOverviewKpis {
   activeProjects: number;
@@ -31,8 +33,8 @@ interface OpsOverviewKpis {
 interface OpsOverviewQueues {
   reportsPendingReview: { id: string; status: string; created_at: string }[];
   stuckUploads: { id: string; status: string; created_at: string }[];
-  workersOpenShift: { user_id: string; day_date: string }[];
-  workersOpenShiftNoReportToday?: { user_id: string; day_date: string }[];
+  workersOpenShift: { user_id: string; user_label?: string; day_date: string }[];
+  workersOpenShiftNoReportToday?: { user_id: string; user_label?: string; day_date: string }[];
   pushFailed: { id: string; attempts: number }[];
   aiFailed?: { id: string; status: string; created_at: string }[];
   tasksOpenToday?: { id: string; title: string; due_date: string }[];
@@ -102,6 +104,7 @@ function KpiCardView({
 
 export function DashboardOpsOverviewClient() {
   const t = useTranslations("dashboard");
+  const tPortal = useTranslations("portalStatus");
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ["ops-overview"],
     queryFn: fetchOpsOverview,
@@ -229,7 +232,7 @@ export function DashboardOpsOverviewClient() {
                   href={`/dashboard/workers/${w.user_id}`}
                   className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline"
                 >
-                  {w.user_id.slice(0, 8)}… ({w.day_date})
+                  {actorDisplayLabel(w.user_id, w.user_label)} ({w.day_date})
                 </Link>
               </li>
             ))
@@ -250,7 +253,7 @@ export function DashboardOpsOverviewClient() {
                   href={`/dashboard/workers/${w.user_id}`}
                   className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline"
                 >
-                  {w.user_id.slice(0, 8)}… ({w.day_date})
+                  {actorDisplayLabel(w.user_id, w.user_label)} ({w.day_date})
                 </Link>
               </li>
             ))
@@ -271,7 +274,7 @@ export function DashboardOpsOverviewClient() {
                   href="/dashboard/ai?status=failed"
                   className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline"
                 >
-                  {a.id.slice(0, 8)}… ({a.status})
+                  {a.id.slice(0, 8)}… ({formatPortalStatus(a.status, "ai", tPortal)})
                 </Link>
               </li>
             ))
