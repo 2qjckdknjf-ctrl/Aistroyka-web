@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime } from "@/lib/i18n/format-locale";
 import { QueryBoundary } from "@/lib/query/render";
 import { SectionHeader } from "@/components/ui";
 import { AdminKpiCard } from "@/src/features/admin/components/AdminKpiCard";
@@ -24,6 +25,7 @@ function todayRange(): { from: string; to: string } {
 export function AdminAiOverviewClient() {
   const tPage = useTranslations("dashboardPageMeta");
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
   const tenantsQuery = useAdminTenants();
   const range = useMemo(() => todayRange(), []);
@@ -156,7 +158,7 @@ export function AdminAiOverviewClient() {
                   rows={issues}
                   keyFn={(r) => `${r.timestamp}-${r.event_type}-${r.request_id ?? ""}`}
                   renderCell={(row, col) => {
-                    if (col === "timestamp") return new Date(row.timestamp).toLocaleString();
+                    if (col === "timestamp") return formatLocaleDateTime(row.timestamp, locale);
                     if (col === "event_type") return row.event_type;
                     if (col === "tenant_id") return row.tenant_id ? row.tenant_id.slice(0, 8) + "…" : "—";
                     if (col === "request_id") return row.request_id ? <RequestIdPill requestId={row.request_id} /> : "—";

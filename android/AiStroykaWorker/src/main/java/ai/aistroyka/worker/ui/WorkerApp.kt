@@ -353,6 +353,7 @@ private fun WorkerHomeScaffold(
             ) {
                 Text(stringResource(R.string.action_create_report_photo))
             }
+            WorkerAccountComplianceCard(vm = vm, includeDelete = true)
         }
     }
 }
@@ -482,6 +483,7 @@ private fun WorkerLoginScreen(vm: WorkerViewModel, state: WorkerUiState) {
                 ) {
                     Text(stringResource(R.string.worker_login_register_on_website))
                 }
+                WorkerAccountComplianceCard(vm = vm, includeDelete = false)
             }
         }
     }

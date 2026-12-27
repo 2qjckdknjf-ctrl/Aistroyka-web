@@ -22,6 +22,7 @@ import { parseTablePagination } from "@/lib/cockpit/useTablePagination";
 import { exportTableToCsv } from "@/lib/cockpit/csvExport";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 import { aiSummaryChipOrder, sortAiRequestsByAttention } from "./ai-requests-workspace.utils";
+import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 
 interface AIRequestRow {
   id: string;
@@ -71,6 +72,7 @@ function friendlyStatusLabel(
 
 export function DashboardAIClient() {
   const tDetail = useTranslations("dashboardDetail");
+  const tPortal = useTranslations("portalStatus");
   const aiStatusOptions = [
     { value: "queued", label: tDetail("queued") },
     { value: "running", label: tDetail("running") },
@@ -162,7 +164,7 @@ export function DashboardAIClient() {
     const rows = (data ?? []).slice(0, 500).map((r) => [
       r.id,
       r.type,
-      r.status,
+      formatPortalStatus(r.status, "ai", tPortal),
       r.entity ?? "",
       r.attempts,
       new Date(r.created_at).toISOString(),
@@ -336,7 +338,7 @@ export function DashboardAIClient() {
                 </TableCell>
                 <TableCell>{r.type}</TableCell>
                 <TableCell>
-                  <Badge variant={statusBadgeVariant(r.status)}>{r.status}</Badge>
+                  <Badge variant={statusBadgeVariant(r.status)}>{formatPortalStatus(r.status, "ai", tPortal)}</Badge>
                 </TableCell>
                 <TableCell className="text-aistroyka-text-secondary text-sm">
                   {friendlyStatusLabel(tDetail, r)}

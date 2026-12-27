@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { Link } from "@/i18n/navigation";
 import {
   Table,
@@ -28,6 +29,7 @@ interface ProjectRow {
 
 export function DashboardProjectsListClient() {
   const tDetail = useTranslations("dashboardDetail");
+  const tErr = useTranslations("apiErrors");
   const { params, setParam } = useFilterParams();
   const [data, setData] = useState<ProjectRow[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -92,7 +94,7 @@ export function DashboardProjectsListClient() {
   if (error) {
     return (
       <DashboardGlassCard>
-        <p className="text-aistroyka-text-secondary">{error}</p>
+        <p className="text-aistroyka-text-secondary">{translateApiError(error, tErr)}</p>
       </DashboardGlassCard>
     );
   }

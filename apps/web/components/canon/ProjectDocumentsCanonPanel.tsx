@@ -29,12 +29,83 @@ import {
   projectDocumentFileUrl,
   uploadProjectDocumentFile,
   updateProjectDocument,
+  fetchProjectDocumentAnalysis,
+  runProjectDocumentAnalysis,
+  type DocumentAnalysisPayload,
   type ProjectDocumentRow,
 } from "@/app/[locale]/(dashboard)/dashboard/projects/[id]/project-documents.api";
 import { CanonCreateDocumentModal } from "./CanonCreateDocumentModal";
 import { CanonPageHeader } from "./CanonPageHeader";
 
 type DocTab = DocumentFolderFilter;
+
+function documentAnalysisReasonLabel(
+  reason: string,
+  t: ReturnType<typeof useTranslations>
+): string {
+  switch (reason) {
+    case "file_missing":
+      return t("docAiReason_file_missing");
+    case "file_content_unreadable":
+      return t("docAiReason_file_content_unreadable");
+    case "vision_not_requested":
+      return t("docAiReason_vision_not_requested");
+    case "vision_admin_unavailable":
+      return t("docAiReason_vision_admin_unavailable");
+    case "vision_provider_unconfigured":
+      return t("docAiReason_vision_provider_unconfigured");
+    case "vision_quota_exceeded":
+      return t("docAiReason_vision_quota_exceeded");
+    case "vision_source_unavailable":
+      return t("docAiReason_vision_source_unavailable");
+    case "vision_policy_blocked":
+      return t("docAiReason_vision_policy_blocked");
+    case "vision_provider_failed":
+      return t("docAiReason_vision_provider_failed");
+    case "vision_failed":
+      return t("docAiReason_vision_failed");
+    default:
+      return t("docAiUnknown");
+  }
+}
+
+function documentAnalysisObservationLabel(
+  label: string,
+  t: ReturnType<typeof useTranslations>
+): string {
+  switch (label) {
+    case "Kitchen":
+      return t("docAiObs_kitchen");
+    case "Bathroom":
+      return t("docAiObs_bathroom");
+    case "Bedroom":
+      return t("docAiObs_bedroom");
+    case "Living room":
+      return t("docAiObs_living_room");
+    case "Hallway":
+      return t("docAiObs_hallway");
+    case "Painting":
+      return t("docAiObs_painting");
+    case "Tiling":
+      return t("docAiObs_tiling");
+    case "Flooring":
+      return t("docAiObs_flooring");
+    case "Demolition":
+      return t("docAiObs_demolition");
+    case "Plaster / drywall":
+      return t("docAiObs_plaster_drywall");
+    case "Electrical":
+      return t("docAiObs_electrical");
+    case "Plumbing":
+      return t("docAiObs_plumbing");
+    case "No room or work keywords matched":
+      return t("docAiObs_no_keywords");
+    case "Insufficient text for heuristic extraction":
+      return t("docAiObs_insufficient_text");
+    default:
+      return label;
+  }
+}
 
 function statusBadgeClass(status: string): string {
   switch (status) {
@@ -70,21 +141,17 @@ function DocumentPreviewPane({
   const url = projectDocumentFileUrl(doc.object_path, projectId, doc.id);
   const fileName = fileNameFromObjectPath(doc.object_path);
 
-  const intelligenceQuery = useQuery({
-    queryKey: ["project-intelligence-doc-preview", projectId],
-    queryFn: async () => {
-      const res = await fetch(`/api/v1/projects/${projectId}/intelligence`, { credentials: "include" });
-      if (!res.ok) throw new Error("INTELLIGENCE_FAILED");
-      return res.json() as {
-        data?: {
-          executiveSummary?: { summary?: string };
-          missingEvidenceInsights?: Array<{ title?: string; detail?: string }>;
-          recommendations?: Array<{ title?: string; detail?: string }>;
-        };
-      };
+  const analysisQuery = useQuery({
+    queryKey: ["project-document-analysis", projectId, doc.id, doc.updated_at],
+    queryFn: () => fetchProjectDocumentAnalysis(projectId, doc.id),
+    enabled: !!projectId && !!doc.id && !!doc.object_path,
+    staleTime: 30_000,
+  });
+  const runAnalysisMutation = useMutation({
+    mutationFn: () => runProjectDocumentAnalysis(projectId, doc.id),
+    onSuccess: () => {
+      void analysisQuery.refetch();
     },
-    enabled: !!projectId,
-    staleTime: 120_000,
   });
 
   const submitReviewMutation = useMutation({
@@ -92,10 +159,9 @@ function DocumentPreviewPane({
     onSuccess: () => onDocumentUpdated?.(),
   });
 
-  const intelligenceSummary =
-    intelligenceQuery.data?.data?.executiveSummary?.summary ??
-    intelligenceQuery.data?.data?.recommendations?.[0]?.detail ??
-    intelligenceQuery.data?.data?.missingEvidenceInsights?.[0]?.detail;
+  const analysis: DocumentAnalysisPayload | undefined =
+    runAnalysisMutation.data ?? analysisQuery.data;
+  const analysisPending = analysisQuery.isPending || runAnalysisMutation.isPending;
 
   const canSubmitReview =
     doc.object_path && (doc.status === "draft" || doc.status === "uploaded");
@@ -161,15 +227,49 @@ function DocumentPreviewPane({
       </dl>
 
       <div className="canon-ai-panel mt-4 rounded-xl p-3">
-        <p className="text-sm font-semibold text-[var(--canon-text-primary)]">{t("docProjectSummary")}</p>
-        {intelligenceQuery.isPending ? (
+        <p className="text-sm font-semibold text-[var(--canon-text-primary)]">{t("docAiAnalysis")}</p>
+        {analysisPending ? (
           <p className="mt-2 text-xs text-[var(--canon-text-muted)]">{t("docAiLoading")}</p>
-        ) : intelligenceSummary ? (
-          <p className="mt-2 text-xs text-[var(--canon-text-secondary)]">{intelligenceSummary}</p>
+        ) : analysisQuery.isError || runAnalysisMutation.isError ? (
+          <p className="mt-2 text-xs text-[var(--canon-text-secondary)]">{t("docAiFailed")}</p>
+        ) : analysis ? (
+          <div className="mt-2 space-y-2 text-xs text-[var(--canon-text-secondary)]">
+            <p>{t("docAiHumanReview")}</p>
+            {analysis.observations.length > 0 ? (
+              <ul className="list-disc space-y-1 pl-4">
+                {analysis.observations.map((item) => (
+                  <li key={`${item.kind}:${item.label}`}>{documentAnalysisObservationLabel(item.label, t)}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>{t("docAiAnalysisHint")}</p>
+            )}
+            {analysis.vision ? (
+              <div>
+                <p>
+                  {analysis.vision.stage} · {analysis.vision.risk_level}
+                </p>
+                {analysis.vision.detected_issues.slice(0, 3).map((issue) => (
+                  <p key={issue}>{issue}</p>
+                ))}
+              </div>
+            ) : null}
+            {analysis.reason ? <p>{documentAnalysisReasonLabel(analysis.reason, t)}</p> : null}
+          </div>
         ) : (
-          <p className="mt-2 text-xs text-[var(--canon-text-secondary)]">{t("docProjectSummaryEmpty")}</p>
+          <p className="mt-2 text-xs text-[var(--canon-text-secondary)]">{t("docAiAnalysisHint")}</p>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
+          {doc.object_path ? (
+            <button
+              type="button"
+              className="canon-ghost-btn !text-xs"
+              disabled={runAnalysisMutation.isPending}
+              onClick={() => runAnalysisMutation.mutate()}
+            >
+              {runAnalysisMutation.isPending ? t("docAiRunning") : t("docAiRun")}
+            </button>
+          ) : null}
           <Link
             href={`/dashboard/projects/${projectId}?tab=intelligence`}
             className="canon-ghost-btn !text-xs"
@@ -234,7 +334,7 @@ export function ProjectDocumentsCanonPanel({ projectId }: { projectId: string })
     },
     onSuccess: (doc) => {
       refreshDocuments();
-      fetch("/api/v1/analysis/process", { method: "POST", credentials: "include" }).catch(() => {});
+      void runProjectDocumentAnalysis(projectId, doc.id).catch(() => undefined);
       setCreateOpen(false);
       setCreateError(null);
       setSelectedId(doc.id);
