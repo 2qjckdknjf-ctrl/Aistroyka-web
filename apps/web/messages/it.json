@@ -820,7 +820,12 @@
     "unlink": "Scollega",
     "unlinkFailed": "Impossibile scollegare questo metodo.",
     "unlinkLastMethodForbidden": "Impossibile scollegare l'ultimo metodo di accesso rimasto.",
-    "supabaseEnvMissing": "Ambiente Supabase mancante. Imposta NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY."
+    "supabaseEnvMissing": "Ambiente Supabase mancante. Imposta NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY.",
+    "forgotPasswordEmailRequired": "Inserisci un indirizzo email valido.",
+    "forgotPasswordSendFailed": "Impossibile inviare l'email di reimpostazione. Riprova più tardi.",
+    "recoveryInvalidBody": "La richiesta di recupero password non è valida. Riprova.",
+    "recoveryIpRateLimited": "Troppi tentativi di recupero password da questa rete. Riprova più tardi.",
+    "recoveryRateLimited": "Troppi tentativi di recupero password. Riprova più tardi."
   },
   "onboarding": {
     "step": "Passo",

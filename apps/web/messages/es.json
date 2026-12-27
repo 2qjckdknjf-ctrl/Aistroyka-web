@@ -820,7 +820,12 @@
     "unlink": "Desvincular",
     "unlinkFailed": "No se pudo desvincular este método.",
     "unlinkLastMethodForbidden": "No se puede desvincular el último método de acceso.",
-    "supabaseEnvMissing": "Falta el entorno de Supabase. Configura NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY."
+    "supabaseEnvMissing": "Falta el entorno de Supabase. Configura NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY.",
+    "forgotPasswordEmailRequired": "Indique un correo válido.",
+    "forgotPasswordSendFailed": "No se pudo enviar el correo de restablecimiento. Inténtelo más tarde.",
+    "recoveryInvalidBody": "La solicitud de recuperación de contraseña no es válida. Inténtelo de nuevo.",
+    "recoveryIpRateLimited": "Demasiados intentos de recuperación de contraseña desde esta red. Inténtelo más tarde.",
+    "recoveryRateLimited": "Demasiados intentos de recuperación de contraseña. Inténtelo más tarde."
   },
   "onboarding": {
     "step": "Paso",

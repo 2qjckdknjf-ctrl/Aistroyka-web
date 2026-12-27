@@ -820,7 +820,12 @@
     "methodNotLinked": "Not linked",
     "unlink": "Unlink",
     "unlinkFailed": "Could not unlink this method.",
-    "unlinkLastMethodForbidden": "Cannot unlink the last remaining sign-in method."
+    "unlinkLastMethodForbidden": "Cannot unlink the last remaining sign-in method.",
+    "forgotPasswordEmailRequired": "Enter a valid email address.",
+    "forgotPasswordSendFailed": "Could not send the reset email. Try again later.",
+    "recoveryInvalidBody": "The password recovery request is invalid. Try again.",
+    "recoveryIpRateLimited": "Too many password recovery attempts from this network. Try again later.",
+    "recoveryRateLimited": "Too many password recovery attempts. Try again later."
   },
   "dashboard": {
     "title": "Dashboard",

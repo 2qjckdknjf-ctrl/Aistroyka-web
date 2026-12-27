@@ -820,7 +820,12 @@
     "unlink": "Отключить",
     "unlinkFailed": "Не удалось отключить этот метод.",
     "unlinkLastMethodForbidden": "Нельзя отключить последний оставшийся метод входа.",
-    "supabaseEnvMissing": "Не задано окружение Supabase. Укажите NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY."
+    "supabaseEnvMissing": "Не задано окружение Supabase. Укажите NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY.",
+    "forgotPasswordEmailRequired": "Укажите корректный email.",
+    "forgotPasswordSendFailed": "Не удалось отправить письмо для сброса. Попробуйте позже.",
+    "recoveryInvalidBody": "Запрос восстановления пароля некорректен. Попробуйте ещё раз.",
+    "recoveryIpRateLimited": "Слишком много попыток восстановления пароля из этой сети. Попробуйте позже.",
+    "recoveryRateLimited": "Слишком много попыток восстановления пароля. Попробуйте позже."
   },
   "onboarding": {
     "step": "Шаг",
