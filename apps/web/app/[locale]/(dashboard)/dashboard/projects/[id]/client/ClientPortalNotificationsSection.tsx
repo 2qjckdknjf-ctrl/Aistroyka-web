@@ -18,7 +18,7 @@ async function fetchNotifications(projectId: string): Promise<{ data: Item[]; un
   const res = await fetch(`/api/v1/projects/${projectId}/stakeholder-notifications?limit=30`, {
     credentials: "include",
   });
-  if (!res.ok) throw new Error("Failed to load notifications");
+  if (!res.ok) throw new Error("notifications_load_failed");
   return res.json();
 }
 
@@ -43,7 +43,7 @@ export function ClientPortalNotificationsSection({
         method: "POST",
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Could not update");
+      if (!res.ok) throw new Error("notifications_mark_read_failed");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["stakeholder-notifications", projectId] });

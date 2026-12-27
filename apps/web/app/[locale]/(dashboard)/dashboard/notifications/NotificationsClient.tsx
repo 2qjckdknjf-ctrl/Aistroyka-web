@@ -47,7 +47,7 @@ interface ListResponse {
 
 async function fetchNotifications(): Promise<ListResponse> {
   const res = await fetch("/api/v1/notifications?limit=50", { credentials: "include" });
-  if (!res.ok) throw new Error("Failed to load notifications");
+  if (!res.ok) throw new Error("notifications_load_failed");
   return res.json();
 }
 
@@ -56,7 +56,7 @@ async function markRead(id: string): Promise<void> {
     method: "PATCH",
     credentials: "include",
   });
-  if (!res.ok) throw new Error("Failed to mark as read");
+  if (!res.ok) throw new Error("notifications_mark_read_failed");
 }
 
 async function markAllRead(): Promise<void> {
@@ -64,7 +64,7 @@ async function markAllRead(): Promise<void> {
     method: "PATCH",
     credentials: "include",
   });
-  if (!res.ok) throw new Error("Failed to mark all as read");
+  if (!res.ok) throw new Error("notifications_mark_all_failed");
 }
 
 export function NotificationsClient({ skin = "default" }: { skin?: "default" | "canon" }) {
@@ -139,7 +139,7 @@ export function NotificationsClient({ skin = "default" }: { skin?: "default" | "
         <EmptyState
           icon={<span className="text-2xl">⚠️</span>}
           title={t("loadFailed")}
-          subtitle={error instanceof Error ? error.message : t("unknownError")}
+          subtitle={t("unknownError")}
           action={
             <Button
               variant="secondary"
@@ -207,6 +207,12 @@ export function NotificationsClient({ skin = "default" }: { skin?: "default" | "
           })}
         </div>
       </CanonSurface>
+
+      {markReadMutation.isError || markAllMutation.isError ? (
+        <p className="mb-3 text-sm text-aistroyka-error" role="status">
+          {markAllMutation.isError ? t("markAllReadFailed") : t("markReadFailed")}
+        </p>
+      ) : null}
 
       {notifications.length === 0 ? (
         <CanonSurface isCanon={isCanon}>
