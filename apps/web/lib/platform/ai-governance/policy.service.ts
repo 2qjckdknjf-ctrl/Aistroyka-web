@@ -34,7 +34,7 @@ export type {
 
 const POLICY_VERSION = "1.0";
 
-/** Trusted image URL hosts when pii_mode is strict (comma-separated env). Empty = allow all. */
+/** Trusted media URL hosts in enforcing modes (comma-separated env). Empty = allow all. */
 function getTrustedImageHosts(): string[] {
   const raw = (process.env.AI_TRUSTED_IMAGE_HOSTS ?? "").trim();
   if (!raw) return [];
@@ -126,17 +126,36 @@ export async function runPolicy(
     result.rule_hits,
     traceId
   );
+  // Privileged AI admission requires a durable audit row. Persist outage must
+  // not leave allow/degrade in force — callers already fail closed on block.
+  if (!decisionId) {
+    const rule_hits = result.rule_hits.includes("audit_persist_failed")
+      ? result.rule_hits
+      : [...result.rule_hits, "audit_persist_failed"];
+    if (result.decision !== "block") {
+      return {
+        ...result,
+        decision: "block",
+        rule_hits,
+        decisionId: null,
+      };
+    }
+    return { ...result, rule_hits, decisionId: null };
+  }
   return { ...result, decisionId };
 }
 
-/** Minimal PII hook: strict mode + untrusted media URL host => block. */
+/** Minimal PII hook: enforce (or legacy strict) + untrusted media URL host => block. */
 async function checkPiiMediaUrl(
   supabase: SupabaseClient,
   tenantId: string,
   mediaUrl: string
 ): Promise<{ allowed: boolean; rule_hit?: string }> {
   const settings = await getPrivacySettings(supabase, tenantId);
-  if (!settings || settings.pii_mode !== "strict") return { allowed: true };
+  // The persisted schema uses enforce. Preserve legacy strict handling and audit rule names.
+  if (!settings || (settings.pii_mode !== "enforce" && settings.pii_mode !== "strict")) {
+    return { allowed: true };
+  }
   let host: string;
   try {
     host = new URL(mediaUrl).hostname.toLowerCase();
