@@ -6,8 +6,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import { Button, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { changeOrderStatusBadgeClass } from "../../statusBadgeStyles";
-import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { formatChangeOrderKind, formatPortalStatus } from "@/lib/i18n/portal-status-labels";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { ChangeImpactPreviewPanel } from "@/components/change-orders/ChangeImpactPreviewPanel";
 
 type Event = {
   id: string;
@@ -125,6 +126,7 @@ export function ManagerChangeOrderDetailClient({
           budget_impact_summary: budgetSummary.trim() || null,
           schedule_delta_days: scheduleDays === "" ? null : Number(scheduleDays),
           budget_delta_amount: budgetAmt === "" ? null : Number(budgetAmt),
+          expected_updated_at: d?.updated_at,
         }),
       });
       if (!res.ok) {
@@ -195,7 +197,7 @@ export function ManagerChangeOrderDetailClient({
           <Badge className={changeOrderStatusBadgeClass(row.status)}>{formatPortalStatus(row.status, "changeOrder", tPortal)}</Badge>
         </div>
         <p className="mt-1 text-xs text-aistroyka-text-tertiary">
-          {tDetail("kind")}: {row.kind.replace(/_/g, " ")} · {tDetail("createdBy")} {row.created_by.slice(0, 8)}…
+          {tDetail("kind")}: {formatChangeOrderKind(row.kind, tDetail)} · {tDetail("createdBy")} {row.created_by.slice(0, 8)}…
         </p>
       </DashboardGlassCard>
 
@@ -315,6 +317,8 @@ export function ManagerChangeOrderDetailClient({
           </dl>
         </DashboardGlassCard>
       )}
+
+      <ChangeImpactPreviewPanel projectId={projectId} changeOrderId={changeOrderId} audience="manager" />
 
       {options.length > 0 ? (
         <DashboardGlassCard className="p-4 space-y-3">

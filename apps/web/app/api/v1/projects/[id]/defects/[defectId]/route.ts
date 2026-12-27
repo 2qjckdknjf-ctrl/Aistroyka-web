@@ -12,6 +12,7 @@ import {
 } from "@/lib/tenant";
 import { getDefectDetail, patchDefectManager } from "@/lib/domain/defects/defects.service";
 import { canManageDefects } from "@/lib/domain/defects/defects.policy";
+import { parseDefectSeverity } from "@/lib/domain/defects/defects.severity";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
+  let severity: ReturnType<typeof parseDefectSeverity> | undefined;
+  if (body.severity !== undefined) {
+    severity = parseDefectSeverity(body.severity);
+    if (!severity.ok) return NextResponse.json({ error: "Invalid severity" }, { status: 400 });
+  }
+
   const supabase = await createClientFromRequest(request);
   const { ok, error } = await patchDefectManager(supabase, ctx, projectId, defectId, {
     title: typeof body.title === "string" ? body.title : undefined,
@@ -78,6 +85,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     linked_document_id: body.linked_document_id === undefined ? undefined : typeof body.linked_document_id === "string" ? body.linked_document_id : null,
     linked_discussion_id: body.linked_discussion_id === undefined ? undefined : typeof body.linked_discussion_id === "string" ? body.linked_discussion_id : null,
     linked_request_id: body.linked_request_id === undefined ? undefined : typeof body.linked_request_id === "string" ? body.linked_request_id : null,
+    severity: severity?.ok ? severity.severity : undefined,
   });
   if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
   if (!ok) return NextResponse.json({ error: error || "Update failed" }, { status: 400 });
