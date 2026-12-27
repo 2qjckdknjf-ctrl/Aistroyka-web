@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Skeleton, EmptyState, Badge } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
@@ -48,15 +49,16 @@ const EMPTY_DATA: ProductControlData = {
   slo: [],
 };
 
-async function fetchJson<T>(url: string): Promise<T> {
+async function fetchJson<T>(url: string, failedMessage: string): Promise<T> {
   const response = await fetch(url, { credentials: "include" });
   if (!response.ok) {
-    throw new Error(`Request failed: ${response.status}`);
+    throw new Error(failedMessage);
   }
   return (await response.json()) as T;
 }
 
 export function AdminProductControlCenterClient() {
+  const t = useTranslations("dashboardDetail");
   const [data, setData] = useState<ProductControlData>(EMPTY_DATA);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,11 +70,11 @@ export function AdminProductControlCenterClient() {
       setLoading(true);
       try {
         const [alertsRes, anomaliesRes, jobsRes, auditRes, sloRes] = await Promise.all([
-          fetchJson<{ data?: AlertRow[] }>("/api/v1/admin/alerts?resolved=false"),
-          fetchJson<{ data?: AnomalyRow[] }>("/api/v1/admin/anomalies?resolved=false&range=30d"),
-          fetchJson<{ data?: JobRow[] }>("/api/v1/admin/jobs?status=failed&limit=100"),
-          fetchJson<{ data?: AuditRow[] }>("/api/v1/admin/audit-logs?range=7d"),
-          fetchJson<{ data?: SloRow[] }>("/api/v1/admin/slo/overview?range=30d"),
+          fetchJson<{ data?: AlertRow[] }>("/api/v1/admin/alerts?resolved=false", t("controlCenterRequestFailed")),
+          fetchJson<{ data?: AnomalyRow[] }>("/api/v1/admin/anomalies?resolved=false&range=30d", t("controlCenterRequestFailed")),
+          fetchJson<{ data?: JobRow[] }>("/api/v1/admin/jobs?status=failed&limit=100", t("controlCenterRequestFailed")),
+          fetchJson<{ data?: AuditRow[] }>("/api/v1/admin/audit-logs?range=7d", t("controlCenterRequestFailed")),
+          fetchJson<{ data?: SloRow[] }>("/api/v1/admin/slo/overview?range=30d", t("controlCenterRequestFailed")),
         ]);
 
         if (cancelled) return;
@@ -87,7 +89,7 @@ export function AdminProductControlCenterClient() {
         setError(null);
       } catch (loadError) {
         if (cancelled) return;
-        setError(loadError instanceof Error ? loadError.message : "Failed to load control center.");
+        setError(loadError instanceof Error ? loadError.message : t("controlCenterLoadFailed"));
         setData(EMPTY_DATA);
       } finally {
         if (!cancelled) setLoading(false);
@@ -98,7 +100,7 @@ export function AdminProductControlCenterClient() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   const metrics = useMemo(() => {
     const criticalAlerts = data.alerts.filter((alert) => alert.severity === "critical").length;
@@ -139,7 +141,7 @@ export function AdminProductControlCenterClient() {
   if (error) {
     return (
       <DashboardGlassCard>
-        <EmptyState title="Control center unavailable" subtitle={error} icon={<span className="text-2xl">⚠️</span>} />
+        <EmptyState title={t("controlCenterUnavailable")} subtitle={error} icon={<span className="text-2xl">⚠️</span>} />
       </DashboardGlassCard>
     );
   }
@@ -148,67 +150,71 @@ export function AdminProductControlCenterClient() {
     <DashboardGlassCard>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-aistroyka-headline font-semibold text-aistroyka-text-primary">Product Control Center</h2>
+          <h2 className="text-aistroyka-headline font-semibold text-aistroyka-text-primary">{t("controlCenterTitle")}</h2>
           <p className="mt-1 text-aistroyka-subheadline text-aistroyka-text-secondary">
-            Tenant operations panel for incidents, quality signals, and team communication.
+            {t("controlCenterHint")}
           </p>
         </div>
         <Badge variant={metrics.criticalAlerts > 0 ? "warning" : "success"}>
-          {metrics.criticalAlerts > 0 ? "attention needed" : "stable"}
+          {metrics.criticalAlerts > 0 ? t("controlCenterAttention") : t("controlCenterStable")}
         </Badge>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-[var(--aistroyka-radius-lg)] border border-aistroyka-border-subtle p-3">
-          <p className="text-aistroyka-caption uppercase tracking-wide text-aistroyka-text-tertiary">Incidents & Errors</p>
-          <p className="mt-2 text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{metrics.openAlerts} open alerts</p>
+          <p className="text-aistroyka-caption uppercase tracking-wide text-aistroyka-text-tertiary">{t("controlCenterIncidents")}</p>
+          <p className="mt-2 text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{t("controlCenterOpenAlerts", { count: metrics.openAlerts })}</p>
           <p className="mt-1 text-aistroyka-caption text-aistroyka-text-secondary">
-            Critical alerts: {metrics.criticalAlerts} · High anomalies: {metrics.highAnomalies} · Failed jobs: {metrics.failedJobs}
+            {t("controlCenterIncidentStats", {
+              critical: metrics.criticalAlerts,
+              anomalies: metrics.highAnomalies,
+              jobs: metrics.failedJobs,
+            })}
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Link href="/admin/system" className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline">
-              System metrics →
+              {t("controlCenterSystemMetrics")}
             </Link>
             <Link href="/admin/jobs" className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline">
-              Failed jobs →
+              {t("controlCenterFailedJobs")}
             </Link>
             <Link href="/admin/operator" className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline">
-              Incident actions →
+              {t("controlCenterIncidentActions")}
             </Link>
           </div>
         </div>
 
         <div className="rounded-[var(--aistroyka-radius-lg)] border border-aistroyka-border-subtle p-3">
-          <p className="text-aistroyka-caption uppercase tracking-wide text-aistroyka-text-tertiary">Tests & Quality Gates</p>
-          <p className="mt-2 text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{metrics.breachDays} SLO breach days</p>
+          <p className="text-aistroyka-caption uppercase tracking-wide text-aistroyka-text-tertiary">{t("controlCenterQuality")}</p>
+          <p className="mt-2 text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{t("controlCenterSloBreachDays", { count: metrics.breachDays })}</p>
           <p className="mt-1 text-aistroyka-caption text-aistroyka-text-secondary">
-            Rolling SLO error rate (30d): {metrics.errorRate.toFixed(2)}%
+            {t("controlCenterSloErrorRate", { rate: metrics.errorRate.toFixed(2) })}
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Link href="/admin/trust" className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline">
-              Trust dashboard →
+              {t("controlCenterTrust")}
             </Link>
             <Link href="/admin/governance" className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline">
-              Governance audit →
+              {t("controlCenterGovernance")}
             </Link>
             <Link href="/admin/operator" className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline">
-              Test operations →
+              {t("controlCenterTestOps")}
             </Link>
           </div>
         </div>
 
         <div className="rounded-[var(--aistroyka-radius-lg)] border border-aistroyka-border-subtle p-3 sm:col-span-2">
-          <p className="text-aistroyka-caption uppercase tracking-wide text-aistroyka-text-tertiary">Communication</p>
-          <p className="mt-2 text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{metrics.communicationEvents} events / 7d</p>
+          <p className="text-aistroyka-caption uppercase tracking-wide text-aistroyka-text-tertiary">{t("controlCenterCommunication")}</p>
+          <p className="mt-2 text-aistroyka-title3 font-semibold text-aistroyka-text-primary">{t("controlCenterEvents7d", { count: metrics.communicationEvents })}</p>
           <p className="mt-1 text-aistroyka-caption text-aistroyka-text-secondary">
-            Invite, assignments, and report communication events.
+            {t("controlCenterCommunicationHint")}
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Link href="/admin/ai/requests" className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline">
-              AI request explorer →
+              {t("controlCenterAiExplorer")}
             </Link>
             <Link href="/admin/operator" className="text-aistroyka-subheadline font-medium text-aistroyka-accent hover:underline">
-              Operator commands →
+              {t("controlCenterOperatorCommands")}
             </Link>
           </div>
         </div>

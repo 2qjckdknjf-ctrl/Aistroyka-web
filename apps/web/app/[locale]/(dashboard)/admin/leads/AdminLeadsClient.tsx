@@ -27,6 +27,7 @@ const STATUS_VARIANT: Record<string, "neutral" | "success" | "warning" | "danger
 
 export function AdminLeadsClient() {
   const tDetail = useTranslations("dashboardDetail");
+  const tErr = useTranslations("apiErrors");
   const [data, setData] = useState<LeadRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export function AdminLeadsClient() {
     if (statusFilter) params.set("status", statusFilter);
     fetch(`/api/v1/admin/leads?${params}`, { credentials: "include" })
       .then((res) => {
-        if (!res.ok) throw new Error(res.status === 403 ? "Forbidden" : res.statusText);
+        if (!res.ok) throw new Error(res.status === 403 ? tErr("forbidden") : tDetail("failedLoad"));
         return res.json();
       })
       .then((json: { data?: LeadRow[] }) => {

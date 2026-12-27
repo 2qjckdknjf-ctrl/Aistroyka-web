@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
+import { localizeTrustIndexLevel } from "@/lib/i18n/trust-labels";
 
 type Latest = {
   day: string;
@@ -23,8 +24,8 @@ export function IndicesCards({ latest }: { latest: Latest }) {
       </DashboardGlassCard>
     );
   }
-  const griLabel = latest.labels?.gri_label ?? "medium";
-  const msiLabel = latest.labels?.msi_label ?? "medium";
+  const griLabel = localizeTrustIndexLevel(latest.labels?.gri_label, tDetail);
+  const msiLabel = localizeTrustIndexLevel(latest.labels?.msi_label, tDetail);
   const griReasons = latest.reasons?.gri_reasons ?? [];
   const msiReasons = latest.reasons?.msi_reasons ?? [];
   return (
