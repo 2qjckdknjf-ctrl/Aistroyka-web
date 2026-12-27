@@ -49,6 +49,7 @@ const NEXT: Record<string, string[]> = {
 };
 
 const EARLY_CLOSE_BASES = ["cancelled", "duplicate", "permitted_deviation"] as const;
+const SEVERITIES = ["low", "medium", "high", "critical"] as const;
 
 async function fetchDetail(projectId: string, defectId: string): Promise<Detail> {
   const res = await fetch(`/api/v1/projects/${projectId}/defects/${defectId}`, { credentials: "include" });
@@ -74,6 +75,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
   const [description, setDescription] = useState("");
   const [blocking, setBlocking] = useState(false);
   const [due, setDue] = useState("");
+  const [severity, setSeverity] = useState<(typeof SEVERITIES)[number] | "">("");
 
   const q = useQuery({
     queryKey: ["project-defect", projectId, defectId],
@@ -87,6 +89,11 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
     setDescription(d.description ?? "");
     setBlocking(d.is_blocking);
     setDue(d.due_date ? d.due_date.slice(0, 10) : "");
+    setSeverity(
+      d.severity === "low" || d.severity === "medium" || d.severity === "high" || d.severity === "critical"
+        ? d.severity
+        : ""
+    );
     const opts = (NEXT[d.status] ?? []).filter((s) => {
       if (
         d.severity === "critical" &&
@@ -111,6 +118,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
           description: description.trim() || null,
           is_blocking: blocking,
           due_date: due.trim() || null,
+          severity: severity || null,
         }),
       });
       if (!res.ok) {
@@ -217,6 +225,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
         </div>
         <p className="mt-1 text-xs text-aistroyka-text-tertiary">
           {tDetail("createdBy")} {actorDisplayLabel(row.created_by, row.created_by_label)} {row.is_blocking ? `· ${tDetail("blockingHandover")}` : ""}
+          {row.severity ? ` · ${tDetail(`defectSeverity_${row.severity}`)}` : ""}
         </p>
       </DashboardGlassCard>
 
@@ -237,6 +246,21 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={blocking} onChange={(e) => setBlocking(e.target.checked)} />
             {tDetail("blocksHandover")}
+          </label>
+          <label className="block text-sm">
+            <span className="mb-1 block text-aistroyka-text-secondary">{tDetail("defectSeverity")}</span>
+            <select
+              className="w-full max-w-md rounded border border-aistroyka-border-subtle bg-aistroyka-bg-elevated p-2 text-sm"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value as (typeof SEVERITIES)[number] | "")}
+            >
+              <option value="">{tDetail("defectSeverityUnset")}</option>
+              {SEVERITIES.map((s) => (
+                <option key={s} value={s}>
+                  {tDetail(`defectSeverity_${s}`)}
+                </option>
+              ))}
+            </select>
           </label>
           <input
             type="date"
@@ -269,7 +293,7 @@ export function ManagerDefectDetailClient({ projectId, defectId }: { projectId: 
           >
             {options.map((s) => (
               <option key={s} value={s}>
-                {s.replace(/_/g, " ")}
+                {formatPortalStatus(s, "defect", tPortal)}
               </option>
             ))}
           </select>
