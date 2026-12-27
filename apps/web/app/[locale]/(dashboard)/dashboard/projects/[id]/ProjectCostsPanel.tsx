@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Skeleton,
@@ -144,6 +145,7 @@ export function ProjectCostsPanel({
   skin?: "default" | "canon";
 }) {
   const tDetail = useTranslations("dashboardDetail");
+  const tErr = useTranslations("apiErrors");
   const isCanon = skin === "canon";
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
@@ -339,7 +341,7 @@ export function ProjectCostsPanel({
         isSubmitting={createMutation.isPending}
         error={
           createMutation.isError && createMutation.error instanceof Error
-            ? createMutation.error.message
+            ? translateApiError(createMutation.error.message, tErr)
             : null
         }
       />
@@ -357,7 +359,7 @@ export function ProjectCostsPanel({
           isSubmitting={updateMutation.isPending}
           error={
             updateMutation.isError && updateMutation.error instanceof Error
-              ? updateMutation.error.message
+              ? translateApiError(updateMutation.error.message, tErr)
               : null
           }
         />
