@@ -371,3 +371,12 @@
 "worker_delete_account_body" = "Esto elimina de forma permanente tu acceso y tus datos personales. Los registros del proyecto pueden conservarse sin tu nombre.";
 "worker_delete_account_action" = "Eliminar cuenta";
 "worker_delete_account_failed" = "No se pudo eliminar la cuenta. Inténtalo de nuevo.";
+"ugc_report_title" = "Denunciar contenido o un usuario";
+"ugc_report_kind" = "¿Qué quieres denunciar?";
+"ugc_report_kind_content" = "Contenido";
+"ugc_report_kind_user" = "Usuario";
+"ugc_report_target" = "Id de contenido o usuario";
+"ugc_report_details" = "Detalles";
+"ugc_report_submit" = "Enviar denuncia";
+"ugc_report_saved" = "Denuncia guardada para revisión del espacio.";
+"ugc_report_failed" = "No se pudo guardar la denuncia. Comprueba que el objetivo pertenece a este espacio.";

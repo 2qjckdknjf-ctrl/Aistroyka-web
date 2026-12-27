@@ -119,6 +119,13 @@ struct ProfileOfflineSettingsView: View {
                             action: { showDiagnostics = true }
                         )
                     }
+                    NavigationLink {
+                        UgcReportView()
+                    } label: {
+                        Text(NSLocalizedString("ugc_report_title", comment: ""))
+                            .frame(maxWidth: .infinity, minHeight: WorkerV43.fieldTouch)
+                    }
+                    .accessibilityIdentifier("pilot_ugc_report_link")
                     AccountComplianceSection(
                         privacyTitle: NSLocalizedString("worker_privacy_policy", comment: ""),
                         termsTitle: NSLocalizedString("worker_terms", comment: ""),
