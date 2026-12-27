@@ -6,16 +6,17 @@ import { Link } from "@/i18n/navigation";
 import { Skeleton } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
-interface WorkerSummary {
+export interface WorkerSummary {
   reports_count: number;
   media_count: number;
   is_contractor?: boolean;
   tasks_assigned?: number;
   tasks_overdue?: number;
   reports_pending_review?: number;
+  user_label?: string;
 }
 
-async function fetchWorkerSummary(userId: string): Promise<WorkerSummary> {
+export async function fetchWorkerSummary(userId: string): Promise<WorkerSummary> {
   const res = await fetch(`/api/v1/workers/${encodeURIComponent(userId)}/summary`, { credentials: "include" });
   if (!res.ok) return { reports_count: 0, media_count: 0 };
   const json = await res.json();

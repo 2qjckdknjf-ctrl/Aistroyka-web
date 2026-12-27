@@ -13,6 +13,7 @@ import {
 import { getChangeOrderDetail, updateChangeOrderContent } from "@/lib/domain/change-orders/change-orders.service";
 import { canManageChangeOrders } from "@/lib/domain/change-orders/change-orders.policy";
 import type { ChangeOrderKind } from "@/lib/domain/change-orders/change-orders.types";
+import { actorDisplayLabel, actorLabelForId, resolveTenantActorLabels } from "@/lib/domain/team/tenant-actor-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,26 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!data) return NextResponse.json({ error: error || "Not found" }, { status: 404 });
 
   const isManager = await canManageChangeOrders(supabase, ctx, projectId);
+  if (isManager && data && "events" in data && Array.isArray(data.events) && "created_by" in data) {
+    const labels = await resolveTenantActorLabels(supabase, ctx.tenantId!, [
+      ...data.events.map((e) => ("actor_user_id" in e ? String(e.actor_user_id ?? "") : "")),
+      data.created_by,
+      data.implemented_by ?? "",
+    ]);
+    return NextResponse.json({
+      data: {
+        ...data,
+        created_by_label: actorLabelForId(data.created_by, labels),
+        implemented_by_label: actorLabelForId(data.implemented_by, labels),
+        events: data.events.map((e) =>
+          "actor_user_id" in e && e.actor_user_id
+            ? { ...e, actor_label: actorDisplayLabel(String(e.actor_user_id), labels[String(e.actor_user_id)]) }
+            : e
+        ),
+      },
+      audience: "manager",
+    });
+  }
   return NextResponse.json({ data, audience: isManager ? "manager" : "stakeholder" });
 }
 
@@ -74,6 +95,16 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const n = typeof v === "number" ? v : Number(v);
     return Number.isFinite(n) ? n : null;
   };
+
+  const expectedUpdatedAt =
+    typeof body.expected_updated_at === "string"
+      ? body.expected_updated_at
+      : typeof body.updated_at === "string"
+        ? body.updated_at
+        : "";
+  if (!expectedUpdatedAt.trim()) {
+    return NextResponse.json({ error: "expected_updated_at required" }, { status: 400 });
+  }
 
   const supabase = await createClientFromRequest(request);
   const { ok, error } = await updateChangeOrderContent(supabase, ctx, projectId, changeOrderId, {
@@ -135,8 +166,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
         : typeof body.internal_cost_item_id === "string"
           ? body.internal_cost_item_id
           : null,
-  });
+  }, { expectedUpdatedAt });
   if (error === "Insufficient rights") return NextResponse.json({ error }, { status: 403 });
+  if (error === "Conflict") return NextResponse.json({ error, code: "CONFLICT" }, { status: 409 });
   if (!ok) return NextResponse.json({ error: error || "Update failed" }, { status: 400 });
   return NextResponse.json({ ok: true });
 }

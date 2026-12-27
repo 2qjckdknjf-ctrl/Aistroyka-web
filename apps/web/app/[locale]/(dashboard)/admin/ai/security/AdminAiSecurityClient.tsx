@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime } from "@/lib/i18n/format-locale";
 import { QueryBoundary } from "@/lib/query/render";
 import { AdminTable } from "@/src/features/admin/components/AdminTable";
 import { JsonDetails } from "@/src/features/admin/components/JsonDetails";
@@ -13,6 +14,7 @@ import type { SecurityEventRow } from "@/src/features/admin/ai/api/adminAiApi";
 
 export function AdminAiSecurityClient() {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [rangePreset, setRangePreset] = useState<RangePreset>("7d");
   const [range, setRange] = useState(() => rangeToDates("7d"));
   const [severity, setSeverity] = useState<string>("");
@@ -86,7 +88,7 @@ export function AdminAiSecurityClient() {
                   rows={events}
                   keyFn={(r) => r.id}
                   renderCell={(row, col) => {
-                    if (col === "created_at") return new Date(row.created_at).toLocaleString();
+                    if (col === "created_at") return formatLocaleDateTime(row.created_at, locale);
                     if (col === "severity") return row.severity;
                     if (col === "event_type") return row.event_type;
                     if (col === "request_id") return row.request_id ? <RequestIdPill requestId={row.request_id} /> : "—";
