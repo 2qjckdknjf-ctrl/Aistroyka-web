@@ -3,6 +3,7 @@ import { createClientFromRequest } from "@/lib/supabase/server";
 import { getTenantContextFromRequest, requireTenant, TenantRequiredError } from "@/lib/tenant";
 import { createUploadSession } from "@/lib/domain/upload-session/upload-session.service";
 import { listForManager } from "@/lib/domain/upload-session/upload-session.repository";
+import { resolveTenantActorLabels, withActorLabel } from "@/lib/domain/team/tenant-actor-labels";
 import { checkRequestBodySize } from "@/lib/api/request-limit";
 import { requireLiteIdempotency, storeLiteIdempotency } from "@/lib/api/lite-idempotency";
 import { withRequestIdAndTiming } from "@/lib/observability";
@@ -37,7 +38,12 @@ export async function GET(request: Request) {
   const to = url.searchParams.get("to") ?? undefined;
   const supabase = await createClientFromRequest(request);
   const { rows, total } = await listForManager(supabase, ctx.tenantId!, { limit, offset, status, stuck, stuckHours, userId, from, to });
-  return withRequestIdAndTiming(request, NextResponse.json({ data: rows, total }), { route: ROUTE_GET, method: "GET", duration_ms: Date.now() - start, tenantId: ctx.tenantId, userId: ctx.userId });
+  const labels = await resolveTenantActorLabels(
+    supabase,
+    ctx.tenantId!,
+    rows.map((r) => r.user_id)
+  );
+  return withRequestIdAndTiming(request, NextResponse.json({ data: rows.map((r) => withActorLabel(r, labels)), total }), { route: ROUTE_GET, method: "GET", duration_ms: Date.now() - start, tenantId: ctx.tenantId, userId: ctx.userId });
 }
 
 export async function POST(request: Request) {

@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Button, Badge, Skeleton, EmptyState } from "@/components/ui";
 import { blockingBadgeClass, defectStatusBadgeClass } from "../../statusBadgeStyles";
 import { formatPortalStatus } from "@/lib/i18n/portal-status-labels";
+import { translateApiError } from "@/lib/i18n/api-error-messages";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
 
 type Row = {
@@ -28,6 +29,7 @@ async function fetchList(projectId: string): Promise<Row[]> {
 export function ClientPortalDefectsListClient({ projectId }: { projectId: string }) {
   const tDetail = useTranslations("dashboardDetail");
   const tPortal = useTranslations("portalStatus");
+  const tErr = useTranslations("apiErrors");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -80,7 +82,7 @@ export function ClientPortalDefectsListClient({ projectId }: { projectId: string
         <EmptyState
           icon={<span className="text-2xl">📌</span>}
           title={tDetail("couldNotLoadPunchList")}
-          subtitle={q.error instanceof Error ? q.error.message : ""}
+          subtitle={translateApiError(q.error instanceof Error ? q.error.message : undefined, tErr)}
         />
       </DashboardGlassCard>
     );

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatLocaleDateTime } from "@/lib/i18n/format-locale";
 
 import { EmptyState } from "@/components/ui";
 import { DashboardGlassCard } from "@/components/dashboard/DashboardGlassCard";
@@ -19,6 +20,7 @@ const SEVERITIES = ["info", "warning", "critical", "all"] as const;
 
 export function AuditTimeline({ events }: { events: Event[] }) {
   const tDetail = useTranslations("dashboardDetail");
+  const locale = useLocale();
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [severityFilter, setSeverityFilter] = useState<string>("all");
   const [days, setDays] = useState(90);
@@ -103,7 +105,7 @@ export function AuditTimeline({ events }: { events: Event[] }) {
         {filtered.slice(0, 100).map((ev) => (
           <li key={ev.id} className="flex flex-wrap items-baseline gap-aistroyka-2 border-b border-aistroyka-border-subtle pb-2 last:border-0">
             <span className="text-aistroyka-caption text-aistroyka-text-tertiary tabular-nums">
-              {new Date(ev.created_at).toLocaleString()}
+              {formatLocaleDateTime(ev.created_at, locale)}
             </span>
             <span className="font-medium text-aistroyka-text-primary">{ev.event_type}</span>
             <span className={"text-aistroyka-caption " + (severityClass[ev.severity] ?? "")}>{ev.severity}</span>
