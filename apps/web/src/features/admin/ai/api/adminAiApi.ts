@@ -4,6 +4,8 @@
  */
 
 import { getPublicEnv } from "@/lib/env";
+import { localizeAdminAiApiMessage } from "@/lib/i18n/admin-ai-api-errors";
+import { resolveClientLocale, type UiLocale } from "@/lib/i18n/client-locale";
 
 const getAdminAiUrl = () => {
   const base = (getPublicEnv().NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
@@ -12,22 +14,30 @@ const getAdminAiUrl = () => {
 
 async function adminFetch<T>(
   body: Record<string, unknown>,
-  getAuthToken: () => Promise<string | null>
+  getAuthToken: () => Promise<string | null>,
+  locale: UiLocale = resolveClientLocale()
 ): Promise<{ data: T }> {
   const url = getAdminAiUrl();
-  if (!url) throw new Error("Admin AI endpoint not configured");
+  if (!url) throw new Error(localizeAdminAiApiMessage("Admin AI endpoint not configured", locale));
   const token = await getAuthToken();
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify(body),
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(localizeAdminAiApiMessage("Failed to fetch", locale));
+  }
   const data = (await res.json().catch(() => ({}))) as { data?: T; error?: string; message?: string };
   if (!res.ok) {
-    const err = new Error((data.message as string) ?? data.error ?? res.statusText) as Error & { status?: number };
+    const err = new Error(
+      localizeAdminAiApiMessage((data.message as string) ?? data.error ?? res.statusText, locale, res.status)
+    ) as Error & { status?: number };
     err.status = res.status;
     throw err;
   }
@@ -202,7 +212,7 @@ export async function getRequestById(
   tenantId?: string,
   getAuthToken?: () => Promise<string | null>
 ): Promise<RequestByIdResult> {
-  if (!getAuthToken) throw new Error("getAuthToken required");
+  if (!getAuthToken) throw new Error(localizeAdminAiApiMessage("getAuthToken required"));
   const { data } = await adminFetch<RequestByIdResult>(
     { action: "get_request_by_id", request_id: requestId, tenant_id: tenantId },
     getAuthToken

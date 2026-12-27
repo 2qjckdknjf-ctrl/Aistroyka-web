@@ -242,6 +242,7 @@ private fun LoginScreen(vm: ManagerViewModel) {
                 ) {
                     Text(stringResource(R.string.manager_login_register_on_website))
                 }
+                ManagerAccountComplianceCard(vm = vm, includeDelete = false)
             }
         }
     }
@@ -388,6 +389,7 @@ private fun HomeScreen(vm: ManagerViewModel) {
         ) {
             Text(stringResource(R.string.action_refresh))
         }
+        ManagerAccountComplianceCard(vm = vm, includeDelete = true)
     }
 }
 

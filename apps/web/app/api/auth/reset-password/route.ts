@@ -8,6 +8,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { hasSupabaseEnv } from "@/lib/config";
 import { getOrCreateTraceId, logStructured } from "@/lib/observability";
 import { validateNewPassword } from "@/lib/auth/password-recovery";
+import {
+  localizePasswordRecoveryApiMessage,
+  resolvePasswordRecoveryLocale,
+} from "@/lib/i18n/password-recovery-api-errors";
 
 type CookieToSet = { name: string; value: string; options?: Record<string, unknown> };
 
@@ -16,26 +20,39 @@ export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
   const traceId = getOrCreateTraceId(request);
   const startMs = Date.now();
+  const locale = resolvePasswordRecoveryLocale(request);
 
   if (!hasSupabaseEnv()) {
-    return NextResponse.json({ ok: false, message: "Supabase env missing." }, { status: 503 });
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage("Supabase env missing.", locale) },
+      { status: 503 }
+    );
   }
 
   let body: { password?: string; confirmPassword?: string };
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ ok: false, message: "Invalid JSON body." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage("Invalid JSON body.", locale) },
+      { status: 400 }
+    );
   }
 
   const password = typeof body.password === "string" ? body.password : "";
   const confirmPassword = typeof body.confirmPassword === "string" ? body.confirmPassword : "";
   const validationError = validateNewPassword(password, confirmPassword);
   if (validationError === "too_short") {
-    return NextResponse.json({ ok: false, message: "Password must be at least 8 characters." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage("Password must be at least 8 characters.", locale) },
+      { status: 400 }
+    );
   }
   if (validationError === "mismatch") {
-    return NextResponse.json({ ok: false, message: "Passwords do not match." }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage("Passwords do not match.", locale) },
+      { status: 400 }
+    );
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -54,7 +71,10 @@ export async function POST(request: NextRequest) {
 
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) {
-    return NextResponse.json({ ok: false, message: "Invalid or expired reset link." }, { status: 401 });
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage("Invalid or expired reset link.", locale) },
+      { status: 401 }
+    );
   }
 
   const { error } = await supabase.auth.updateUser({ password });
@@ -67,7 +87,10 @@ export async function POST(request: NextRequest) {
       duration_ms: Date.now() - startMs,
       error_type: "supabase",
     });
-    return NextResponse.json({ ok: false, message: error.message }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, message: localizePasswordRecoveryApiMessage(error.message, locale) },
+      { status: 400 }
+    );
   }
 
   await supabase.auth.signOut();

@@ -139,4 +139,12 @@
     <string name="ugc_report_submit">Submit report</string>
     <string name="ugc_report_saved">Report saved for workspace review.</string>
     <string name="ugc_report_failed">The report could not be saved. Check that the target belongs to this workspace.</string>
+    <string name="account_privacy_policy">Privacy Policy</string>
+    <string name="account_terms">Terms of Use</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_body">This permanently deletes your sign-in and personal data. Project records may remain without your name.</string>
+    <string name="account_delete_action">Delete account</string>
+    <string name="account_delete_failed">Could not delete the account. Try again.</string>
+    <string name="account_cancel">Cancel</string>
 </resources>

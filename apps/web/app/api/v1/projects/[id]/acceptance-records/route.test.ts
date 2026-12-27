@@ -70,6 +70,8 @@ describe("acceptance-records route", () => {
   it("GET rejects invalid kind filter and lists otherwise", async () => {
     const bad = await GET(new Request("http://x/api/v1/projects/p1/acceptance-records?kind=zzz"), params);
     expect(bad.status).toBe(400);
+    listAcceptanceRecords.mockResolvedValueOnce({ data: [], error: "SCHEMA_UNAVAILABLE" });
+    expect((await GET(new Request("http://x/api/v1/projects/p1/acceptance-records"), params)).status).toBe(503);
     listAcceptanceRecords.mockResolvedValueOnce({ data: [{ id: "r1" }], error: "" });
     const ok = await GET(new Request("http://x/api/v1/projects/p1/acceptance-records?kind=zone_handover"), params);
     expect(ok.status).toBe(200);
