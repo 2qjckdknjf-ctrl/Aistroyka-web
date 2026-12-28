@@ -39,6 +39,7 @@ export type CapabilityLifecycleRequest = {
   previous_dependencies: string[];
   revoked_dependencies: string[];
   network_targets: string[];
+  previous_network_targets: string[];
   approved_network_targets: string[];
   environments: string[];
   approved_environment: string;
@@ -164,6 +165,7 @@ const ARRAY_KEYS = [
   "previous_dependencies",
   "revoked_dependencies",
   "network_targets",
+  "previous_network_targets",
   "approved_network_targets",
   "environments",
   "previous_permissions",
@@ -245,6 +247,7 @@ export function parseCapabilityLifecycleRequest(
     previous_dependencies: [],
     revoked_dependencies: [],
     network_targets: [],
+    previous_network_targets: [],
     approved_network_targets: [],
     environments: [],
     previous_permissions: [],
@@ -294,6 +297,7 @@ export function parseCapabilityLifecycleRequest(
       previous_dependencies: arrays.previous_dependencies,
       revoked_dependencies: arrays.revoked_dependencies,
       network_targets: arrays.network_targets,
+      previous_network_targets: arrays.previous_network_targets,
       approved_network_targets: arrays.approved_network_targets,
       environments: arrays.environments,
       approved_environment: String(obj.approved_environment).trim(),
@@ -343,7 +347,8 @@ function identityChanged(request: CapabilityLifecycleRequest): boolean {
     request.schema_digest !== request.previous_schema_digest ||
     request.tool_schema_digest !== request.previous_tool_schema_digest ||
     !sameMembers(request.requested_permissions, request.previous_permissions) ||
-    !sameMembers(request.dependencies, request.previous_dependencies)
+    !sameMembers(request.dependencies, request.previous_dependencies) ||
+    !sameMembers(request.network_targets, request.previous_network_targets)
   );
 }
 

@@ -175,6 +175,14 @@ describe("ROMA-CAP-002 capability lifecycle (advisory)", () => {
         new_review: false,
       }).decision
     ).toBe("DENY");
+    expect(
+      evaluateCapabilityLifecycle({
+        ...request,
+        network_targets: ["staging.aistroyka.ai", "api.example"],
+        approved_network_targets: ["staging.aistroyka.ai", "api.example"],
+        new_review: false,
+      }).decision
+    ).toBe("DENY");
   });
 
   it("allows an authorized enable after a reviewed identity change", () => {

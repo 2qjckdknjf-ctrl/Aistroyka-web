@@ -24,6 +24,7 @@
   "previous_dependencies": ["dep-auth-session"],
   "revoked_dependencies": [],
   "network_targets": ["staging.aistroyka.ai"],
+  "previous_network_targets": ["staging.aistroyka.ai"],
   "approved_network_targets": ["staging.aistroyka.ai"],
   "environments": ["staging"],
   "approved_environment": "staging",

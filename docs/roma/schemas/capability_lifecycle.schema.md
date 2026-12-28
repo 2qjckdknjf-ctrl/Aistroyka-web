@@ -29,7 +29,7 @@ Registry key: publisher/source + pinned revision + content/schema digest.
 8. Approved-but-disabled capability does not execute.
 9. Runtime update cannot silently enable new functions.
 10. Executor cannot enable a capability.
-11. A changed digest, revision, permission, dependency set, or tool schema cannot inherit enabled status without a new review.
+11. A changed digest, revision, permission, dependency set, network/egress target set, or tool schema cannot inherit enabled status without a new review.
 12. Legal suspend and revoke transitions remain allowed. Calls against `SUSPENDED` or `REVOKED` stay denied.
 13. `CONTRACT_OK` is not enable, execution, merge, or release permission.
 
