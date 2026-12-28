@@ -17,7 +17,9 @@
     "required_controls",
     "budget",
     "elapsed_ms",
-    "ttl_elapsed_ms"
+    "ttl_elapsed_ms",
+    "commit_sha",
+    "policy_digest"
   ],
   "properties": {
     "schema_version": { "const": "rtc_v1" },
@@ -65,6 +67,18 @@
       }
     },
     "elapsed_ms": { "type": "number" },
-    "ttl_elapsed_ms": { "type": "number" }
+    "ttl_elapsed_ms": { "type": "number" },
+    "commit_sha": { "type": "string", "minLength": 7 },
+    "policy_digest": { "type": "string", "minLength": 7 },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit_sha", "policy_digest", "remaining_budget"],
+      "properties": {
+        "commit_sha": { "type": "string", "minLength": 7 },
+        "policy_digest": { "type": "string", "minLength": 7 },
+        "remaining_budget": { "type": "number" }
+      }
+    }
   }
 }

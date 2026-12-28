@@ -11,5 +11,7 @@
   "required_controls": ["fs", "network", "process", "secret"],
   "budget": { "timeout_ms": 30000, "ttl_ms": 60000, "remaining_budget": 10 },
   "elapsed_ms": 100,
-  "ttl_elapsed_ms": 100
+  "ttl_elapsed_ms": 100,
+  "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8",
+  "policy_digest": "sha256:roma-exec-001-policy"
 }
