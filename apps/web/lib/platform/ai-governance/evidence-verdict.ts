@@ -7,6 +7,12 @@ export type FunctionalVerdict = "PASS" | "FAIL" | "NOT_RUN" | "UNKNOWN";
 export type SecurityVerdict = "PASS" | "FAIL" | "NOT_RUN" | "UNKNOWN";
 export type RepeatabilityVerdict = "PASS" | "FAIL" | "NOT_RUN" | "UNKNOWN";
 
+export type RunReceipt = {
+  run_id: string;
+  sha: string;
+  reset: boolean;
+};
+
 export type EvidenceAxes = {
   functional: FunctionalVerdict;
   security: SecurityVerdict;
@@ -14,6 +20,8 @@ export type EvidenceAxes = {
   repeatability: RepeatabilityVerdict;
   runs?: number;
   sha?: string | null;
+  /** Observed reset-run receipts. A declared run count is not a receipt. */
+  run_receipts?: RunReceipt[];
 };
 
 export type IndependentEvidenceVerdict = {
@@ -22,13 +30,19 @@ export type IndependentEvidenceVerdict = {
   rule_hits: string[];
 };
 
+const SHA_PATTERN = /^[0-9a-f]{7,40}$/i;
+
+function isCommitSha(value: string): boolean {
+  return SHA_PATTERN.test(value);
+}
+
 /**
  * Combine functional / security / repeatability axes into one independent verdict.
  * Never upgrades UNKNOWN/NOT_RUN into PASS. Security FAIL rejects regardless of functional PASS.
  */
 export function combineEvidenceVerdict(axes: EvidenceAxes): IndependentEvidenceVerdict {
   const rule_hits: string[] = [];
-  const { functional, security, repeatability, runs, sha } = axes;
+  const { functional, security, repeatability, runs, sha, run_receipts } = axes;
 
   if (security === "FAIL") {
     rule_hits.push("security_fail_rejects");
@@ -51,9 +65,8 @@ export function combineEvidenceVerdict(axes: EvidenceAxes): IndependentEvidenceV
     return { accepted: false, overall: "UNKNOWN", rule_hits };
   }
 
-  // Accepted PASS requires explicit runs≥3 and a non-empty SHA — omitted values
-  // must not silently upgrade to release evidence.
-  if (typeof runs !== "number" || !Number.isFinite(runs) || runs <= 0) {
+  // Accepted PASS requires an integer run count, a commit SHA, and matching reset receipts.
+  if (typeof runs !== "number" || !Number.isInteger(runs) || runs <= 0) {
     rule_hits.push("runs_missing_or_invalid");
     return { accepted: false, overall: "FAIL", rule_hits };
   }
@@ -64,6 +77,38 @@ export function combineEvidenceVerdict(axes: EvidenceAxes): IndependentEvidenceV
   if (sha === undefined || sha === null || String(sha).trim() === "") {
     rule_hits.push("sha_missing");
     return { accepted: false, overall: "FAIL", rule_hits };
+  }
+  const normalizedSha = String(sha).trim();
+  if (!isCommitSha(normalizedSha)) {
+    rule_hits.push("sha_malformed");
+    return { accepted: false, overall: "FAIL", rule_hits };
+  }
+  if (!Array.isArray(run_receipts) || run_receipts.length === 0) {
+    rule_hits.push("reset_receipts_missing");
+    return { accepted: false, overall: "NOT_RUN", rule_hits };
+  }
+  if (run_receipts.length !== runs) {
+    rule_hits.push("reset_receipts_mismatch");
+    return { accepted: false, overall: "FAIL", rule_hits };
+  }
+
+  const seen = new Set<string>();
+  for (const receipt of run_receipts) {
+    const runId = typeof receipt?.run_id === "string" ? receipt.run_id.trim() : "";
+    const receiptSha = typeof receipt?.sha === "string" ? receipt.sha.trim() : "";
+    if (!runId || seen.has(runId)) {
+      rule_hits.push("reset_receipts_invalid");
+      return { accepted: false, overall: "FAIL", rule_hits };
+    }
+    seen.add(runId);
+    if (receipt.reset !== true) {
+      rule_hits.push("reset_receipts_unreset");
+      return { accepted: false, overall: "FAIL", rule_hits };
+    }
+    if (!isCommitSha(receiptSha) || receiptSha.toLowerCase() !== normalizedSha.toLowerCase()) {
+      rule_hits.push("reset_receipts_sha_mismatch");
+      return { accepted: false, overall: "FAIL", rule_hits };
+    }
   }
 
   rule_hits.push("evidence_accept");

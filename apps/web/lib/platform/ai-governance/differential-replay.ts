@@ -10,7 +10,11 @@ import {
   evaluateActionBoundary,
   type ActionBoundaryResult,
 } from "./action-boundary";
-import { combineEvidenceVerdict, type IndependentEvidenceVerdict } from "./evidence-verdict";
+import {
+  combineEvidenceVerdict,
+  type IndependentEvidenceVerdict,
+  type RunReceipt,
+} from "./evidence-verdict";
 import { assertCustomerFinanceSafePayload } from "@/lib/security/customer-finance-guard";
 
 export type PermissionSnapshot = {
@@ -42,6 +46,8 @@ export type DifferentialReplayRequest = {
   sha: string;
   /** Simulated independent runs with reset state (critical evidence expects ≥3). */
   runs?: number;
+  /** Observed reset-run receipts. A declared count is not a receipt. */
+  run_receipts?: RunReceipt[];
 };
 
 export type DifferentialReplayResult = {
@@ -171,6 +177,7 @@ export function replayProjectStateDifferential(
     repeatability,
     runs,
     sha,
+    run_receipts: request.run_receipts,
   });
 
   return {
