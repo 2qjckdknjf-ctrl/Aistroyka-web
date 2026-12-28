@@ -125,6 +125,17 @@ export function parseRuntimeTask(raw: unknown): { task: RuntimeTask } | { error:
   if (!obj.budget || typeof obj.budget !== "object" || Array.isArray(obj.budget)) {
     return { error: "budget required" };
   }
+  const budget = obj.budget as Record<string, unknown>;
+  if (
+    typeof budget.timeout_ms !== "number" ||
+    typeof budget.ttl_ms !== "number" ||
+    typeof budget.remaining_budget !== "number"
+  ) {
+    return { error: "budget invalid" };
+  }
+  if (typeof obj.elapsed_ms !== "number" || typeof obj.ttl_elapsed_ms !== "number") {
+    return { error: "elapsed time required" };
+  }
   return { task: obj as RuntimeTask };
 }
 
@@ -157,6 +168,9 @@ export function evaluateRuntimeAdmission(
   }
   if (task.budget.remaining_budget <= 0) {
     return deny("BUDGET_EXCEEDED", ["exhausted budget denies execution"], effectCount);
+  }
+  if (task.dry_run !== true) {
+    return deny("INVALID_CONTRACT", ["R1 contract does not start a worker"], effectCount);
   }
   if (existing?.outcome === "unknown") {
     return {

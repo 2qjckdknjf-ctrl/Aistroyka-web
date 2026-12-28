@@ -94,4 +94,32 @@ describe("ROMA-EXEC-001 runtime contract (advisory)", () => {
     expect(verdict.error).toBe("UNKNOWN_OUTCOME");
     expect(verdict.execute).toBe(false);
   });
+
+  it("denies unsupported fs, process and secret controls", () => {
+    expect(
+      evaluateRuntimeAdmission(
+        validTask({ supported_controls: { fs: false, network: true, process: true, secret: true } }),
+        []
+      ).error
+    ).toBe("UNSUPPORTED_CONTROL");
+    expect(
+      evaluateRuntimeAdmission(
+        validTask({ supported_controls: { fs: true, network: true, process: false, secret: true } }),
+        []
+      ).error
+    ).toBe("UNSUPPORTED_CONTROL");
+    expect(
+      evaluateRuntimeAdmission(
+        validTask({ supported_controls: { fs: true, network: true, process: true, secret: false } }),
+        []
+      ).error
+    ).toBe("UNSUPPORTED_CONTROL");
+  });
+
+  it("denies a non-dry-run start so this R1 slice cannot execute", () => {
+    const verdict = evaluateRuntimeAdmission(validTask({ dry_run: false }), []);
+    expect(verdict.decision).toBe("DENY");
+    expect(verdict.execute).toBe(false);
+    expect(verdict.effect_count).toBe(0);
+  });
 });

@@ -22,5 +22,6 @@ It does **not** start a worker, grant execution credentials, or change product a
 3. Dry-run, retry, or duplicate resume of the same `operation_key` does not create a second effect.
 4. Unknown outcome → `RECONCILE` before retry.
 5. `CONTRACT_OK` is not execution permission.
+6. This R1 slice admits dry-run only. A non-dry-run request is denied and no worker starts.
 
 Evaluator: `apps/web/lib/roma/runtime-contract.advisory.ts`.
