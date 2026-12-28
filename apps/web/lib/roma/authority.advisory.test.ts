@@ -53,6 +53,14 @@ describe("ROMA-POL-001 / ROMA-RISK-002 authority contract (advisory)", () => {
     expect(evaluateAuthority({ ...grant, policy_allow: false }, matchingRequest(grant)).decision).toBe("DENY");
   });
 
+  it("denies when data or budget constraints are outside the grant intersection", () => {
+    const grant = loadGrant();
+    expect(evaluateAuthority({ ...grant, data_allow: false }, matchingRequest(grant)).reasons).toContain(
+      "data and budget constraints are part of the effective grant"
+    );
+    expect(evaluateAuthority({ ...grant, budget_allow: false }, matchingRequest(grant)).decision).toBe("DENY");
+  });
+
   it("denies wrong tenant, changed HEAD, changed args, stale policy, expiry and replay", () => {
     const grant = loadGrant();
     expect(evaluateAuthority(grant, matchingRequest(grant, { tenant_id: "other-tenant" })).reasons).toContain(

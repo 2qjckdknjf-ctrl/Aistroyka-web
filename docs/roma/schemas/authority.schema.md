@@ -7,11 +7,11 @@
 
 ## Purpose
 
-Evaluate the effective grant as the intersection of owner authorization, project policy, task/session, resource, environment, data, and budget constraints. This slice is advisory. It does not execute tools, grant product authorization, or change existing approval gates.
+Evaluate the effective grant as the intersection of owner authorization, project policy, task/session, resource, environment, data, and budget constraints. Missing data or budget allow fails closed. This slice is advisory. It does not execute tools, grant product authorization, or change existing approval gates.
 
 ## Deny / reapprove rules
 
-1. Missing owner authorization or policy allow → `DENY`.
+1. Missing owner authorization, policy allow, data allow, or budget allow → `DENY`.
 2. Wrong tenant, changed HEAD/args/resource/environment/action, stale policy, expiry, or replay → `DENY`.
 3. Unknown risk or `R5` → `DENY`, even with approval.
 4. Elevated `R3`/`R4` without human approval → `REAPPROVE`.

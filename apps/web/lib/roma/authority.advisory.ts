@@ -18,6 +18,8 @@ export type AuthorityGrant = {
   risk_class: RiskClass;
   owner_authorized: boolean;
   policy_allow: boolean;
+  data_allow: boolean;
+  budget_allow: boolean;
   human_approval: boolean;
   expires_at_ms: number;
   revoked: boolean;
@@ -99,6 +101,9 @@ export function evaluateAuthority(grant: AuthorityGrant, request: AuthorityReque
   }
   if (!grant.owner_authorized || !grant.policy_allow) {
     return deny(["owner authorization and policy allow are both required"]);
+  }
+  if (!grant.data_allow || !grant.budget_allow) {
+    return deny(["data and budget constraints are part of the effective grant"]);
   }
   if (grant.principal_id !== request.principal_id) return deny(["principal mismatch"]);
   if (grant.tenant_id !== request.tenant_id) return deny(["wrong tenant"]);

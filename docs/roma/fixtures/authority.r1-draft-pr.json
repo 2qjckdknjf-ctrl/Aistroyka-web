@@ -12,6 +12,8 @@
   "risk_class": "R1",
   "owner_authorized": true,
   "policy_allow": true,
+  "data_allow": true,
+  "budget_allow": true,
   "human_approval": false,
   "expires_at_ms": 2000,
   "revoked": false,
