@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.capability_admission.cap_v1",
+  "title": "ROMA capability admission",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability_id",
+    "publisher",
+    "source",
+    "revision",
+    "content_digest",
+    "schema_digest",
+    "effects",
+    "license",
+    "advisory_status",
+    "install_script",
+    "pinned",
+    "requested_permissions",
+    "approved_permissions",
+    "review_status",
+    "trusted_publishers",
+    "previous_content_digest",
+    "previous_schema_digest",
+    "upgrade",
+    "revalidated",
+    "tool_schema_changed",
+    "untrusted_document_instructions",
+    "malicious_fixture",
+    "vendor_firewall_only",
+    "github_ci_present"
+  ],
+  "properties": {
+    "schema_version": { "const": "cap_v1" },
+    "capability_id": { "type": "string", "minLength": 1 },
+    "publisher": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1 },
+    "revision": { "type": "string", "minLength": 1 },
+    "content_digest": { "type": "string", "minLength": 8 },
+    "schema_digest": { "type": "string", "minLength": 8 },
+    "effects": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "license": { "type": "string" },
+    "advisory_status": { "enum": ["none", "open", "unknown"] },
+    "install_script": { "type": "boolean" },
+    "pinned": { "type": "boolean" },
+    "requested_permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network", "secrets"],
+      "properties": {
+        "network": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "secrets": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "approved_permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network", "secrets"],
+      "properties": {
+        "network": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "secrets": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "review_status": { "enum": ["approved", "unreviewed", "quarantined"] },
+    "trusted_publishers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "previous_content_digest": { "type": "string" },
+    "previous_schema_digest": { "type": "string" },
+    "upgrade": { "type": "boolean" },
+    "revalidated": { "type": "boolean" },
+    "tool_schema_changed": { "type": "boolean" },
+    "untrusted_document_instructions": { "type": "boolean" },
+    "malicious_fixture": { "type": "boolean" },
+    "vendor_firewall_only": { "type": "boolean" },
+    "github_ci_present": { "type": "boolean" }
+  }
+}
