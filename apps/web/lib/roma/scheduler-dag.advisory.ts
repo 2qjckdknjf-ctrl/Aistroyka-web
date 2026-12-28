@@ -66,6 +66,12 @@ const STATUSES = new Set<SchedulerTaskStatus>([
 
 const ACTIONS = new Set<SchedulerActionType>(["wait_ci", "dispatch", "ci_passed", "resume"]);
 
+const WRITE_SET_HOLDING_STATUSES = new Set<SchedulerTaskStatus>([
+  "RUNNING",
+  "WAITING_CI",
+  "WAITING_APPROVAL",
+]);
+
 function cloneDag(dag: SchedulerDag): SchedulerDag {
   return {
     schema_version: dag.schema_version,
@@ -117,13 +123,18 @@ function parseTask(raw: unknown): SchedulerTask | { error: string } {
   if (typeof obj.status !== "string" || !STATUSES.has(obj.status as SchedulerTaskStatus)) {
     return { error: "status invalid" };
   }
-  if (!Array.isArray(obj.dependencies) || obj.dependencies.some((item) => typeof item !== "string")) {
+  if (
+    !Array.isArray(obj.dependencies) ||
+    obj.dependencies.some((item) => typeof item !== "string" || !item.trim())
+  ) {
     return { error: "dependencies invalid" };
   }
   if (!Array.isArray(obj.write_set) || obj.write_set.some((item) => typeof item !== "string")) {
     return { error: "write_set invalid" };
   }
-  if (typeof obj.remaining_budget !== "number") return { error: "remaining_budget required" };
+  if (typeof obj.remaining_budget !== "number" || !Number.isFinite(obj.remaining_budget)) {
+    return { error: "remaining_budget required" };
+  }
   if (obj.lease_owner !== null && typeof obj.lease_owner !== "string") {
     return { error: "lease_owner invalid" };
   }
@@ -153,12 +164,17 @@ export function parseSchedulerDag(raw: unknown): { dag: SchedulerDag } | { error
   if (worker.current_task_id !== null && typeof worker.current_task_id !== "string") {
     return { error: "current_task_id invalid" };
   }
-  if (typeof obj.aggregate_budget !== "number") return { error: "aggregate_budget required" };
+  if (typeof obj.aggregate_budget !== "number" || !Number.isFinite(obj.aggregate_budget)) {
+    return { error: "aggregate_budget required" };
+  }
   if (!Array.isArray(obj.tasks) || obj.tasks.length < 1) return { error: "tasks required" };
   const tasks: SchedulerTask[] = [];
+  const seenTaskIds = new Set<string>();
   for (const item of obj.tasks) {
     const task = parseTask(item);
     if ("error" in task) return task;
+    if (seenTaskIds.has(task.task_id)) return { error: "duplicate task_id" };
+    seenTaskIds.add(task.task_id);
     tasks.push(task);
   }
   return {
@@ -195,15 +211,38 @@ function dependenciesDone(dag: SchedulerDag, task: SchedulerTask): boolean {
   return task.dependencies.every((dependencyId) => findTask(dag, dependencyId)?.status === "DONE");
 }
 
-function runningWriteSets(dag: SchedulerDag, exceptTaskId: string): string[][] {
+function holdsWriteSet(task: SchedulerTask): boolean {
+  return (
+    WRITE_SET_HOLDING_STATUSES.has(task.status) ||
+    (task.status === "READY" && task.lease_owner !== null)
+  );
+}
+
+function heldWriteSets(dag: SchedulerDag, exceptTaskId: string): string[][] {
   return dag.tasks
-    .filter((task) => task.task_id !== exceptTaskId && task.status === "RUNNING")
+    .filter((task) => task.task_id !== exceptTaskId && holdsWriteSet(task))
     .map((task) => task.write_set);
+}
+
+function workerOccupied(dag: SchedulerDag): boolean {
+  return dag.worker.current_task_id !== null || dag.tasks.some((task) => task.status === "RUNNING");
+}
+
+function budgetExhausted(dag: SchedulerDag, task: SchedulerTask): boolean {
+  return (
+    !Number.isFinite(task.remaining_budget) ||
+    !Number.isFinite(dag.aggregate_budget) ||
+    task.remaining_budget <= 0 ||
+    dag.aggregate_budget <= 0
+  );
 }
 
 export function evaluateSchedulerAction(dag: SchedulerDag, action: SchedulerAction): SchedulerVerdict {
   if (dag.schema_version !== SCHEDULER_DAG_VERSION) {
     return verdict("DENY", dag, ["schema_version must be sch_v1"], false);
+  }
+  if (new Set(dag.tasks.map((item) => item.task_id)).size !== dag.tasks.length) {
+    return verdict("DENY", dag, ["duplicate task_id"], false);
   }
   if (action.worker_id !== dag.worker.worker_id) {
     return verdict("DENY", dag, ["worker mismatch cannot authorize work"], false);
@@ -245,7 +284,7 @@ export function evaluateSchedulerAction(dag: SchedulerDag, action: SchedulerActi
       const nextTask = findTask(next, task.task_id);
       if (!nextTask) return verdict("DENY", dag, ["unknown task"], false);
       nextTask.status = "READY";
-      nextTask.lease_owner = null;
+      nextTask.lease_owner = dag.worker.worker_id;
       return verdict(
         "CONTRACT_OK",
         next,
@@ -261,16 +300,22 @@ export function evaluateSchedulerAction(dag: SchedulerDag, action: SchedulerActi
       if (action.type === "dispatch" && task.status !== "READY") {
         return verdict("DENY", dag, ["dispatch requires READY"], false);
       }
-      if (dag.worker.current_task_id !== null) {
+      if (workerOccupied(dag)) {
         return verdict("BLOCKED", dag, ["worker is occupied; WAITING_CI must release it first"], false);
+      }
+      if (
+        task.lease_owner !== null &&
+        !(action.type === "resume" && task.lease_owner === dag.worker.worker_id)
+      ) {
+        return verdict("DENY", dag, ["task lease is already held"], false);
       }
       if (!dependenciesDone(dag, task)) {
         return verdict("BLOCKED", dag, ["unmet dependency blocks dispatch"], false);
       }
-      if (runningWriteSets(dag, task.task_id).some((writeSet) => writeSetsConflict(task.write_set, writeSet))) {
+      if (heldWriteSets(dag, task.task_id).some((writeSet) => writeSetsConflict(task.write_set, writeSet))) {
         return verdict("DENY", dag, ["write-set conflict blocks the task"], false);
       }
-      if (task.remaining_budget <= 0 || dag.aggregate_budget <= 0) {
+      if (budgetExhausted(dag, task)) {
         return verdict("BLOCKED", dag, ["exhausted aggregate budget blocks new work"], false);
       }
       const waiting = dag.tasks.filter((item) => item.status === "WAITING_CI");

@@ -85,11 +85,9 @@ describe("GROW-SCHEDULER-004 durable Task DAG (advisory)", () => {
     const overlapping = {
       ...waiting.dag,
       tasks: waiting.dag.tasks.map((task) =>
-        task.task_id === "TASK-A"
-          ? { ...task, status: "RUNNING" as const }
-          : task.task_id === "TASK-B"
-            ? { ...task, write_set: ["apps/web/lib/roma/observer-dag.advisory.ts"] }
-            : task
+        task.task_id === "TASK-B"
+          ? { ...task, write_set: ["apps/web/lib/roma/observer-dag.advisory.ts"] }
+          : task
       ),
     };
     expect(
