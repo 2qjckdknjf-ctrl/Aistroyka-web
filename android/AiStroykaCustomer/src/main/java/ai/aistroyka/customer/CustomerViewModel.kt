@@ -246,6 +246,8 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 projectView = null,
                 changeOrders = emptyList(),
                 notifications = emptyList(),
+                notificationsUnread = 0,
+                notificationsMessage = null,
                 selectedChangeOrder = null,
                 actionMessage = null,
                 banner = null,
@@ -263,6 +265,8 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 projectView = null,
                 changeOrders = emptyList(),
                 notifications = emptyList(),
+                notificationsUnread = 0,
+                notificationsMessage = null,
                 selectedChangeOrder = null,
                 actionMessage = null,
             )
@@ -276,6 +280,9 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 screen = "home",
                 selectedProjectId = null,
                 projectView = null,
+                notifications = emptyList(),
+                notificationsUnread = 0,
+                notificationsMessage = null,
                 selectedChangeOrder = null,
                 actionMessage = null,
             )
@@ -519,7 +526,6 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                         items = null,
                         unread = null,
                         failureMessage = (e as? ApiError)?.let { mapApiErrorMessage(it) }
-                            ?: e.message
                             ?: app.getString(R.string.customer_notifications_error),
                     )
                 }
