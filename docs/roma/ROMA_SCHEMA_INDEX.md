@@ -26,4 +26,6 @@ bun run --cwd apps/web test lib/roma/schema-validate.test.ts
 bun apps/web/lib/roma/schema-validate.cli.ts
 ```
 
-`risk_manifest.example.json` adds a third dimension on two modules so the fixture meets the documented `≥3` dimensions rule from `risk_manifest.schema.md`.
+Stage 2B markdown fixtures (`*.example.json.md`) are extracted and validated together with the machine JSON copies. `risk_manifest.example.json` and its markdown source add a third dimension on two modules so both meet the documented `≥3` dimensions rule from `risk_manifest.schema.md`.
+
+Stage 3 adapter onboarding checklist: [ROMA_STAGE3_ADAPTER_ONBOARDING_CHECKLIST.md](./ROMA_STAGE3_ADAPTER_ONBOARDING_CHECKLIST.md).

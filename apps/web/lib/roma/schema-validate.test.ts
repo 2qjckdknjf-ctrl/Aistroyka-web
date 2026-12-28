@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { cataloguedRomaPaths, ROMA_STAGE2D_CATALOG } from "./schema-catalog";
+import { cataloguedFixturePairs, cataloguedRomaPaths, ROMA_STAGE2D_CATALOG } from "./schema-catalog";
 import { extractJsonFixture, validateDocument, type JsonSchema } from "./schema-validate";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -17,21 +17,23 @@ function loadJson(relativePath: string): unknown {
 
 describe("ROMA Stage 2D machine schema validation", () => {
   it("validates every catalogued Stage 2B fixture against its JSON Schema", () => {
-    for (const entry of ROMA_STAGE2D_CATALOG) {
-      const schema = loadJson(entry.schemaPath) as JsonSchema;
-      for (const fixture of entry.fixtures) {
-        const result = validateDocument(schema, loadJson(fixture));
-        expect(result.advisory).toBe(true);
-        expect(result.errors, `${entry.schemaId} ${fixture}`).toEqual([]);
-        expect(result.ok).toBe(true);
-      }
+    for (const pair of cataloguedFixturePairs()) {
+      const schema = loadJson(pair.schemaPath) as JsonSchema;
+      const result = validateDocument(schema, loadJson(pair.fixturePath));
+      expect(result.advisory).toBe(true);
+      expect(result.errors, `${pair.schemaPath} ${pair.fixturePath}`).toEqual([]);
+      expect(result.ok).toBe(true);
     }
   });
 
-  it("extracts JSON from markdown Stage 2B fixtures and matches the machine copies", () => {
-    const markdown = loadJson("docs/roma/fixtures/run_plan.example.json.md");
-    const machine = loadJson("docs/roma/fixtures/run_plan.example.json");
-    expect(markdown).toEqual(machine);
+  it("extracts JSON from every Stage 2B markdown fixture and matches the machine copies", () => {
+    for (const entry of ROMA_STAGE2D_CATALOG) {
+      for (const markdownPath of entry.markdownFixtures) {
+        const machinePath = markdownPath.replace(/\.md$/, "");
+        expect(entry.fixtures).toContain(machinePath);
+        expect(loadJson(markdownPath)).toEqual(loadJson(machinePath));
+      }
+    }
   });
 
   it("rejects a missing required field", () => {

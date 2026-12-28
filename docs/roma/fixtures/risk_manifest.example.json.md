@@ -40,7 +40,8 @@
       "blocking_policy": "UNKNOWN_ON_SKIP",
       "dimensions": {
         "security_exposure": { "value": 0.9, "signals": ["signed_url", "tenant_bucket"] },
-        "data_sensitivity": { "value": 0.75, "signals": ["field_photos"] }
+        "data_sensitivity": { "value": 0.75, "signals": ["field_photos"] },
+        "user_impact": { "value": 0.7, "signals": ["worker_media_upload"] }
       },
       "rationale": "Upload size limit and MIME validation changed."
     },
@@ -54,7 +55,8 @@
       "blocking_policy": "BLOCK_ON_SKIP",
       "dimensions": {
         "business_criticality": { "value": 0.9, "signals": ["deploy_gate"] },
-        "change_velocity": { "value": 0.5, "signals": ["workflow_yaml_touch"] }
+        "change_velocity": { "value": 0.5, "signals": ["workflow_yaml_touch"] },
+        "backend_dependency": { "value": 0.8, "signals": ["staging_health"] }
       },
       "rationale": "Staging deploy workflow input changed; T0 health gate mandatory."
     }
