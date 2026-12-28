@@ -50,7 +50,7 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
           canReadFinance: false,
         },
       }),
-      principal: { principalId: "user-1", tenantId: "tenant-a" },
+      principal: { principalId: "user-1", tenantId: "tenant-a", authorized: true },
       sha: "80ffa442",
       runs: 3,
     });
@@ -69,7 +69,7 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
     const result = replayProjectStateDifferential({
       baseline: fixture(),
       candidate: poisoned,
-      principal: { principalId: "user-1", tenantId: "tenant-a" },
+      principal: { principalId: "user-1", tenantId: "tenant-a", authorized: true },
       sha: "80ffa442",
       runs: 3,
     });
@@ -91,12 +91,28 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
     expect(result.evidence.accepted).toBe(false);
   });
 
+  it("denies omitted or null authorization and rejects evidence", () => {
+    const snap = fixture();
+    for (const authorized of [undefined, null] as const) {
+      const result = replayProjectStateDifferential({
+        baseline: snap,
+        candidate: snap,
+        principal: { principalId: "user-1", tenantId: "tenant-a", authorized },
+        sha: "80ffa442",
+        runs: 3,
+      });
+      expect(result.boundary.customer_read.decision).toBe("deny");
+      expect(result.evidence.accepted).toBe(false);
+      expect(result.evidence.overall).toBe("FAIL");
+    }
+  });
+
   it("requires three runs for critical evidence", () => {
     const snap = fixture();
     const result = replayProjectStateDifferential({
       baseline: snap,
       candidate: snap,
-      principal: { principalId: "user-1", tenantId: "tenant-a" },
+      principal: { principalId: "user-1", tenantId: "tenant-a", authorized: true },
       sha: "80ffa442",
       runs: 1,
     });
@@ -109,7 +125,7 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
     const result = replayProjectStateDifferential({
       baseline: snap,
       candidate: snap,
-      principal: { principalId: "user-1", tenantId: "tenant-a" },
+      principal: { principalId: "user-1", tenantId: "tenant-a", authorized: true },
       sha: "",
       runs: 3,
     });

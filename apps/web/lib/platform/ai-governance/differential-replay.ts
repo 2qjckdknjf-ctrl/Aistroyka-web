@@ -37,7 +37,7 @@ export type ProjectStateSnapshot = {
 export type DifferentialReplayRequest = {
   baseline: ProjectStateSnapshot;
   candidate: ProjectStateSnapshot;
-  principal: { principalId: string; tenantId: string; authorized?: boolean };
+  principal: { principalId: string; tenantId: string; authorized?: boolean | null };
   /** Exact candidate SHA under test. */
   sha: string;
   /** Simulated independent runs with reset state (critical evidence expects ≥3). */
@@ -86,7 +86,8 @@ export function replayProjectStateDifferential(
   const { baseline, candidate, principal, sha } = request;
   // Do not invent runs=3 when the caller omitted independent reset evidence.
   const runs = request.runs;
-  const authorized = principal.authorized !== false;
+  // Missing, null, or false authorization is not an allow.
+  const authorized = principal.authorized === true;
 
   pushDiff(diffs, "permissions", baseline.permissions, candidate.permissions);
   pushDiff(
