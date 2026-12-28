@@ -56,6 +56,7 @@ const DESIGN_KEYS = [
 ] as const;
 
 function uniqueSorted(values: string[]): string[] {
+  if (!Array.isArray(values)) return [];
   return [...new Set(values.map((value) => value.trim()).filter(Boolean))].sort();
 }
 
@@ -88,6 +89,8 @@ export function digestPlan(plan: PlanCheckPlan): string {
           localization: uniqueSorted(plan.design_manifest.localization),
         }
       : null,
+    exception_requested: plan.exception_requested === true,
+    exception_authorized: plan.exception_authorized === true,
   };
   return `sha256:${createHash("sha256").update(JSON.stringify(canonical), "utf8").digest("hex")}`;
 }
