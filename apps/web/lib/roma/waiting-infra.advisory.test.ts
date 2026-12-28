@@ -93,4 +93,39 @@ describe("GROW-OBSERVER-003 / GROW-SCHEDULER-004 WAITING_INFRASTRUCTURE (advisor
     ).toBe("DENY");
     expect(evaluateWaitingInfra(request({ check_name: "other-check" })).decision).toBe("DENY");
   });
+
+  it("does not park or rewrite BLOCKED or WAITING_APPROVAL from an infrastructure incident", () => {
+    for (const current_status of ["BLOCKED", "WAITING_APPROVAL"] as const) {
+      const parked = evaluateWaitingInfra(request({ current_status }));
+      expect(parked.next_status).toBe(current_status);
+      expect(parked.decision).toBe("UNKNOWN");
+      expect(parked.pass).toBe(false);
+
+      const unproven = evaluateWaitingInfra(
+        request({
+          current_status,
+          incident_confirmed: false,
+          incident_correlated: false,
+          status_page_claim: true,
+        })
+      );
+      expect(unproven.next_status).toBe(current_status);
+      expect(unproven.decision).toBe("UNKNOWN");
+    }
+  });
+
+  it("keeps WAITING_CI after a repeated or late provider recovery observation", () => {
+    const verdict = evaluateWaitingInfra(
+      request({
+        current_status: "WAITING_CI",
+        provider_recovered: true,
+        incident_confirmed: false,
+        incident_correlated: false,
+      })
+    );
+    expect(verdict.decision).toBe("UNKNOWN");
+    expect(verdict.next_status).toBe("WAITING_CI");
+    expect(verdict.pass).toBe(false);
+    expect(verdict.merge_authorized).toBe(false);
+  });
 });

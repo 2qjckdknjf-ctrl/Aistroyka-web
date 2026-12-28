@@ -63,6 +63,7 @@ const STATUSES = new Set<InfraTaskStatus>([
   "UNKNOWN",
   "BLOCKED",
 ]);
+const HOLD_STATUSES = new Set<InfraTaskStatus>(["BLOCKED", "WAITING_APPROVAL"]);
 const CHECK_STATUSES = new Set<CheckStatus>(["SUCCESS", "FAILURE", "PENDING", "UNKNOWN"]);
 const SHA_RE = /^[0-9a-f]{40}$/;
 const DIGEST_RE = /^sha256:[A-Za-z0-9._:-]{8,}$/;
@@ -219,7 +220,7 @@ export function evaluateWaitingInfra(request: WaitingInfraRequest): WaitingInfra
 
   if (request.provider_recovered) {
     if (request.current_status !== "WAITING_INFRASTRUCTURE") {
-      return verdict("UNKNOWN", "UNKNOWN", [
+      return verdict("UNKNOWN", request.current_status, [
         "provider recovery without WAITING_INFRASTRUCTURE stays unknown",
       ]);
     }
@@ -235,6 +236,12 @@ export function evaluateWaitingInfra(request: WaitingInfraRequest): WaitingInfra
       ],
       [...request.required_checks]
     );
+  }
+
+  if (HOLD_STATUSES.has(request.current_status)) {
+    return verdict("UNKNOWN", request.current_status, [
+      "blocked or approval wait is not replaced by infrastructure waiting classification",
+    ]);
   }
 
   if (request.incident_confirmed && request.incident_correlated) {
