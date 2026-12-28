@@ -72,6 +72,39 @@ describe("ROMA-TRACE-002 execution trace (advisory)", () => {
     expect(verdict.export_authorized).toBe(false);
   });
 
+  it("denies export when a secret canary is copied into allowlisted export attributes", () => {
+    const request = loadRequest();
+    const verdict = evaluateExecutionTrace({
+      ...request,
+      roma_policy_decision: `${request.roma_policy_decision} ${request.canary_value}`,
+      export_attributes: {
+        ...request.export_attributes,
+        "roma.policy_decision": `${request.roma_policy_decision} ${request.canary_value}`,
+      },
+    });
+    expect(verdict.decision).toBe("DENY");
+    expect(verdict.reasons.join(" ")).toMatch(/canary/i);
+    expect(verdict.export_authorized).toBe(false);
+  });
+
+  it("rejects empty or whitespace identity instead of treating the trace as complete", () => {
+    const fixture = JSON.parse(
+      readFileSync(fixturePath, "utf8")
+    ) as Record<string, unknown>;
+    expect(parseExecutionTraceRequest({ ...fixture, task_id: "   " })).toEqual({
+      error: "task_id required",
+    });
+    expect(parseExecutionTraceRequest({ ...fixture, agent_id: "" })).toEqual({
+      error: "agent_id required",
+    });
+    expect(parseExecutionTraceRequest({ ...fixture, environment: "\t" })).toEqual({
+      error: "environment required",
+    });
+    const request = loadRequest();
+    expect(evaluateExecutionTrace({ ...request, task_id: "" }).decision).toBe("INCOMPLETE");
+    expect(evaluateExecutionTrace({ ...request, agent_id: "  " }).decision).toBe("INCOMPLETE");
+  });
+
   it("denies prompt, payload, credential, or PII export and high-cardinality metric labels", () => {
     const request = loadRequest();
     expect(evaluateExecutionTrace({ ...request, include_prompt: true }).decision).toBe("DENY");

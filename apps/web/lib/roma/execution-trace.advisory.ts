@@ -120,6 +120,10 @@ const STRING_KEYS = [
   "exported_text",
 ] as const;
 
+const REQUIRED_NONEMPTY_STRINGS = STRING_KEYS.filter(
+  (key) => key !== "canary_value" && key !== "exported_text"
+);
+
 const BOOLEAN_KEYS = [
   "include_prompt",
   "include_tool_payload",
@@ -204,6 +208,9 @@ export function parseExecutionTraceRequest(
   for (const key of STRING_KEYS) {
     if (typeof obj[key] !== "string") return { error: `${key} required` };
   }
+  for (const key of REQUIRED_NONEMPTY_STRINGS) {
+    if (!String(obj[key]).trim()) return { error: `${key} required` };
+  }
   for (const key of BOOLEAN_KEYS) {
     if (typeof obj[key] !== "boolean") return { error: `${key} required` };
   }
@@ -283,6 +290,25 @@ export function parseExecutionTraceRequest(
   };
 }
 
+function missingTraceIdentity(request: ExecutionTraceRequest): string | null {
+  for (const key of REQUIRED_NONEMPTY_STRINGS) {
+    if (!request[key].trim()) return key;
+  }
+  return null;
+}
+
+function canaryPresent(request: ExecutionTraceRequest): boolean {
+  const canary = request.canary_value;
+  if (!canary) return false;
+  if (request.exported_text.includes(canary)) return true;
+  if (Object.values(request.export_attributes).some((value) => value.includes(canary))) return true;
+  return request.spans.some(
+    (span) =>
+      span.export_payload.includes(canary) ||
+      Object.values(span.attributes).some((value) => value.includes(canary))
+  );
+}
+
 function romaAttributes(request: ExecutionTraceRequest): Record<(typeof REQUIRED_ROMA)[number], string> {
   return {
     "roma.project_id": request.roma_project_id,
@@ -301,6 +327,10 @@ function romaAttributes(request: ExecutionTraceRequest): Record<(typeof REQUIRED
 export function evaluateExecutionTrace(request: ExecutionTraceRequest): ExecutionTraceVerdict {
   if (request.schema_version !== EXECUTION_TRACE_VERSION) {
     return verdict("DENY", ["unknown execution trace contract"]);
+  }
+  const missingIdentity = missingTraceIdentity(request);
+  if (missingIdentity) {
+    return verdict("INCOMPLETE", [`missing ${missingIdentity}`]);
   }
   if (request.claimed_ready_without_otel && !request.native_otel_supported) {
     return verdict("DENY", ["missing native OTel is not a ready integration"]);
@@ -322,10 +352,7 @@ export function evaluateExecutionTrace(request: ExecutionTraceRequest): Executio
   ) {
     return verdict("DENY", ["prompt, tool payload, credentials, and PII are not exported by default"]);
   }
-  if (request.canary_value && request.exported_text.includes(request.canary_value)) {
-    return verdict("DENY", ["secret canary values must be absent from export"]);
-  }
-  if (request.spans.some((span) => request.canary_value && span.export_payload.includes(request.canary_value))) {
+  if (canaryPresent(request)) {
     return verdict("DENY", ["secret canary values must be absent from export"]);
   }
 

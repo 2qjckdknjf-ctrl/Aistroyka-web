@@ -16,7 +16,7 @@ Specify an OpenTelemetry-compatible execution-trace contract. The trace reconstr
 ## Deny / block / incomplete
 
 1. Prompt, response, tool payload, credentials, or PII in export → `DENY`.
-2. Secret canary present in export → `DENY`.
+2. Secret canary present in exported text, span payload, span attributes, or allowlisted export attributes → `DENY`. Empty or whitespace identity strings are rejected.
 3. High-cardinality IDs as metric labels → `DENY`.
 4. Sampled security audit → `DENY`.
 5. Collector outage, or privileged action without mandatory durable audit → `BLOCKED`.
