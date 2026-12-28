@@ -1,0 +1,58 @@
+{
+  "schema_version": "cal_v1",
+  "labels_frozen": true,
+  "labels_independent": true,
+  "min_samples": 4,
+  "claimed_calibrated_from_verbal": false,
+  "claimed_calibrated_from_logit": false,
+  "samples": [
+    {
+      "id": "s1",
+      "predicted_prob": 0.8,
+      "predicted_label": "PASS",
+      "independent_label": "PASS",
+      "abstained": false,
+      "in_domain": true,
+      "evidence_sufficient": true,
+      "risk_slice": "standard",
+      "verbal_confidence": null,
+      "logit_confidence": null
+    },
+    {
+      "id": "s2",
+      "predicted_prob": 0.2,
+      "predicted_label": "FAIL",
+      "independent_label": "FAIL",
+      "abstained": false,
+      "in_domain": true,
+      "evidence_sufficient": true,
+      "risk_slice": "standard",
+      "verbal_confidence": null,
+      "logit_confidence": null
+    },
+    {
+      "id": "s3",
+      "predicted_prob": 0.9,
+      "predicted_label": "PASS",
+      "independent_label": "FAIL",
+      "abstained": false,
+      "in_domain": true,
+      "evidence_sufficient": true,
+      "risk_slice": "high",
+      "verbal_confidence": null,
+      "logit_confidence": null
+    },
+    {
+      "id": "s4",
+      "predicted_prob": 0.4,
+      "predicted_label": "ABSTAIN",
+      "independent_label": "FAIL",
+      "abstained": true,
+      "in_domain": false,
+      "evidence_sufficient": false,
+      "risk_slice": "high",
+      "verbal_confidence": null,
+      "logit_confidence": null
+    }
+  ]
+}
