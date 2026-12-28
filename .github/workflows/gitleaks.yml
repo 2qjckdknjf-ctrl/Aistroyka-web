@@ -51,6 +51,9 @@ jobs:
       - name: Verify live config and log paths remain scanned
         run: python3 scripts/ci/test-gitleaks-live-paths.py
 
+      - name: Verify outgoing commit range includes later-deleted secrets
+        run: python3 scripts/ci/test-gitleaks-history-range.py
+
       - name: Scan working tree
         run: |
           set -euo pipefail
