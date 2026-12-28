@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.design_manifest.dsm_v1",
+  "title": "ROMA design-system manifest request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_version",
+    "requested_manifest_version",
+    "ui_task",
+    "approved",
+    "requested_components",
+    "requested_tokens",
+    "requested_layout",
+    "requested_navigation",
+    "requested_accessibility",
+    "requested_localization",
+    "requested_repo_paths",
+    "new_component",
+    "token_mutation",
+    "new_navigation_primitive",
+    "ad_hoc_style",
+    "exception_requested",
+    "exception_authorized",
+    "exception_task_id",
+    "current_task_id"
+  ],
+  "properties": {
+    "schema_version": { "const": "dsm_v1" },
+    "manifest_version": { "type": "string", "minLength": 1 },
+    "requested_manifest_version": { "type": "string", "minLength": 1 },
+    "ui_task": { "type": "boolean" },
+    "approved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "components",
+        "tokens",
+        "layout",
+        "navigation",
+        "accessibility",
+        "localization",
+        "repo_scope"
+      ],
+      "properties": {
+        "components": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "tokens": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "layout": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "navigation": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "accessibility": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "localization": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "repo_scope": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "requested_components": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "requested_tokens": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "requested_layout": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "requested_navigation": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "requested_accessibility": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "requested_localization": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "requested_repo_paths": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "new_component": { "type": "boolean" },
+    "token_mutation": { "type": "boolean" },
+    "new_navigation_primitive": { "type": "boolean" },
+    "ad_hoc_style": { "type": "boolean" },
+    "exception_requested": { "type": "boolean" },
+    "exception_authorized": { "type": "boolean" },
+    "exception_task_id": { "type": "string", "minLength": 1 },
+    "current_task_id": { "type": "string", "minLength": 1 }
+  }
+}

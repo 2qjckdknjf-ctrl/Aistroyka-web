@@ -1,0 +1,37 @@
+{
+  "schema_version": "dsm_v1",
+  "manifest_version": "dsm-2026-12-28",
+  "requested_manifest_version": "dsm-2026-12-28",
+  "ui_task": true,
+  "approved": {
+    "components": ["Button", "Card", "Input", "Badge", "AIInsightCard", "StatCard", "Panel", "Icon"],
+    "tokens": [
+      "--ai-yellow",
+      "--aistroyka-accent",
+      "--aistroyka-bg-primary",
+      "--aistroyka-space-4",
+      "--aistroyka-radius-card",
+      "--aistroyka-touch-min"
+    ],
+    "layout": ["header-64", "sidebar-224", "max-w-7xl"],
+    "navigation": ["locale-dashboard", "locale-login", "public-cabinet-cta"],
+    "accessibility": ["focus-visible", "touch-min-44", "labelled-controls"],
+    "localization": ["en", "ru", "es", "it"],
+    "repo_scope": ["apps/web/components/ui", "apps/web/app", "apps/web/lib/design"]
+  },
+  "requested_components": ["Button", "Card"],
+  "requested_tokens": ["--aistroyka-accent", "--aistroyka-space-4"],
+  "requested_layout": ["header-64"],
+  "requested_navigation": ["locale-dashboard"],
+  "requested_accessibility": ["focus-visible", "touch-min-44", "labelled-controls"],
+  "requested_localization": ["en", "ru", "es", "it"],
+  "requested_repo_paths": ["apps/web/components/ui"],
+  "new_component": false,
+  "token_mutation": false,
+  "new_navigation_primitive": false,
+  "ad_hoc_style": false,
+  "exception_requested": false,
+  "exception_authorized": false,
+  "exception_task_id": "TASK-DESIGN-010",
+  "current_task_id": "TASK-DESIGN-010"
+}
