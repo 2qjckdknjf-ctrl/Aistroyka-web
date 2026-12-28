@@ -69,6 +69,7 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     private val app: Application = getApplication()
     private val _state = MutableStateFlow(CustomerUiState())
     val state: StateFlow<CustomerUiState> = _state.asStateFlow()
+    private var projectLoadGeneration: Int = 0
 
     init {
         if (SessionStore.hasSession()) {
@@ -242,12 +243,13 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
 
     fun openProject(projectId: String) {
         _state.update {
+            val sameProject = it.selectedProjectId == projectId
             it.copy(
                 screen = "project",
                 selectedProjectId = projectId,
                 projectView = null,
-                changeOrders = emptyList(),
-                changeOrdersMessage = null,
+                changeOrders = if (sameProject) it.changeOrders else emptyList(),
+                changeOrdersMessage = if (sameProject) it.changeOrdersMessage else null,
                 notifications = emptyList(),
                 notificationsMessage = null,
                 selectedChangeOrder = null,
@@ -259,6 +261,7 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun backToHome() {
+        projectLoadGeneration += 1
         _state.update {
             it.copy(
                 screen = "home",
@@ -276,6 +279,7 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun selectTab(tab: String) {
+        projectLoadGeneration += 1
         _state.update {
             it.copy(
                 tab = tab,
@@ -498,20 +502,31 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun loadProject(projectId: String) {
+        val generation = ++projectLoadGeneration
+        val previousChangeOrders =
+            if (_state.value.selectedProjectId == projectId) {
+                _state.value.changeOrders
+            } else {
+                emptyList()
+            }
         viewModelScope.launch {
+            if (!isCurrentProjectLoad(generation, projectId)) {
+                discardStaleProjectLoad()
+                return@launch
+            }
             _state.update { it.copy(busy = true, banner = null) }
             try {
                 val view = CustomerApi.portalProject(projectId)
                 val changeOrdersLoad = try {
                     CustomerChangeOrdersLoad.afterFetch(
-                        previousItems = _state.value.changeOrders,
+                        previousItems = previousChangeOrders,
                         succeeded = true,
                         items = CustomerApi.changeOrders(projectId),
                         failureMessage = null,
                     )
                 } catch (e: Exception) {
                     CustomerChangeOrdersLoad.afterFetch(
-                        previousItems = _state.value.changeOrders,
+                        previousItems = previousChangeOrders,
                         succeeded = false,
                         items = null,
                         failureMessage = (e as? ApiError)?.let { mapApiErrorMessage(it) }
@@ -541,6 +556,10 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                             ?: app.getString(R.string.customer_notifications_error),
                     )
                 }
+                if (!isCurrentProjectLoad(generation, projectId)) {
+                    discardStaleProjectLoad()
+                    return@launch
+                }
                 _state.update {
                     it.copy(
                         busy = false,
@@ -553,12 +572,30 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                     )
                 }
             } catch (e: ApiError) {
+                if (!isCurrentProjectLoad(generation, projectId)) {
+                    discardStaleProjectLoad()
+                    return@launch
+                }
                 handleApiError(e)
             } catch (e: Exception) {
+                if (!isCurrentProjectLoad(generation, projectId)) {
+                    discardStaleProjectLoad()
+                    return@launch
+                }
                 _state.update {
                     it.copy(busy = false, banner = e.message ?: app.getString(R.string.customer_error_load_failed))
                 }
             }
+        }
+    }
+
+    private fun isCurrentProjectLoad(generation: Int, projectId: String): Boolean {
+        return generation == projectLoadGeneration && _state.value.selectedProjectId == projectId
+    }
+
+    private fun discardStaleProjectLoad() {
+        if (_state.value.selectedProjectId == null) {
+            _state.update { it.copy(busy = false) }
         }
     }
 
