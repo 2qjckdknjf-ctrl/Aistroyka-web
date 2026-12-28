@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.knowledge_update.ku_v1",
+  "title": "ROMA knowledge update",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "update_id",
+    "graph_delta",
+    "memory_writes",
+    "feedback_events",
+    "violations",
+    "architecture_health",
+    "generated_at"
+  ],
+  "properties": {
+    "schema_version": { "const": "ku_v1" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "update_id": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "feedback_events": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "violations": { "type": "array" },
+    "graph_delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes_added",
+        "nodes_removed",
+        "edges_added",
+        "edges_removed",
+        "inventory_hash_before",
+        "inventory_hash_after"
+      ],
+      "properties": {
+        "nodes_added": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "type", "ref"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "type": { "type": "string", "minLength": 1 },
+              "ref": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "nodes_removed": { "type": "array", "items": { "type": "string" } },
+        "edges_added": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "type"],
+            "properties": {
+              "from": { "type": "string", "minLength": 1 },
+              "to": { "type": "string", "minLength": 1 },
+              "type": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "edges_removed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "type"],
+            "properties": {
+              "from": { "type": "string", "minLength": 1 },
+              "to": { "type": "string", "minLength": 1 },
+              "type": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "inventory_hash_before": { "type": "string", "minLength": 1 },
+        "inventory_hash_after": { "type": "string", "minLength": 1 }
+      }
+    },
+    "memory_writes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["memory_id", "category", "operation", "subject_ref"],
+        "properties": {
+          "memory_id": { "type": "string", "minLength": 1 },
+          "category": { "type": "string", "minLength": 1 },
+          "operation": { "enum": ["upsert", "decay", "archive"] },
+          "subject_ref": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "architecture_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "signals"],
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status", "detail"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["pass", "warn", "fail"] },
+              "detail": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

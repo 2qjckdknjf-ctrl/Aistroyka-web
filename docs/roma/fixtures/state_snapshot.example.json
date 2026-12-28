@@ -1,0 +1,14 @@
+{
+  "schema_version": "ss_v1",
+  "run_id": "20260703-staging-T1",
+  "current_state": "S6_DECISION_GENERATED",
+  "previous_state": "S5_EVIDENCE_COLLECTED",
+  "entered_at": "2026-07-03T12:00:00Z",
+  "transition_log": [
+    { "from": "S0_IDLE", "to": "S1_CHANGE_DETECTED", "guard": "trigger_received", "at": "2026-07-03T11:00:00Z" },
+    { "from": "S5_EVIDENCE_COLLECTED", "to": "S6_DECISION_GENERATED", "guard": "decision_bundle_committed", "at": "2026-07-03T12:00:00Z" }
+  ],
+  "partial": false,
+  "confidence_caps": [],
+  "cognitive_contract_version": "cog_v1"
+}

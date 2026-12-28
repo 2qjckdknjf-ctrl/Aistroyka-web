@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.coverage_snapshot.cs_v1",
+  "title": "ROMA coverage snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "snapshot_id", "dimensions", "debt_register", "generated_at"],
+  "properties": {
+    "schema_version": { "const": "cs_v1" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "snapshot_id": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "delta_from_prior": { "type": "object" },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["COV-FLOW", "COV-ROLE", "COV-API", "COV-DEVICE", "COV-AI"],
+      "properties": {
+        "COV-FLOW": { "$comment": "block", "type": "object" },
+        "COV-ROLE": { "type": "object" },
+        "COV-API": { "type": "object" },
+        "COV-DEVICE": { "type": "object" },
+        "COV-AI": { "type": "object" }
+      }
+    },
+    "debt_register": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "debt_id",
+          "dimension",
+          "item_ref",
+          "risk_tier",
+          "debt_pressure",
+          "age_days",
+          "recommended_action"
+        ],
+        "properties": {
+          "debt_id": { "type": "string", "minLength": 1 },
+          "dimension": { "enum": ["COV-FLOW", "COV-ROLE", "COV-API", "COV-DEVICE", "COV-AI"] },
+          "item_ref": { "type": "string", "minLength": 1 },
+          "risk_tier": { "enum": ["RT-Critical", "RT-High", "RT-Medium", "RT-Low"] },
+          "debt_pressure": { "type": "number" },
+          "age_days": { "type": "integer", "minimum": 0 },
+          "recommended_action": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "dimensions": {
+          "properties": {
+            "COV-FLOW": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["covered", "uncovered", "percent"],
+              "properties": {
+                "covered": { "type": "array", "items": { "type": "string" } },
+                "uncovered": { "type": "array", "items": { "type": "string" } },
+                "percent": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            },
+            "COV-ROLE": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["covered", "uncovered", "percent"],
+              "properties": {
+                "covered": { "type": "array", "items": { "type": "string" } },
+                "uncovered": { "type": "array", "items": { "type": "string" } },
+                "percent": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            },
+            "COV-API": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["covered", "uncovered", "percent"],
+              "properties": {
+                "covered": { "type": "array", "items": { "type": "string" } },
+                "uncovered": { "type": "array", "items": { "type": "string" } },
+                "percent": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            },
+            "COV-DEVICE": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["covered", "uncovered", "percent"],
+              "properties": {
+                "covered": { "type": "array", "items": { "type": "string" } },
+                "uncovered": { "type": "array", "items": { "type": "string" } },
+                "percent": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            },
+            "COV-AI": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["covered", "uncovered", "percent"],
+              "properties": {
+                "covered": { "type": "array", "items": { "type": "string" } },
+                "uncovered": { "type": "array", "items": { "type": "string" } },
+                "percent": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

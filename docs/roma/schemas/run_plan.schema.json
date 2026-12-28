@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.run_plan.rp_v1",
+  "title": "ROMA run plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "run_id",
+    "bundle_ref",
+    "tier",
+    "environment",
+    "tests_to_run",
+    "tests_to_skip",
+    "required_environments",
+    "estimated_duration_seconds",
+    "credential_profiles_required",
+    "generated_at"
+  ],
+  "properties": {
+    "schema_version": { "const": "rp_v1" },
+    "plan_id": { "type": "string", "minLength": 1 },
+    "run_id": { "type": "string", "minLength": 1 },
+    "bundle_ref": { "type": "string", "minLength": 1 },
+    "tier": { "enum": ["T0", "T1", "T2", "T3"] },
+    "environment": { "enum": ["local", "staging", "preprod", "production"] },
+    "required_environments": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "estimated_duration_seconds": { "type": "integer", "minimum": 0 },
+    "credential_profiles_required": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "priority_rationale": { "type": "array", "items": { "type": "string" } },
+    "estimated_utilization": { "type": "number", "minimum": 0, "maximum": 1 },
+    "inventory_hash": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "tests_to_run": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slice_id", "subsystem", "order"],
+        "properties": {
+          "slice_id": { "type": "string", "minLength": 1 },
+          "subsystem": { "type": "string", "minLength": 1 },
+          "order": { "type": "integer", "minimum": 1 },
+          "parallel_group": { "type": "string", "minLength": 1 },
+          "module_ref": { "type": "string", "minLength": 1 },
+          "reasoning_ref": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "tests_to_skip": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slice_id", "reason_code", "detail", "downgrade_to_unknown"],
+        "properties": {
+          "slice_id": { "type": "string", "minLength": 1 },
+          "reason_code": {
+            "enum": ["LOW_RISK", "BUDGET_EXCEEDED", "PROFILE_MISSING", "NOT_IN_DIFF", "QUARANTINE", "COUNCIL_WAIVER"]
+          },
+          "detail": { "type": "string", "minLength": 1 },
+          "downgrade_to_unknown": { "type": "boolean" }
+        }
+      }
+    },
+    "tests_deferred": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slice_id", "reason_code", "detail", "downgrade_to_unknown", "defer_to_tier"],
+        "properties": {
+          "slice_id": { "type": "string", "minLength": 1 },
+          "reason_code": {
+            "enum": ["LOW_RISK", "BUDGET_EXCEEDED", "PROFILE_MISSING", "NOT_IN_DIFF", "QUARANTINE", "COUNCIL_WAIVER"]
+          },
+          "detail": { "type": "string", "minLength": 1 },
+          "downgrade_to_unknown": { "type": "boolean" },
+          "defer_to_tier": { "enum": ["T0", "T1", "T2", "T3"] }
+        }
+      }
+    }
+  }
+}

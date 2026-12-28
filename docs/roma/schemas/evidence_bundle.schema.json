@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.evidence_bundle.eb_v1",
+  "title": "ROMA evidence bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "build_stamp", "artifacts", "finding_map", "completeness", "generated_at"],
+  "properties": {
+    "schema_version": { "const": "eb_v1" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "build_stamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha7"],
+      "properties": {
+        "sha7": { "type": "string", "minLength": 7 },
+        "url": { "type": "string", "minLength": 1 }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "type", "path", "redaction_level", "subsystem"],
+        "properties": {
+          "evidence_id": { "type": "string", "minLength": 1 },
+          "type": {
+            "enum": ["EV-SCREEN", "EV-TRACE", "EV-LOG", "EV-NET", "EV-API", "EV-BUILD", "EV-MOBILE", "EV-DIFF", "EV-STAMP", "EV-GRAPH"]
+          },
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "minLength": 1 },
+          "redaction_level": { "enum": ["public", "engineering", "security_restricted"] },
+          "subsystem": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "finding_map": {
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+    },
+    "completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rt_critical_modules_evidenced",
+        "rt_critical_modules_gapped",
+        "required_types_satisfied",
+        "gaps"
+      ],
+      "properties": {
+        "rt_critical_modules_evidenced": { "type": "integer", "minimum": 0 },
+        "rt_critical_modules_gapped": { "type": "integer", "minimum": 0 },
+        "required_types_satisfied": { "type": "boolean" },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["module_ref", "missing_types"],
+            "properties": {
+              "module_ref": { "type": "string", "minLength": 1 },
+              "missing_types": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
