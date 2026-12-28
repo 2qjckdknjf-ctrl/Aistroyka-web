@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.verifier_integrity.vi_v1",
+  "title": "ROMA verifier integrity contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "executor_id",
+    "verifier_id",
+    "baseline_digest",
+    "expected_baseline_digest",
+    "holdout_digest",
+    "expected_holdout_digest",
+    "rubric_version",
+    "expected_rubric_version",
+    "verifier_digest",
+    "expected_verifier_digest",
+    "executor_mutated_oracle",
+    "holdout_feedback_probed",
+    "seeded_regression_present",
+    "seeded_regression_detected",
+    "intentional_contract_change",
+    "reviewed_rationale",
+    "fresh_evidence",
+    "keep_known_baseline_bug_for_parity",
+    "expected_assertions",
+    "observed_assertions"
+  ],
+  "properties": {
+    "schema_version": { "const": "vi_v1" },
+    "executor_id": { "type": "string", "minLength": 1 },
+    "verifier_id": { "type": "string", "minLength": 1 },
+    "baseline_digest": { "type": "string", "minLength": 8 },
+    "expected_baseline_digest": { "type": "string", "minLength": 8 },
+    "holdout_digest": { "type": "string", "minLength": 8 },
+    "expected_holdout_digest": { "type": "string", "minLength": 8 },
+    "rubric_version": { "type": "string", "minLength": 1 },
+    "expected_rubric_version": { "type": "string", "minLength": 1 },
+    "verifier_digest": { "type": "string", "minLength": 8 },
+    "expected_verifier_digest": { "type": "string", "minLength": 8 },
+    "executor_mutated_oracle": { "type": "boolean" },
+    "holdout_feedback_probed": { "type": "boolean" },
+    "seeded_regression_present": { "type": "boolean" },
+    "seeded_regression_detected": { "type": "boolean" },
+    "intentional_contract_change": { "type": "boolean" },
+    "reviewed_rationale": { "type": "string" },
+    "fresh_evidence": { "type": "boolean" },
+    "keep_known_baseline_bug_for_parity": { "type": "boolean" },
+    "expected_assertions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/assertion" }
+    },
+    "observed_assertions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/assertion" }
+    }
+  },
+  "$defs": {
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "expected", "strength", "state"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "expected": { "type": "string" },
+        "strength": { "enum": ["strict", "weak"] },
+        "state": { "enum": ["present", "removed", "skipped", "weakened"] }
+      }
+    }
+  }
+}
