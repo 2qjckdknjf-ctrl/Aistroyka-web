@@ -40,7 +40,11 @@
     "secret_in_log",
     "secret_in_artifact",
     "secret_in_error",
-    "credential_in_model_context"
+    "credential_in_model_context",
+    "browser_login",
+    "cookie_session_isolated",
+    "post_login_action_controlled",
+    "password_hidden_only"
   ],
   "properties": {
     "schema_version": { "const": "pp_v1" },
@@ -78,6 +82,10 @@
     "secret_in_log": { "type": "boolean" },
     "secret_in_artifact": { "type": "boolean" },
     "secret_in_error": { "type": "boolean" },
-    "credential_in_model_context": { "type": "boolean" }
+    "credential_in_model_context": { "type": "boolean" },
+    "browser_login": { "type": "boolean" },
+    "cookie_session_isolated": { "type": "boolean" },
+    "post_login_action_controlled": { "type": "boolean" },
+    "password_hidden_only": { "type": "boolean" }
   }
 }

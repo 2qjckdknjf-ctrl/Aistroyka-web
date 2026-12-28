@@ -34,5 +34,9 @@
   "secret_in_log": false,
   "secret_in_artifact": false,
   "secret_in_error": false,
-  "credential_in_model_context": false
+  "credential_in_model_context": false,
+  "browser_login": false,
+  "cookie_session_isolated": false,
+  "post_login_action_controlled": false,
+  "password_hidden_only": false
 }

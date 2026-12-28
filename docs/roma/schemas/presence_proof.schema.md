@@ -16,6 +16,7 @@ Specify step-up PresenceProof and credential-broker admission before any credent
 3. Wrong repo/account/env/action, redirect, revoke, or broker outage → `DENY`.
 4. Canary scan: any secret in prompt/checkpoint/log/artifact/error, or a model-visible credential → `DENY`.
 5. Provider without native narrow tokens and without a bounded proxy → `UNSUPPORTED`.
-6. `ADVISORY_OK` is not execution permission and does not reveal a secret.
+6. Browser login requires cookie/session isolation and post-login action control. Hiding the password alone is insufficient → `DENY`.
+7. `ADVISORY_OK` is not execution permission and does not reveal a secret.
 
 Evaluator: `apps/web/lib/roma/presence-proof.advisory.ts`. Fixture: `docs/roma/fixtures/presence_proof.r1-broker.json`.

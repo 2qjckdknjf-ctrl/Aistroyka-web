@@ -39,6 +39,10 @@ export type PresenceProofRequest = {
   secret_in_artifact: boolean;
   secret_in_error: boolean;
   credential_in_model_context: boolean;
+  browser_login: boolean;
+  cookie_session_isolated: boolean;
+  post_login_action_controlled: boolean;
+  password_hidden_only: boolean;
 };
 
 export type PresenceProofVerdict = {
@@ -87,6 +91,10 @@ const BOOLEAN_KEYS = [
   "secret_in_artifact",
   "secret_in_error",
   "credential_in_model_context",
+  "browser_login",
+  "cookie_session_isolated",
+  "post_login_action_controlled",
+  "password_hidden_only",
 ] as const;
 
 function deny(reasons: string[]): PresenceProofVerdict {
@@ -139,6 +147,16 @@ export function evaluatePresenceProof(request: PresenceProofRequest): PresencePr
 
   const leak = secretLeak(request);
   if (leak) return deny([`canary scan denied: ${leak}`]);
+
+  if (request.password_hidden_only) {
+    return deny(["hiding the password alone is insufficient"]);
+  }
+  if (request.browser_login && !request.cookie_session_isolated) {
+    return deny(["browser login requires cookie/session isolation"]);
+  }
+  if (request.browser_login && !request.post_login_action_controlled) {
+    return deny(["browser login requires post-login action control"]);
+  }
 
   if (request.principal_id !== request.request_principal_id) return deny(["principal mismatch"]);
   if (request.resource_id !== request.request_resource_id) return deny(["cross-resource proof"]);

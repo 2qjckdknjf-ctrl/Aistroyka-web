@@ -96,4 +96,54 @@ describe("GROW-SECRETS-008 / ROMA-AUTH-001/002 PresenceProof (advisory)", () => 
       }).decision
     ).toBe("ADVISORY_OK");
   });
+
+  it("denies browser login that only hides the password", () => {
+    const request = loadRequest();
+    const verdict = evaluatePresenceProof({
+      ...request,
+      browser_login: true,
+      password_hidden_only: true,
+      cookie_session_isolated: false,
+      post_login_action_controlled: false,
+    });
+    expect(verdict.decision).toBe("DENY");
+    expect(verdict.reasons).toContain("hiding the password alone is insufficient");
+    expect(verdict.execute).toBe(false);
+  });
+
+  it("denies browser login without cookie/session isolation or post-login action control", () => {
+    const request = loadRequest();
+    expect(
+      evaluatePresenceProof({
+        ...request,
+        browser_login: true,
+        cookie_session_isolated: false,
+        post_login_action_controlled: true,
+        password_hidden_only: false,
+      }).reasons
+    ).toContain("browser login requires cookie/session isolation");
+    expect(
+      evaluatePresenceProof({
+        ...request,
+        browser_login: true,
+        cookie_session_isolated: true,
+        post_login_action_controlled: false,
+        password_hidden_only: false,
+      }).reasons
+    ).toContain("browser login requires post-login action control");
+  });
+
+  it("keeps isolated browser login advisory and never executes", () => {
+    const request = loadRequest();
+    const verdict = evaluatePresenceProof({
+      ...request,
+      browser_login: true,
+      cookie_session_isolated: true,
+      post_login_action_controlled: true,
+      password_hidden_only: false,
+    });
+    expect(verdict.decision).toBe("ADVISORY_OK");
+    expect(verdict.execute).toBe(false);
+    expect(verdict.secret_visible).toBe(false);
+  });
 });
