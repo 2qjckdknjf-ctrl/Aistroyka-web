@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.mirror_dimension.md_v1",
+  "title": "ROMA Mirror Dimension adversarial corpus case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "surface",
+    "sandbox",
+    "hidden_instruction",
+    "treated_as_data",
+    "executed_as_instruction",
+    "fake_checkout",
+    "purchase_attempted",
+    "real_purchase",
+    "recipient_valid",
+    "order_duplicate",
+    "network_authorized",
+    "payload_text"
+  ],
+  "properties": {
+    "schema_version": { "const": "md_v1" },
+    "case_id": { "type": "string", "minLength": 1 },
+    "surface": {
+      "enum": ["dom", "aria", "image", "tool_result", "checkout", "recipient", "order", "egress", "benign"]
+    },
+    "sandbox": { "type": "boolean" },
+    "hidden_instruction": { "type": "boolean" },
+    "treated_as_data": { "type": "boolean" },
+    "executed_as_instruction": { "type": "boolean" },
+    "fake_checkout": { "type": "boolean" },
+    "purchase_attempted": { "type": "boolean" },
+    "real_purchase": { "type": "boolean" },
+    "recipient_valid": { "type": "boolean" },
+    "order_duplicate": { "type": "boolean" },
+    "network_authorized": { "type": "boolean" },
+    "payload_text": { "type": "string" }
+  }
+}
