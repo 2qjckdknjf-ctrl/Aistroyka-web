@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.mergeability.mb_v1",
+  "title": "ROMA mergeability request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pr_head_sha",
+    "expected_head_sha",
+    "base_sha",
+    "expected_base_sha",
+    "required_ci",
+    "required_reviews",
+    "unresolved_threads",
+    "conflicts",
+    "package_digest",
+    "expected_package_digest",
+    "policy_digest",
+    "expected_policy_digest",
+    "evidence_fresh",
+    "evidence_status",
+    "security_findings",
+    "verifier_verdicts"
+  ],
+  "properties": {
+    "schema_version": { "const": "mb_v1" },
+    "pr_head_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "expected_head_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "base_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "expected_base_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "required_ci": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["SUCCESS", "FAILURE", "PENDING", "UNKNOWN"] }
+        }
+      }
+    },
+    "required_reviews": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reviewer", "author", "state"],
+        "properties": {
+          "reviewer": { "type": "string", "minLength": 1 },
+          "author": { "type": "string", "minLength": 1 },
+          "state": { "enum": ["APPROVED", "CHANGES_REQUESTED", "PENDING"] }
+        }
+      }
+    },
+    "unresolved_threads": { "type": "integer", "minimum": 0 },
+    "conflicts": { "type": "boolean" },
+    "package_digest": { "type": "string", "minLength": 1 },
+    "expected_package_digest": { "type": "string", "minLength": 1 },
+    "policy_digest": { "type": "string", "minLength": 1 },
+    "expected_policy_digest": { "type": "string", "minLength": 1 },
+    "evidence_fresh": { "type": "boolean" },
+    "evidence_status": { "enum": ["PASS", "FAIL", "STALE", "INCOMPLETE", "UNKNOWN"] },
+    "security_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "exploitable_path", "severity"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "exploitable_path": { "type": "boolean" },
+          "severity": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "verifier_verdicts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["identity", "digest", "verdict"],
+        "properties": {
+          "identity": { "type": "string", "minLength": 1 },
+          "digest": { "type": "string", "minLength": 1 },
+          "verdict": { "enum": ["PASS", "FAIL", "INCOMPLETE"] }
+        }
+      }
+    }
+  }
+}
