@@ -1,0 +1,19 @@
+{
+  "schema_version": "ds_v1",
+  "scope_id": "scope-project-read",
+  "policy_version": "1",
+  "tenant_id": "tenant-a",
+  "project_id": "project-a",
+  "resource_class": "project",
+  "classification": "internal",
+  "allowed_fields": ["project_id", "name"],
+  "user_allowed_fields": ["project_id", "name"],
+  "allowed_operations": ["read"],
+  "purpose": "project-review",
+  "allowed_recipients": ["dashboard-reviewer"],
+  "allowed_destinations": ["staging.aistroyka.ai"],
+  "allowed_transformations": ["none"],
+  "retention_policy": "session",
+  "delete_required": true,
+  "mandatory_control_supported": true
+}
