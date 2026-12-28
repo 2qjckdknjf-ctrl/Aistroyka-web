@@ -14,7 +14,7 @@ Compare confirmed registry model/runtime candidates on the same pinned tasks, co
 1. Candidates must use the same pinned task set, repo SHA, dataset, config, context, acceptance criteria, permissions, currency, and conversion date.
 2. Holdout tasks stay out of tuning and scored runs.
 3. Each scored task requires repeated runs. Cold and cache runs are recorded separately.
-4. Failure, retry, and verification costs are included. Incomplete audit trace stays in the denominator and is excluded from the verified numerator.
+4. Failure, retry, and verification costs are included. Token and cache-token usage are reported separately from cost. Incomplete audit trace stays in the denominator and is excluded from the verified numerator.
 5. Unknown price is marked and is not treated as zero.
 6. Zero verified successes make cost per result `unavailable`.
 7. An unconfirmed model id, executor-as-verifier, pin mismatch, or budget overrun denies the comparison.
