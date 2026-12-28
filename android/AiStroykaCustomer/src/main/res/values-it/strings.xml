@@ -19,6 +19,7 @@
     <string name="customer_progress_fmt">%1$d di %2$d attivita completate</string>
     <string name="customer_notifications_title">Aggiornamenti per te</string>
     <string name="customer_notifications_empty">Nessun aggiornamento del portale ancora.</string>
+    <string name="customer_notifications_error">Impossibile caricare gli aggiornamenti.</string>
     <string name="customer_notification_mark_read">Segna come letto</string>
     <string name="customer_notification_mark_error">Impossibile segnare come letto.</string>
     <string name="customer_requests_title">Richieste per te</string>
