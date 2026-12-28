@@ -19,6 +19,7 @@ struct CustomerProjectDetailView: View {
     @State private var notifications: [CustomerStakeholderNotification] = []
     @State private var notificationsUnread = 0
     @State private var notificationsMessage: String?
+    @State private var notificationsMessageEpoch = 0
     @State private var markingNotificationId: String?
 
     var body: some View {
@@ -436,6 +437,7 @@ struct CustomerProjectDetailView: View {
 
     private func markNotificationRead(_ item: CustomerStakeholderNotification) async {
         markingNotificationId = item.id
+        let notificationsMessageEpochAtStart = notificationsMessageEpoch
         do {
             try await CustomerAPI.markStakeholderNotificationRead(projectId: projectId, notificationId: item.id)
             if let idx = notifications.firstIndex(where: { $0.id == item.id }) {
@@ -454,11 +456,14 @@ struct CustomerProjectDetailView: View {
                 notifications[idx] = updated
                 notificationsUnread = max(0, notificationsUnread - 1)
             }
-            notificationsMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
-                previous: notificationsMessage,
-                succeeded: true,
-                failureMessage: nil
-            )
+            // Keep a load error written after this attempt started.
+            if notificationsMessageEpoch == notificationsMessageEpochAtStart {
+                notificationsMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
+                    previous: notificationsMessage,
+                    succeeded: true,
+                    failureMessage: nil
+                )
+            }
         } catch let apiError as APIError {
             notificationsMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
                 previous: notificationsMessage,
@@ -599,6 +604,7 @@ struct CustomerProjectDetailView: View {
                 notifications = []
                 notificationsUnread = 0
                 notificationsMessage = nil
+                notificationsMessageEpoch += 1
             }
         } catch {
             guard generation == loadGeneration else { return }
@@ -633,12 +639,15 @@ struct CustomerProjectDetailView: View {
             notifications = page.data
             notificationsUnread = page.unread
             notificationsMessage = nil
+            notificationsMessageEpoch += 1
         } catch let apiError as APIError {
             guard generation == loadGeneration else { return }
             notificationsMessage = apiError.message
+            notificationsMessageEpoch += 1
         } catch {
             guard generation == loadGeneration else { return }
             notificationsMessage = NSLocalizedString("cust_notifications_error", comment: "")
+            notificationsMessageEpoch += 1
         }
     }
 }

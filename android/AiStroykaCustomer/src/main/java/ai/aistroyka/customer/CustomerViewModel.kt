@@ -65,6 +65,8 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     private val app: Application = getApplication()
     private val _state = MutableStateFlow(CustomerUiState())
     val state: StateFlow<CustomerUiState> = _state.asStateFlow()
+    // Last mark-read error written into shared actionMessage, if any.
+    private var lastNotificationMarkError: String? = null
 
     init {
         if (SessionStore.hasSession()) {
@@ -455,37 +457,51 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             try {
                 CustomerApi.markStakeholderNotificationRead(projectId, notificationId)
-                _state.update {
-                    it.copy(
-                        actionMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
-                            previous = it.actionMessage,
-                            succeeded = true,
-                            failureMessage = null,
-                        ),
-                    )
+                _state.update { state ->
+                    val ownedError = lastNotificationMarkError
+                    lastNotificationMarkError = null
+                    // actionMessage is shared with request/estimate/change-order status.
+                    // Clear it only when it is still the leftover mark-read error.
+                    if (state.selectedProjectId != projectId ||
+                        ownedError == null ||
+                        state.actionMessage != ownedError
+                    ) {
+                        state
+                    } else {
+                        state.copy(
+                            actionMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
+                                previous = state.actionMessage,
+                                succeeded = true,
+                                failureMessage = null,
+                            ),
+                        )
+                    }
                 }
-                loadProject(projectId)
+                if (_state.value.selectedProjectId == projectId) {
+                    loadProject(projectId)
+                }
             } catch (e: ApiError) {
-                _state.update {
-                    it.copy(
-                        actionMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
-                            previous = it.actionMessage,
-                            succeeded = false,
-                            failureMessage = mapApiErrorMessage(e),
-                        ),
-                    )
-                }
+                applyNotificationMarkReadFailure(projectId, mapApiErrorMessage(e))
             } catch (e: Exception) {
-                _state.update {
-                    it.copy(
-                        actionMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
-                            previous = it.actionMessage,
-                            succeeded = false,
-                            failureMessage = e.message ?: app.getString(R.string.customer_notification_mark_error),
-                        ),
-                    )
-                }
+                applyNotificationMarkReadFailure(
+                    projectId,
+                    e.message ?: app.getString(R.string.customer_notification_mark_error),
+                )
             }
+        }
+    }
+
+    private fun applyNotificationMarkReadFailure(projectId: String, failureMessage: String) {
+        if (_state.value.selectedProjectId != projectId) return
+        lastNotificationMarkError = failureMessage
+        _state.update {
+            it.copy(
+                actionMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
+                    previous = it.actionMessage,
+                    succeeded = false,
+                    failureMessage = failureMessage,
+                ),
+            )
         }
     }
 
