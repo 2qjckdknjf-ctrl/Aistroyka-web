@@ -366,6 +366,7 @@
 "worker_login_register_on_website" = "Register and subscribe on website";
 "worker_privacy_policy" = "Privacy Policy";
 "worker_terms" = "Terms of Use";
+"worker_account_deletion_instructions" = "Account deletion instructions";
 "worker_delete_account" = "Delete account";
 "worker_delete_account_title" = "Delete your account?";
 "worker_delete_account_body" = "This permanently deletes your sign-in and personal data. Project records may remain without your name.";

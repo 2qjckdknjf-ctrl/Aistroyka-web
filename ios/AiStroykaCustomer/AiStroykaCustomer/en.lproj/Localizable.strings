@@ -171,6 +171,7 @@
 "cust_login_register_on_website" = "Register and subscribe on website";
 "cust_privacy_policy" = "Privacy Policy";
 "cust_terms" = "Terms of Use";
+"cust_account_deletion_instructions" = "Account deletion instructions";
 "cust_delete_account" = "Delete account";
 "cust_delete_account_title" = "Delete your account?";
 "cust_delete_account_body" = "This permanently deletes your sign-in and personal data. Project records may remain without your name.";

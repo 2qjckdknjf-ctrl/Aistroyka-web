@@ -212,6 +212,10 @@ class ManagerViewModel(application: Application) : AndroidViewModel(application)
         openUrl(ProductLegalLinks.pageUrl(ProductLegalLinks.Page.TERMS))
     }
 
+    fun openAccountDeletionInstructions() {
+        openUrl(ProductLegalLinks.pageUrl(ProductLegalLinks.Page.ACCOUNT_DELETION))
+    }
+
     fun deleteAccount() {
         viewModelScope.launch {
             _state.update { it.copy(busy = true, banner = null) }

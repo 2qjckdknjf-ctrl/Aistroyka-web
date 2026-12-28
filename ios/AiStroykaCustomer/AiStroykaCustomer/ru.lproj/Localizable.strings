@@ -171,6 +171,7 @@
 "cust_login_register_on_website" = "Регистрация и оплата на сайте";
 "cust_privacy_policy" = "Политика конфиденциальности";
 "cust_terms" = "Условия использования";
+"cust_account_deletion_instructions" = "Инструкция по удалению аккаунта";
 "cust_delete_account" = "Удалить аккаунт";
 "cust_delete_account_title" = "Удалить аккаунт?";
 "cust_delete_account_body" = "Это навсегда удаляет вход и персональные данные. Записи по проекту могут остаться без вашего имени.";

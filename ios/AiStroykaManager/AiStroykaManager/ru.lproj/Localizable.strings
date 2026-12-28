@@ -528,6 +528,7 @@
 "mgr_login_register_on_website" = "Регистрация и оплата на сайте";
 "mgr_privacy_policy" = "Политика конфиденциальности";
 "mgr_terms" = "Условия использования";
+"mgr_account_deletion_instructions" = "Инструкция по удалению аккаунта";
 "mgr_delete_account" = "Удалить аккаунт";
 "mgr_delete_account_title" = "Удалить аккаунт?";
 "mgr_delete_account_body" = "Это навсегда удаляет вход и персональные данные. Записи по проекту могут остаться без вашего имени.";

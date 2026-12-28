@@ -1957,8 +1957,8 @@
       "updatedOn": "26 de diciembre de 2026",
       "reviewNoticeStrong": "Instrucciones del flujo de eliminación implementado — sigue haciendo falta revisión del propietario y del abogado.",
       "reviewNoticeBody": "Esta página explica cómo funciona ahora la eliminación de cuenta en Aistroyka. No es un dictamen jurídico ni sustituye una redacción aprobada por un abogado.",
-      "summary1": "Solo el usuario autenticado puede eliminar su propia cuenta.",
-      "summary2": "Las apps iOS ya llaman a la API de eliminación; Android ahora ofrece cierre de sesión y esta instrucción pública.",
+      "summary1": "Puedes solicitar la eliminación de tu propia cuenta personal aunque ya no tengas acceso a la app o al espacio de trabajo.",
+      "summary2": "Usa la opción de eliminación de la app cuando esté disponible o escribe a soporte desde fuera de la app.",
       "summary3": "El historial de proyecto que debe conservar un autor se reasigna a un registro tombstone.",
       "whoTitle": "Quién puede eliminar una cuenta",
       "whoBody": "La eliminación aplica a la cuenta autenticada que inicia la solicitud. Un id de usuario en el cuerpo se ignora. El flujo no elimina la cuenta de otra persona.",
@@ -1968,7 +1968,7 @@
       "iosStep2": "Elige eliminar la cuenta y confirma la acción destructiva.",
       "iosStep3": "La app envía DELETE /api/v1/account con confirm=DELETE y luego termina la sesión local.",
       "androidTitle": "Android Manager, Worker y Customer",
-      "androidBody": "Las apps Android actuales permiten cerrar sesión. Todavía no incluyen un botón de eliminación dentro de la app. Hasta que exista ese control, usa el flujo API autenticado o contacta al administrador del espacio o la página de Contacto y pide la eliminación. Esta página se actualizará cuando se añada la acción en Android.",
+      "androidBody": "Si tu versión de la app ofrece Eliminar cuenta, utiliza esa opción en tu perfil o ajustes. Si no está disponible o ya no tienes acceso a la app o al espacio de trabajo, escribe a la dirección de soporte indicada arriba. No necesitas contactar con tu antiguo administrador para iniciar una solicitud.",
       "webTitle": "Gabinete web",
       "webBody": "El sitio ahora expone la API de eliminación para una sesión autenticada. Todavía no hay un botón dedicado en los ajustes web. Usa la acción de iOS, una petición autenticada DELETE /api/v1/account o escribe a soporte con el email de la cuenta.",
       "apiTitle": "Contrato de API implementado",
@@ -1979,7 +1979,9 @@
       "keptTitle": "Qué puede permanecer después de la eliminación",
       "keptBody": "Se elimina la cuenta auth del usuario autenticado. Algunos registros de proyecto que no pueden perder su autor se reasignan a un usuario tombstone bloqueado para que informes, revisiones y el historial del espacio sigan siendo atribuibles. Esta página no afirma que todas las copias de seguridad, registros o documentos exigidos por ley desaparezcan de inmediato.",
       "contactTitle": "Si no puedes completar la eliminación en la app",
-      "contactBody": "Usa la página de Contacto o pide ayuda al administrador del espacio e incluye el email de la cuenta. No envíes contraseñas."
+      "requestLabel": "Solicitar la eliminación de mi cuenta de AISTROYKA",
+      "requestSubject": "Solicitud de eliminación de cuenta de AISTROYKA",
+      "contactBody": "Escribe a soporte indicando el correo de la cuenta personal de AISTROYKA que quieres eliminar. No necesitas el permiso del administrador de tu espacio de trabajo para iniciar la solicitud. Es posible que soporte tenga que verificar tu identidad. No envíes contraseñas, documentación de proyectos ni otros documentos sensibles. La solicitud sobre tu cuenta personal es independiente de los cambios o la cancelación de la suscripción de la organización."
     },
     "terms": {
       "title": "Términos de uso",
@@ -2539,7 +2541,9 @@
         "g2Title": "Equipo y roles",
         "g2Text": "Responsables nombrados para que el arranque no sea anónimo.",
         "g3Title": "Métricas de resultado",
-        "g3Text": "Tú eliges qué significa «mejor» antes de empezar el trabajo."
+        "g3Text": "Tú eliges qué significa «mejor» antes de empezar el trabajo.",
+        "emailLabel": "Escribir a soporte",
+        "emailBody": "También puedes escribir a soporte directamente. No envíes contraseñas."
       },
       "about": {
         "title": "Sobre AISTROYKA — software de control de obras",
@@ -2641,8 +2645,11 @@
     },
     "support": {
       "title": "Soporte",
-      "metaDescription": "El soporte del piloto pasa por el formulario de contacto. No hay un servicio de ayuda público aparte.",
-      "body": "Para el piloto controlado, escribe por la página de contacto. El equipo responde desde allí. Esta página existe para que la dirección de soporte no termine en un error vacío."
+      "metaDescription": "Escribe al soporte de AISTROYKA por correo o usa el formulario de contacto.",
+      "body": "Para el piloto controlado, escribe al soporte o por la página de contacto. Esta página existe para que la dirección de soporte no termine en un error vacío.",
+      "emailLabel": "Escribir a soporte",
+      "emailBody": "Usa esta dirección para preguntas de cuenta, eliminación o acceso. No envíes contraseñas.",
+      "accountDeletionLink": "Instrucciones para eliminar la cuenta"
     }
   },
   "subscriptionOnboarding": {

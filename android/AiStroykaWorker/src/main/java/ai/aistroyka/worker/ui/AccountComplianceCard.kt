@@ -41,6 +41,12 @@ fun WorkerAccountComplianceCard(vm: WorkerViewModel, includeDelete: Boolean) {
         ) {
             Text(stringResource(R.string.account_terms), color = V43.yellow)
         }
+        TextButton(
+            onClick = { vm.openAccountDeletionInstructions() },
+            modifier = Modifier.fillMaxWidth().accountComplianceTag("pilot_account_deletion_instructions"),
+        ) {
+            Text(stringResource(R.string.account_deletion_instructions), color = V43.yellow)
+        }
         if (includeDelete) {
             TextButton(
                 onClick = { confirmDelete = true },

@@ -19,6 +19,7 @@ export function LegalDocument({
   summaryItems,
   sections,
   nextLabel,
+  requestContact,
 }: {
   title: string;
   updated: string;
@@ -28,6 +29,7 @@ export function LegalDocument({
   summaryItems: string[];
   sections: LegalSection[];
   nextLabel: string;
+  requestContact?: { label: string; email: string; href: string; instructions: string };
 }) {
   const [progress, setProgress] = useState(0);
   const [active, setActive] = useState(sections[0]?.id ?? "");
@@ -78,6 +80,15 @@ export function LegalDocument({
         <h1>{title}</h1>
         <p>{updated}</p>
         <p>{intro}</p>
+        {requestContact ? (
+          <section aria-label={requestContact.label} className="v43-callout v41-glass">
+            <a className="v41-btn v41-btn-primary" href={requestContact.href}>
+              {requestContact.label}
+            </a>
+            <p className="break-all">{requestContact.email}</p>
+            <p>{requestContact.instructions}</p>
+          </section>
+        ) : null}
         {sections.map((section) => (
           <section key={section.id} id={section.id}>
             <h2>{section.title}</h2>

@@ -171,6 +171,7 @@
 "cust_login_register_on_website" = "Registrati e abbonati sul sito";
 "cust_privacy_policy" = "Informativa sulla privacy";
 "cust_terms" = "Termini di utilizzo";
+"cust_account_deletion_instructions" = "Istruzioni per eliminare l’account";
 "cust_delete_account" = "Elimina account";
 "cust_delete_account_title" = "Eliminare l'account?";
 "cust_delete_account_body" = "Questa azione elimina in modo permanente l'accesso e i dati personali. I record di progetto possono restare senza il tuo nome.";

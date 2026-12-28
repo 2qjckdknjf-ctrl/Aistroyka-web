@@ -34,6 +34,15 @@ export default async function ContactPage({ params }: Props) {
         lead={t("lead")}
         visual={<ConstructionMedia src={V41_ASSETS.productReports} alt={tV41("commandCenterAlt")} />}
       />
+      <section className="v41-page v41-section">
+        <article className="v43-callout v41-glass">
+          <a className="v41-btn v41-btn-primary" href="mailto:support@aistroyka.ai">
+            {t("emailLabel")}
+          </a>
+          <p className="break-all">support@aistroyka.ai</p>
+          <p>{t("emailBody")}</p>
+        </article>
+      </section>
       <section className="v41-page v43-contact-layout">
         <div>
           <h2>{t("nextTitle")}</h2>

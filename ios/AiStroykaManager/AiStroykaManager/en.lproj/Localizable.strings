@@ -528,6 +528,7 @@
 "mgr_login_register_on_website" = "Register and subscribe on website";
 "mgr_privacy_policy" = "Privacy Policy";
 "mgr_terms" = "Terms of Use";
+"mgr_account_deletion_instructions" = "Account deletion instructions";
 "mgr_delete_account" = "Delete account";
 "mgr_delete_account_title" = "Delete your account?";
 "mgr_delete_account_body" = "This permanently deletes your sign-in and personal data. Project records may remain without your name.";
