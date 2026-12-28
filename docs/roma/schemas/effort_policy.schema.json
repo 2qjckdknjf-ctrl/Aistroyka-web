@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.effort_policy.effort_v1",
+  "title": "ROMA effort policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["policy_version", "environment", "changes", "executor", "verifier"],
+  "properties": {
+    "policy_version": { "const": "effort_v1" },
+    "environment": { "enum": ["local", "staging", "preprod", "production"] },
+    "incident_history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["open_critical"],
+      "properties": {
+        "open_critical": { "type": "boolean" }
+      }
+    },
+    "executor": {
+      "type": "object",
+      "required": ["identity"],
+      "properties": {
+        "identity": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string" },
+        "model": { "type": "string" },
+        "provider": { "type": "string" }
+      }
+    },
+    "verifier": {
+      "type": "object",
+      "required": ["identity", "independent", "same_as_executor"],
+      "properties": {
+        "identity": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string" },
+        "independent": { "type": "boolean" },
+        "same_as_executor": { "type": "boolean" },
+        "model": { "type": "string" },
+        "provider": { "type": "string" }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "claimed_kind": {
+            "enum": ["rename", "markdown", "docs", "ui", "feature", "security"]
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "docs_copy",
+                "ui_copy",
+                "bounded_feature",
+                "auth",
+                "api",
+                "rls",
+                "security",
+                "migration",
+                "policy",
+                "production_infra",
+                "trading_execution",
+                "unknown"
+              ]
+            }
+          },
+          "content_signals": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}
