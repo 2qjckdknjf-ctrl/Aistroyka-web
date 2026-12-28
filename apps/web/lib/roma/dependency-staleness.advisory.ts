@@ -206,6 +206,12 @@ export function evaluateDependencyStaleness(
     reasons.push("changed node missing from graph requires conservative revalidation");
   }
 
+  const unboundNodes = graph.nodes.filter((node) => node.commit_sha !== graph.commit_sha);
+  if (unboundNodes.length > 0) {
+    conservative = true;
+    reasons.push("node commit_sha is not bound to graph commit_sha");
+  }
+
   const presentSeeds = seedIds.filter((id) => nodes.has(id));
   const reverse = walk(presentSeeds, incoming, (edge) => edge.from);
   if (reverse.uncertain) {

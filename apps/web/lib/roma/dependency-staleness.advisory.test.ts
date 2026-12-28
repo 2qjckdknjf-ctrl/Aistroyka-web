@@ -173,4 +173,24 @@ describe("GROW-AUDIT-007 dependency staleness (advisory)", () => {
     const second = evaluateDependencyStaleness(graph, change, evidenceFor(graph));
     expect(second).toEqual(first);
   });
+
+  it("requires conservative revalidation when a node SHA is not bound to the graph SHA", () => {
+    const graph = loadFixture();
+    const unbound: DependencyGraph = {
+      ...graph,
+      nodes: graph.nodes.map((node) =>
+        node.id === "CODE-AUTH-MIDDLEWARE"
+          ? { ...node, commit_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+          : node
+      ),
+    };
+    const result = evaluateDependencyStaleness(
+      unbound,
+      { commit_sha: NEXT_SHA, changed_node_ids: ["CODE-AUTH-MIDDLEWARE"] },
+      evidenceFor(unbound)
+    );
+    expect(result.conservative_revalidation).toBe(true);
+    expect(result.stale_evidence_ids).toEqual(["EV-AUTH", "EV-PUBLIC-COPY"]);
+    expect(result.reasons).toContain("node commit_sha is not bound to graph commit_sha");
+  });
 });
