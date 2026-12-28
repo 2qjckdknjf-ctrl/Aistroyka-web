@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.parallel_write_set.par_v1",
+  "title": "ROMA parallel write-set plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan_id", "integration_checked", "tasks"],
+  "properties": {
+    "schema_version": { "const": "par_v1" },
+    "plan_id": { "type": "string", "minLength": 1 },
+    "integration_checked": { "type": "boolean" },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "identity_id",
+          "session_id",
+          "workspace_id",
+          "package_digest",
+          "policy_digest",
+          "budget_id",
+          "write_set",
+          "depends_on",
+          "state",
+          "claimed_done"
+        ],
+        "properties": {
+          "task_id": { "type": "string" },
+          "identity_id": { "type": "string" },
+          "session_id": { "type": "string" },
+          "workspace_id": { "type": "string" },
+          "package_digest": { "type": "string" },
+          "policy_digest": { "type": "string" },
+          "budget_id": { "type": "string" },
+          "write_set": { "type": "array", "items": { "type": "string" } },
+          "depends_on": { "type": "array", "items": { "type": "string" } },
+          "state": { "enum": ["READY", "RUNNING", "FAILED", "CANCELLED", "DONE"] },
+          "claimed_done": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}
