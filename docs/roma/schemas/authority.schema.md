@@ -12,11 +12,12 @@ Evaluate the effective grant as the intersection of owner authorization, project
 ## Deny / reapprove rules
 
 1. Missing owner authorization, policy allow, data allow, or budget allow → `DENY`.
-2. Wrong tenant, changed HEAD/args/resource/environment/action, stale policy, expiry, or replay → `DENY`.
-3. Unknown risk or `R5` → `DENY`, even with approval.
-4. Elevated `R3`/`R4` without human approval → `REAPPROVE`.
-5. Revoke or STOP blocks the next admission. Queued work is cancelled. An in-flight result is reconciled and not executed.
-6. An old checkpoint cannot renew a grant.
-7. `ADVISORY_ALLOW` is not execution permission.
+2. Wrong tenant, changed HEAD/args/resource/environment/task/session/destination/action, stale policy, expiry, or replay → `DENY`.
+3. Authorization flags must be booleans; a string such as `"false"` is rejected at parse time.
+4. Unknown risk or `R5` → `DENY`, even with approval.
+5. Elevated `R3`/`R4` without human approval → `REAPPROVE`.
+6. Revoke or STOP blocks the next admission. Queued work is cancelled. An in-flight result is reconciled and not executed.
+7. An old checkpoint cannot renew a grant.
+8. `ADVISORY_ALLOW` is not execution permission.
 
 Evaluator: `apps/web/lib/roma/authority.advisory.ts`. Fixture: `docs/roma/fixtures/authority.r1-draft-pr.json`.

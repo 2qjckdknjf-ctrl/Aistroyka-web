@@ -9,8 +9,11 @@ export type AuthorityGrant = {
   grant_id: string;
   principal_id: string;
   tenant_id: string;
+  task_id: string;
+  session_id: string;
   resource_id: string;
   environment: string;
+  destination_id: string;
   action: string;
   args_digest: string;
   head_sha: string;
@@ -31,8 +34,11 @@ export type AuthorityGrant = {
 export type AuthorityRequest = {
   principal_id: string;
   tenant_id: string;
+  task_id: string;
+  session_id: string;
   resource_id: string;
   environment: string;
+  destination_id: string;
   action: string;
   args_digest: string;
   head_sha: string;
@@ -68,8 +74,11 @@ export function parseAuthorityGrant(raw: unknown): { grant: AuthorityGrant } | {
     "grant_id",
     "principal_id",
     "tenant_id",
+    "task_id",
+    "session_id",
     "resource_id",
     "environment",
+    "destination_id",
     "action",
     "args_digest",
     "head_sha",
@@ -81,6 +90,19 @@ export function parseAuthorityGrant(raw: unknown): { grant: AuthorityGrant } | {
     return { error: "risk_class invalid" };
   }
   if (typeof obj.expires_at_ms !== "number") return { error: "expires_at_ms required" };
+  for (const key of [
+    "owner_authorized",
+    "policy_allow",
+    "data_allow",
+    "budget_allow",
+    "human_approval",
+    "revoked",
+    "stop",
+    "used_nonce",
+    "checkpoint_renews_grant",
+  ] as const) {
+    if (typeof obj[key] !== "boolean") return { error: `${key} must be boolean` };
+  }
   return { grant: obj as AuthorityGrant };
 }
 
@@ -107,8 +129,11 @@ export function evaluateAuthority(grant: AuthorityGrant, request: AuthorityReque
   }
   if (grant.principal_id !== request.principal_id) return deny(["principal mismatch"]);
   if (grant.tenant_id !== request.tenant_id) return deny(["wrong tenant"]);
+  if (grant.task_id !== request.task_id) return deny(["task mismatch"]);
+  if (grant.session_id !== request.session_id) return deny(["session mismatch"]);
   if (grant.resource_id !== request.resource_id) return deny(["resource mismatch"]);
   if (grant.environment !== request.environment) return deny(["environment mismatch"]);
+  if (grant.destination_id !== request.destination_id) return deny(["destination mismatch"]);
   if (grant.action !== request.action) return deny(["action mismatch"]);
   if (grant.args_digest !== request.args_digest) return deny(["changed args invalidate grant"]);
   if (grant.head_sha !== request.head_sha) return deny(["changed HEAD invalidates grant"]);

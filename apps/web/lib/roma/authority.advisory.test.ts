@@ -30,6 +30,9 @@ function matchingRequest(grant: AuthorityGrant, overrides: Partial<AuthorityRequ
     head_sha: grant.head_sha,
     policy_revision: grant.policy_revision,
     risk_class: grant.risk_class,
+    task_id: grant.task_id,
+    session_id: grant.session_id,
+    destination_id: grant.destination_id,
     now_ms: grant.expires_at_ms - 1,
     queued: false,
     ...overrides,
@@ -122,5 +125,25 @@ describe("ROMA-POL-001 / ROMA-RISK-002 authority contract (advisory)", () => {
     );
     expect(reconcileInFlight({ ...grant, revoked: true }).execute).toBe(false);
     expect(reconcileInFlight({ ...grant, stop: true }).reasons[0]).toContain("reconciled");
+  });
+
+  it("denies changed task, session, destination or account scope", () => {
+    const grant = loadGrant();
+    expect(evaluateAuthority(grant, matchingRequest(grant, { task_id: "other-task" })).decision).toBe("DENY");
+    expect(evaluateAuthority(grant, matchingRequest(grant, { session_id: "other-session" })).decision).toBe(
+      "DENY"
+    );
+    expect(
+      evaluateAuthority(grant, matchingRequest(grant, { destination_id: "prod:aistroyka.ai" })).decision
+    ).toBe("DENY");
+    expect(evaluateAuthority(grant, matchingRequest(grant, { tenant_id: "other-account" })).reasons).toContain(
+      "wrong tenant"
+    );
+  });
+
+  it("rejects a grant whose authorization flags are not booleans", () => {
+    const raw = JSON.parse(readFileSync(fixturePath, "utf8")) as Record<string, unknown>;
+    const parsed = parseAuthorityGrant({ ...raw, owner_authorized: "false" });
+    expect("error" in parsed).toBe(true);
   });
 });
