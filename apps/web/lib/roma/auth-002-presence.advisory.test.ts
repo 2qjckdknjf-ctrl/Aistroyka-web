@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   PRESENCE_PROOF_VERSION,
+  PRESENCE_SYNTHETIC_MAC_KEY,
   canonicalPresencePayload,
   evaluatePresenceProof,
   parsePresenceRequest,
@@ -14,10 +15,8 @@ import {
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const fixturePath = join(repoRoot, "docs/roma/fixtures/auth_002_presence.r4-owner.json");
-const SYNTHETIC_MAC_KEY = "roma-presence-proof-synthetic-v1";
-
 function signProof(proof: Omit<PresenceProof, "signature">): string {
-  return `hmac-sha256:${createHmac("sha256", SYNTHETIC_MAC_KEY)
+  return `hmac-sha256:${createHmac("sha256", PRESENCE_SYNTHETIC_MAC_KEY)
     .update(canonicalPresencePayload(proof), "utf8")
     .digest("hex")}`;
 }

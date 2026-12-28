@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const PRESENCE_PROOF_VERSION = "a2_v1";
-export const PRESENCE_SYNTHETIC_MAC_KEY = "roma-presence-proof-synthetic-v1";
+export const PRESENCE_SYNTHETIC_MAC_KEY = "fixture-mac";
 
 export type PresencePresentedAs =
   | "presence_proof"
