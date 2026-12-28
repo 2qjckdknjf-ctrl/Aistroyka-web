@@ -1,0 +1,21 @@
+{
+  "schema_version": "pc_v1",
+  "plan_id": "PLAN-ROMA-PLAN-002",
+  "requirement_id": "REQ-PLAN-READY-001",
+  "requirement_revision": "r1",
+  "acceptance_criteria": [
+    "Changed HEAD or plan digest requires revalidation.",
+    "Plan PASS is not merge or deploy authority."
+  ],
+  "write_set": [
+    "apps/web/lib/roma/plan-check.advisory.ts",
+    "apps/web/lib/roma/plan-check.advisory.test.ts"
+  ],
+  "dependencies": ["ROMA-EXEC-001", "ROMA-EGRESS-001"],
+  "budget": 1,
+  "rollback": "Revert the advisory plan-check slice.",
+  "owner": "verification-lead",
+  "baseline_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "intent_id": "INTENT-PLAN-002-r1",
+  "ui_task": false
+}
