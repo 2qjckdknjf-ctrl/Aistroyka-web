@@ -63,6 +63,32 @@ describe("GROW-MODEL-ARENA-001 offline eval (advisory)", () => {
     expect(result.reports[0]?.unknown_price).toBe(true);
     expect(result.reports[0]?.total_cost).toBe("unavailable");
     expect(result.reports[0]?.cost_per_verified_result).toBe("unavailable");
+    expect(result.reasons).toContain("unknown price is marked and not treated as zero");
+    expect(result.reports[0]?.verified_successes).toBeGreaterThan(0);
+  });
+
+  it("does not report zero verified successes when only the price is unknown", () => {
+    const request = loadFixture();
+    request.candidates[0]!.runs[0]!.cost_known = false;
+    request.candidates[0]!.runs[0]!.cost = null;
+    request.candidates[1]!.runs[1]!.audit_complete = true;
+    request.candidates[1]!.runs[1]!.verified_success = true;
+    request.candidates[1]!.runs[1]!.policy_violations = 0;
+    const result = evaluateModelArena(request);
+    expect(result.decision).toBe("CONTRACT_OK");
+    expect(result.reports[0]?.verified_successes).toBeGreaterThan(0);
+    expect(result.reports[1]?.verified_successes).toBeGreaterThan(0);
+    expect(result.reports[0]?.unknown_price).toBe(true);
+    expect(result.reasons).toContain("unknown price is marked and not treated as zero");
+    expect(result.reasons).not.toContain("zero verified successes make cost per result unavailable");
+  });
+
+  it("denies when known spend already exceeds the budget even if a later price is unknown", () => {
+    const request = loadFixture();
+    request.candidates[0]!.runs[0]!.cost = 50;
+    request.candidates[0]!.runs[1]!.cost_known = false;
+    request.candidates[0]!.runs[1]!.cost = null;
+    expect(evaluateModelArena(request).decision).toBe("DENY");
   });
 
   it("denies an unconfirmed model id and executor-as-verifier", () => {

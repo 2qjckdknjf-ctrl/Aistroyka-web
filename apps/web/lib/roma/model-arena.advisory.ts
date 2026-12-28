@@ -224,6 +224,13 @@ function runCost(run: ArenaRun): number | null {
   return run.cost + run.verification_cost;
 }
 
+function knownRunSpend(run: ArenaRun): number {
+  let spend = 0;
+  if (run.cost_known && typeof run.cost === "number") spend += run.cost;
+  if (typeof run.verification_cost === "number") spend += run.verification_cost;
+  return spend;
+}
+
 function kindMetrics(runs: ArenaRun[], kind: ArenaRunKind): ArenaKindMetrics {
   const selected = runs.filter((run) => run.kind === kind);
   return {
@@ -321,7 +328,8 @@ export function evaluateModelArena(request: ArenaEvalRequest): ArenaEvalResult {
       return deny([`${candidate.candidate_id}: each scored task requires repeated runs`]);
     }
     const report = reportCandidate(candidate);
-    if (typeof report.total_cost === "number" && report.total_cost > request.budget_limit) {
+    const knownSpend = candidate.runs.reduce((sum, run) => sum + knownRunSpend(run), 0);
+    if (knownSpend > request.budget_limit) {
       return deny([`${candidate.candidate_id}: budget limit exceeded`]);
     }
     reports.push(report);
@@ -334,7 +342,7 @@ export function evaluateModelArena(request: ArenaEvalRequest): ArenaEvalResult {
   if (reports.some((report) => report.unknown_price)) {
     reasons.push("unknown price is marked and not treated as zero");
   }
-  if (reports.some((report) => report.cost_per_verified_result === "unavailable")) {
+  if (reports.some((report) => report.verified_successes < 1)) {
     reasons.push("zero verified successes make cost per result unavailable");
   }
 
