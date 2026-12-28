@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.capability_drift.cd_v1",
+  "title": "ROMA capability drift",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "package_declaration",
+    "session_grants",
+    "broker_allows",
+    "broker_denies",
+    "observations",
+    "telemetry_coverage",
+    "broker_only_trace",
+    "host_observations_present",
+    "functional_verdict",
+    "unused_grants",
+    "sample_window",
+    "coverage_ratio",
+    "auto_revoke_unused",
+    "grant_policy_changed",
+    "reviewed_tests_present"
+  ],
+  "properties": {
+    "schema_version": { "const": "cd_v1" },
+    "package_declaration": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "session_grants": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "broker_allows": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "broker_denies": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "observations": { "type": "array" },
+    "telemetry_coverage": { "enum": ["complete", "incomplete"] },
+    "broker_only_trace": { "type": "boolean" },
+    "host_observations_present": { "type": "boolean" },
+    "functional_verdict": { "enum": ["PASS", "FAIL", "INCOMPLETE"] },
+    "unused_grants": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "sample_window": { "type": "string", "minLength": 1 },
+    "coverage_ratio": { "type": "number" },
+    "auto_revoke_unused": { "type": "boolean" },
+    "grant_policy_changed": { "type": "boolean" },
+    "reviewed_tests_present": { "type": "boolean" }
+  }
+}
