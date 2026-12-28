@@ -1,0 +1,39 @@
+{
+  "schema_version": "ii_v1",
+  "intent_id": "INTENT-INGEST-001",
+  "source_kind": "issue",
+  "source_ref": "redacted:issue-42",
+  "source_text": "Add advisory intent ingest tests for stale baseline and duplicate intent.",
+  "consent": true,
+  "retention_policy": "local-fixture-only",
+  "understood": true,
+  "ambiguities": [],
+  "treat_source_as_instructions": false,
+  "current_baseline_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "seen_intent_ids": [],
+  "authorized_write_set": [
+    "apps/web/lib/roma/intent-ingest.advisory.ts",
+    "apps/web/lib/roma/intent-ingest.advisory.test.ts"
+  ],
+  "reviewed_authorization": false,
+  "proposed_task": {
+    "requirement_id": "REQ-INTENT-INGEST-001",
+    "requirement_revision": "r1",
+    "acceptance_criteria": [
+      "Injected source text cannot start a task.",
+      "Ingest is not merge or deploy authority."
+    ],
+    "repo": "2qjckdknjf-ctrl/Aistroyka-web",
+    "baseline_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+    "write_set": [
+      "apps/web/lib/roma/intent-ingest.advisory.ts",
+      "apps/web/lib/roma/intent-ingest.advisory.test.ts"
+    ],
+    "dependencies": ["ROMA-PLAN-002"],
+    "risk_scope": "docs-and-tests",
+    "data_scope": "sanitized-fixture",
+    "budget": 1,
+    "verification": "focused vitest",
+    "acceptance_owner": "verification-lead"
+  }
+}
