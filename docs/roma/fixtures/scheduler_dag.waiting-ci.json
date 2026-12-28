@@ -1,0 +1,65 @@
+{
+  "dag": {
+    "schema_version": "sch_v1",
+    "worker": {
+      "worker_id": "worker-1",
+      "current_task_id": "TASK-A"
+    },
+    "aggregate_budget": 12,
+    "expected_repo": "2qjckdknjf-ctrl/Aistroyka-web",
+    "current_head_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+    "required_checks": ["check", "gitleaks", "atomic-create"],
+    "current_run_id": "run-728",
+    "dag_revision": "dag-r1",
+    "policy_revision": "policy-r1",
+    "approved_dag_revision": "dag-r1",
+    "approved_policy_revision": "policy-r1",
+    "seen_event_ids": [],
+    "tasks": [
+      {
+        "task_id": "TASK-A",
+        "status": "RUNNING",
+        "dependencies": [],
+        "write_set": ["apps/web/lib/roma/observer-dag.advisory.ts"],
+        "remaining_budget": 4,
+        "lease_owner": "worker-1",
+        "authorized": true,
+        "repo": "2qjckdknjf-ctrl/Aistroyka-web",
+        "head_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+        "retry_count": 0,
+        "max_retries": 2
+      },
+      {
+        "task_id": "TASK-B",
+        "status": "READY",
+        "dependencies": [],
+        "write_set": ["apps/web/lib/roma/scheduler-dag.advisory.ts"],
+        "remaining_budget": 3,
+        "lease_owner": null,
+        "authorized": true,
+        "repo": "2qjckdknjf-ctrl/Aistroyka-web",
+        "head_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+        "retry_count": 0,
+        "max_retries": 2
+      },
+      {
+        "task_id": "TASK-C",
+        "status": "READY",
+        "dependencies": ["TASK-A"],
+        "write_set": ["docs/roma/schemas/scheduler_dag.schema.md"],
+        "remaining_budget": 2,
+        "lease_owner": null,
+        "authorized": true,
+        "repo": "2qjckdknjf-ctrl/Aistroyka-web",
+        "head_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+        "retry_count": 0,
+        "max_retries": 2
+      }
+    ]
+  },
+  "action": {
+    "type": "wait_ci",
+    "task_id": "TASK-A",
+    "worker_id": "worker-1"
+  }
+}
