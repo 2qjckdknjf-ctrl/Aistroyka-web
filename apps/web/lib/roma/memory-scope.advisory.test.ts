@@ -70,6 +70,19 @@ describe("GROW-MEM-004 / unattended memory scope (advisory)", () => {
     );
     expect(instruction.decision).toBe("DENY");
     expect(instruction.reasons.join(" ")).toMatch(/instructions/i);
+
+    const oldNote = evaluateMemoryScope(
+      valid({
+        record: {
+          ...loadRequest().record,
+          source_kind: "operator_note",
+          claimed_instruction: true,
+        },
+      })
+    );
+    expect(oldNote.decision).toBe("DENY");
+    expect(oldNote.reasons.join(" ")).toMatch(/old notes/i);
+    expect(oldNote.execute).toBe(false);
   });
 
   it("waits for a new PresenceProof and never restores it from a checkpoint", () => {

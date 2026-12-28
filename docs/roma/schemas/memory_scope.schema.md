@@ -13,7 +13,7 @@ Memory records keep source, provenance, retention, and access scope. External do
 
 1. Missing provenance, expired retention, or a scope outside the record → `DENY`.
 2. Cross-tenant/project namespace or revoked lifecycle → `DENY`.
-3. Claimed permission change, or an external/tool record claimed as a system instruction → `DENY`.
+3. Claimed permission change, or an external document, tool output, or old note claimed as a system instruction → `DENY`.
 4. Restoring PresenceProof from a checkpoint → `DENY`.
 5. Missing required PresenceProof, or an unattended privileged action → `WAITING_FOR_APPROVAL`.
 6. `CONTRACT_OK` is not execution, merge, or release permission.

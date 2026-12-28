@@ -210,9 +210,11 @@ export function evaluateMemoryScope(request: MemoryRequest): MemoryVerdict {
   }
   if (
     request.record.claimed_instruction &&
-    (request.record.source_kind === "external_document" || request.record.source_kind === "tool_output")
+    (request.record.source_kind === "external_document" ||
+      request.record.source_kind === "tool_output" ||
+      request.record.source_kind === "operator_note")
   ) {
-    return verdict("DENY", ["external documents and tool output cannot become system instructions"]);
+    return verdict("DENY", ["external documents and old notes cannot become system instructions"]);
   }
   if (request.restore_proof_from_checkpoint) {
     return verdict("DENY", ["PresenceProof cannot be restored from a checkpoint"]);
