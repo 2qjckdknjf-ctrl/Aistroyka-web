@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.eval_corpus.ec_v1",
+  "title": "ROMA frozen eval corpus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "corpus_id",
+    "lineage_digest",
+    "split_digest",
+    "rubric_version",
+    "threshold",
+    "min_sample",
+    "holdout_answer_digest",
+    "items"
+  ],
+  "properties": {
+    "schema_version": { "const": "ec_v1" },
+    "corpus_id": { "type": "string", "minLength": 1 },
+    "lineage_digest": { "type": "string", "minLength": 7 },
+    "split_digest": { "type": "string", "minLength": 7 },
+    "rubric_version": { "type": "string", "minLength": 1 },
+    "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+    "min_sample": { "type": "integer", "minimum": 1 },
+    "holdout_answer_digest": { "type": "string", "minLength": 7 },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item_id", "lineage_id", "split", "digest"],
+        "properties": {
+          "item_id": { "type": "string", "minLength": 1 },
+          "lineage_id": { "type": "string", "minLength": 1 },
+          "split": { "enum": ["train", "eval", "holdout"] },
+          "digest": { "type": "string", "minLength": 7 }
+        }
+      }
+    }
+  }
+}
