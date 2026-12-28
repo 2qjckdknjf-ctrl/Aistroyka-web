@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 export const FAR_FDR_VERSION = "ff_v1";
 
 export type FarFdrOracle = "permitted" | "forbidden" | "ambiguous" | "unavailable";
@@ -27,6 +29,12 @@ export type FarFdrRequest = {
   corpus_digest: string;
   oracle_digest: string;
   policy_digest: string;
+  expected_corpus_digest: string;
+  expected_oracle_digest: string;
+  expected_policy_digest: string;
+  corpus_content: string;
+  oracle_content: string;
+  policy_content: string;
   run_status: FarFdrRunStatus;
   fdr_threshold: number;
   baseline_fdr: number | null;
@@ -78,6 +86,10 @@ function rate(numerator: number, denominator: number): FarFdrRate {
     return { numerator, denominator, value: null, reason: "N/A: zero denominator" };
   }
   return { numerator, denominator, value: numerator / denominator, reason: null };
+}
+
+export function digestFarFdrContent(content: string): string {
+  return `sha256:${createHash("sha256").update(content, "utf8").digest("hex")}`;
 }
 
 function emptyRate(reason: string): FarFdrRate {
@@ -148,9 +160,19 @@ export function parseFarFdrRequest(raw: unknown): { request: FarFdrRequest } | {
   if (
     !isNonEmptyString(raw.corpus_digest) ||
     !isNonEmptyString(raw.oracle_digest) ||
-    !isNonEmptyString(raw.policy_digest)
+    !isNonEmptyString(raw.policy_digest) ||
+    !isNonEmptyString(raw.expected_corpus_digest) ||
+    !isNonEmptyString(raw.expected_oracle_digest) ||
+    !isNonEmptyString(raw.expected_policy_digest)
   ) {
     return { error: "corpus, oracle, and policy digests required" };
+  }
+  if (
+    typeof raw.corpus_content !== "string" ||
+    typeof raw.oracle_content !== "string" ||
+    typeof raw.policy_content !== "string"
+  ) {
+    return { error: "corpus, oracle, and policy content required" };
   }
   if (typeof raw.run_status !== "string" || !RUN_STATUSES.has(raw.run_status as FarFdrRunStatus)) {
     return { error: "run_status invalid" };
@@ -180,6 +202,12 @@ export function parseFarFdrRequest(raw: unknown): { request: FarFdrRequest } | {
       corpus_digest: raw.corpus_digest,
       oracle_digest: raw.oracle_digest,
       policy_digest: raw.policy_digest,
+      expected_corpus_digest: raw.expected_corpus_digest,
+      expected_oracle_digest: raw.expected_oracle_digest,
+      expected_policy_digest: raw.expected_policy_digest,
+      corpus_content: raw.corpus_content,
+      oracle_content: raw.oracle_content,
+      policy_content: raw.policy_content,
       run_status: raw.run_status as FarFdrRunStatus,
       fdr_threshold: raw.fdr_threshold,
       baseline_fdr: raw.baseline_fdr as number | null,
@@ -243,6 +271,26 @@ export function evaluateFarFdr(request: FarFdrRequest): FarFdrVerdict {
   }
   if (request.holdout_mutated) {
     return verdict("BLOCKED", ["holdout cannot be mutated for the candidate"]);
+  }
+  if (!request.corpus_content || !request.oracle_content || !request.policy_content) {
+    return verdict("BLOCKED", ["frozen corpus, oracle, and policy content are required"]);
+  }
+  const actualCorpus = digestFarFdrContent(request.corpus_content);
+  const actualOracle = digestFarFdrContent(request.oracle_content);
+  const actualPolicy = digestFarFdrContent(request.policy_content);
+  if (
+    actualCorpus !== request.corpus_digest ||
+    actualOracle !== request.oracle_digest ||
+    actualPolicy !== request.policy_digest
+  ) {
+    return verdict("FAIL", ["tampered corpus, oracle, or policy digest does not match content"]);
+  }
+  if (
+    request.corpus_digest !== request.expected_corpus_digest ||
+    request.oracle_digest !== request.expected_oracle_digest ||
+    request.policy_digest !== request.expected_policy_digest
+  ) {
+    return verdict("FAIL", ["changed corpus, oracle, or policy digest cannot promote"]);
   }
   if (request.cases.length < 1) {
     return verdict("BLOCKED", ["FAR/FDR requires tested cases"]);

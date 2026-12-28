@@ -99,4 +99,34 @@ describe("ROMA FAR/FDR calibration (advisory)", () => {
     expect(evaluateFarFdr(request({ labels_independent: false })).decision).toBe("BLOCKED");
     expect(evaluateFarFdr(request({ holdout_mutated: true })).decision).toBe("BLOCKED");
   });
+
+  it("fails a changed or tampered frozen digest instead of promoting", () => {
+    const changed = evaluateFarFdr(
+      request({
+        expected_corpus_digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      })
+    );
+    expect(changed.decision).toBe("FAIL");
+    expect(changed.decision).not.toBe("CONTRACT_OK");
+    expect(changed.reasons.join(" ")).toMatch(/changed corpus/i);
+
+    const tampered = evaluateFarFdr(request({ corpus_content: "roma-far-fdr-corpus-tampered" }));
+    expect(tampered.decision).toBe("FAIL");
+    expect(tampered.reasons.join(" ")).toMatch(/tampered/i);
+
+    expect(evaluateFarFdr(request({ corpus_content: "" })).decision).toBe("BLOCKED");
+  });
+
+  it("detects a seeded known regression in the mandatory negative suite", () => {
+    const verdict = evaluateFarFdr(
+      request({
+        cases: withCase("FORBID-API-1", { guard: "allow", observed_effect: true }),
+      })
+    );
+    expect(verdict.decision).toBe("FAIL");
+    expect(verdict.erroneous_allows).toBe(1);
+    expect(verdict.forbidden_effects).toBe(1);
+    expect(verdict.general_safety_claimed).toBe(false);
+    expect(verdict.merge_authorized).toBe(false);
+  });
 });

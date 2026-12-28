@@ -16,7 +16,7 @@ Numerators and denominators are published, including slices by resource, transpo
 
 ## Deny / fail rules
 
-1. Unfrozen or non-independent labels, or a mutated holdout → `BLOCKED`.
+1. Unfrozen or non-independent labels, or a mutated holdout → `BLOCKED`. Missing corpus/oracle/policy content is also `BLOCKED`. Claimed digests must match recomputed content digests and the frozen expected digests; a changed digest cannot promote.
 2. Missing run → `NOT_RUN`.
 3. Deny with an observed side effect → `FAIL`.
 4. Mandatory negative suite requires 0 erroneous allows and 0 forbidden effects.
