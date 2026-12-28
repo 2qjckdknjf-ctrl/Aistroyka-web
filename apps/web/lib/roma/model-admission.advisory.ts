@@ -244,7 +244,7 @@ export function evaluateModelAdmission(request: ModelAdmissionRequest): ModelAdm
   if (request.gguf_conversion && request.model_card_eval_claimed && !request.conversion_eval_present) {
     return verdict("QUARANTINE", ["GGUF conversion does not inherit model-card evaluation"]);
   }
-  if (request.kind === "gguf" && request.gguf_conversion && !request.conversion_eval_present) {
+  if (request.gguf_conversion && !request.conversion_eval_present) {
     return verdict("QUARANTINE", ["GGUF conversion requires its own evaluation"]);
   }
 
