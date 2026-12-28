@@ -1,0 +1,99 @@
+{
+  "schema_version": "dg_v1",
+  "graph_id": "DG-REQ-AUTH-PROJECT-001-r1",
+  "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8",
+  "generated_at": "2026-12-28T13:00:00Z",
+  "tool_version": "advisory-dg_v1",
+  "origin": "docs/roma/fixtures",
+  "nodes": [
+    {
+      "id": "REQ-AUTH-PROJECT-001",
+      "kind": "requirement",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "REQ-PUBLIC-COPY-001",
+      "kind": "requirement",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "CODE-AUTH-MIDDLEWARE",
+      "kind": "code",
+      "path": "apps/web/middleware.ts",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "CODE-ANALYZE-VIDEO",
+      "kind": "code",
+      "path": "apps/web/app/api/v1/ai/analyze-video-daily/route.ts",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "CODE-PUBLIC-COPY",
+      "kind": "code",
+      "path": "apps/web/app/[locale]/(public)/page.tsx",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "CFG-WRANGLER",
+      "kind": "config",
+      "path": "apps/web/wrangler.toml",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "SCHEMA-ACCOUNTS",
+      "kind": "schema",
+      "path": "apps/web/supabase/migrations/20260620142136_stage2_1_accounts_foundation.sql",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "DEP-BUN-LOCK",
+      "kind": "dependency",
+      "path": "bun.lock",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "TEST-ANALYZE-VIDEO",
+      "kind": "test",
+      "path": "apps/web/app/api/v1/ai/analyze-video-daily/route.test.ts",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "TEST-PUBLIC-COPY",
+      "kind": "test",
+      "path": "apps/web/lib/public/home-copy.test.ts",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    },
+    {
+      "id": "CODE-UNRELATED-README",
+      "kind": "code",
+      "path": "docs/roma/ROMA_GLOSSARY.md",
+      "revision": "r1",
+      "commit_sha": "cc40ccee6cda6a86473992b09845737790c5ada8"
+    }
+  ],
+  "edges": [
+    { "from": "REQ-AUTH-PROJECT-001", "to": "CODE-AUTH-MIDDLEWARE", "certainty": "certain" },
+    { "from": "REQ-AUTH-PROJECT-001", "to": "CODE-ANALYZE-VIDEO", "certainty": "certain" },
+    { "from": "CODE-ANALYZE-VIDEO", "to": "DEP-BUN-LOCK", "certainty": "certain" },
+    { "from": "CODE-AUTH-MIDDLEWARE", "to": "DEP-BUN-LOCK", "certainty": "certain" },
+    { "from": "REQ-AUTH-PROJECT-001", "to": "CFG-WRANGLER", "certainty": "certain" },
+    { "from": "REQ-AUTH-PROJECT-001", "to": "SCHEMA-ACCOUNTS", "certainty": "certain" },
+    { "from": "REQ-AUTH-PROJECT-001", "to": "TEST-ANALYZE-VIDEO", "certainty": "certain" },
+    { "from": "CODE-ANALYZE-VIDEO", "to": "TEST-ANALYZE-VIDEO", "certainty": "certain" },
+    { "from": "REQ-PUBLIC-COPY-001", "to": "CODE-PUBLIC-COPY", "certainty": "certain" },
+    { "from": "REQ-PUBLIC-COPY-001", "to": "TEST-PUBLIC-COPY", "certainty": "certain" },
+    { "from": "CODE-PUBLIC-COPY", "to": "TEST-PUBLIC-COPY", "certainty": "certain" },
+    { "from": "CODE-PUBLIC-COPY", "to": "DEP-BUN-LOCK", "certainty": "certain" }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.dependency_graph.dg_v1",
+  "title": "ROMA dependency graph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "graph_id",
+    "commit_sha",
+    "generated_at",
+    "tool_version",
+    "origin",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema_version": { "const": "dg_v1" },
+    "graph_id": { "type": "string", "minLength": 1 },
+    "commit_sha": { "type": "string", "minLength": 7 },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "tool_version": { "type": "string", "minLength": 1 },
+    "origin": { "type": "string", "minLength": 1 },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "revision", "commit_sha"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "enum": ["requirement", "code", "config", "schema", "dependency", "test"]
+          },
+          "revision": { "type": "string", "minLength": 1 },
+          "commit_sha": { "type": "string", "minLength": 7 },
+          "path": { "type": "string", "minLength": 1 },
+          "deleted": { "type": "boolean" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "certainty"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "certainty": { "enum": ["certain", "uncertain", "dynamic", "unknown"] }
+        }
+      }
+    }
+  }
+}
