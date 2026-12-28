@@ -1,0 +1,18 @@
+{
+  "schema_version": "att_v1",
+  "package_digest": "sha256:roma-package-002-fixture-package",
+  "test_suite_sha": "sha256:roma-package-002-fixture-suite",
+  "evidence_sha": "sha256:roma-package-002-fixture-evidence",
+  "policy_version": "policy.v1",
+  "model_version": "model.v1",
+  "runtime_version": "runtime.v1",
+  "evaluator_identity": "independent-reviewer",
+  "signer_id": "roma-package-002-fixture-signer",
+  "signature": "sha256:95ccf99c2ca8f413807f39322090b11f721dbb7b59b5c3908df713f0c4edbbe9",
+  "scope": "advisory-r1",
+  "issued_at_ms": 1000,
+  "expires_at_ms": 5000,
+  "evidence_issued_at_ms": 1000,
+  "revoked": false,
+  "claimed_future_safety": false
+}
