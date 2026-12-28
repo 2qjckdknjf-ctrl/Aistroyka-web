@@ -12,6 +12,7 @@ import {
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const fixturePath = join(repoRoot, "docs/roma/fixtures/retrieval_gate.allowed.json");
 const ENCODER = "sha256:encoder-rg-v1";
+const SHA = "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7";
 
 function source(overrides: Partial<RetrievalSource> = {}): RetrievalSource {
   return {
@@ -20,7 +21,7 @@ function source(overrides: Partial<RetrievalSource> = {}): RetrievalSource {
     namespace: "repo:aistroyka",
     repo: "Aistroyka-web",
     ref: "main",
-    commit_sha: "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+    commit_sha: SHA,
     span: "apps/web/middleware.ts:1-20",
     revision: "r1",
     encoder_digest: ENCODER,
@@ -44,6 +45,10 @@ function query(overrides: Partial<RetrievalQuery> = {}): RetrievalQuery {
     tenant_id: "tenant-a",
     principal: "reviewer-1",
     namespace: "repo:aistroyka",
+    expected_repo: "Aistroyka-web",
+    expected_ref: "main",
+    expected_commit_sha: SHA,
+    expected_revision: "r1",
     encoder_digest: ENCODER,
     requested_modality: "code",
     supported_modalities: ["text", "code"],
@@ -92,6 +97,14 @@ describe("GROW-RETRIEVAL-011 advisory ACL gate", () => {
         .decision
     ).toBe("INVALIDATE");
     expect(evaluateRetrievalAdmission(query({ partial_reindex: true })).decision).toBe("INVALIDATE");
+    expect(
+      evaluateRetrievalAdmission(
+        query({ sources: [source({ commit_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" })] })
+      ).reasons
+    ).toContain("changed source SHA or revision invalidates retrieval");
+    expect(
+      evaluateRetrievalAdmission(query({ sources: [source({ revision: "r0" })] })).decision
+    ).toBe("INVALIDATE");
   });
 
   it("denies poisoned sources, unsupported modalities and graph-truth-as-verdict", () => {

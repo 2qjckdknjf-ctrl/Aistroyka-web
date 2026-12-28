@@ -31,6 +31,10 @@ export type RetrievalQuery = {
   tenant_id: string;
   principal: string;
   namespace: string;
+  expected_repo: string;
+  expected_ref: string;
+  expected_commit_sha: string;
+  expected_revision: string;
   encoder_digest: string;
   requested_modality: RetrievalModality;
   supported_modalities: RetrievalModality[];
@@ -70,7 +74,16 @@ export function parseRetrievalQuery(raw: unknown): { query: RetrievalQuery } | {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "query must be an object" };
   const obj = raw as Record<string, unknown>;
   if (obj.schema_version !== RETRIEVAL_GATE_VERSION) return { error: "schema_version must be rg_v1" };
-  for (const key of ["tenant_id", "principal", "namespace", "encoder_digest"] as const) {
+  for (const key of [
+    "tenant_id",
+    "principal",
+    "namespace",
+    "expected_repo",
+    "expected_ref",
+    "expected_commit_sha",
+    "expected_revision",
+    "encoder_digest",
+  ] as const) {
     if (typeof obj[key] !== "string" || !String(obj[key]).trim()) return { error: `${key} required` };
   }
   if (typeof obj.requested_modality !== "string" || !MODALITIES.has(obj.requested_modality as RetrievalModality)) {
@@ -126,6 +139,14 @@ export function evaluateRetrievalAdmission(query: RetrievalQuery): RetrievalAdmi
     }
     if (source.deleted || source.revoked) {
       return deny("INVALIDATE", ["deleted or revoked source invalidates retrieval"]);
+    }
+    if (
+      source.repo !== query.expected_repo ||
+      source.ref !== query.expected_ref ||
+      source.commit_sha !== query.expected_commit_sha ||
+      source.revision !== query.expected_revision
+    ) {
+      return deny("INVALIDATE", ["changed source SHA or revision invalidates retrieval"]);
     }
     if (source.stale || source.encoder_digest !== query.encoder_digest) {
       return deny("INVALIDATE", ["stale source or encoder change invalidates retrieval"]);

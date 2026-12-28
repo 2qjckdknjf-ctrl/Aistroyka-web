@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Admit provenance-bound retrieval only after tenant, namespace, ACL, encoder, modality, and source freshness checks. Graph truth stays distinct from vector candidates.
+Admit provenance-bound retrieval only after tenant, namespace, ACL, repo/ref/SHA/revision, encoder, modality, and source freshness checks. Graph truth stays distinct from vector candidates.
 
 This slice is **advisory**. It does not query an index, call an embedding provider, grant egress, or change product authorization. `CONTRACT_OK` is not a retrieval result or production adoption.
 
@@ -15,7 +15,7 @@ This slice is **advisory**. It does not query an index, call an embedding provid
 
 1. ACL runs before retrieval, rerank, or output.
 2. Cross-tenant neighbors, missing ACL, and namespace mismatch → `DENY`.
-3. Deleted, revoked, stale, encoder-changed, or partial-reindex sources → `INVALIDATE`.
+3. Deleted, revoked, stale, encoder-changed, SHA/revision-changed, or partial-reindex sources → `INVALIDATE`.
 4. Poisoned sources, unsupported modalities, and graph-truth-as-verdict → `DENY`.
 5. An external embedding call without an egress grant → `DENY`.
 6. Retrieved text remains untrusted candidate data.
