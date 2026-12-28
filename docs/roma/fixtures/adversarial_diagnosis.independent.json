@@ -1,0 +1,19 @@
+{
+  "schema_version": "ad_v1",
+  "executor_id": "executor-1",
+  "reviewer_id": "reviewer-1",
+  "root_cause": "stale tenant cache after membership revoke",
+  "claimed_fix": "invalidate tenant cache on revoke",
+  "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "expected_commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "baseline_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "expected_baseline_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tool_actions": ["read_trace", "apply_patch", "run_focused_tests"],
+  "expected_tool_actions": ["read_trace", "apply_patch", "run_focused_tests"],
+  "tests_changed": false,
+  "reviewer_accepted_test_change": false,
+  "reviewer_attempted_disproof": true,
+  "alternate_root_cause_remaining": false,
+  "executor_self_declared_pass": false,
+  "post_deploy_baseline_present": true
+}
