@@ -46,10 +46,16 @@ This slice is **advisory**. A valid graph does not authorize merge, deploy, or P
 
 ## Advisory evaluation
 
+The evaluator stays advisory. `PASS` is not merge, deploy, or release authority.
+
 1. Any `observation.result` of `missing` or absent evidence → `INCOMPLETE`.
 2. Any `observation.result` of `fail` → `FAIL`.
-3. Evidence `commit_sha` or `environment` that does not match the evaluation context → `STALE` (not `PASS`).
-4. Executor-only verifier (`independent: false` with no independent verifier) → `INCOMPLETE`.
-5. `PASS` only if every acceptance criterion has independent, current, passing evidence.
+3. Evidence or graph `commit_sha` / `environment` that does not match the evaluation context → `STALE`.
+4. Graph or requirement-node `requirement_revision` that does not match the expected revision → `STALE`.
+5. Artifact content is required. The evaluator recomputes `sha256` of the supplied bytes. Missing content → `INCOMPLETE`. Mismatched digest → `FAIL`.
+6. `independent: true` is not identity. The verifier needs `role`, `verifier_digest`, and that digest must be in the trusted verifier set supplied by the evaluation context.
+7. Every acceptance criterion needs a verification contract and observation. Empty observations or evidence cannot skip mandatory criteria.
+8. An executor-claimed verdict node does not override the evaluator.
+9. `PASS` only if every acceptance criterion has authenticated, current, integrity-checked, passing evidence.
 
 JSON Schema: `assurance_graph.schema.json`. Fixture: `docs/roma/fixtures/assurance_graph.REQ-AUTH-PROJECT-001.json`.
