@@ -85,7 +85,6 @@ describe("ROMA-EFFORT-002 verification depth (advisory)", () => {
           {
             path: "apps/web/middleware.ts",
             claimed_kind: "rename",
-            surfaces: ["auth"],
           },
         ],
       })
@@ -100,7 +99,21 @@ describe("ROMA-EFFORT-002 verification depth (advisory)", () => {
           {
             path: "docs/security/authorization-policy.md",
             claimed_kind: "markdown",
-            content_signals: ["policy", "authorization"],
+          },
+        ],
+      })
+    );
+    expect(verdict.level).toBe("HIGH");
+  });
+
+  it("does not let a declared docs surface hide an auth path", () => {
+    const verdict = evaluateEffortPolicy(
+      baseInput({
+        changes: [
+          {
+            path: "apps/web/middleware.ts",
+            claimed_kind: "docs",
+            surfaces: ["docs_copy"],
           },
         ],
       })
