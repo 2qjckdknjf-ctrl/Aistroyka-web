@@ -1,0 +1,20 @@
+# Schema: scheduler_dag (GROW-SCHEDULER-004)
+
+**Schema ID:** `roma.schema.scheduler_dag`  
+**Version:** `sch_v1`  
+**Stage:** R1 advisory scheduler contract  
+**Parent:** [ROMA execution assurance plan](../ROMA_EXECUTION_ASSURANCE_PLAN_2026-09-23.md)
+
+## Purpose
+
+Event-driven Task DAG after GROW-OBSERVER-003: durable states, dependencies, write sets, lease occupancy, and an aggregate budget. `WAITING_CI` releases the single worker for an independent authorized task. A CI event returns the waiting task to `READY`; it does not mark `DONE` or authorize merge. This slice is advisory. It does not start a worker, change product authorization, or permit deploy, migrate, or publish.
+
+## Deny / block
+
+1. Unauthorized task, worker mismatch, or invalid contract → `DENY`.
+2. Occupied worker, unmet dependency, or exhausted aggregate budget → `BLOCKED`.
+3. Overlapping write sets → `DENY`.
+4. `ci_passed` requeues `WAITING_CI` → `READY` and keeps `merge_authorized: false`.
+5. `CONTRACT_OK` is not execution, merge, or release permission.
+
+Evaluator: `apps/web/lib/roma/scheduler-dag.advisory.ts`. Fixture: `docs/roma/fixtures/scheduler_dag.waiting-ci.json`.

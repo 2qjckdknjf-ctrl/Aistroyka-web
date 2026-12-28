@@ -1,0 +1,44 @@
+{
+  "dag": {
+    "schema_version": "sch_v1",
+    "worker": {
+      "worker_id": "worker-1",
+      "current_task_id": "TASK-A"
+    },
+    "aggregate_budget": 12,
+    "tasks": [
+      {
+        "task_id": "TASK-A",
+        "status": "RUNNING",
+        "dependencies": [],
+        "write_set": ["apps/web/lib/roma/observer-dag.advisory.ts"],
+        "remaining_budget": 4,
+        "lease_owner": "worker-1",
+        "authorized": true
+      },
+      {
+        "task_id": "TASK-B",
+        "status": "READY",
+        "dependencies": [],
+        "write_set": ["apps/web/lib/roma/scheduler-dag.advisory.ts"],
+        "remaining_budget": 3,
+        "lease_owner": null,
+        "authorized": true
+      },
+      {
+        "task_id": "TASK-C",
+        "status": "READY",
+        "dependencies": ["TASK-A"],
+        "write_set": ["docs/roma/schemas/scheduler_dag.schema.md"],
+        "remaining_budget": 2,
+        "lease_owner": null,
+        "authorized": true
+      }
+    ]
+  },
+  "action": {
+    "type": "wait_ci",
+    "task_id": "TASK-A",
+    "worker_id": "worker-1"
+  }
+}
