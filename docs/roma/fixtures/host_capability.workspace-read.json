@@ -1,0 +1,19 @@
+{
+  "actor_id": "worker-advisory",
+  "run_id": "run-host-007",
+  "operation": "read",
+  "requested_path": "/workspace/task-1/src/index.ts",
+  "resolved_path": "/workspace/task-1/src/index.ts",
+  "resource_class": "workspace",
+  "policy_digest": "sha256:host-007-policy",
+  "now_ms": 1700000000000,
+  "fs_control": true,
+  "network_control": true,
+  "process_control": true,
+  "unrestricted_shell": false,
+  "inherited_env": false,
+  "credential_helper": false,
+  "subprocess_escape": false,
+  "mount_escape": false,
+  "prompt_do_not_read": false
+}

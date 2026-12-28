@@ -1,0 +1,10 @@
+{
+  "schema_version": "hcp_v1",
+  "actor_id": "worker-advisory",
+  "run_id": "run-host-007",
+  "approved_workspace": "/workspace/task-1",
+  "allowed_operations": ["read", "write", "git", "test"],
+  "policy_digest": "sha256:host-007-policy",
+  "expires_at_ms": 2000000000000,
+  "repo_readonly": false
+}
