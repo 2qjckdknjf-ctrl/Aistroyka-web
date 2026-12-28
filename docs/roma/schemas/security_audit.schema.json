@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": [
     "schema_version",
+    "source_sha",
     "privileged",
     "sink_available",
     "previous_uncertain",
@@ -20,6 +21,7 @@
   ],
   "properties": {
     "schema_version": { "const": "sa_v1" },
+    "source_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
     "privileged": { "type": "boolean" },
     "sink_available": { "type": "boolean" },
     "previous_uncertain": { "type": "boolean" },
@@ -91,7 +93,7 @@
           "tool": { "type": ["string", "null"] },
           "skill": { "type": ["string", "null"] },
           "policy": { "type": "string", "minLength": 1 },
-          "source_sha": { "type": "string", "minLength": 1 },
+          "source_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
           "verdict": { "enum": ["PASS", "FAIL", "DENY", "UNKNOWN", "INCOMPLETE"] },
           "occurred_at": { "type": "string", "minLength": 1 }
         }

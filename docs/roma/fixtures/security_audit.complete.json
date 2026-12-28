@@ -1,5 +1,6 @@
 {
   "schema_version": "sa_v1",
+  "source_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
   "privileged": true,
   "sink_available": true,
   "previous_uncertain": false,

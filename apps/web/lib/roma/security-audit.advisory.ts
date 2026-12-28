@@ -38,6 +38,7 @@ export type AuditInventoryItem = {
 
 export type SecurityAuditRequest = {
   schema_version: string;
+  source_sha: string;
   privileged: boolean;
   sink_available: boolean;
   previous_uncertain: boolean;
@@ -75,6 +76,7 @@ const KINDS = new Set<AuditEventKind>([
 ]);
 const VERDICTS = new Set<AuditVerdict>(["PASS", "FAIL", "DENY", "UNKNOWN", "INCOMPLETE"]);
 const TERMINAL_KINDS = new Set<AuditEventKind>(["outcome", "deny"]);
+const SOURCE_SHA_RE = /^[0-9a-f]{40}$/;
 
 function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
@@ -127,6 +129,8 @@ export function parseSecurityAuditRequest(raw: unknown): { request: SecurityAudi
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "request must be an object" };
   const obj = raw as Record<string, unknown>;
   if (obj.schema_version !== SECURITY_AUDIT_VERSION) return { error: "schema_version must be sa_v1" };
+  const sourceSha = asString(obj.source_sha);
+  if (!sourceSha) return { error: "source_sha required" };
   for (const key of [
     "privileged",
     "sink_available",
@@ -162,6 +166,7 @@ export function parseSecurityAuditRequest(raw: unknown): { request: SecurityAudi
   return {
     request: {
       schema_version: SECURITY_AUDIT_VERSION,
+      source_sha: sourceSha,
       privileged: obj.privileged as boolean,
       sink_available: obj.sink_available as boolean,
       previous_uncertain: obj.previous_uncertain as boolean,
@@ -238,8 +243,28 @@ function coverageFor(request: SecurityAuditRequest, events: SecurityAuditEvent[]
   return { numerator, denominator, unknown: false };
 }
 
+function lastSequence(events: SecurityAuditEvent[], kind: AuditEventKind): number | null {
+  let max: number | null = null;
+  for (const item of events) {
+    if (item.kind !== kind) continue;
+    max = max === null ? item.sequence : Math.max(max, item.sequence);
+  }
+  return max;
+}
+
+function unknownEffectReconciled(events: SecurityAuditEvent[]): boolean {
+  const unknownSeq = lastSequence(events, "unknown_effect");
+  if (unknownSeq === null) return true;
+  const reconcileSeq = lastSequence(events, "reconcile");
+  return reconcileSeq !== null && reconcileSeq > unknownSeq;
+}
+
 function recordedVerdict(events: SecurityAuditEvent[]): AuditVerdict {
-  const terminals = events.filter((item) => TERMINAL_KINDS.has(item.kind) || item.kind === "unknown_effect");
+  const reconciled = unknownEffectReconciled(events);
+  const terminals = events.filter((item) => {
+    if (TERMINAL_KINDS.has(item.kind)) return true;
+    return item.kind === "unknown_effect" && !reconciled;
+  });
   if (terminals.some((item) => item.verdict === "UNKNOWN" || item.verdict === "INCOMPLETE")) return "UNKNOWN";
   if (terminals.some((item) => item.verdict === "FAIL")) return "FAIL";
   if (terminals.some((item) => item.verdict === "DENY")) return "DENY";
@@ -286,6 +311,11 @@ export function evaluateSecurityAudit(request: SecurityAuditRequest): SecurityAu
   if (request.required_actions.length === 0) {
     return admission("INCOMPLETE", "UNKNOWN", emptyCoverage, 1, 0, ["enumerated required actions denominator required"]);
   }
+  if (!SOURCE_SHA_RE.test(request.source_sha) || request.events.some((item) => item.source_sha !== request.source_sha || !SOURCE_SHA_RE.test(item.source_sha))) {
+    return admission("INCOMPLETE", "UNKNOWN", emptyCoverage, 1, 0, [
+      "source SHA must be a 40-character hex digest bound to the request",
+    ]);
+  }
 
   const { events, deduped } = dedupeEvents(request.events);
   const gaps = sequenceGaps(events);
@@ -302,9 +332,9 @@ export function evaluateSecurityAudit(request: SecurityAuditRequest): SecurityAu
       ["missing or duplicate sequence is a silent gap"]
     );
   }
-  if (events.some((item) => item.kind === "unknown_effect") && !events.some((item) => item.kind === "reconcile")) {
+  if (!unknownEffectReconciled(events)) {
     return admission("INCOMPLETE", "UNKNOWN", { ...coverage, unknown: true }, 1, deduped, [
-      "unknown effect requires reconciliation before coverage can complete",
+      "unknown effect requires a later reconciliation before coverage can complete",
     ]);
   }
   if (coverage.numerator < coverage.denominator) {

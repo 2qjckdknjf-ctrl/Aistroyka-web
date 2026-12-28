@@ -33,6 +33,7 @@ function event(overrides: Partial<SecurityAuditEvent> & Pick<SecurityAuditEvent,
 function validRequest(overrides: Partial<SecurityAuditRequest> = {}): SecurityAuditRequest {
   return {
     schema_version: "sa_v1",
+    source_sha: "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
     privileged: true,
     sink_available: true,
     previous_uncertain: false,
@@ -185,5 +186,88 @@ describe("ROMA-AUDIT-001 mandatory security audit (advisory)", () => {
       events: [{ event_id: "evt-1", sequence: 1, kind: "intent" }],
     });
     expect("error" in parsed).toBe(true);
+  });
+
+  it("keeps an unknown effect incomplete until a later reconcile, then accepts the recorded outcome", () => {
+    const unknown = evaluateSecurityAudit(
+      validRequest({
+        events: [
+          event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-2", sequence: 2, kind: "admission", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-3", sequence: 3, kind: "unknown_effect", verdict: "UNKNOWN" }),
+        ],
+      })
+    );
+    expect(unknown.decision).toBe("INCOMPLETE");
+    expect(unknown.recorded_verdict).toBe("UNKNOWN");
+
+    const reconciled = evaluateSecurityAudit(
+      validRequest({
+        events: [
+          event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-2", sequence: 2, kind: "admission", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-3", sequence: 3, kind: "unknown_effect", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-4", sequence: 4, kind: "reconcile", verdict: "PASS" }),
+          event({ event_id: "evt-5", sequence: 5, kind: "outcome", verdict: "PASS" }),
+        ],
+      })
+    );
+    expect(reconciled.decision).toBe("CONTRACT_OK");
+    expect(reconciled.recorded_verdict).toBe("PASS");
+    expect(reconciled.execution_allowed).toBe(false);
+  });
+
+  it("does not treat an earlier reconcile as closing a later unknown effect", () => {
+    const verdict = evaluateSecurityAudit(
+      validRequest({
+        events: [
+          event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-2", sequence: 2, kind: "reconcile", verdict: "PASS" }),
+          event({ event_id: "evt-3", sequence: 3, kind: "admission", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-4", sequence: 4, kind: "unknown_effect", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-5", sequence: 5, kind: "outcome", verdict: "PASS" }),
+        ],
+      })
+    );
+    expect(verdict.decision).toBe("INCOMPLETE");
+    expect(verdict.recorded_verdict).toBe("UNKNOWN");
+  });
+
+  it("rejects a short or mismatched source SHA as incomplete, never PASS", () => {
+    const shortSha = evaluateSecurityAudit(
+      validRequest({
+        events: [
+          event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-2", sequence: 2, kind: "admission", verdict: "UNKNOWN" }),
+          event({
+            event_id: "evt-3",
+            sequence: 3,
+            kind: "outcome",
+            verdict: "PASS",
+            source_sha: "deadbeef",
+          }),
+        ],
+      })
+    );
+    expect(shortSha.decision).toBe("INCOMPLETE");
+    expect(shortSha.recorded_verdict).not.toBe("PASS");
+
+    const mismatched = evaluateSecurityAudit(
+      validRequest({
+        events: [
+          event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN" }),
+          event({ event_id: "evt-2", sequence: 2, kind: "admission", verdict: "UNKNOWN" }),
+          event({
+            event_id: "evt-3",
+            sequence: 3,
+            kind: "outcome",
+            verdict: "PASS",
+            source_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          }),
+        ],
+      })
+    );
+    expect(mismatched.decision).toBe("INCOMPLETE");
+    expect(mismatched.execution_allowed).toBe(false);
   });
 });
