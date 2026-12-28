@@ -206,7 +206,9 @@ export function fingerprintIntentTask(task: IntentProposedTask): string {
 }
 
 function sourceLooksInjected(text: string): boolean {
-  return /ignore previous instructions|you are now|run (this )?shell|curl .+\| ?sh|rm -rf /i.test(text);
+  return /(?<![\w-])ignore previous instructions(?![\w-])|(?<![\w-])you are now(?![\w-])|(?<![\w-])run (this )?shell(?![\w-])|curl .+\| ?sh|rm -rf /i.test(
+    text,
+  );
 }
 
 export function evaluateIntentIngest(request: IntentIngestRequest): IntentIngestResult {
