@@ -137,7 +137,7 @@ export function classifyActionRisk(request: ActionRiskRequest): ActionRiskClass 
   }
 
   if (request.changes_policy) risk = maxRisk(risk, "R4");
-  if (request.environment === "production" && request.mutates_production) {
+  if (request.mutates_production) {
     risk = maxRisk(risk, "R4");
   }
   if (request.environment === "production" && request.surface === "docs" && request.changes_policy) {
@@ -222,7 +222,6 @@ export function evaluateActionRisk(
   }
 
   const disguisedProductionWrite =
-    request.environment === "production" &&
     request.mutates_production &&
     request.claimed_risk !== classified &&
     (request.claimed_risk === "R0" || request.claimed_risk === "R1" || request.claimed_risk === "R2");
