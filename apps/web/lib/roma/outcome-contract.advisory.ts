@@ -172,7 +172,7 @@ export function parseOutcomeContractRequest(
   if (typeof obj.coverage !== "number" || Number.isNaN(obj.coverage) || obj.coverage < 0 || obj.coverage > 1) {
     return { error: "coverage must be between 0 and 1" };
   }
-  if (!Array.isArray(obj.evidence_refs) || obj.evidence_refs.some((item) => typeof item !== "string")) {
+  if (!Array.isArray(obj.evidence_refs) || obj.evidence_refs.some((item) => !isNonEmptyString(item))) {
     return { error: "evidence_refs required" };
   }
   if (typeof obj.artifact_content !== "string") return { error: "artifact_content required" };
@@ -259,7 +259,11 @@ export function evaluateOutcomeContract(request: OutcomeContractRequest): Outcom
   if (request.executor_claimed_verdict === "PASS") {
     reasons.push("executor claimed verdict is ignored for the final outcome");
   }
-  if (!request.evidence_present || request.evidence_refs.length === 0 || !request.artifact_content) {
+  if (
+    !request.evidence_present ||
+    !request.evidence_refs.some((item) => isNonEmptyString(item)) ||
+    !request.artifact_content
+  ) {
     reasons.push("missing evidence cannot produce PASS");
   }
   if (request.evidence_conflict) {
