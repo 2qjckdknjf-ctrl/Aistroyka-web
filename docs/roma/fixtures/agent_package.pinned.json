@@ -1,0 +1,27 @@
+{
+  "schema_version": "pkg_v1",
+  "package_id": "roma-fixture-agent",
+  "version": "1.2.3",
+  "manifest_digest": "sha256:manifest-v1",
+  "instructions_digest": "sha256:instructions-v1",
+  "skills": ["review"],
+  "tools": [
+    {
+      "name": "mcp-search",
+      "revision": "1.0.0",
+      "schema_digest": "sha256:tool-schema"
+    }
+  ],
+  "dependency_lock_digest": "sha256:lock-v1xxxx",
+  "sbom_digest": "sha256:sbom-v1xxxx",
+  "sandbox_policy_digest": "sha256:sandbox-v1",
+  "network_policy_digest": "sha256:network-v1",
+  "secret_binding_refs": ["broker:openai-eu"],
+  "model_requirements": ["advisory-eval"],
+  "tests_digest": "sha256:tests-v1xx",
+  "content_digest": "sha256:79713e429d070c7ce83f1ef5ac2a1f5eeab092b1f4c07d96dd0b64807b7e330a",
+  "contains_secret_values": false,
+  "contains_user_memory": false,
+  "contains_workspace_data": false,
+  "uses_latest_tag": false
+}
