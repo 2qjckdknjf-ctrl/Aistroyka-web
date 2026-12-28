@@ -59,6 +59,7 @@ describe("GROW-DESIGN-010 design-system manifest (advisory)", () => {
     expect(evaluateDesignManifest(request({ new_navigation_primitive: true })).decision).toBe("DENY");
     const reviewed = evaluateDesignManifest(
       request({
+        requested_components: ["Button", "ReviewedNewCard"],
         new_component: true,
         exception_requested: true,
         exception_authorized: true,
@@ -67,7 +68,16 @@ describe("GROW-DESIGN-010 design-system manifest (advisory)", () => {
       })
     );
     expect(reviewed.decision).toBe("CONTRACT_OK");
+    expect(reviewed.execute).toBe(false);
     expect(reviewed.merge_authorized).toBe(false);
+    expect(
+      evaluateDesignManifest(
+        request({
+          requested_components: ["Button", "ReviewedNewCard"],
+          new_component: true,
+        })
+      ).reasons
+    ).toContain("unknown component is not allowed");
   });
 
   it("denies unauthorized exceptions and exceptions bound to another task", () => {
@@ -113,5 +123,21 @@ describe("GROW-DESIGN-010 design-system manifest (advisory)", () => {
       "localization regression"
     );
     expect(evaluateDesignManifest(request({ requested_manifest_version: "dsm-old" })).decision).toBe("DENY");
+  });
+
+  it("denies a write outside the approved design repo scope", () => {
+    const verdict = evaluateDesignManifest(
+      request({ requested_repo_paths: ["apps/web/lib/billing"] })
+    );
+    expect(verdict.decision).toBe("DENY");
+    expect(verdict.reasons).toContain("path outside approved design repo scope");
+    expect(verdict.merge_authorized).toBe(false);
+  });
+
+  it("fail-closes when the request cannot be parsed", () => {
+    expect(parseDesignManifestRequest(null)).toEqual({ error: "request must be an object" });
+    expect(parseDesignManifestRequest({ schema_version: "dsm_v0" })).toEqual({
+      error: "schema_version must be dsm_v1",
+    });
   });
 });

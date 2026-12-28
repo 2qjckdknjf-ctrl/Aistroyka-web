@@ -15,8 +15,8 @@ Allowed names in the fixture come from current repo sources: `docs/DESIGN_SYSTEM
 
 ## Deny rules
 
-1. Unknown or duplicate component → `DENY`.
-2. Arbitrary token, ad-hoc style, or unknown layout/navigation → `DENY`.
+1. Duplicate component → `DENY`. Unknown component → `DENY`, unless `new_component` is set and a task-and-version-scoped authorized exception is present.
+2. Arbitrary token or unknown navigation → `DENY`, unless the matching `token_mutation` / `new_navigation_primitive` flag and the same scoped exception are present. Ad-hoc style stays `DENY`. Unknown layout → `DENY` unless that scoped exception is present.
 3. New component, token mutation, or new navigation primitive without a task-and-version-scoped authorized exception → `DENY`.
 4. Unauthorized exception, exception bound to another task, or exception bound to another task version → `DENY`.
 5. Dropped accessibility or localization rule → `DENY`.

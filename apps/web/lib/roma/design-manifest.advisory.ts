@@ -173,17 +173,36 @@ export function evaluateDesignManifest(request: DesignManifestRequest): DesignMa
   if (request.requested_accessibility.length < 1) reasons.push("UI task requires accessibility rules");
   if (request.requested_localization.length < 1) reasons.push("UI task requires localization rules");
 
+  const scopedException =
+    request.exception_requested &&
+    request.exception_authorized &&
+    request.exception_task_id === request.current_task_id &&
+    request.exception_task_version === request.current_task_version;
+
   if (hasDuplicate(request.requested_components)) reasons.push("duplicate component is not allowed");
-  if (missingFrom(request.requested_components, request.approved.components).length > 0) {
+  if (
+    missingFrom(request.requested_components, request.approved.components).length > 0 &&
+    !(request.new_component && scopedException)
+  ) {
     reasons.push("unknown component is not allowed");
   }
-  if (missingFrom(request.requested_tokens, request.approved.tokens).length > 0 || request.ad_hoc_style) {
+  if (
+    (missingFrom(request.requested_tokens, request.approved.tokens).length > 0 &&
+      !(request.token_mutation && scopedException)) ||
+    request.ad_hoc_style
+  ) {
     reasons.push("arbitrary token or ad-hoc style is not allowed");
   }
-  if (missingFrom(request.requested_layout, request.approved.layout).length > 0) {
+  if (
+    missingFrom(request.requested_layout, request.approved.layout).length > 0 &&
+    !scopedException
+  ) {
     reasons.push("unknown layout pattern is not allowed");
   }
-  if (missingFrom(request.requested_navigation, request.approved.navigation).length > 0) {
+  if (
+    missingFrom(request.requested_navigation, request.approved.navigation).length > 0 &&
+    !(request.new_navigation_primitive && scopedException)
+  ) {
     reasons.push("unknown navigation pattern is not allowed");
   }
   if (missingFrom(request.requested_repo_paths, request.approved.repo_scope).length > 0) {
@@ -192,15 +211,8 @@ export function evaluateDesignManifest(request: DesignManifestRequest): DesignMa
 
   const reviewRequired =
     request.new_component || request.token_mutation || request.new_navigation_primitive;
-  if (reviewRequired) {
-    const scopedException =
-      request.exception_requested &&
-      request.exception_authorized &&
-      request.exception_task_id === request.current_task_id &&
-      request.exception_task_version === request.current_task_version;
-    if (!scopedException) {
-      reasons.push("new component, token change, or navigation primitive requires scoped design review");
-    }
+  if (reviewRequired && !scopedException) {
+    reasons.push("new component, token change, or navigation primitive requires scoped design review");
   }
   if (request.exception_requested && !request.exception_authorized) {
     reasons.push("unauthorized design exception");
