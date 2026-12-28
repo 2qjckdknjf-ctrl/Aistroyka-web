@@ -12,11 +12,11 @@ Specify step-up PresenceProof and credential-broker admission before any credent
 ## Rules
 
 1. Authentication never replaces authorization.
-2. PresenceProof binds principal, resource, action, diff, budget, policy, and expiry. Stale, replayed, unbound, or cross-resource proof → `DENY`.
+2. PresenceProof binds principal, resource, action, diff, budget, policy, and expiry. Stale, replayed, unbound, cross-resource, changed budget/policy, or principal mismatch → `DENY`.
 3. Wrong repo, account, environment, or action → `DENY`. Redirect or revoke → `DENY`. Provider outage → `BLOCKED`.
 4. A provider without a native narrow token is unsupported unless a bounded proxy is declared.
 5. Browser login requires cookie/session isolation and post-login action control.
-6. Canary or secret material on prompt, checkpoint, log, artifact, or error → `DENY`.
+6. Canary or secret material on every exit — prompt, checkpoint, log, artifact, or error — → `DENY`. Browser login without post-login action control also denies.
 7. This R1 slice never sets `execute`, `inject_credential`, or `model_visible_secret`.
 
 Evaluator: `apps/web/lib/roma/credential-broker.advisory.ts`. Fixture: `docs/roma/fixtures/credential_broker.allowed.json`.

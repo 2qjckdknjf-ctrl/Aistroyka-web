@@ -52,6 +52,24 @@ describe("GROW-SECRETS-008 credential broker (advisory)", () => {
         proof: { ...request.proof, diff_digest: "sha256:other-diff" },
       }).decision
     ).toBe("DENY");
+    expect(
+      evaluateCredentialBroker({
+        ...request,
+        proof: { ...request.proof, budget: "budget-other" },
+      }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateCredentialBroker({
+        ...request,
+        proof: { ...request.proof, policy: "cb_other" },
+      }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateCredentialBroker({
+        ...request,
+        proof: { ...request.proof, principal_id: "agent-other" },
+      }).decision
+    ).toBe("DENY");
   });
 
   it("denies wrong repo, account, environment, action, redirect and revoke", () => {
@@ -77,10 +95,21 @@ describe("GROW-SECRETS-008 credential broker (advisory)", () => {
 
   it("denies canary leakage on any exit and browser login without isolation", () => {
     const request = loadRequest();
+    for (const exit of ["prompt", "checkpoint", "log", "artifact", "error"] as const) {
+      expect(
+        evaluateCredentialBroker({
+          ...request,
+          exits: { ...request.exits, [exit]: `leak ${request.canary}` },
+        }).reasons
+      ).toContain("canary or secret detected on a broker exit");
+    }
     expect(
       evaluateCredentialBroker({
         ...request,
-        exits: { ...request.exits, log: `leak ${request.canary}` },
+        exits: {
+          ...request.exits,
+          prompt: "token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.signaturexx",
+        },
       }).reasons
     ).toContain("canary or secret detected on a broker exit");
     expect(
@@ -88,6 +117,14 @@ describe("GROW-SECRETS-008 credential broker (advisory)", () => {
         ...request,
         browser_login: true,
         cookie_isolated: false,
+      }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateCredentialBroker({
+        ...request,
+        browser_login: true,
+        cookie_isolated: true,
+        post_login_action_control: false,
       }).decision
     ).toBe("DENY");
   });
