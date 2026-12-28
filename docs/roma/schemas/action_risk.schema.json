@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.action_risk.ar_v1",
+  "title": "ROMA action risk",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "action_id",
+    "claimed_risk",
+    "surface",
+    "environment",
+    "executes_code",
+    "mutates_production",
+    "changes_policy",
+    "executor_policy_change",
+    "tool_digest",
+    "expected_tool_digest",
+    "args_digest",
+    "plan_revision",
+    "resource_id"
+  ],
+  "properties": {
+    "schema_version": { "const": "ar_v1" },
+    "action_id": { "type": "string", "minLength": 1 },
+    "claimed_risk": { "enum": ["R0", "R1", "R2", "R3", "R4", "R5", "UNKNOWN"] },
+    "surface": {
+      "enum": [
+        "repo_read",
+        "unit_test",
+        "branch_write",
+        "draft_pr",
+        "docs",
+        "external_mcp_write",
+        "staging_migration",
+        "protected_merge",
+        "production_deploy",
+        "production_migration",
+        "security_policy",
+        "disable_audit",
+        "disable_rls",
+        "unknown"
+      ]
+    },
+    "environment": { "enum": ["local", "staging", "preprod", "production"] },
+    "executes_code": { "type": "boolean" },
+    "mutates_production": { "type": "boolean" },
+    "changes_policy": { "type": "boolean" },
+    "executor_policy_change": { "type": "boolean" },
+    "tool_digest": { "type": "string", "minLength": 1 },
+    "expected_tool_digest": { "type": "string", "minLength": 1 },
+    "args_digest": { "type": "string", "minLength": 1 },
+    "plan_revision": { "type": "string", "minLength": 1 },
+    "resource_id": { "type": "string", "minLength": 1 }
+  }
+}
