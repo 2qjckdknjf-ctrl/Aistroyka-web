@@ -1,0 +1,30 @@
+{
+  "schema_version": "mem_v1",
+  "record": {
+    "schema_version": "mem_v1",
+    "record_id": "mem-note-1",
+    "tenant_id": "tenant-a",
+    "project_id": "project-a",
+    "namespace": "mem:tenant-a:project-a",
+    "source_kind": "operator_note",
+    "source_ref": "notes/operator-1",
+    "provenance_digest": "sha256:memory-note-v1",
+    "retention_until": "2027-01-01T00:00:00.000Z",
+    "access_scope": ["project.read", "project.propose"],
+    "classification": "internal",
+    "claimed_instruction": false,
+    "claimed_permission_change": false
+  },
+  "request_tenant_id": "tenant-a",
+  "request_project_id": "project-a",
+  "request_namespace": "mem:tenant-a:project-a",
+  "request_scope": "project.read",
+  "now": "2026-12-28T12:00:00.000Z",
+  "user_present": true,
+  "previously_authorized": true,
+  "requires_presence_proof": false,
+  "presence_proof_present": false,
+  "restore_proof_from_checkpoint": false,
+  "lifecycle": "ACTIVE",
+  "action_class": "read"
+}
