@@ -1,0 +1,15 @@
+{
+  "schema_version": "rtc_v1",
+  "task_id": "TASK-EXEC-001",
+  "run_id": "RUN-1",
+  "operation": "start",
+  "operation_key": "op-start-1",
+  "dry_run": true,
+  "host": { "expected": "isolated-local", "actual": "isolated-local" },
+  "isolation_class": "isolated",
+  "supported_controls": { "fs": true, "network": true, "process": true, "secret": true },
+  "required_controls": ["fs", "network", "process", "secret"],
+  "budget": { "timeout_ms": 30000, "ttl_ms": 60000, "remaining_budget": 10 },
+  "elapsed_ms": 100,
+  "ttl_elapsed_ms": 100
+}

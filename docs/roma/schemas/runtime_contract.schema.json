@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.runtime_contract.rtc_v1",
+  "title": "ROMA runtime contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "run_id",
+    "operation",
+    "operation_key",
+    "dry_run",
+    "host",
+    "isolation_class",
+    "supported_controls",
+    "required_controls",
+    "budget",
+    "elapsed_ms",
+    "ttl_elapsed_ms"
+  ],
+  "properties": {
+    "schema_version": { "const": "rtc_v1" },
+    "task_id": { "type": "string", "minLength": 1 },
+    "run_id": { "type": "string", "minLength": 1 },
+    "operation": {
+      "enum": ["create", "start", "status", "checkpoint", "resume", "cancel", "artifacts", "destroy"]
+    },
+    "operation_key": { "type": "string", "minLength": 1 },
+    "dry_run": { "type": "boolean" },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected", "actual"],
+      "properties": {
+        "expected": { "type": "string", "minLength": 1 },
+        "actual": { "type": "string", "minLength": 1 }
+      }
+    },
+    "isolation_class": { "enum": ["isolated", "weaker"] },
+    "requested_fallback": { "enum": ["isolated", "weaker"] },
+    "supported_controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fs", "network", "process", "secret"],
+      "properties": {
+        "fs": { "type": "boolean" },
+        "network": { "type": "boolean" },
+        "process": { "type": "boolean" },
+        "secret": { "type": "boolean" }
+      }
+    },
+    "required_controls": {
+      "type": "array",
+      "items": { "enum": ["fs", "network", "process", "secret"] }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timeout_ms", "ttl_ms", "remaining_budget"],
+      "properties": {
+        "timeout_ms": { "type": "number" },
+        "ttl_ms": { "type": "number" },
+        "remaining_budget": { "type": "number" }
+      }
+    },
+    "elapsed_ms": { "type": "number" },
+    "ttl_elapsed_ms": { "type": "number" }
+  }
+}
