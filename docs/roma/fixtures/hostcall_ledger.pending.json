@@ -1,0 +1,19 @@
+{
+  "ledger": {
+    "schema_version": "hl_v1",
+    "ledger_id": "HL-SYNTH-001",
+    "current_owner": "worker-1",
+    "current_fence": 2,
+    "lease_valid": true,
+    "environment": "synthetic",
+    "live_effect": false,
+    "entries": []
+  },
+  "action": {
+    "type": "invoke",
+    "call_key": "CALL-ORDER-1",
+    "kind": "order",
+    "worker_id": "worker-1",
+    "fence_token": 2
+  }
+}

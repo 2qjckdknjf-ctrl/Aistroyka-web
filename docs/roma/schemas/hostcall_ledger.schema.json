@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.hostcall_ledger.hl_v1",
+  "title": "ROMA hostcall ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ledger", "action"],
+  "properties": {
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "ledger_id",
+        "current_owner",
+        "current_fence",
+        "lease_valid",
+        "environment",
+        "live_effect",
+        "entries"
+      ],
+      "properties": {
+        "schema_version": { "const": "hl_v1" },
+        "ledger_id": { "type": "string", "minLength": 1 },
+        "current_owner": { "type": "string", "minLength": 1 },
+        "current_fence": { "type": "integer", "minimum": 1 },
+        "lease_valid": { "type": "boolean" },
+        "environment": { "const": "synthetic" },
+        "live_effect": { "const": false },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "call_key",
+              "kind",
+              "owner",
+              "fence_token",
+              "status",
+              "effect_applied",
+              "crash_position",
+              "receipt"
+            ],
+            "properties": {
+              "call_key": { "type": "string", "minLength": 1 },
+              "kind": { "enum": ["order", "send", "db"] },
+              "owner": { "type": "string", "minLength": 1 },
+              "fence_token": { "type": "integer", "minimum": 1 },
+              "status": {
+                "enum": ["pending", "applied", "unknown", "denied", "cancelled", "reconciled"]
+              },
+              "effect_applied": { "type": "boolean" },
+              "crash_position": { "enum": ["none", "before_effect", "after_effect", "unknown"] },
+              "receipt": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["attempted", "denied", "outcome"],
+                "properties": {
+                  "attempted": { "type": "boolean" },
+                  "denied": { "type": "boolean" },
+                  "outcome": {
+                    "enum": ["none", "applied", "unknown", "denied", "cancelled", "reconciled"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "call_key", "kind", "worker_id", "fence_token"],
+      "properties": {
+        "type": { "enum": ["invoke", "resume", "reconcile", "cancel", "git_revert", "crash"] },
+        "call_key": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["order", "send", "db"] },
+        "worker_id": { "type": "string", "minLength": 1 },
+        "fence_token": { "type": "integer", "minimum": 1 },
+        "crash_position": { "enum": ["none", "before_effect", "after_effect", "unknown"] },
+        "observed_outcome": { "enum": ["applied", "not_applied", "unknown"] }
+      }
+    }
+  }
+}
