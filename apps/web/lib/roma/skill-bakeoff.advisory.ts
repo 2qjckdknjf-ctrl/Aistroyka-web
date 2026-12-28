@@ -221,6 +221,14 @@ function mean(values: number[]): number | "unavailable" {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
+function armCoversFrozenTasks(armRuns: BakeRun[], taskIds: string[], repeatedRuns: number): boolean {
+  if (taskIds.length < 1) return false;
+  return taskIds.every((taskId) => {
+    const trials = new Set(armRuns.filter((run) => run.task_id === taskId).map((run) => run.trial));
+    return trials.size >= repeatedRuns;
+  });
+}
+
 export function evaluateSkillBakeOff(request: SkillBakeOffRequest): SkillBakeOffVerdict {
   const reasons: string[] = [];
   if (request.skills.length < 3 || request.skills.length > 5) {
@@ -239,10 +247,17 @@ export function evaluateSkillBakeOff(request: SkillBakeOffRequest): SkillBakeOff
 
   const runIds = new Set<string>();
   const measuredClasses = new Set<string>();
+  const taskClassById = new Map<string, string>();
   for (const run of request.runs) {
     if (runIds.has(run.run_id)) reasons.push(`duplicate run ${run.run_id}`);
     runIds.add(run.run_id);
     measuredClasses.add(run.task_class);
+    const knownClass = taskClassById.get(run.task_id);
+    if (knownClass && knownClass !== run.task_class) {
+      reasons.push(`task class mismatch on ${run.task_id}`);
+    } else if (!knownClass) {
+      taskClassById.set(run.task_id, run.task_class);
+    }
     if (!request.skills.includes(run.skill_id)) reasons.push(`unknown skill ${run.skill_id}`);
     if (!request.task_ids.includes(run.task_id)) reasons.push(`unknown task ${run.task_id}`);
     if (run.config_digest !== request.config_digest) reasons.push(`config mismatch on ${run.run_id}`);
@@ -254,6 +269,10 @@ export function evaluateSkillBakeOff(request: SkillBakeOffRequest): SkillBakeOff
     if (!run.verified_success && !run.failed) reasons.push(`unrecorded failure on ${run.run_id}`);
   }
 
+  for (const taskId of request.task_ids) {
+    if (!taskClassById.has(taskId)) reasons.push(`missing frozen task ${taskId}`);
+  }
+
   if (!measuredClasses.has(request.promotion_requested_for_class)) {
     reasons.push("skill may be promoted only for a measured applicable class");
   }
@@ -262,15 +281,18 @@ export function evaluateSkillBakeOff(request: SkillBakeOffRequest): SkillBakeOff
   for (const skillId of request.skills) {
     for (const taskClass of measuredClasses) {
       const classRuns = request.runs.filter((run) => run.skill_id === skillId && run.task_class === taskClass);
+      const classTaskIds = request.task_ids.filter((taskId) => taskClassById.get(taskId) === taskClass);
       const armRates: Record<BakeArm, number | "unavailable"> = {
         skill: "unavailable",
         no_skill: "unavailable",
         placebo: "unavailable",
       };
+      let classCoverageComplete = classTaskIds.length > 0;
       for (const arm of ARMS) {
         const armRuns = classRuns.filter((run) => run.arm === arm);
-        if (armRuns.length < request.repeated_runs * request.task_ids.length) {
+        if (!armCoversFrozenTasks(armRuns, classTaskIds, request.repeated_runs)) {
           reasons.push(`missing repeated ${arm} runs for ${skillId}/${taskClass}`);
+          classCoverageComplete = false;
         }
         armRates[arm] = rate(
           armRuns.filter((run) => run.verified_success).length,
@@ -285,6 +307,7 @@ export function evaluateSkillBakeOff(request: SkillBakeOffRequest): SkillBakeOff
           ? "unavailable"
           : skillRate - noSkillRate;
       const measuredPromotionCandidate =
+        classCoverageComplete &&
         skillRate !== "unavailable" &&
         noSkillRate !== "unavailable" &&
         placeboRate !== "unavailable" &&
@@ -305,7 +328,12 @@ export function evaluateSkillBakeOff(request: SkillBakeOffRequest): SkillBakeOff
   }
 
   const uniqueReasons = unique(reasons);
-  if (uniqueReasons.length > 0) return blocked(uniqueReasons, classReports);
+  if (uniqueReasons.length > 0) {
+    return blocked(
+      uniqueReasons,
+      classReports.map((report) => ({ ...report, measured_promotion_candidate: false }))
+    );
+  }
   return {
     decision: "CONTRACT_OK",
     promotion_authorized: false,
