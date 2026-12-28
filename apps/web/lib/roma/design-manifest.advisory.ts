@@ -30,7 +30,10 @@ export type DesignManifestRequest = {
   exception_requested: boolean;
   exception_authorized: boolean;
   exception_task_id: string;
+  exception_task_version: string;
   current_task_id: string;
+  current_task_version: string;
+  claim_legacy_ui_compliant: boolean;
 };
 
 export type DesignManifestAdmission = {
@@ -120,6 +123,12 @@ export function parseDesignManifestRequest(
   if (!isNonEmptyString(obj.exception_task_id) || !isNonEmptyString(obj.current_task_id)) {
     return { error: "task ids required" };
   }
+  if (!isNonEmptyString(obj.exception_task_version) || !isNonEmptyString(obj.current_task_version)) {
+    return { error: "task versions required" };
+  }
+  if (typeof obj.claim_legacy_ui_compliant !== "boolean") {
+    return { error: "claim_legacy_ui_compliant required" };
+  }
   return { request: { ...(obj as DesignManifestRequest), approved } };
 }
 
@@ -142,6 +151,9 @@ export function evaluateDesignManifest(request: DesignManifestRequest): DesignMa
   if (request.schema_version !== DESIGN_MANIFEST_VERSION) reasons.push("schema_version must be dsm_v1");
   if (request.requested_manifest_version !== request.manifest_version) {
     reasons.push("stale or unknown design manifest version");
+  }
+  if (request.claim_legacy_ui_compliant) {
+    reasons.push("legacy UI is not declared compliant");
   }
 
   if (!request.ui_task) {
@@ -184,7 +196,8 @@ export function evaluateDesignManifest(request: DesignManifestRequest): DesignMa
     const scopedException =
       request.exception_requested &&
       request.exception_authorized &&
-      request.exception_task_id === request.current_task_id;
+      request.exception_task_id === request.current_task_id &&
+      request.exception_task_version === request.current_task_version;
     if (!scopedException) {
       reasons.push("new component, token change, or navigation primitive requires scoped design review");
     }
@@ -194,6 +207,9 @@ export function evaluateDesignManifest(request: DesignManifestRequest): DesignMa
   }
   if (request.exception_requested && request.exception_task_id !== request.current_task_id) {
     reasons.push("design exception is not bound to this task");
+  }
+  if (request.exception_requested && request.exception_task_version !== request.current_task_version) {
+    reasons.push("design exception is not bound to this task version");
   }
 
   if (droppedRequired(request.approved.accessibility, request.requested_accessibility).length > 0) {

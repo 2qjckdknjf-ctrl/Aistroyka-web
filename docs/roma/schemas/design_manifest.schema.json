@@ -24,7 +24,10 @@
     "exception_requested",
     "exception_authorized",
     "exception_task_id",
-    "current_task_id"
+    "exception_task_version",
+    "current_task_id",
+    "current_task_version",
+    "claim_legacy_ui_compliant"
   ],
   "properties": {
     "schema_version": { "const": "dsm_v1" },
@@ -67,6 +70,9 @@
     "exception_requested": { "type": "boolean" },
     "exception_authorized": { "type": "boolean" },
     "exception_task_id": { "type": "string", "minLength": 1 },
-    "current_task_id": { "type": "string", "minLength": 1 }
+    "exception_task_version": { "type": "string", "minLength": 1 },
+    "current_task_id": { "type": "string", "minLength": 1 },
+    "current_task_version": { "type": "string", "minLength": 1 },
+    "claim_legacy_ui_compliant": { "type": "boolean" }
   }
 }

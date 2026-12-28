@@ -63,6 +63,7 @@ describe("GROW-DESIGN-010 design-system manifest (advisory)", () => {
         exception_requested: true,
         exception_authorized: true,
         exception_task_id: "TASK-DESIGN-010",
+        exception_task_version: "dsm-2026-12-28",
       })
     );
     expect(reviewed.decision).toBe("CONTRACT_OK");
@@ -83,6 +84,25 @@ describe("GROW-DESIGN-010 design-system manifest (advisory)", () => {
         })
       ).reasons
     ).toContain("design exception is not bound to this task");
+    expect(
+      evaluateDesignManifest(
+        request({
+          new_component: true,
+          exception_requested: true,
+          exception_authorized: true,
+          exception_task_id: "TASK-DESIGN-010",
+          exception_task_version: "dsm-old",
+        })
+      ).reasons
+    ).toContain("design exception is not bound to this task version");
+  });
+
+  it("denies a claim that all older UI is already compliant", () => {
+    const claimed = evaluateDesignManifest(request({ claim_legacy_ui_compliant: true }));
+    expect(claimed.decision).toBe("DENY");
+    expect(claimed.reasons).toContain("legacy UI is not declared compliant");
+    expect(claimed.execute).toBe(false);
+    expect(claimed.merge_authorized).toBe(false);
   });
 
   it("denies accessibility or localization regression and stale manifest version", () => {

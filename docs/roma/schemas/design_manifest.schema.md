@@ -17,9 +17,10 @@ Allowed names in the fixture come from current repo sources: `docs/DESIGN_SYSTEM
 
 1. Unknown or duplicate component → `DENY`.
 2. Arbitrary token, ad-hoc style, or unknown layout/navigation → `DENY`.
-3. New component, token mutation, or new navigation primitive without a task-scoped authorized exception → `DENY`.
-4. Unauthorized exception, or exception bound to another task → `DENY`.
+3. New component, token mutation, or new navigation primitive without a task-and-version-scoped authorized exception → `DENY`.
+4. Unauthorized exception, exception bound to another task, or exception bound to another task version → `DENY`.
 5. Dropped accessibility or localization rule → `DENY`.
 6. Stale or unknown manifest version → `DENY`.
+7. Claiming that all older UI is already compliant → `DENY`.
 
 JSON Schema: `design_manifest.schema.json`. Fixture: `docs/roma/fixtures/design_manifest.aistroyka.json`. Evaluator: `apps/web/lib/roma/design-manifest.advisory.ts`.
