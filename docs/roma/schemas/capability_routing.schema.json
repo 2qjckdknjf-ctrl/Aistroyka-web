@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.capability_routing.rt_v1",
+  "title": "ROMA capability routing",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "task_class",
+    "task_fingerprint",
+    "baseline_sha",
+    "corpus_split",
+    "corpus_version",
+    "holdout_required",
+    "permissions_digest",
+    "budget_limit",
+    "min_sample",
+    "mixed_risk_levels",
+    "runs"
+  ],
+  "properties": {
+    "schema_version": { "const": "rt_v1" },
+    "report_id": { "type": "string", "minLength": 1 },
+    "task_class": { "type": "string", "minLength": 1 },
+    "task_fingerprint": { "type": "string", "minLength": 1 },
+    "baseline_sha": { "type": "string", "minLength": 7 },
+    "corpus_split": { "type": "string", "minLength": 1 },
+    "corpus_version": { "type": "string", "minLength": 1 },
+    "holdout_required": { "type": "boolean" },
+    "permissions_digest": { "type": "string", "minLength": 1 },
+    "budget_limit": { "type": "number" },
+    "min_sample": { "type": "number" },
+    "conservative_fallback_model_id": { "type": ["string", "null"] },
+    "proposed_model_id": { "type": ["string", "null"] },
+    "mixed_risk_levels": { "type": "array", "minItems": 1 },
+    "runs": { "type": "array", "minItems": 1 }
+  }
+}
