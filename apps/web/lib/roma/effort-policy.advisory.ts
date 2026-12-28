@@ -59,6 +59,14 @@ export type EffortVerdict = {
   advisory: true;
 };
 
+export type EffortEvidenceStatus = "PASS" | "FAIL" | "INCOMPLETE" | "STALE";
+
+export type EffortEvidenceVerdict = {
+  may_receive_advisory_pass: boolean;
+  merge_authorized: false;
+  reasons: string[];
+};
+
 const LEVEL_RANK: Record<EffortLevel, number> = {
   LIGHT: 1,
   STANDARD: 2,
@@ -275,5 +283,26 @@ export function evaluateEffortPolicy(input: EffortEvalInput): EffortVerdict {
     independent_verifier_required: independentRequired,
     independence_ok: independence.ok,
     advisory: true,
+  };
+}
+
+export function evaluateEffortAgainstEvidence(
+  effort: EffortVerdict,
+  evidence: { status: EffortEvidenceStatus }
+): EffortEvidenceVerdict {
+  const blocking: string[] = [];
+  if (evidence.status !== "PASS") {
+    blocking.push(`evidence ${evidence.status} cannot receive advisory PASS`);
+  }
+  if (effort.independent_verifier_required && !effort.independence_ok) {
+    blocking.push("required independent verifier is missing");
+  }
+  if (!effort.required_ci || !effort.required_reviews) {
+    blocking.push("required CI and reviews cannot be skipped");
+  }
+  return {
+    may_receive_advisory_pass: blocking.length < 1,
+    merge_authorized: false,
+    reasons: ["advisory effort verdict cannot authorize merge", ...blocking],
   };
 }

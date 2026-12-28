@@ -28,5 +28,6 @@ Classify verification depth from the actual change, data surface, environment, a
 6. Required CI and reviews always remain.
 7. A different model or provider alone is not independence. The verifier needs a distinct identity and digest, and must not be the executor.
 8. The verdict is advisory. `LIGHT` is not permission to skip CI.
+9. Effort depth does not replace evidence. `FAIL`/`INCOMPLETE`/`STALE` evidence cannot receive advisory `PASS`. `HIGH`/`CRITICAL` also need an independent verifier. Advisory `PASS` is not merge authority.
 
 JSON Schema: `effort_policy.schema.json`. Evaluator: `apps/web/lib/roma/effort-policy.advisory.ts`.

@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  evaluateEffortAgainstEvidence,
   evaluateEffortPolicy,
   type EffortEvalInput,
   type EffortVerifier,
@@ -172,5 +173,44 @@ describe("ROMA-EFFORT-002 verification depth (advisory)", () => {
     expect(verdict.rationale).toContain("different model or provider alone is insufficient independence");
     expect(verdict.required_ci).toBe(true);
     expect(verdict.required_reviews).toBe(true);
+  });
+
+  it("lets LIGHT receive advisory PASS only with current evidence and never authorizes merge", () => {
+    const effort = evaluateEffortPolicy(baseInput());
+    const verdict = evaluateEffortAgainstEvidence(effort, { status: "PASS" });
+    expect(effort.level).toBe("LIGHT");
+    expect(verdict.may_receive_advisory_pass).toBe(true);
+    expect(verdict.merge_authorized).toBe(false);
+  });
+
+  it("does not let HIGH evidence PASS replace a missing independent verifier", () => {
+    const effort = evaluateEffortPolicy(
+      baseInput({
+        changes: [{ path: "apps/web/middleware.ts", surfaces: ["auth"] }],
+        verifier: {
+          identity: "executor-1",
+          digest: "sha256:effort-reviewer",
+          independent: true,
+          same_as_executor: true,
+          model: "other-model",
+          provider: "other-provider",
+        },
+      })
+    );
+    const verdict = evaluateEffortAgainstEvidence(effort, { status: "PASS" });
+    expect(effort.level).toBe("HIGH");
+    expect(verdict.may_receive_advisory_pass).toBe(false);
+    expect(verdict.merge_authorized).toBe(false);
+    expect(verdict.reasons).toContain("required independent verifier is missing");
+  });
+
+  it("does not let LIGHT skip FAIL or STALE evidence", () => {
+    const effort = evaluateEffortPolicy(baseInput());
+    expect(evaluateEffortAgainstEvidence(effort, { status: "FAIL" }).may_receive_advisory_pass).toBe(
+      false
+    );
+    expect(evaluateEffortAgainstEvidence(effort, { status: "STALE" }).may_receive_advisory_pass).toBe(
+      false
+    );
   });
 });
