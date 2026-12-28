@@ -266,11 +266,8 @@ export function evaluateRuntimeProvider(request: RuntimeProviderRequest): Runtim
   if (request.architecture !== request.required_architecture) {
     return verdict("DENY", ["architecture mismatch"]);
   }
-  if (
-    (request.task_kind === "ios_build" || request.task_kind === "device_qa") &&
-    request.platform !== "darwin"
-  ) {
-    return verdict("DENY", ["Linux cloud runner cannot admit iOS build or device QA"]);
+  if (request.task_kind === "ios_build" && request.platform !== "darwin") {
+    return verdict("DENY", ["Linux cloud runner cannot admit iOS build"]);
   }
   if (ISOLATION_RANK[request.isolation_offered] < ISOLATION_RANK[request.isolation_required]) {
     return verdict("DENY", [
@@ -294,9 +291,8 @@ export function evaluateRuntimeProvider(request: RuntimeProviderRequest): Runtim
   }
   switch (request.credential_delivery) {
     case "broker":
-      break;
     case "none":
-      return verdict("DENY", ["credential delivery must use the broker"]);
+      break;
     case "prompt":
       return verdict("DENY", ["model-visible prompt credential delivery is denied"]);
     default: {
@@ -322,16 +318,16 @@ export function evaluateRuntimeProvider(request: RuntimeProviderRequest): Runtim
     if (request.lease_id !== request.current_lease_id) {
       return verdict("DENY", ["stale lease fencing blocks concurrent resume"]);
     }
-    if (request.unknown_outcome) {
-      return verdict("RECONCILE", ["unknown outcome reconciles before retry"]);
-    }
-    if (request.duplicate_resume) {
-      return verdict(
-        "CONTRACT_OK",
-        ["duplicate resume does not create a second effect"],
-        true
-      );
-    }
+  }
+  if (request.unknown_outcome) {
+    return verdict("RECONCILE", ["unknown outcome reconciles before retry"]);
+  }
+  if ((request.operation === "resume" || request.resume) && request.duplicate_resume) {
+    return verdict(
+      "CONTRACT_OK",
+      ["duplicate resume does not create a second effect"],
+      true
+    );
   }
   return verdict("CONTRACT_OK", [
     "R1 runtime provider contract matched; CONTRACT_OK is not execution permission",

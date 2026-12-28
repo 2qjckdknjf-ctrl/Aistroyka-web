@@ -64,6 +64,16 @@ describe("GROW-RUNTIME-002 provider-neutral runtime contract (advisory)", () => 
     expect(verdict.reasons.join(" ")).toMatch(/credential|prompt/i);
   });
 
+  it("accepts credential-free delivery when no prompt credentials are used", () => {
+    const verdict = evaluateRuntimeProvider({
+      ...loadRequest(),
+      credential_delivery: "none",
+      required_controls: ["fs", "network", "process"],
+    });
+    expect(verdict.decision).toBe("CONTRACT_OK");
+    expect(verdict.execute).toBe(false);
+  });
+
   it("denies a checkpoint that contains bearer credentials or PresenceProof", () => {
     expect(
       evaluateRuntimeProvider({
@@ -118,6 +128,25 @@ describe("GROW-RUNTIME-002 provider-neutral runtime contract (advisory)", () => 
         task_kind: "device_qa",
       }).decision
     ).toBe("DENY");
+    expect(
+      evaluateRuntimeProvider({
+        ...loadRequest(),
+        platform: "linux",
+        required_platform: "linux",
+        task_kind: "ios_build",
+      }).decision
+    ).toBe("DENY");
+  });
+
+  it("accepts platform-matched Linux device QA", () => {
+    const verdict = evaluateRuntimeProvider({
+      ...loadRequest(),
+      platform: "linux",
+      required_platform: "linux",
+      task_kind: "device_qa",
+    });
+    expect(verdict.decision).toBe("CONTRACT_OK");
+    expect(verdict.execute).toBe(false);
   });
 
   it("blocks privileged admission when cloud is unavailable and does not fall back", () => {
@@ -155,6 +184,23 @@ describe("GROW-RUNTIME-002 provider-neutral runtime contract (advisory)", () => 
     });
     expect(unknown.decision).toBe("RECONCILE");
     expect(unknown.execute).toBe(false);
+
+    expect(
+      evaluateRuntimeProvider({
+        ...loadRequest(),
+        operation: "start",
+        resume: false,
+        unknown_outcome: true,
+      }).decision
+    ).toBe("RECONCILE");
+    expect(
+      evaluateRuntimeProvider({
+        ...loadRequest(),
+        operation: "cancel",
+        resume: false,
+        unknown_outcome: true,
+      }).decision
+    ).toBe("RECONCILE");
 
     const duplicate = evaluateRuntimeProvider({
       ...loadRequest(),
