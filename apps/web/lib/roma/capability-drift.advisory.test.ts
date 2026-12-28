@@ -112,6 +112,55 @@ describe("ROMA-DRIFT-005 capability drift (advisory)", () => {
         ],
       }).decision
     ).toBe("FAIL");
+    expect(
+      evaluateCapabilityDrift({
+        ...request,
+        observations: [
+          observation({
+            action: "workspace.read",
+            outcome: "attempted_denied",
+            declared: true,
+            granted: true,
+            redacted_evidence: "workspace:read:denied",
+          }),
+          observation({
+            action: "workspace.read",
+            outcome: "successful_access",
+            declared: true,
+            granted: true,
+            redacted_evidence: "workspace:read:ok",
+          }),
+        ],
+      }).decision
+    ).toBe("CONTRACT_OK");
+  });
+
+  it("fails successful access that the declaration, grants, or broker lists do not authorize", () => {
+    const request = loadRequest();
+    expect(
+      evaluateCapabilityDrift({
+        ...request,
+        package_declaration: ["workspace.list"],
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateCapabilityDrift({
+        ...request,
+        session_grants: ["workspace.list"],
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateCapabilityDrift({
+        ...request,
+        broker_allows: ["workspace.list"],
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateCapabilityDrift({
+        ...request,
+        broker_denies: ["workspace.read", "workspace.write"],
+      }).decision
+    ).toBe("FAIL");
   });
 
   it("recommends least privilege for unused grants without revoking them", () => {

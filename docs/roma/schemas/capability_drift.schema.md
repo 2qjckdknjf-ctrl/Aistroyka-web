@@ -11,7 +11,7 @@ Compare package declaration, effective session grants, broker decisions, and hos
 
 ## Advisory evaluation
 
-1. Functional `PASS` plus confirmed unauthorized access → capability `FAIL` and overall `FAIL`.
+1. Functional `PASS` plus confirmed unauthorized access → capability `FAIL` and overall `FAIL`. Successful access is unauthorized when the action is absent from `package_declaration`, `session_grants`, or `broker_allows`, or present in `broker_denies`. A denied attempt and a later authorized success of the same action remain distinct events.
 2. Insufficient telemetry coverage → `INCOMPLETE`, not a clean `PASS`.
 3. Broker-only trace does not prove absence of host bypass.
 4. Undeclared read, network, subprocess, or outside-workspace access → `FAIL`.
