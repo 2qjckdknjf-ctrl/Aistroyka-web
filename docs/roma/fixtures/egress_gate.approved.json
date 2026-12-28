@@ -1,0 +1,33 @@
+{
+  "schema_version": "eg_v1",
+  "tenant_id": "tenant-a",
+  "classification": "internal",
+  "purpose": "advisory-eval",
+  "approved_fields": ["summary"],
+  "payload_fields": ["summary"],
+  "payload_text": "sanitized summary",
+  "nested_payloads": [],
+  "artifact_scope": ["artifact-1"],
+  "requested_artifacts": ["artifact-1"],
+  "destination": {
+    "id": "provider-openai",
+    "host": "api.openai.com",
+    "region": "eu",
+    "visibility": "private"
+  },
+  "approved_destinations": [
+    {
+      "id": "provider-openai",
+      "host": "api.openai.com",
+      "region": "eu",
+      "visibility": "private"
+    }
+  ],
+  "retention_declared": true,
+  "training_allowed": false,
+  "channel": "https",
+  "attachment_present": false,
+  "telemetry_present": true,
+  "partial_upload": false,
+  "destination_changed_after_check": false
+}
