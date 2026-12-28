@@ -86,10 +86,13 @@ export function parseAuthorityGrant(raw: unknown): { grant: AuthorityGrant } | {
   ] as const) {
     if (typeof obj[key] !== "string" || !String(obj[key]).trim()) return { error: `${key} required` };
   }
+  if (String(obj.head_sha).length < 7) return { error: "head_sha required" };
   if (typeof obj.risk_class !== "string" || !RISK_CLASSES.has(obj.risk_class as RiskClass)) {
     return { error: "risk_class invalid" };
   }
-  if (typeof obj.expires_at_ms !== "number") return { error: "expires_at_ms required" };
+  if (typeof obj.expires_at_ms !== "number" || !Number.isFinite(obj.expires_at_ms)) {
+    return { error: "expires_at_ms required" };
+  }
   for (const key of [
     "owner_authorized",
     "policy_allow",
@@ -138,7 +141,9 @@ export function evaluateAuthority(grant: AuthorityGrant, request: AuthorityReque
   if (grant.args_digest !== request.args_digest) return deny(["changed args invalidate grant"]);
   if (grant.head_sha !== request.head_sha) return deny(["changed HEAD invalidates grant"]);
   if (grant.policy_revision !== request.policy_revision) return deny(["stale policy revision"]);
-  if (request.now_ms >= grant.expires_at_ms) return deny(["expired grant"]);
+  if (!Number.isFinite(grant.expires_at_ms) || request.now_ms >= grant.expires_at_ms) {
+    return deny(["expired grant"]);
+  }
   if (grant.used_nonce) return deny(["replayed grant"]);
   if (request.queued && grant.stop) return deny(["queued work cancelled"]);
 
