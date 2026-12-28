@@ -35,5 +35,6 @@ Freeze corpus lineage, split, digest, rubric, threshold, sample sufficiency, and
 10. Record task, skill and provider versions on every candidate run.
 11. Measure coverage, false acceptance, abstention and worst-risk false acceptance from labeled counts. A zero denominator is `unavailable`, never `0`.
 12. Universal abstention cannot win verified-success promotion. Missing versions or an unlabeled worst-risk slice block promotion.
+13. Frozen `threshold` is an acceptance floor. Measured false acceptance or worst-risk false acceptance above `1 - threshold` blocks promotion. Advisory promotion is still not merge authority.
 
 JSON Schema: `eval_corpus.schema.json`. Fixture: `docs/roma/fixtures/eval_corpus.frozen-holdout.json`.

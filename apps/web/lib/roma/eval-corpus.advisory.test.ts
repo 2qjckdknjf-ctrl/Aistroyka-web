@@ -225,4 +225,28 @@ describe("ROMA-CORPUS-004 frozen eval corpus (advisory)", () => {
       ).coverage
     ).toBe("unavailable");
   });
+
+  it("blocks promotion when false acceptance exceeds the frozen threshold error budget", () => {
+    const corpus = loadFixture();
+    expect(corpus.threshold).toBe(0.9);
+    const verdict = evaluateEvalPromotion(
+      corpus,
+      matchingRun(corpus, { false_acceptances: 1, worst_risk_false_acceptances: 0 })
+    );
+    expect(verdict.false_acceptance).toBe(1 / 3);
+    expect(verdict.may_promote).toBe(false);
+    expect(verdict.merge_authorized).toBe(false);
+    expect(verdict.reasons).toContain("false acceptance exceeds frozen threshold");
+  });
+
+  it("blocks promotion when worst-risk false acceptance exceeds the frozen threshold", () => {
+    const corpus = loadFixture();
+    const verdict = evaluateEvalPromotion(
+      corpus,
+      matchingRun(corpus, { false_acceptances: 1, worst_risk_false_acceptances: 1 })
+    );
+    expect(verdict.worst_risk_false_acceptance).toBe(1);
+    expect(verdict.may_promote).toBe(false);
+    expect(verdict.reasons).toContain("worst-risk false acceptance exceeds frozen threshold");
+  });
 });

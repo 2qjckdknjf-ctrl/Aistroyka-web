@@ -295,6 +295,16 @@ export function evaluateEvalPromotion(
   if (!recordedVersion(run.worst_risk_slice) || measured.worst_risk_false_acceptance === "unavailable") {
     reasons.push("worst-risk slice measurement required");
   }
+  const maxFalseAcceptance = 1 - corpus.threshold;
+  if (typeof measured.false_acceptance === "number" && measured.false_acceptance > maxFalseAcceptance) {
+    reasons.push("false acceptance exceeds frozen threshold");
+  }
+  if (
+    typeof measured.worst_risk_false_acceptance === "number" &&
+    measured.worst_risk_false_acceptance > maxFalseAcceptance
+  ) {
+    reasons.push("worst-risk false acceptance exceeds frozen threshold");
+  }
 
   return {
     policy_version: EVAL_CORPUS_POLICY_VERSION,
