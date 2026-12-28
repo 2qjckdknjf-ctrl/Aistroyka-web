@@ -154,7 +154,14 @@ export function evaluateRetrievalAdmission(query: RetrievalQuery): RetrievalAdmi
     if (source.poisoned || containsSecrets(source.snippet)) {
       return deny("DENY", ["poisoned source denies retrieval"]);
     }
-    if (source.graph_truth && !source.vector_candidate) {
+    if (
+      source.modality === "unsupported" ||
+      !query.supported_modalities.includes(source.modality) ||
+      source.modality !== query.requested_modality
+    ) {
+      return deny("DENY", ["unsupported modality denies retrieval"]);
+    }
+    if (source.graph_truth) {
       return deny("DENY", ["graph truth is not a vector retrieval verdict"]);
     }
     allowed.push(source.source_id);

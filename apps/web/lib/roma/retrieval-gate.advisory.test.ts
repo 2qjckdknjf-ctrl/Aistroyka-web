@@ -80,6 +80,9 @@ describe("GROW-RETRIEVAL-011 advisory ACL gate", () => {
     expect(
       evaluateRetrievalAdmission(query({ sources: [source({ tenant_id: "tenant-b" })] })).decision
     ).toBe("DENY");
+    expect(
+      evaluateRetrievalAdmission(query({ sources: [source({ namespace: "repo:other" })] })).reasons
+    ).toContain("namespace mismatch denies retrieval");
   });
 
   it("invalidates deleted, revoked, stale, encoder-changed and partial-reindex sources", () => {
@@ -113,10 +116,26 @@ describe("GROW-RETRIEVAL-011 advisory ACL gate", () => {
     );
     expect(evaluateRetrievalAdmission(query({ requested_modality: "image" })).decision).toBe("DENY");
     expect(
+      evaluateRetrievalAdmission(query({ sources: [source({ modality: "image" })] })).reasons
+    ).toContain("unsupported modality denies retrieval");
+    expect(
+      evaluateRetrievalAdmission(query({ sources: [source({ modality: "unsupported" })] })).decision
+    ).toBe("DENY");
+    expect(
       evaluateRetrievalAdmission(
         query({ sources: [source({ graph_truth: true, vector_candidate: false })] })
       ).reasons
     ).toContain("graph truth is not a vector retrieval verdict");
+    expect(
+      evaluateRetrievalAdmission(
+        query({ sources: [source({ graph_truth: true, vector_candidate: true })] })
+      ).decision
+    ).toBe("DENY");
+    expect(
+      evaluateRetrievalAdmission(
+        query({ sources: [source({ snippet: "sk-abcdefghijklmnopqrstuvwxyz123456" })] })
+      ).reasons
+    ).toContain("poisoned source denies retrieval");
   });
 
   it("denies an external embedding call without an egress grant", () => {
