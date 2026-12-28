@@ -47,6 +47,7 @@
   "previous_content_digest": "sha256:cap002content01",
   "previous_schema_digest": "sha256:cap002schema01",
   "previous_permissions": ["project.read"],
+  "previous_dependencies": ["dep-auth-session"],
   "previous_tool_schema_digest": "sha256:cap002schema01",
   "tool_schema_digest": "sha256:cap002schema01",
   "alias": "",

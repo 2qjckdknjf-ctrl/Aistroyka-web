@@ -29,7 +29,7 @@ Registry key: publisher/source + pinned revision + content/schema digest.
 8. Approved-but-disabled capability does not execute.
 9. Runtime update cannot silently enable new functions.
 10. Executor cannot enable a capability.
-11. A changed digest, revision, permission, or tool schema cannot inherit enabled status.
+11. A changed digest, revision, permission, dependency, or tool schema cannot inherit enabled status.
 12. `CONTRACT_OK` is not enable, execution, merge, or release permission.
 
 JSON Schema: `capability_lifecycle.schema.json`. Fixture: `docs/roma/fixtures/capability_lifecycle.enabled.json`. Evaluator: `apps/web/lib/roma/capability-lifecycle.advisory.ts`.
