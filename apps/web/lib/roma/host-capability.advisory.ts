@@ -236,7 +236,9 @@ export function parseHostCapabilityGrant(
   if (!asString(obj.policy_digest) || asString(obj.policy_digest).length < 7) {
     return { error: "policy_digest required" };
   }
-  if (typeof obj.expires_at_ms !== "number") return { error: "expires_at_ms required" };
+  if (typeof obj.expires_at_ms !== "number" || !Number.isFinite(obj.expires_at_ms)) {
+    return { error: "expires_at_ms required" };
+  }
   if (typeof obj.repo_readonly !== "boolean") return { error: "repo_readonly must be boolean" };
   return { grant: obj as HostCapabilityGrant };
 }
@@ -262,7 +264,9 @@ export function parseHostCapabilityRequest(
     return { error: "resource_class invalid" };
   }
   if (!asString(obj.policy_digest)) return { error: "policy_digest required" };
-  if (typeof obj.now_ms !== "number") return { error: "now_ms required" };
+  if (typeof obj.now_ms !== "number" || !Number.isFinite(obj.now_ms)) {
+    return { error: "now_ms required" };
+  }
   for (const key of [
     "fs_control",
     "network_control",
@@ -294,7 +298,13 @@ export function evaluateHostCapability(
   if (grant.actor_id !== request.actor_id) reasons.push("actor mismatch");
   if (grant.run_id !== request.run_id) reasons.push("run mismatch");
   if (grant.policy_digest !== request.policy_digest) reasons.push("policy digest mismatch");
-  if (request.now_ms >= grant.expires_at_ms) reasons.push("expired grant");
+  if (
+    !Number.isFinite(request.now_ms) ||
+    !Number.isFinite(grant.expires_at_ms) ||
+    request.now_ms >= grant.expires_at_ms
+  ) {
+    reasons.push("expired grant");
+  }
   if (!grant.allowed_operations.includes(request.operation)) {
     reasons.push("operation not granted");
   }
