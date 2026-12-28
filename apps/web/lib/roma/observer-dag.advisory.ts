@@ -305,6 +305,8 @@ export function applyObserverEvent(
     return result("ACCEPT", next, ["CI event requeues the task; it does not mark DONE or merge"]);
   }
   if (event.type === "recover") {
+    next.lease_owner = null;
+    next.fence_token = next.fence_token + 1;
     return result("ACCEPT", next, ["recovery reruns fresh checks; it does not auto-DONE or merge"]);
   }
   return result("ACCEPT", next, ["advisory observer event accepted; no worker starts"]);

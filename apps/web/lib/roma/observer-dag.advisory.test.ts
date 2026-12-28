@@ -165,12 +165,50 @@ describe("GROW-OBSERVER-003 / SCHEDULER-004 task DAG (advisory)", () => {
 
   it("recovers by requeueing fresh checks rather than auto-DONE", () => {
     const recovered = applyObserverEvent(
-      readyState({ status: "RUNNING", last_sequence: 1, seen_event_ids: ["evt-start"] }),
+      readyState({
+        status: "RUNNING",
+        last_sequence: 1,
+        seen_event_ids: ["evt-start"],
+        lease_owner: "worker-1",
+      }),
       signedEvent({ event_id: "evt-recover", type: "recover", sequence: 2 }),
       matchingContext()
     );
     expect(recovered.status).toBe("READY");
     expect(recovered.merge_or_done).toBe(false);
+    expect(recovered.state.lease_owner).toBeNull();
+    expect(recovered.state.fence_token).toBe(2);
+
+    const staleRestart = applyObserverEvent(
+      recovered.state,
+      signedEvent({
+        event_id: "evt-restart-stale",
+        type: "start",
+        sequence: 3,
+        lease_owner: "worker-1",
+        fence_token: 1,
+      }),
+      matchingContext()
+    );
+    expect(staleRestart.decision).toBe("DENY");
+    expect(staleRestart.reasons).toContain("stale lease or fence cannot authorize work");
+    expect(staleRestart.status).toBe("READY");
+
+    const freshRestart = applyObserverEvent(
+      recovered.state,
+      signedEvent({
+        event_id: "evt-restart-fresh",
+        type: "start",
+        sequence: 3,
+        lease_owner: "worker-2",
+        fence_token: 2,
+      }),
+      matchingContext({ current_fence_token: 2 })
+    );
+    expect(freshRestart.decision).toBe("ACCEPT");
+    expect(freshRestart.status).toBe("RUNNING");
+    expect(freshRestart.authorize_work).toBe(false);
+    expect(freshRestart.merge_or_done).toBe(false);
   });
 
   it("reconciles an unknown effect before any retry", () => {

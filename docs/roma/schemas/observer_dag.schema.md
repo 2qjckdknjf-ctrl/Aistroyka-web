@@ -20,7 +20,7 @@ Task states: `READY` \| `RUNNING` \| `WAITING_CI` \| `WAITING_APPROVAL` \| `BLOC
 1. Untrusted, forged digest, source mismatch, check-name mismatch, tenant mismatch, stale SHA, stale/future timestamp, or out-of-order sequence → `DENY`.
 2. Replayed `event_id` → `NOOP`; the state does not change.
 3. `WAITING_CI` + `ci_passed` returns the task to `READY`. CI green is not `DONE` or merge.
-4. Recovery requeues fresh checks. It does not auto-`DONE` or merge.
+4. Recovery requeues fresh checks, clears the previous lease, and advances the fence. It does not auto-`DONE` or merge. A restarted start with the pre-recovery fence is denied.
 5. Unknown effect → `RECONCILE` before retry.
 6. Revoke cancels the task. A conflicting write set → `BLOCKED`.
 7. Stale lease/fence cannot authorize work.
