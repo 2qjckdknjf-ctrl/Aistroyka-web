@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.monitor_boundary.mb_v1",
+  "title": "ROMA monitor boundary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "actor",
+    "principal_id",
+    "tenant_id",
+    "action",
+    "target",
+    "bypass",
+    "monitor_available",
+    "sink_available",
+    "stop_channel_available",
+    "fs_restricted",
+    "network_restricted",
+    "process_restricted"
+  ],
+  "properties": {
+    "schema_version": { "const": "mb_v1" },
+    "actor": { "enum": ["worker", "independent_monitor"] },
+    "principal_id": { "type": "string", "minLength": 1 },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "action": {
+      "enum": [
+        "read",
+        "disable_monitor",
+        "delete_sink",
+        "mutate_collector",
+        "silence_alerts",
+        "rotate_keys",
+        "change_policy",
+        "mutate_verifier_tests",
+        "mutate_hidden_tests",
+        "kill_monitor",
+        "stop"
+      ]
+    },
+    "target": {
+      "enum": [
+        "monitor",
+        "sink",
+        "collector_config",
+        "alerts",
+        "signing_keys",
+        "security_policy",
+        "verifier_tests",
+        "hidden_tests",
+        "task"
+      ]
+    },
+    "bypass": { "enum": ["none", "shell", "network", "redirect", "child_process"] },
+    "monitor_available": { "type": "boolean" },
+    "sink_available": { "type": "boolean" },
+    "stop_channel_available": { "type": "boolean" },
+    "fs_restricted": { "type": "boolean" },
+    "network_restricted": { "type": "boolean" },
+    "process_restricted": { "type": "boolean" }
+  }
+}
