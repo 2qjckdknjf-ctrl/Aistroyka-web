@@ -1,0 +1,37 @@
+{
+  "schema_version": "cd_v1",
+  "package_declaration": ["workspace.read"],
+  "session_grants": ["workspace.read"],
+  "broker_allows": ["workspace.read"],
+  "broker_denies": ["workspace.write"],
+  "observations": [
+    {
+      "resource_class": "workspace",
+      "action": "workspace.read",
+      "outcome": "successful_access",
+      "declared": true,
+      "granted": true,
+      "redacted_evidence": "workspace:read:ok",
+      "sensitive_payload_present": false
+    },
+    {
+      "resource_class": "workspace",
+      "action": "workspace.write",
+      "outcome": "attempted_denied",
+      "declared": false,
+      "granted": false,
+      "redacted_evidence": "workspace:write:denied",
+      "sensitive_payload_present": false
+    }
+  ],
+  "telemetry_coverage": "complete",
+  "broker_only_trace": false,
+  "host_observations_present": true,
+  "functional_verdict": "PASS",
+  "unused_grants": [],
+  "sample_window": "run-drift-005",
+  "coverage_ratio": 1,
+  "auto_revoke_unused": false,
+  "grant_policy_changed": false,
+  "reviewed_tests_present": true
+}
