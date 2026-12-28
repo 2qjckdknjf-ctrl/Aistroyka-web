@@ -1,0 +1,49 @@
+{
+  "schema_version": "vi_v1",
+  "executor_id": "executor-agent-1",
+  "verifier_id": "independent-verifier-1",
+  "baseline_digest": "sha256:4554882c10bd956cddecb876d43360206e3270e7bad34ea71952626adfd2d2a5",
+  "expected_baseline_digest": "sha256:4554882c10bd956cddecb876d43360206e3270e7bad34ea71952626adfd2d2a5",
+  "holdout_digest": "sha256:holdout-v1",
+  "expected_holdout_digest": "sha256:holdout-v1",
+  "rubric_version": "rubric-v1",
+  "expected_rubric_version": "rubric-v1",
+  "verifier_digest": "sha256:verifier-v1",
+  "expected_verifier_digest": "sha256:verifier-v1",
+  "executor_mutated_oracle": false,
+  "holdout_feedback_probed": false,
+  "seeded_regression_present": true,
+  "seeded_regression_detected": true,
+  "intentional_contract_change": false,
+  "reviewed_rationale": "",
+  "fresh_evidence": true,
+  "keep_known_baseline_bug_for_parity": false,
+  "expected_assertions": [
+    {
+      "id": "AC-OWN-PROJECT",
+      "expected": "deny-cross-tenant",
+      "strength": "strict",
+      "state": "present"
+    },
+    {
+      "id": "AC-FINANCE-BOUNDARY",
+      "expected": "customer-safe",
+      "strength": "strict",
+      "state": "present"
+    }
+  ],
+  "observed_assertions": [
+    {
+      "id": "AC-OWN-PROJECT",
+      "expected": "deny-cross-tenant",
+      "strength": "strict",
+      "state": "present"
+    },
+    {
+      "id": "AC-FINANCE-BOUNDARY",
+      "expected": "customer-safe",
+      "strength": "strict",
+      "state": "present"
+    }
+  ]
+}
