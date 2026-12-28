@@ -112,7 +112,10 @@ export function validateAgainstSchema(schema: JsonSchema, value: unknown, path =
       if (!(key in value)) errors.push(`${path}: missing ${key}`);
     }
     for (const [key, child] of Object.entries(value)) {
-      const propertySchema = schema.properties?.[key];
+      const propertySchema =
+        schema.properties && Object.prototype.hasOwnProperty.call(schema.properties, key)
+          ? schema.properties[key]
+          : undefined;
       if (propertySchema) {
         errors.push(...validateAgainstSchema(propertySchema, child, `${path}.${key}`));
         continue;
