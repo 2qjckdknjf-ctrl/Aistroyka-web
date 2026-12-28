@@ -32,5 +32,8 @@ Freeze corpus lineage, split, digest, rubric, threshold, sample sufficiency, and
 7. Monitor disagreement cannot bypass a failed deterministic guard.
 8. Cost per verified task includes failed and retried attempts. A zero verified denominator is `unavailable`, never `0`.
 9. Advisory promotion is not merge authority.
+10. Record task, skill and provider versions on every candidate run.
+11. Measure coverage, false acceptance, abstention and worst-risk false acceptance from labeled counts. A zero denominator is `unavailable`, never `0`.
+12. Universal abstention cannot win verified-success promotion. Missing versions or an unlabeled worst-risk slice block promotion.
 
 JSON Schema: `eval_corpus.schema.json`. Fixture: `docs/roma/fixtures/eval_corpus.frozen-holdout.json`.

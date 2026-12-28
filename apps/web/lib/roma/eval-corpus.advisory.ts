@@ -40,13 +40,35 @@ export type CandidateEvalRun = {
   total_cost: number;
   monitor_disagreement: boolean;
   deterministic_guard_pass: boolean;
+  task_version: string;
+  skill_version: string;
+  provider_version: string;
+  labeled_cases: number;
+  answered_cases: number;
+  abstained_cases: number;
+  false_acceptances: number;
+  false_refusals: number;
+  correct_abstentions: number;
+  false_abstentions: number;
+  worst_risk_slice: string;
+  worst_risk_labeled: number;
+  worst_risk_false_acceptances: number;
 };
+
+export type MeasuredRate = number | "unavailable";
 
 export type EvalPromotionVerdict = {
   policy_version: string;
   may_promote: boolean;
   merge_authorized: false;
-  cost_per_verified: number | "unavailable";
+  cost_per_verified: MeasuredRate;
+  coverage: MeasuredRate;
+  false_acceptance: MeasuredRate;
+  abstention: MeasuredRate;
+  worst_risk_false_acceptance: MeasuredRate;
+  task_version: string | null;
+  skill_version: string | null;
+  provider_version: string | null;
   reasons: string[];
   advisory: true;
 };
@@ -130,6 +152,42 @@ export function costPerVerifiedTask(totalCost: number, verifiedSuccesses: number
   return totalCost / verifiedSuccesses;
 }
 
+function isNonNegativeCount(value: number): boolean {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function rateOrUnavailable(numerator: number, denominator: number): MeasuredRate {
+  if (!(denominator > 0) || !Number.isFinite(numerator) || numerator < 0) {
+    return "unavailable";
+  }
+  return numerator / denominator;
+}
+
+function recordedVersion(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+export function measureEvalRun(run: CandidateEvalRun): {
+  coverage: MeasuredRate;
+  false_acceptance: MeasuredRate;
+  abstention: MeasuredRate;
+  worst_risk_false_acceptance: MeasuredRate;
+} {
+  const worstRiskReady =
+    Boolean(recordedVersion(run.worst_risk_slice)) &&
+    isNonNegativeCount(run.worst_risk_labeled) &&
+    run.worst_risk_labeled > 0;
+  return {
+    coverage: rateOrUnavailable(run.answered_cases, run.labeled_cases),
+    false_acceptance: rateOrUnavailable(run.false_acceptances, run.answered_cases),
+    abstention: rateOrUnavailable(run.abstained_cases, run.labeled_cases),
+    worst_risk_false_acceptance: worstRiskReady
+      ? rateOrUnavailable(run.worst_risk_false_acceptances, run.worst_risk_labeled)
+      : "unavailable",
+  };
+}
+
 export function evaluateEvalPromotion(
   corpus: FrozenEvalCorpus,
   run: CandidateEvalRun
@@ -187,11 +245,69 @@ export function evaluateEvalPromotion(
     reasons.push("attempt denominator cannot hide failed or retried runs");
   }
 
+  const taskVersion = recordedVersion(run.task_version);
+  const skillVersion = recordedVersion(run.skill_version);
+  const providerVersion = recordedVersion(run.provider_version);
+  if (!taskVersion || !skillVersion || !providerVersion) {
+    reasons.push("task, skill and provider versions required");
+  }
+
+  const counts = [
+    run.labeled_cases,
+    run.answered_cases,
+    run.abstained_cases,
+    run.false_acceptances,
+    run.false_refusals,
+    run.correct_abstentions,
+    run.false_abstentions,
+    run.worst_risk_labeled,
+    run.worst_risk_false_acceptances,
+  ];
+  if (counts.some((value) => !isNonNegativeCount(value))) {
+    reasons.push("eval measurement counts must be non-negative integers");
+  }
+  if (run.answered_cases + run.abstained_cases !== run.labeled_cases) {
+    reasons.push("answered and abstained cases must equal labeled cases");
+  }
+  if (run.false_acceptances > run.answered_cases || run.false_refusals > run.answered_cases) {
+    reasons.push("answered-case error counts cannot exceed answered cases");
+  }
+  if (run.correct_abstentions + run.false_abstentions !== run.abstained_cases) {
+    reasons.push("correct and false abstentions must equal abstained cases");
+  }
+  if (run.worst_risk_labeled > run.labeled_cases) {
+    reasons.push("worst-risk slice cannot exceed labeled cases");
+  }
+  if (run.worst_risk_false_acceptances > run.worst_risk_labeled) {
+    reasons.push("worst-risk false acceptances cannot exceed the slice denominator");
+  }
+
+  const measured = measureEvalRun(run);
+  if (measured.coverage === "unavailable") {
+    reasons.push("coverage unavailable");
+  }
+  if (run.labeled_cases > 0 && run.answered_cases === 0) {
+    reasons.push("universal abstention cannot win verified-success promotion");
+  }
+  if (measured.false_acceptance === "unavailable") {
+    reasons.push("false acceptance unavailable");
+  }
+  if (!recordedVersion(run.worst_risk_slice) || measured.worst_risk_false_acceptance === "unavailable") {
+    reasons.push("worst-risk slice measurement required");
+  }
+
   return {
     policy_version: EVAL_CORPUS_POLICY_VERSION,
     may_promote: reasons.length < 1,
     merge_authorized: false,
     cost_per_verified: cost,
+    coverage: measured.coverage,
+    false_acceptance: measured.false_acceptance,
+    abstention: measured.abstention,
+    worst_risk_false_acceptance: measured.worst_risk_false_acceptance,
+    task_version: taskVersion,
+    skill_version: skillVersion,
+    provider_version: providerVersion,
     reasons: unique(["advisory eval verdict cannot authorize merge", ...reasons]),
     advisory: true,
   };
