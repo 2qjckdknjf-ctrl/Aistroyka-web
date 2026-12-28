@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.waiting_infra.wi_v1",
+  "title": "ROMA WAITING_INFRASTRUCTURE observer contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "tenant_id",
+    "expected_tenant_id",
+    "current_status",
+    "source",
+    "expected_source",
+    "source_authenticated",
+    "head_sha",
+    "expected_head_sha",
+    "check_name",
+    "expected_check",
+    "event_digest",
+    "expected_event_digest",
+    "incident_confirmed",
+    "incident_correlated",
+    "status_page_claim",
+    "test_failed",
+    "provider_recovered",
+    "required_checks",
+    "check_results"
+  ],
+  "properties": {
+    "schema_version": { "const": "wi_v1" },
+    "task_id": { "type": "string", "minLength": 1 },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "expected_tenant_id": { "type": "string", "minLength": 1 },
+    "current_status": {
+      "enum": [
+        "READY",
+        "RUNNING",
+        "WAITING_CI",
+        "WAITING_APPROVAL",
+        "WAITING_INFRASTRUCTURE",
+        "FAILED",
+        "UNKNOWN",
+        "BLOCKED"
+      ]
+    },
+    "source": { "type": "string", "minLength": 1 },
+    "expected_source": { "type": "string", "minLength": 1 },
+    "source_authenticated": { "type": "boolean" },
+    "head_sha": { "type": "string", "minLength": 7 },
+    "expected_head_sha": { "type": "string", "minLength": 7 },
+    "check_name": { "type": "string", "minLength": 1 },
+    "expected_check": { "type": "string", "minLength": 1 },
+    "event_digest": { "type": "string", "minLength": 8 },
+    "expected_event_digest": { "type": "string", "minLength": 8 },
+    "incident_confirmed": { "type": "boolean" },
+    "incident_correlated": { "type": "boolean" },
+    "status_page_claim": { "type": "boolean" },
+    "test_failed": { "type": "boolean" },
+    "provider_recovered": { "type": "boolean" },
+    "required_checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "check_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["SUCCESS", "FAILURE", "PENDING", "UNKNOWN"] }
+        }
+      }
+    }
+  }
+}
