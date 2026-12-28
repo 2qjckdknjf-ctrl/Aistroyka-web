@@ -1,0 +1,16 @@
+{
+  "schema_version": "ar_v1",
+  "action_id": "ACT-RISK-002",
+  "claimed_risk": "R1",
+  "surface": "draft_pr",
+  "environment": "local",
+  "executes_code": false,
+  "mutates_production": false,
+  "changes_policy": false,
+  "executor_policy_change": false,
+  "tool_digest": "sha256:tool-r1",
+  "expected_tool_digest": "sha256:tool-r1",
+  "args_digest": "sha256:args-r1",
+  "plan_revision": "plan-r1",
+  "resource_id": "repo:Aistroyka-web"
+}
