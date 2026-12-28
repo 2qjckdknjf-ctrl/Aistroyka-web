@@ -184,7 +184,9 @@ function writeSetsConflict(left: string[], right: string[]): boolean {
 function nextStatus(current: TaskDagStatus, type: ObserverEventType): TaskDagStatus | { error: string } {
   switch (type) {
     case "enqueue":
-      return current === "READY" || current === "WAITING_CI" ? "READY" : { error: "enqueue not allowed" };
+      if (current === "READY") return "READY";
+      if (current === "WAITING_CI") return "WAITING_CI";
+      return { error: "enqueue not allowed" };
     case "start":
       return current === "READY" ? "RUNNING" : { error: "start requires READY" };
     case "ci_waiting":
@@ -205,7 +207,7 @@ function nextStatus(current: TaskDagStatus, type: ObserverEventType): TaskDagSta
     case "unknown_effect":
       return current;
     case "reconcile":
-      return current === "BLOCKED" || current === "RUNNING" ? "READY" : current;
+      return current === "BLOCKED" ? "READY" : current;
     default: {
       const exhaustive: never = type;
       return exhaustive;
@@ -259,7 +261,13 @@ export function applyObserverEvent(
   if (event.sequence !== state.last_sequence + 1) {
     return result("DENY", state, ["out-of-order event cannot authorize work"]);
   }
-  if (state.unknown_effect && event.type !== "reconcile") {
+  if (
+    state.unknown_effect &&
+    event.type !== "reconcile" &&
+    event.type !== "revoke" &&
+    event.type !== "cancel" &&
+    event.type !== "fail"
+  ) {
     return result("RECONCILE", state, ["unknown effect reconciles before retry"]);
   }
 
@@ -272,11 +280,14 @@ export function applyObserverEvent(
     }
     const writeSet = uniqueSorted(event.write_set ?? state.write_set);
     if (ctx.running_write_sets.some((running) => writeSetsConflict(writeSet, running))) {
+      if (state.status !== "READY") {
+        return result("DENY", state, ["start requires READY"]);
+      }
       const blocked = cloneState(state);
       blocked.status = "BLOCKED";
       blocked.seen_event_ids.push(event.event_id);
       blocked.last_sequence = event.sequence;
-      return result("DENY", blocked, ["write-set conflict blocks the task"]);
+      return result("ACCEPT", blocked, ["write-set conflict blocks the task"]);
     }
   }
 
@@ -300,6 +311,9 @@ export function applyObserverEvent(
   }
   if (event.type === "reconcile") {
     next.unknown_effect = false;
+    if (state.unknown_effect && state.status === "RUNNING") {
+      next.status = "READY";
+    }
   }
   if (event.type === "ci_passed") {
     return result("ACCEPT", next, ["CI event requeues the task; it does not mark DONE or merge"]);
