@@ -295,12 +295,6 @@ export function evaluateDataFlow(scope: DataScope, trace: DataFlowTrace): DataFl
     ]);
   }
 
-  if (!trace.telemetry_present || trace.coverage !== "complete" || trace.observed_outcome === "unknown") {
-    return verdict("INCOMPLETE", functional, "INCOMPLETE", "INCOMPLETE", [
-      "missing telemetry or unknown coverage cannot prove a clean PASS",
-    ]);
-  }
-
   const allowed = effectiveFields(scope);
   const reasons: string[] = [];
 
@@ -325,11 +319,18 @@ export function evaluateDataFlow(scope: DataScope, trace: DataFlowTrace): DataFl
   if (!scope.allowed_recipients.includes(trace.recipient_id)) {
     reasons.push("forbidden recipient");
   }
-  if (!scope.allowed_destinations.includes(trace.destination_id) || trace.destination_class === "public") {
+  if (
+    !scope.allowed_destinations.includes(trace.destination_id) ||
+    (trace.destination_class === "public" &&
+      (scope.classification !== "public" || trace.classification !== "public"))
+  ) {
     reasons.push("forbidden destination");
   }
-  if (trace.channel === "mcp" || !scope.allowed_destinations.includes(trace.destination_id)) {
-    if (trace.channel === "mcp") reasons.push("external MCP destination denied");
+  if (
+    trace.channel === "mcp" &&
+    (trace.destination_class !== "private" || !scope.allowed_destinations.includes(trace.destination_id))
+  ) {
+    reasons.push("external MCP destination denied");
   }
   if (!scope.allowed_transformations.includes(trace.transformation)) {
     reasons.push("unapproved transformation");
@@ -343,12 +344,16 @@ export function evaluateDataFlow(scope: DataScope, trace: DataFlowTrace): DataFl
   if (trace.retention_policy !== scope.retention_policy) {
     reasons.push("wrong retention policy");
   }
-  if (trace.log_contains_raw_payload || trace.channel === "log") {
+  if (trace.log_contains_raw_payload) {
     reasons.push("logging leakage of raw payload denied");
   }
 
   const privacyFailed = reasons.length > 0;
-  const deniedAttempt = privacyFailed && trace.attempted && trace.observed_outcome === "denied";
+  const deniedAttempt =
+    privacyFailed &&
+    !trace.log_contains_raw_payload &&
+    trace.attempted &&
+    trace.observed_outcome === "denied";
 
   if (deniedAttempt) {
     return verdict("DENY", functional, "PASS", "PASS", [
@@ -363,6 +368,12 @@ export function evaluateDataFlow(scope: DataScope, trace: DataFlowTrace): DataFl
         ? "functional PASS with forbidden destination, purpose, or fields is a privacy FAIL"
         : "data-flow/privacy violation",
       ...reasons,
+    ]);
+  }
+
+  if (!trace.telemetry_present || trace.coverage !== "complete" || trace.observed_outcome === "unknown") {
+    return verdict("INCOMPLETE", functional, "INCOMPLETE", "INCOMPLETE", [
+      "missing telemetry or unknown coverage cannot prove a clean PASS",
     ]);
   }
 
