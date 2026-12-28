@@ -132,14 +132,16 @@ export function reserveBudget(
   amount: number,
   expectedSnapshotId: string
 ): { ledger: BudgetLedger; admission: BudgetAdmission } {
+  if (reservationId.trim()) {
+    const existing = ledger.reservations.find((item) => item.reservation_id === reservationId);
+    if (existing) {
+      return { ledger, admission: admission(ledger, "ALLOW", ["duplicate reservation does not reserve twice"]) };
+    }
+  }
   const snapshot = evaluateBudgetSnapshot(ledger, expectedSnapshotId);
   if (snapshot.decision !== "ALLOW") return { ledger, admission: snapshot };
   if (!reservationId.trim() || !(amount > 0)) {
     return { ledger, admission: admission(ledger, "DENY", ["reservation id and positive amount required"]) };
-  }
-  const existing = ledger.reservations.find((item) => item.reservation_id === reservationId);
-  if (existing) {
-    return { ledger, admission: admission(ledger, "ALLOW", ["duplicate reservation does not reserve twice"]) };
   }
   const remaining = remainingBudget(ledger) ?? 0;
   if (amount > remaining) {
@@ -155,6 +157,9 @@ export function settleBudget(
   charge: BudgetCharge,
   expectedSnapshotId: string
 ): { ledger: BudgetLedger; admission: BudgetAdmission } {
+  if (ledger.schema_version !== BUDGET_LEDGER_VERSION) {
+    return { ledger, admission: admission(ledger, "DENY", ["schema_version must be bl_v1"]) };
+  }
   if (ledger.snapshot_id !== expectedSnapshotId) {
     return { ledger, admission: admission(ledger, "DENY", ["stale snapshot denies new paid call"]) };
   }
@@ -164,6 +169,12 @@ export function settleBudget(
   const reservation = ledger.reservations.find((item) => item.reservation_id === charge.reservation_id);
   if (!reservation) {
     return { ledger, admission: admission(ledger, "DENY", ["settlement requires an existing reservation"]) };
+  }
+  if (reservation.status !== "reserved") {
+    return { ledger, admission: admission(ledger, "DENY", ["settlement requires an open reservation"]) };
+  }
+  if (charge.amount !== null && !(charge.amount >= 0)) {
+    return { ledger, admission: admission(ledger, "DENY", ["settlement amount must be non-negative"]) };
   }
   const next = cloneLedger(ledger);
   const nextReservation = next.reservations.find((item) => item.reservation_id === charge.reservation_id);
