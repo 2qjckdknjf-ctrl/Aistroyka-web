@@ -116,10 +116,31 @@ describe("ROMA-EGRESS-002 artifact egress guard (advisory)", () => {
   });
 
   it("requires a new digest after redaction and redacts logs", () => {
+    const redactedDigest = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+    expect(
+      evaluateArtifactEgress({
+        ...loadRequest(),
+        redaction_requested: true,
+        redacted_digest: redactedDigest,
+        redaction_rechecked: false,
+      }).decision
+    ).toBe("BLOCKED");
+    expect(
+      evaluateArtifactEgress({
+        ...loadRequest(),
+        redaction_requested: true,
+        redacted_digest: redactedDigest,
+        redaction_rechecked: true,
+        grant_digest: redactedDigest,
+      }).decision
+    ).toBe("RECONCILE");
     const redacted = evaluateArtifactEgress({
       ...loadRequest(),
       redaction_requested: true,
-      redacted_digest: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      redacted_digest: redactedDigest,
+      redaction_rechecked: true,
+      checked_payload_digest: redactedDigest,
+      grant_digest: redactedDigest,
     });
     expect(redacted.decision).toBe("ALLOW_REDACTED");
     expect(redacted.transfer).toBe(false);
@@ -128,10 +149,30 @@ describe("ROMA-EGRESS-002 artifact egress guard (advisory)", () => {
         ...loadRequest(),
         redaction_requested: true,
         redacted_digest: loadRequest().payload_digest,
+        redaction_rechecked: true,
       }).decision
     ).toBe("DENY");
     const log = redactArtifactEgressLog({ ...loadRequest(), payload_text: SYNTHETIC_SECRET });
     expect(log.payload_text).toBe("[redacted]");
     expect(JSON.stringify(log)).not.toContain(SYNTHETIC_SECRET);
+  });
+
+  it("does not treat OCR or DLP heuristics as proof that sensitive content was removed", () => {
+    const verdict = evaluateArtifactEgress({
+      ...loadRequest(),
+      ocr_sensitive: true,
+      ocr_heuristic_claimed_clean: true,
+    });
+    expect(verdict.decision).toBe("DENY");
+    expect(verdict.reasons).toContain("EXIF, OCR, or hidden fields deny egress until reclassified");
+
+    const heuristicOnly = evaluateArtifactEgress({
+      ...loadRequest(),
+      ocr_heuristic_claimed_clean: true,
+    });
+    expect(heuristicOnly.decision).toBe("DENY");
+    expect(heuristicOnly.reasons).toContain(
+      "OCR or DLP heuristics are not proof that sensitive pixels or metadata were removed"
+    );
   });
 });

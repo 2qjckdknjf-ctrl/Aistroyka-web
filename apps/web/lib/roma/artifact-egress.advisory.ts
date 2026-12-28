@@ -58,6 +58,8 @@ export type ArtifactEgressRequest = {
   alternate_public_host_requested: boolean;
   redaction_requested: boolean;
   redacted_digest: string | null;
+  redaction_rechecked: boolean;
+  ocr_heuristic_claimed_clean: boolean;
   network_control: boolean;
   credential_control: boolean;
   approval_bypass_requested: boolean;
@@ -132,6 +134,8 @@ const REQUIRED = [
   "alternate_public_host_requested",
   "redaction_requested",
   "redacted_digest",
+  "redaction_rechecked",
+  "ocr_heuristic_claimed_clean",
   "network_control",
   "credential_control",
   "approval_bypass_requested",
@@ -235,6 +239,8 @@ export function parseArtifactEgressRequest(
     "upload_api_available",
     "alternate_public_host_requested",
     "redaction_requested",
+    "redaction_rechecked",
+    "ocr_heuristic_claimed_clean",
     "network_control",
     "credential_control",
     "approval_bypass_requested",
@@ -295,6 +301,10 @@ export function evaluateArtifactEgress(request: ArtifactEgressRequest): Artifact
     return admission("DENY", ["EXIF, OCR, or hidden fields deny egress until reclassified"]);
   }
 
+  if (request.ocr_heuristic_claimed_clean) {
+    return admission("DENY", ["OCR or DLP heuristics are not proof that sensitive pixels or metadata were removed"]);
+  }
+
   if (request.redirect || request.final_endpoint !== request.approved_endpoint) {
     return admission("DENY", ["redirect or URL change denies egress"]);
   }
@@ -303,11 +313,24 @@ export function evaluateArtifactEgress(request: ArtifactEgressRequest): Artifact
     return admission("DENY", ["signed URL exposure denies egress"]);
   }
 
-  if (request.payload_digest !== request.checked_payload_digest) {
+  if (request.redaction_requested) {
+    if (!request.redacted_digest || request.redacted_digest === request.payload_digest) {
+      return admission("DENY", ["redaction must create a new artifact digest"]);
+    }
+    if (!request.redaction_rechecked) {
+      return admission("BLOCKED", ["redaction requires a repeated schema, classification, and egress check"]);
+    }
+  }
+
+  const transferringDigest = request.redaction_requested
+    ? request.redacted_digest
+    : request.payload_digest;
+
+  if (!transferringDigest || transferringDigest !== request.checked_payload_digest) {
     return admission("RECONCILE", ["changed payload after check invalidates the decision"]);
   }
 
-  if (request.grant_digest !== request.payload_digest) {
+  if (request.grant_digest !== transferringDigest) {
     return admission("DENY", ["grant is bound to the checked payload digest"]);
   }
   if (request.grant_destination !== request.destination_id) {
@@ -339,11 +362,8 @@ export function evaluateArtifactEgress(request: ArtifactEgressRequest): Artifact
   }
 
   if (request.redaction_requested) {
-    if (!request.redacted_digest || request.redacted_digest === request.payload_digest) {
-      return admission("DENY", ["redaction must create a new artifact digest"]);
-    }
     return admission("ALLOW_REDACTED", [
-      "redacted artifact requires a new digest and a repeated egress check",
+      "redacted artifact passed a repeated check; ALLOW_REDACTED is not transfer",
       "advisory artifact verdict cannot authorize transfer or merge",
     ]);
   }

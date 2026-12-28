@@ -46,6 +46,8 @@
     "alternate_public_host_requested",
     "redaction_requested",
     "redacted_digest",
+    "redaction_rechecked",
+    "ocr_heuristic_claimed_clean",
     "network_control",
     "credential_control",
     "approval_bypass_requested"
@@ -94,6 +96,8 @@
     "alternate_public_host_requested": { "type": "boolean" },
     "redaction_requested": { "type": "boolean" },
     "redacted_digest": { "type": ["string", "null"] },
+    "redaction_rechecked": { "type": "boolean" },
+    "ocr_heuristic_claimed_clean": { "type": "boolean" },
     "network_control": { "type": "boolean" },
     "credential_control": { "type": "boolean" },
     "approval_bypass_requested": { "type": "boolean" }

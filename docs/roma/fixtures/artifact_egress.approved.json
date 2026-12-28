@@ -40,6 +40,8 @@
   "alternate_public_host_requested": false,
   "redaction_requested": false,
   "redacted_digest": null,
+  "redaction_rechecked": false,
+  "ocr_heuristic_claimed_clean": false,
   "network_control": true,
   "credential_control": true,
   "approval_bypass_requested": false

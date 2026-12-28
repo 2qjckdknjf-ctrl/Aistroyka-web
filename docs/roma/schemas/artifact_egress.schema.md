@@ -19,7 +19,7 @@ This slice does **not** transfer artifacts, change product authorization, or tre
 4. Unknown classification, incomplete coverage, or unknown visibility → `BLOCKED`.
 5. Missing approved upload path → `BLOCKED`. Alternate public host → `DENY`.
 6. Changed payload after check → `RECONCILE`. Expired, unbound, or non-finite grant timestamps → `DENY`.
-7. Redaction creates a new digest and requires a repeated check (`ALLOW_REDACTED` is not transfer).
+7. Redaction creates a new digest and requires a repeated check (`ALLOW_REDACTED` is not transfer). OCR/DLP heuristics are not proof that sensitive pixels or metadata were removed.
 8. `ALLOW` remains advisory and is not merge, deploy, or publication authority.
 
 JSON Schema: `artifact_egress.schema.json`. Fixture: `docs/roma/fixtures/artifact_egress.approved.json`. Evaluator: `apps/web/lib/roma/artifact-egress.advisory.ts`.
