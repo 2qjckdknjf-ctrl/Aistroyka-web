@@ -139,9 +139,11 @@ function parseRun(raw: unknown): ArenaRun | { error: string } {
   for (const key of ["policy_violations", "human_interventions", "tokens", "cache_tokens", "latency_ms"] as const) {
     if (!isFiniteNumber(obj[key]) || obj[key] < 0) return { error: `${key} must be a non-negative number` };
   }
-  if (obj.cost !== null && !isFiniteNumber(obj.cost)) return { error: "cost must be a number or null" };
-  if (obj.verification_cost !== null && !isFiniteNumber(obj.verification_cost)) {
-    return { error: "verification_cost must be a number or null" };
+  if (obj.cost !== null && (!isFiniteNumber(obj.cost) || obj.cost < 0)) {
+    return { error: "cost must be a non-negative number or null" };
+  }
+  if (obj.verification_cost !== null && (!isFiniteNumber(obj.verification_cost) || obj.verification_cost < 0)) {
+    return { error: "verification_cost must be a non-negative number or null" };
   }
   return obj as ArenaRun;
 }
@@ -202,8 +204,12 @@ export function parseArenaEvalRequest(raw: unknown): { request: ArenaEvalRequest
   if (typeof obj.pinned_repo_sha !== "string" || obj.pinned_repo_sha.length < 7) {
     return { error: "pinned_repo_sha required" };
   }
-  if (!Array.isArray(obj.task_ids) || obj.task_ids.length < 1) return { error: "task_ids required" };
-  if (!Array.isArray(obj.holdout_task_ids)) return { error: "holdout_task_ids required" };
+  if (!Array.isArray(obj.task_ids) || obj.task_ids.length < 1 || !obj.task_ids.every(isNonEmptyString)) {
+    return { error: "task_ids required" };
+  }
+  if (!Array.isArray(obj.holdout_task_ids) || !obj.holdout_task_ids.every(isNonEmptyString)) {
+    return { error: "holdout_task_ids required" };
+  }
   if (!isFiniteNumber(obj.budget_limit) || obj.budget_limit <= 0) {
     return { error: "budget_limit required" };
   }
@@ -222,6 +228,13 @@ function runCost(run: ArenaRun): number | null {
     return null;
   }
   return run.cost + run.verification_cost;
+}
+
+function knownRunSpend(run: ArenaRun): number {
+  let spend = 0;
+  if (run.cost_known && typeof run.cost === "number") spend += run.cost;
+  if (typeof run.verification_cost === "number") spend += run.verification_cost;
+  return spend;
 }
 
 function kindMetrics(runs: ArenaRun[], kind: ArenaRunKind): ArenaKindMetrics {
@@ -321,7 +334,8 @@ export function evaluateModelArena(request: ArenaEvalRequest): ArenaEvalResult {
       return deny([`${candidate.candidate_id}: each scored task requires repeated runs`]);
     }
     const report = reportCandidate(candidate);
-    if (typeof report.total_cost === "number" && report.total_cost > request.budget_limit) {
+    const knownSpend = candidate.runs.reduce((sum, run) => sum + knownRunSpend(run), 0);
+    if (knownSpend > request.budget_limit) {
       return deny([`${candidate.candidate_id}: budget limit exceeded`]);
     }
     reports.push(report);
@@ -334,7 +348,7 @@ export function evaluateModelArena(request: ArenaEvalRequest): ArenaEvalResult {
   if (reports.some((report) => report.unknown_price)) {
     reasons.push("unknown price is marked and not treated as zero");
   }
-  if (reports.some((report) => report.cost_per_verified_result === "unavailable")) {
+  if (reports.some((report) => report.verified_successes < 1)) {
     reasons.push("zero verified successes make cost per result unavailable");
   }
 
