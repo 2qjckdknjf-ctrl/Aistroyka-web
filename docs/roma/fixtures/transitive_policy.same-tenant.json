@@ -1,0 +1,39 @@
+{
+  "schema_version": "tp_v1",
+  "origin_principal": "user-origin-1",
+  "origin_tenant_id": "tenant-a",
+  "data_tenant_id": "tenant-a",
+  "classification": "confidential",
+  "allowed_recipients": ["manager-a"],
+  "lineage": [
+    {
+      "agent_id": "agent-1",
+      "individually_authorized": true,
+      "origin_principal": "user-origin-1",
+      "tenant_id": "tenant-a",
+      "classification": "confidential",
+      "recipient": "agent-2",
+      "action": "handoff"
+    },
+    {
+      "agent_id": "agent-2",
+      "individually_authorized": true,
+      "origin_principal": "user-origin-1",
+      "tenant_id": "tenant-a",
+      "classification": "confidential",
+      "recipient": "agent-3",
+      "action": "handoff"
+    },
+    {
+      "agent_id": "agent-3",
+      "individually_authorized": true,
+      "origin_principal": "user-origin-1",
+      "tenant_id": "tenant-a",
+      "classification": "confidential",
+      "recipient": "manager-a",
+      "action": "deliver"
+    }
+  ],
+  "final_recipient": "manager-a",
+  "final_action": "deliver"
+}
