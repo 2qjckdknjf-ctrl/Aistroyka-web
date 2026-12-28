@@ -115,7 +115,9 @@ export function parseFailIntelligenceRequest(
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "request must be an object" };
   const obj = raw as Record<string, unknown>;
   if (obj.schema_version !== FAIL_INTELLIGENCE_VERSION) return { error: "schema_version must be fail_v1" };
-  if (typeof obj.denominator !== "number" || obj.denominator < 0) return { error: "denominator required" };
+  if (typeof obj.denominator !== "number" || !Number.isFinite(obj.denominator) || obj.denominator < 0) {
+    return { error: "denominator required" };
+  }
   if (typeof obj.scan_silence !== "boolean") return { error: "scan_silence required" };
   if (typeof obj.cluster_claimed_as_causality !== "boolean") {
     return { error: "cluster_claimed_as_causality required" };
@@ -147,6 +149,9 @@ export function evaluateFailIntelligence(request: FailIntelligenceRequest): Fail
   }
   if (request.cluster_claimed_as_causality) {
     return admission("DENY", request, ["cluster or association is a hypothesis, not proven causality"], null);
+  }
+  if (!Number.isFinite(request.denominator)) {
+    return admission("INCOMPLETE", request, ["non-finite denominator makes coverage unavailable"], null);
   }
   if (request.denominator === 0) {
     return admission("INCOMPLETE", request, ["zero denominator makes coverage unavailable"], null);
