@@ -60,6 +60,7 @@ export type TaskDagState = {
 };
 
 export type ObserverContext = {
+  expected_source: string;
   expected_tenant_id: string;
   expected_commit_sha: string;
   current_fence_token: number;
@@ -227,6 +228,9 @@ export function applyObserverEvent(
   }
   if (digestObserverEvent(event) !== event.digest) {
     return result("DENY", state, ["forged event digest cannot authorize work"]);
+  }
+  if (!ctx.expected_source.trim() || event.source !== ctx.expected_source) {
+    return result("DENY", state, ["event source mismatch cannot authorize work"]);
   }
   if (event.tenant_id !== ctx.expected_tenant_id || event.tenant_id !== state.tenant_id) {
     return result("DENY", state, ["tenant mismatch"]);

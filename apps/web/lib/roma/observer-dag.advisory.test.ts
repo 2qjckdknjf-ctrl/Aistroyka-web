@@ -33,6 +33,7 @@ function readyState(overrides: Partial<TaskDagState> = {}): TaskDagState {
 
 function matchingContext(overrides: Partial<ObserverContext> = {}): ObserverContext {
   return {
+    expected_source: "github-checks",
     expected_tenant_id: "tenant-a",
     expected_commit_sha: SHA,
     current_fence_token: 1,
@@ -105,6 +106,12 @@ describe("GROW-OBSERVER-003 / SCHEDULER-004 task DAG (advisory)", () => {
         matchingContext()
       ).decision
     ).toBe("DENY");
+  });
+
+  it("denies an unexpected event source", () => {
+    expect(
+      applyObserverEvent(readyState(), signedEvent({ source: "forged-source" }), matchingContext()).reasons
+    ).toContain("event source mismatch cannot authorize work");
   });
 
   it("denies stale SHA and out-of-order events", () => {

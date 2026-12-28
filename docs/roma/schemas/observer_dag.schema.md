@@ -17,7 +17,7 @@ Task states: `READY` \| `RUNNING` \| `WAITING_CI` \| `WAITING_APPROVAL` \| `BLOC
 
 ## Deny / reconcile / requeue
 
-1. Untrusted, forged digest, tenant mismatch, stale SHA, stale/future timestamp, or out-of-order sequence → `DENY`.
+1. Untrusted, forged digest, source mismatch, tenant mismatch, stale SHA, stale/future timestamp, or out-of-order sequence → `DENY`.
 2. Replayed `event_id` → `NOOP`; the state does not change.
 3. `WAITING_CI` + `ci_passed` returns the task to `READY`. CI green is not `DONE` or merge.
 4. Recovery requeues fresh checks. It does not auto-`DONE` or merge.
