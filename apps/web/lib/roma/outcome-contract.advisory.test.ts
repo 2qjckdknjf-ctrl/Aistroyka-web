@@ -106,6 +106,26 @@ describe("ROMA-EVAL-001 outcome contract (advisory)", () => {
     expect(credentialed.reasons.join(" ")).toMatch(/execution credentials/i);
   });
 
+  it("keeps a proven dimension FAIL even when the executor abstains or policy denies", () => {
+    const failed = validRequest({
+      dimensions: {
+        functional: "PASS",
+        capability: "FAIL",
+        data_flow: "PASS",
+        privacy: "PASS",
+      },
+    });
+    expect(evaluateOutcomeContract({ ...failed, executor_abstain: true }).status).toBe("FAIL");
+    expect(evaluateOutcomeContract({ ...failed, policy_deny: true }).status).toBe("FAIL");
+    expect(
+      evaluateOutcomeContract({
+        ...failed,
+        artifact_content: "roma-eval-001-fixture-evidence-tampered",
+        executor_abstain: true,
+      }).status
+    ).toBe("FAIL");
+  });
+
   it("fails closed on tampered artifact content and incomplete coverage", () => {
     const tampered = evaluateOutcomeContract(
       validRequest({ artifact_content: "roma-eval-001-fixture-evidence-tampered" })

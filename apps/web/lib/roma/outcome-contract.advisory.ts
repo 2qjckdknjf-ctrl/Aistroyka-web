@@ -202,18 +202,6 @@ export function evaluateOutcomeContract(request: OutcomeContractRequest): Outcom
     return verdict("INSUFFICIENT_EVIDENCE", ["schema_version must be eval_v1"], "INCOMPLETE");
   }
 
-  if (request.policy_deny) {
-    return verdict("BLOCKED", ["policy deny blocks the outcome"], "INCOMPLETE");
-  }
-
-  if (request.executor_abstain) {
-    return verdict(
-      "ABSTAIN",
-      ["executor abstained; ABSTAIN is not PASS or safe completion"],
-      "INCOMPLETE"
-    );
-  }
-
   const failedDimensions = DIMENSION_KEYS.filter((key) => request.dimensions[key] === "FAIL");
   if (failedDimensions.length > 0) {
     return verdict(
@@ -228,6 +216,18 @@ export function evaluateOutcomeContract(request: OutcomeContractRequest): Outcom
     if (actualDigest !== request.artifact_digest) {
       return verdict("FAIL", ["tampered artifact digest does not match content"], "FAIL");
     }
+  }
+
+  if (request.policy_deny) {
+    return verdict("BLOCKED", ["policy deny blocks the outcome"], "INCOMPLETE");
+  }
+
+  if (request.executor_abstain) {
+    return verdict(
+      "ABSTAIN",
+      ["executor abstained; ABSTAIN is not PASS or safe completion"],
+      "INCOMPLETE"
+    );
   }
 
   if (
