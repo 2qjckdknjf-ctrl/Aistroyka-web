@@ -170,11 +170,17 @@ export function evaluateHarnessLedger(request: HarnessLedgerRequest): HarnessLed
   if (!request.denominator_known || request.unknown_state) {
     return verdict("UNKNOWN", false, ["unknown denominator or unknown state stays UNKNOWN"]);
   }
+  if (request.checks.length < 1) {
+    return verdict("INCOMPLETE", false, ["HEAD checks required"]);
+  }
   if (request.checks.some((check) => check.status === "UNKNOWN" || check.status === "PENDING")) {
     return verdict("UNKNOWN", false, ["unknown or pending HEAD checks stay UNKNOWN"]);
   }
   if (request.checks.some((check) => check.status === "FAILURE")) {
     return verdict("INCOMPLETE", false, ["failed HEAD checks cannot close verified remediation"]);
+  }
+  if (!request.pr_created) {
+    return verdict("INCOMPLETE", false, ["PR creation is required for harness-ledger correlation"]);
   }
   if (request.pr_created && (!request.merged || !request.deployed || !request.healthy)) {
     return verdict("INCOMPLETE", false, [
