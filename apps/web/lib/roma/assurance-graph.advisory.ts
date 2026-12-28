@@ -169,7 +169,7 @@ export function evaluateAssuranceGraph(
     if (ev.commit_sha !== ctx.commitSha) reasons.push(`evidence ${ev.id} stale commit`);
     if (ev.environment !== ctx.environment) reasons.push(`evidence ${ev.id} stale environment`);
     for (const field of ["artifact_hash", "recorded_at", "tool_version", "origin"] as const) {
-      if (typeof ev[field] !== "string" || !ev[field]) {
+      if (typeof ev[field] !== "string" || !asString(ev[field])) {
         reasons.push(`evidence ${ev.id} missing ${field}`);
       }
     }
@@ -181,7 +181,7 @@ export function evaluateAssuranceGraph(
     const content = ctx.artifacts?.[ev.id];
     if (typeof content !== "string") {
       reasons.push(`evidence ${ev.id} missing artifact content`);
-    } else if (hashValid && digestArtifactContent(content) !== hash) {
+    } else if (hashValid && digestArtifactContent(content) !== hash.toLowerCase()) {
       reasons.push(`evidence ${ev.id} tampered artifact`);
     }
   }
