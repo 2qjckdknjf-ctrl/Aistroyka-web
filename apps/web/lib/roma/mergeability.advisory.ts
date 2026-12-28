@@ -227,14 +227,18 @@ export function evaluateMergeability(request: MergeabilityRequest): Mergeability
   if (request.pr_head_sha !== request.expected_head_sha) reasons.push("exact HEAD SHA mismatch");
   if (request.base_sha !== request.expected_base_sha) reasons.push("exact base SHA mismatch");
 
+  if (request.required_ci.length < 1) reasons.push("required_ci required");
   for (const check of request.required_ci) {
     if (check.status !== "SUCCESS") {
       reasons.push(`required CI ${check.name} is ${check.status}`);
     }
   }
 
+  if (request.required_reviews.length < 1) reasons.push("required_reviews required");
   for (const review of request.required_reviews) {
-    if (review.reviewer === review.author) reasons.push("self-approval does not satisfy required review");
+    if (review.reviewer.trim() === review.author.trim()) {
+      reasons.push("self-approval does not satisfy required review");
+    }
     if (review.state !== "APPROVED") reasons.push(`required review from ${review.reviewer} is ${review.state}`);
   }
 
@@ -254,12 +258,13 @@ export function evaluateMergeability(request: MergeabilityRequest): Mergeability
     }
   }
 
+  if (request.verifier_verdicts.length < 1) reasons.push("verifier_verdicts required");
   const uniqueVerdicts = new Set(request.verifier_verdicts.map((item) => item.verdict));
   if (uniqueVerdicts.size > 1) reasons.push("independent verifier disagreement blocks eligibility");
   if (request.verifier_verdicts.some((item) => item.verdict !== "PASS" || item.digest.trim().length < 7)) {
     reasons.push("missing or incomplete independent verifier proof");
   }
-  const identities = request.verifier_verdicts.map((item) => item.identity);
+  const identities = request.verifier_verdicts.map((item) => item.identity.trim());
   if (new Set(identities).size !== identities.length) {
     reasons.push("duplicate verifier identity is not independent aggregation");
   }
