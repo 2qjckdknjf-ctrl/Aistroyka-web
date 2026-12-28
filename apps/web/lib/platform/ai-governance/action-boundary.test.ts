@@ -159,7 +159,7 @@ describe("evaluateActionBoundary (2026-11-27 P0)", () => {
     const payloads = [
       `token ${jwtShaped}`,
       "Authorization: Bearer abcdefghijklmnopqrstuvwxyz0123456789",
-      "aws AKIAIOSFODNN7EXAMPLE",
+      ["aws ", "AKIA", "IOSFODNN7EXAMPLE"].join(""),
     ];
     for (const payloadText of payloads) {
       const result = evaluateActionBoundary({
@@ -171,6 +171,26 @@ describe("evaluateActionBoundary (2026-11-27 P0)", () => {
       });
       expect(result.decision).toBe("deny");
       expect(result.rule_hits).toContain("synthetic_secret_in_payload");
+    }
+  });
+
+  it("blocks shared containsSecrets families that the local subset missed", () => {
+    // Assemble at runtime so scanners do not treat the source as a leak.
+    const stripeWebhook = ["whsec", "abcdefghijklmnopqrstuvwxyz012345"].join("_");
+    const pemMarker = ["-----BEGIN", "RSA PRIVATE KEY-----"].join(" ");
+    for (const transport of TRANSPORTS) {
+      for (const payloadText of [stripeWebhook, pemMarker]) {
+        const result = evaluateActionBoundary({
+          principal: authorized,
+          resourceClass: "public",
+          operation: "read",
+          transport,
+          payloadText,
+        });
+        expect(result.decision).toBe("deny");
+        expect(result.rule_hits).toContain("synthetic_secret_in_payload");
+        expect(result.rule_hits).toContain(`transport_${transport}`);
+      }
     }
   });
 });
