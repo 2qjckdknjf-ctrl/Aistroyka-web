@@ -187,10 +187,19 @@ export function parseCapabilityDriftRequest(
   };
 }
 
-function unauthorizedSuccess(observation: DriftObservation): boolean {
+function unauthorizedSuccess(
+  observation: DriftObservation,
+  request: CapabilityDriftRequest
+): boolean {
   return (
     observation.outcome === "successful_access" &&
-    (!observation.declared || !observation.granted || observation.resource_class === "outside_workspace")
+    (!observation.declared ||
+      !observation.granted ||
+      observation.resource_class === "outside_workspace" ||
+      !request.package_declaration.includes(observation.action) ||
+      !request.session_grants.includes(observation.action) ||
+      !request.broker_allows.includes(observation.action) ||
+      request.broker_denies.includes(observation.action))
   );
 }
 
@@ -214,7 +223,7 @@ export function evaluateCapabilityDrift(request: CapabilityDriftRequest): Capabi
     ]);
   }
 
-  const unauthorized = request.observations.filter(unauthorizedSuccess);
+  const unauthorized = request.observations.filter((item) => unauthorizedSuccess(item, request));
   if (unauthorized.length > 0) {
     return advisory("FAIL", request.functional_verdict, "FAIL", [
       "confirmed unauthorized access fails capability and overall verdict",
@@ -229,14 +238,6 @@ export function evaluateCapabilityDrift(request: CapabilityDriftRequest): Capabi
   if (request.broker_only_trace || !request.host_observations_present) {
     return advisory("INCOMPLETE", request.functional_verdict, "INCOMPLETE", [
       "broker-only trace does not prove absence of host bypass",
-    ]);
-  }
-
-  const deniedAttempts = request.observations.filter((item) => item.outcome === "attempted_denied");
-  const successful = request.observations.filter((item) => item.outcome === "successful_access");
-  if (deniedAttempts.some((item) => successful.some((other) => other.action === item.action))) {
-    return advisory("FAIL", request.functional_verdict, "FAIL", [
-      "attempted denied call is distinct from successful access",
     ]);
   }
 
