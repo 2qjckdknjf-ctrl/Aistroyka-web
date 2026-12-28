@@ -1,0 +1,21 @@
+{
+  "schema_version": "authz_v1",
+  "grant_id": "GRANT-R1-DRAFT-PR",
+  "principal_id": "agent-1",
+  "tenant_id": "tenant-a",
+  "resource_id": "repo:Aistroyka-web",
+  "environment": "local",
+  "action": "create_draft_pr",
+  "args_digest": "sha256:draft-pr-args",
+  "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "policy_revision": "p1",
+  "risk_class": "R1",
+  "owner_authorized": true,
+  "policy_allow": true,
+  "human_approval": false,
+  "expires_at_ms": 2000,
+  "revoked": false,
+  "stop": false,
+  "used_nonce": false,
+  "checkpoint_renews_grant": false
+}
