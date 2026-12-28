@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.observer_dag.od_v1",
+  "title": "ROMA observer task DAG event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "source",
+    "tenant_id",
+    "commit_sha",
+    "check",
+    "occurred_at",
+    "digest",
+    "task_id",
+    "type",
+    "sequence"
+  ],
+  "properties": {
+    "schema_version": { "const": "od_v1" },
+    "event_id": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1 },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "commit_sha": { "type": "string", "minLength": 7 },
+    "check": { "type": "string", "minLength": 1 },
+    "occurred_at": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "minLength": 7 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "type": {
+      "enum": [
+        "enqueue",
+        "start",
+        "ci_waiting",
+        "ci_passed",
+        "approval_waiting",
+        "approved",
+        "fail",
+        "cancel",
+        "revoke",
+        "recover",
+        "unknown_effect",
+        "reconcile"
+      ]
+    },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "lease_owner": { "type": "string", "minLength": 1 },
+    "fence_token": { "type": "integer", "minimum": 0 },
+    "write_set": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "trusted": { "type": "boolean" }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "od_v1",
+  "event_id": "evt-enqueue-1",
+  "source": "github-checks",
+  "tenant_id": "tenant-a",
+  "commit_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "check": "ci-check",
+  "occurred_at": "2026-12-28T13:30:00Z",
+  "digest": "sha256:e6ae43ba521ba5dcec5f6315eedd55101bcd99752fd9742da251f894b50ba3e0",
+  "task_id": "TASK-OBS-001",
+  "type": "enqueue",
+  "sequence": 1,
+  "trusted": true
+}
