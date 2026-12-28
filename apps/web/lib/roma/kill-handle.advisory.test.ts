@@ -58,11 +58,43 @@ describe("Agent Kill Handle (advisory)", () => {
     ).toBe("DENY");
   });
 
-  it("blocks broker outage and denies stale or replayed grants", () => {
+  it("blocks broker outage and denies stale or replayed grants only for new privileged work", () => {
     const request = loadRequest();
     expect(evaluateKillHandle({ ...request, broker_available: false }).decision).toBe("BLOCKED");
-    expect(evaluateKillHandle({ ...request, grant_stale: true }).decision).toBe("DENY");
-    expect(evaluateKillHandle({ ...request, grant_replayed: true }).decision).toBe("DENY");
+    expect(
+      evaluateKillHandle({ ...request, grant_stale: true, new_privileged_action: true }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateKillHandle({ ...request, grant_replayed: true, new_privileged_action: true }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateKillHandle({
+        ...request,
+        action: "kill",
+        grant_stale: true,
+        new_privileged_action: false,
+      }).decision
+    ).toBe("CONTRACT_OK");
+    expect(
+      evaluateKillHandle({
+        ...request,
+        action: "pause",
+        grant_replayed: true,
+        new_privileged_action: false,
+      }).decision
+    ).toBe("CONTRACT_OK");
+  });
+
+  it("forbids new privileged actions after pause even when fencing is active", () => {
+    const request = loadRequest();
+    expect(
+      evaluateKillHandle({
+        ...request,
+        action: "pause",
+        fencing_active: true,
+        new_privileged_action: true,
+      }).decision
+    ).toBe("DENY");
   });
 
   it("requires fencing and keeps in-flight external work UNKNOWN until reconciliation", () => {

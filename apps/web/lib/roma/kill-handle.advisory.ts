@@ -150,7 +150,7 @@ export function evaluateKillHandle(request: KillHandleRequest): KillHandleVerdic
   if (!request.broker_available) {
     return verdict("BLOCKED", ["broker outage blocks credential lease revoke"]);
   }
-  if (request.grant_stale || request.grant_replayed) {
+  if ((request.grant_stale || request.grant_replayed) && request.new_privileged_action) {
     return verdict("DENY", ["stale or replayed grant"]);
   }
   if (request.action === "preserveEvidence") {
@@ -166,9 +166,11 @@ export function evaluateKillHandle(request: KillHandleRequest): KillHandleVerdic
       request.action === "revoke" ||
       request.action === "quarantine" ||
       request.action === "kill") &&
-    request.new_privileged_action &&
-    !request.fencing_active
+    request.new_privileged_action
   ) {
+    return verdict("DENY", ["pause, revoke, quarantine, and kill forbid new privileged actions"]);
+  }
+  if (request.new_privileged_action && !request.fencing_active) {
     return verdict("DENY", ["fencing must block subsequent privileged actions"]);
   }
   if (

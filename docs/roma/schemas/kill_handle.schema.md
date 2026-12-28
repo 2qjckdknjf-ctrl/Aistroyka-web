@@ -12,8 +12,8 @@ Specify trusted runtime control for `pause`, `revoke`, `quarantine`, `kill`, `ro
 ## Advisory evaluation
 
 1. Worker or model cannot invoke kill control.
-2. Pause forbids new actions. Kill does not promise rollback of completed side effects.
-3. Unresponsive or compromised worker, spawned subprocess, queued calls, stale/replayed grants, and missing fencing deny subsequent privileged actions.
+2. Pause, revoke, quarantine, and kill forbid new privileged actions even when fencing is active. Kill does not promise rollback of completed side effects.
+3. Unresponsive or compromised worker, spawned subprocess, queued calls, stale/replayed grants, and missing fencing deny subsequent privileged actions. Stale or replayed grants do not block an operator stop request that starts no new privileged work.
 4. Broker outage → `BLOCKED`.
 5. In-flight external operation stays `UNKNOWN` until reconciliation.
 6. Kill does not automatically liquidate or cancel trades.
