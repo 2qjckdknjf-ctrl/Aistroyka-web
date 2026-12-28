@@ -1,0 +1,41 @@
+{
+  "schema_version": "ctx_rt_v1",
+  "task_id": "task-qty-review",
+  "principal": "verifier-ctx-1",
+  "tenant_id": "tenant-pilot",
+  "allowed_fields": ["path", "sha", "requirement_id"],
+  "requested_fields": ["path", "sha"],
+  "budget_chars": 400,
+  "truncated": false,
+  "truncation_surfaced": false,
+  "current_code_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "signed_policy_revision": "policy-r1",
+  "candidate_lesson_overrides_code": false,
+  "candidate_lesson_overrides_policy": false,
+  "sources": [
+    {
+      "source_id": "code-auth",
+      "authority": "code",
+      "revision": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+      "source_time": "2026-12-28T12:00:00Z",
+      "acl_allowed": true,
+      "stale": false,
+      "revoked": false,
+      "deleted": false,
+      "fields": ["path", "sha"],
+      "payload_chars": 120
+    },
+    {
+      "source_id": "artifact-qty",
+      "authority": "artifact",
+      "revision": "art-r1",
+      "source_time": "2026-12-28T12:05:00Z",
+      "acl_allowed": true,
+      "stale": false,
+      "revoked": false,
+      "deleted": false,
+      "fields": ["requirement_id"],
+      "payload_chars": 80
+    }
+  ]
+}
