@@ -1,0 +1,40 @@
+{
+  "schema_version": "rg_v1",
+  "tenant_id": "tenant-a",
+  "principal": "reviewer-1",
+  "namespace": "repo:aistroyka",
+  "expected_repo": "Aistroyka-web",
+  "expected_ref": "main",
+  "expected_commit_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "expected_revision": "r1",
+  "encoder_digest": "sha256:encoder-rg-v1",
+  "requested_modality": "code",
+  "supported_modalities": ["text", "code"],
+  "candidate_ids": ["SRC-AUTH-001"],
+  "partial_reindex": false,
+  "external_embedding_requested": false,
+  "egress_grant": false,
+  "sources": [
+    {
+      "source_id": "SRC-AUTH-001",
+      "tenant_id": "tenant-a",
+      "namespace": "repo:aistroyka",
+      "repo": "Aistroyka-web",
+      "ref": "main",
+      "commit_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+      "span": "apps/web/middleware.ts:1-20",
+      "revision": "r1",
+      "encoder_digest": "sha256:encoder-rg-v1",
+      "classification": "internal",
+      "acl": ["reviewer-1"],
+      "deleted": false,
+      "revoked": false,
+      "stale": false,
+      "poisoned": false,
+      "modality": "code",
+      "graph_truth": false,
+      "vector_candidate": true,
+      "snippet": "export function middleware() {}"
+    }
+  ]
+}

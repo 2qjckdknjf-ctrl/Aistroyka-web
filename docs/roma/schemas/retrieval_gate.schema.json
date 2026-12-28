@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.retrieval_gate.rg_v1",
+  "title": "ROMA retrieval gate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tenant_id",
+    "principal",
+    "namespace",
+    "expected_repo",
+    "expected_ref",
+    "expected_commit_sha",
+    "expected_revision",
+    "encoder_digest",
+    "requested_modality",
+    "supported_modalities",
+    "sources",
+    "candidate_ids",
+    "partial_reindex",
+    "external_embedding_requested",
+    "egress_grant"
+  ],
+  "properties": {
+    "schema_version": { "const": "rg_v1" },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "principal": { "type": "string", "minLength": 1 },
+    "namespace": { "type": "string", "minLength": 1 },
+    "expected_repo": { "type": "string", "minLength": 1 },
+    "expected_ref": { "type": "string", "minLength": 1 },
+    "expected_commit_sha": { "type": "string", "minLength": 7 },
+    "expected_revision": { "type": "string", "minLength": 1 },
+    "encoder_digest": { "type": "string", "minLength": 1 },
+    "requested_modality": { "enum": ["text", "code", "image", "audio", "unsupported"] },
+    "supported_modalities": {
+      "type": "array",
+      "items": { "enum": ["text", "code", "image", "audio", "unsupported"] }
+    },
+    "candidate_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "partial_reindex": { "type": "boolean" },
+    "external_embedding_requested": { "type": "boolean" },
+    "egress_grant": { "type": "boolean" },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "tenant_id",
+          "namespace",
+          "repo",
+          "ref",
+          "commit_sha",
+          "span",
+          "revision",
+          "encoder_digest",
+          "classification",
+          "acl",
+          "deleted",
+          "revoked",
+          "stale",
+          "poisoned",
+          "modality",
+          "graph_truth",
+          "vector_candidate"
+        ]
+      }
+    }
+  }
+}
