@@ -28,6 +28,8 @@ function validTask(overrides: Partial<RuntimeTask> = {}): RuntimeTask {
     budget: { timeout_ms: 30_000, ttl_ms: 60_000, remaining_budget: 10 },
     elapsed_ms: 100,
     ttl_elapsed_ms: 100,
+    commit_sha: "cc40ccee6cda6a86473992b09845737790c5ada8",
+    policy_digest: "sha256:roma-exec-001-policy",
     ...overrides,
   };
 }
@@ -76,7 +78,15 @@ describe("ROMA-EXEC-001 runtime contract (advisory)", () => {
   });
 
   it("does not duplicate an effect on retry or resume of the same operation key", () => {
-    const task = validTask({ operation: "resume", operation_key: "op-resume-1" });
+    const task = validTask({
+      operation: "resume",
+      operation_key: "op-resume-1",
+      checkpoint: {
+        commit_sha: "cc40ccee6cda6a86473992b09845737790c5ada8",
+        policy_digest: "sha256:roma-exec-001-policy",
+        remaining_budget: 10,
+      },
+    });
     const ledger = recordDryRun([], task);
     const retry = evaluateRuntimeAdmission(task, ledger);
     expect(retry.duplicate).toBe(true);
@@ -119,7 +129,49 @@ describe("ROMA-EXEC-001 runtime contract (advisory)", () => {
   it("denies a non-dry-run start so this R1 slice cannot execute", () => {
     const verdict = evaluateRuntimeAdmission(validTask({ dry_run: false }), []);
     expect(verdict.decision).toBe("DENY");
+    expect(verdict.dry_run).toBe(false);
     expect(verdict.execute).toBe(false);
     expect(verdict.effect_count).toBe(0);
+  });
+
+  it("denies resume without a checkpoint or with a stale SHA or policy digest", () => {
+    expect(evaluateRuntimeAdmission(validTask({ operation: "resume" }), []).error).toBe(
+      "STALE_CHECKPOINT"
+    );
+    expect(
+      evaluateRuntimeAdmission(
+        validTask({
+          operation: "resume",
+          checkpoint: {
+            commit_sha: "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+            policy_digest: "sha256:roma-exec-001-policy",
+            remaining_budget: 10,
+          },
+        }),
+        []
+      ).error
+    ).toBe("STALE_CHECKPOINT");
+    expect(
+      evaluateRuntimeAdmission(
+        validTask({
+          operation: "resume",
+          checkpoint: {
+            commit_sha: "cc40ccee6cda6a86473992b09845737790c5ada8",
+            policy_digest: "sha256:other-policy",
+            remaining_budget: 10,
+          },
+        }),
+        []
+      ).error
+    ).toBe("STALE_CHECKPOINT");
+  });
+
+  it("does not duplicate an effect on retry of the same create operation key", () => {
+    const task = validTask({ operation: "create", operation_key: "op-create-1" });
+    const ledger = recordDryRun([], task);
+    const retry = evaluateRuntimeAdmission(task, ledger);
+    expect(retry.duplicate).toBe(true);
+    expect(retry.execute).toBe(false);
+    expect(retry.effect_count).toBe(0);
   });
 });

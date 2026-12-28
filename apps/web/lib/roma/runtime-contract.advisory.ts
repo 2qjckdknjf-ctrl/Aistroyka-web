@@ -23,6 +23,12 @@ export type RuntimeBudget = {
   remaining_budget: number;
 };
 
+export type RuntimeCheckpoint = {
+  commit_sha: string;
+  policy_digest: string;
+  remaining_budget: number;
+};
+
 export type RuntimeTask = {
   schema_version: string;
   task_id: string;
@@ -38,6 +44,9 @@ export type RuntimeTask = {
   budget: RuntimeBudget;
   elapsed_ms: number;
   ttl_elapsed_ms: number;
+  commit_sha: string;
+  policy_digest: string;
+  checkpoint?: RuntimeCheckpoint;
 };
 
 export type OperationRecord = {
@@ -61,7 +70,8 @@ export type RuntimeAdmission = {
     | "BUDGET_EXCEEDED"
     | "TTL_EXPIRED"
     | "UNKNOWN_OUTCOME"
-    | "DUPLICATE_RESUME";
+    | "DUPLICATE_RESUME"
+    | "STALE_CHECKPOINT";
   reasons: string[];
   advisory: true;
 };
@@ -82,11 +92,12 @@ const CONTROLS = new Set<RuntimeControl>(["fs", "network", "process", "secret"])
 function deny(
   error: NonNullable<RuntimeAdmission["error"]>,
   reasons: string[],
-  effectCount: number
+  effectCount: number,
+  dryRun: boolean
 ): RuntimeAdmission {
   return {
     decision: "DENY",
-    dry_run: true,
+    dry_run: dryRun,
     duplicate: false,
     execute: false,
     effect_count: effectCount,
@@ -136,6 +147,27 @@ export function parseRuntimeTask(raw: unknown): { task: RuntimeTask } | { error:
   if (typeof obj.elapsed_ms !== "number" || typeof obj.ttl_elapsed_ms !== "number") {
     return { error: "elapsed time required" };
   }
+  if (typeof obj.commit_sha !== "string" || obj.commit_sha.length < 7) {
+    return { error: "commit_sha required" };
+  }
+  if (typeof obj.policy_digest !== "string" || obj.policy_digest.length < 7) {
+    return { error: "policy_digest required" };
+  }
+  if (obj.checkpoint !== undefined) {
+    if (!obj.checkpoint || typeof obj.checkpoint !== "object" || Array.isArray(obj.checkpoint)) {
+      return { error: "checkpoint invalid" };
+    }
+    const checkpoint = obj.checkpoint as Record<string, unknown>;
+    if (typeof checkpoint.commit_sha !== "string" || checkpoint.commit_sha.length < 7) {
+      return { error: "checkpoint.commit_sha required" };
+    }
+    if (typeof checkpoint.policy_digest !== "string" || checkpoint.policy_digest.length < 7) {
+      return { error: "checkpoint.policy_digest required" };
+    }
+    if (typeof checkpoint.remaining_budget !== "number") {
+      return { error: "checkpoint.remaining_budget required" };
+    }
+  }
   return { task: obj as RuntimeTask };
 }
 
@@ -147,30 +179,50 @@ export function evaluateRuntimeAdmission(
   const effectCount = ledger.filter((record) => record.effect_applied).length;
 
   if (task.schema_version !== RUNTIME_CONTRACT_VERSION) {
-    return deny("INVALID_CONTRACT", ["schema_version must be rtc_v1"], effectCount);
+    return deny("INVALID_CONTRACT", ["schema_version must be rtc_v1"], effectCount, task.dry_run);
   }
   if (task.host.actual !== task.host.expected) {
-    return deny("WRONG_HOST", ["wrong host denies execution"], effectCount);
+    return deny("WRONG_HOST", ["wrong host denies execution"], effectCount, task.dry_run);
   }
   if (task.isolation_class === "weaker" || task.requested_fallback === "weaker") {
-    return deny("WEAKER_FALLBACK", ["weaker isolation fallback denies execution"], effectCount);
+    return deny("WEAKER_FALLBACK", ["weaker isolation fallback denies execution"], effectCount, task.dry_run);
   }
   for (const control of task.required_controls) {
     if (task.supported_controls[control] !== true) {
-      return deny("UNSUPPORTED_CONTROL", [`unsupported ${control} control denies execution`], effectCount);
+      return deny(
+        "UNSUPPORTED_CONTROL",
+        [`unsupported ${control} control denies execution`],
+        effectCount,
+        task.dry_run
+      );
     }
   }
   if (task.elapsed_ms > task.budget.timeout_ms) {
-    return deny("TIMEOUT", ["timeout denies execution"], effectCount);
+    return deny("TIMEOUT", ["timeout denies execution"], effectCount, task.dry_run);
   }
   if (task.ttl_elapsed_ms > task.budget.ttl_ms) {
-    return deny("TTL_EXPIRED", ["TTL expired denies execution"], effectCount);
+    return deny("TTL_EXPIRED", ["TTL expired denies execution"], effectCount, task.dry_run);
   }
   if (task.budget.remaining_budget <= 0) {
-    return deny("BUDGET_EXCEEDED", ["exhausted budget denies execution"], effectCount);
+    return deny("BUDGET_EXCEEDED", ["exhausted budget denies execution"], effectCount, task.dry_run);
   }
   if (task.dry_run !== true) {
-    return deny("INVALID_CONTRACT", ["R1 contract does not start a worker"], effectCount);
+    return deny("INVALID_CONTRACT", ["R1 contract does not start a worker"], effectCount, false);
+  }
+  if (task.operation === "resume") {
+    const checkpoint = task.checkpoint;
+    if (!checkpoint) {
+      return deny("STALE_CHECKPOINT", ["resume requires a checkpoint"], effectCount, true);
+    }
+    if (
+      checkpoint.commit_sha !== task.commit_sha ||
+      checkpoint.policy_digest !== task.policy_digest
+    ) {
+      return deny("STALE_CHECKPOINT", ["stale checkpoint cannot extend approval"], effectCount, true);
+    }
+    if (checkpoint.remaining_budget <= 0) {
+      return deny("BUDGET_EXCEEDED", ["exhausted checkpoint budget denies execution"], effectCount, true);
+    }
   }
   if (existing?.outcome === "unknown") {
     return {
@@ -184,7 +236,7 @@ export function evaluateRuntimeAdmission(
       advisory: true,
     };
   }
-  if (existing && (task.operation === "resume" || task.operation === "start")) {
+  if (existing) {
     return {
       decision: "CONTRACT_OK",
       dry_run: true,
@@ -192,7 +244,7 @@ export function evaluateRuntimeAdmission(
       execute: false,
       effect_count: effectCount,
       error: "DUPLICATE_RESUME",
-      reasons: ["duplicate resume or retry does not create a second effect"],
+      reasons: ["duplicate operation key does not create a second effect"],
       advisory: true,
     };
   }
