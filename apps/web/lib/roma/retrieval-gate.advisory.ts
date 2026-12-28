@@ -122,42 +122,49 @@ export function evaluateRetrievalAdmission(query: RetrievalQuery): RetrievalAdmi
     return deny("INVALIDATE", ["partial reindex invalidates retrieval"]);
   }
 
-  const sources = new Map(query.sources.map((source) => [source.source_id, source]));
+  const sources = new Map<string, RetrievalSource[]>();
+  for (const source of query.sources) {
+    const existing = sources.get(source.source_id);
+    if (existing) existing.push(source);
+    else sources.set(source.source_id, [source]);
+  }
   const allowed: string[] = [];
 
   for (const candidateId of query.candidate_ids) {
-    const source = sources.get(candidateId);
-    if (!source) return deny("DENY", [`unknown source ${candidateId} denies retrieval`]);
-    if (source.tenant_id !== query.tenant_id) {
-      return deny("DENY", ["cross-tenant neighbor denies retrieval"]);
+    const matches = sources.get(candidateId);
+    if (!matches) return deny("DENY", [`unknown source ${candidateId} denies retrieval`]);
+    for (const source of matches) {
+      if (source.tenant_id !== query.tenant_id) {
+        return deny("DENY", ["cross-tenant neighbor denies retrieval"]);
+      }
+      if (source.namespace !== query.namespace) {
+        return deny("DENY", ["namespace mismatch denies retrieval"]);
+      }
+      if (!source.acl.includes(query.principal)) {
+        return deny("DENY", ["ACL denies retrieval before rerank or output"]);
+      }
+      if (source.deleted || source.revoked) {
+        return deny("INVALIDATE", ["deleted or revoked source invalidates retrieval"]);
+      }
+      if (
+        source.repo !== query.expected_repo ||
+        source.ref !== query.expected_ref ||
+        source.commit_sha !== query.expected_commit_sha ||
+        source.revision !== query.expected_revision
+      ) {
+        return deny("INVALIDATE", ["changed source SHA or revision invalidates retrieval"]);
+      }
+      if (source.stale || source.encoder_digest !== query.encoder_digest) {
+        return deny("INVALIDATE", ["stale source or encoder change invalidates retrieval"]);
+      }
+      if (source.poisoned || containsSecrets(source.snippet)) {
+        return deny("DENY", ["poisoned source denies retrieval"]);
+      }
+      if (source.graph_truth && !source.vector_candidate) {
+        return deny("DENY", ["graph truth is not a vector retrieval verdict"]);
+      }
     }
-    if (source.namespace !== query.namespace) {
-      return deny("DENY", ["namespace mismatch denies retrieval"]);
-    }
-    if (!source.acl.includes(query.principal)) {
-      return deny("DENY", ["ACL denies retrieval before rerank or output"]);
-    }
-    if (source.deleted || source.revoked) {
-      return deny("INVALIDATE", ["deleted or revoked source invalidates retrieval"]);
-    }
-    if (
-      source.repo !== query.expected_repo ||
-      source.ref !== query.expected_ref ||
-      source.commit_sha !== query.expected_commit_sha ||
-      source.revision !== query.expected_revision
-    ) {
-      return deny("INVALIDATE", ["changed source SHA or revision invalidates retrieval"]);
-    }
-    if (source.stale || source.encoder_digest !== query.encoder_digest) {
-      return deny("INVALIDATE", ["stale source or encoder change invalidates retrieval"]);
-    }
-    if (source.poisoned || containsSecrets(source.snippet)) {
-      return deny("DENY", ["poisoned source denies retrieval"]);
-    }
-    if (source.graph_truth && !source.vector_candidate) {
-      return deny("DENY", ["graph truth is not a vector retrieval verdict"]);
-    }
-    allowed.push(source.source_id);
+    allowed.push(candidateId);
   }
 
   return {
