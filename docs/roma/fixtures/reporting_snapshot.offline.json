@@ -1,0 +1,20 @@
+{
+  "schema_version": "obs_v1",
+  "source": "offline",
+  "coverage_fresh": 7,
+  "coverage_missing": 2,
+  "coverage_stale": 1,
+  "findings_open": 3,
+  "findings_reopened": 1,
+  "audit_gaps": 2,
+  "latency_samples_ms": [80, 120, 150, 400],
+  "incidents_recurring": 1,
+  "incidents_total": 4,
+  "verified_requirements": 5,
+  "cost_total": 15,
+  "cost_known": true,
+  "guard_false_positive": 1,
+  "guard_false_negative": 0,
+  "guard_adjudicated_total": 10,
+  "autonomy_raise_requested": false
+}
