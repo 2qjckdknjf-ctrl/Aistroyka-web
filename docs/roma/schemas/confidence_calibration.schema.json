@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.confidence_calibration.cal_v1",
+  "title": "ROMA confidence calibration request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "labels_frozen",
+    "labels_independent",
+    "min_samples",
+    "claimed_calibrated_from_verbal",
+    "claimed_calibrated_from_logit",
+    "samples"
+  ],
+  "properties": {
+    "schema_version": { "const": "cal_v1" },
+    "labels_frozen": { "type": "boolean" },
+    "labels_independent": { "type": "boolean" },
+    "min_samples": { "type": "integer", "minimum": 1 },
+    "claimed_calibrated_from_verbal": { "type": "boolean" },
+    "claimed_calibrated_from_logit": { "type": "boolean" },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "predicted_prob",
+          "predicted_label",
+          "independent_label",
+          "abstained",
+          "in_domain",
+          "evidence_sufficient",
+          "risk_slice",
+          "verbal_confidence",
+          "logit_confidence"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "predicted_prob": { "type": "number", "minimum": 0, "maximum": 1 },
+          "predicted_label": { "enum": ["PASS", "FAIL", "ABSTAIN"] },
+          "independent_label": { "enum": ["PASS", "FAIL"] },
+          "abstained": { "type": "boolean" },
+          "in_domain": { "type": "boolean" },
+          "evidence_sufficient": { "type": "boolean" },
+          "risk_slice": { "type": "string", "minLength": 1 },
+          "verbal_confidence": { "type": ["string", "null"] },
+          "logit_confidence": { "type": ["number", "null"] }
+        }
+      }
+    }
+  }
+}
