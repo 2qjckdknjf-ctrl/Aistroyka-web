@@ -456,7 +456,7 @@ private fun ProjectScreen(vm: CustomerViewModel) {
             color = V43.textPrimary,
         )
         ProgressBlock(view)
-        NotificationsBlock(state.notifications, state.notificationsUnread, vm)
+        NotificationsBlock(state.notifications, state.notificationsUnread, state.notificationsMessage, vm)
         RequestsBlock(view.clientRequests, vm)
         EstimatesBlock(view.customerEstimates, vm)
         ChangeOrdersBlock(state.changeOrders, vm)
@@ -496,6 +496,7 @@ private fun ProgressBlock(view: PortalProjectViewDto) {
 private fun NotificationsBlock(
     items: List<StakeholderNotificationDto>,
     unread: Int,
+    error: String?,
     vm: CustomerViewModel,
 ) {
     Text(
@@ -505,7 +506,13 @@ private fun NotificationsBlock(
         color = V43.textPrimary,
         modifier = if (unread > 0) Modifier.pilotAutomatorTag("pilot_customer_notifications_unread") else Modifier,
     )
-    if (items.isEmpty()) {
+    if (error != null) {
+        Text(
+            error,
+            color = V43.danger,
+            modifier = Modifier.pilotAutomatorTag("pilot_customer_notifications_error"),
+        )
+    } else if (items.isEmpty()) {
         Text(stringResource(R.string.customer_notifications_empty), color = V43.textSecondary)
     }
     items.take(12).forEach { item ->

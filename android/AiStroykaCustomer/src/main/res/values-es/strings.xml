@@ -19,6 +19,7 @@
     <string name="customer_progress_fmt">%1$d de %2$d tareas completadas</string>
     <string name="customer_notifications_title">Actualizaciones para usted</string>
     <string name="customer_notifications_empty">Aún no hay actualizaciones del portal.</string>
+    <string name="customer_notifications_error">No se pudieron cargar las actualizaciones.</string>
     <string name="customer_notification_mark_read">Marcar como leído</string>
     <string name="customer_notification_mark_error">No se pudo marcar como leído.</string>
     <string name="customer_requests_title">Solicitudes para usted</string>

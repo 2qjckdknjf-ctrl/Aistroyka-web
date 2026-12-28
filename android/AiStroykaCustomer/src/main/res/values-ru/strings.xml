@@ -19,6 +19,7 @@
     <string name="customer_progress_fmt">%1$d из %2$d задач выполнено</string>
     <string name="customer_notifications_title">Обновления для вас</string>
     <string name="customer_notifications_empty">Пока нет обновлений портала.</string>
+    <string name="customer_notifications_error">Не удалось загрузить обновления.</string>
     <string name="customer_notification_mark_read">Отметить прочитанным</string>
     <string name="customer_notification_mark_error">Не удалось отметить прочитанным.</string>
     <string name="customer_requests_title">Запросы к вам</string>

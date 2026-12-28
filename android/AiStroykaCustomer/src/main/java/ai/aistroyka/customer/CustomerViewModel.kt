@@ -16,6 +16,7 @@ import ai.aistroyka.shared.ChangeOrderListItemDto
 import ai.aistroyka.shared.CustomerApi
 import ai.aistroyka.shared.CustomerAuthGate
 import ai.aistroyka.shared.CustomerNotificationErrorState
+import ai.aistroyka.shared.CustomerNotificationsLoad
 import ai.aistroyka.shared.PortalProjectDto
 import ai.aistroyka.shared.PortalProjectViewDto
 import ai.aistroyka.shared.SessionStore
@@ -55,6 +56,7 @@ data class CustomerUiState(
     val selectedChangeOrder: ChangeOrderDetailDto? = null,
     val notifications: List<StakeholderNotificationDto> = emptyList(),
     val notificationsUnread: Int = 0,
+    val notificationsMessage: String? = null,
     val actionMessage: String? = null,
     val choosePlanUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
     val registerUrl: String = BillingWebsiteUrls.registerAndSubscribe(),
@@ -499,18 +501,36 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 } catch (_: Exception) {
                     emptyList()
                 }
-                val notificationsPage = try {
-                    CustomerApi.stakeholderNotifications(projectId)
-                } catch (_: Exception) {
-                    null
+                val notificationsLoad = try {
+                    val page = CustomerApi.stakeholderNotifications(projectId)
+                    CustomerNotificationsLoad.afterFetch(
+                        previousItems = _state.value.notifications,
+                        previousUnread = _state.value.notificationsUnread,
+                        succeeded = true,
+                        items = page.data,
+                        unread = page.unread,
+                        failureMessage = null,
+                    )
+                } catch (e: Exception) {
+                    CustomerNotificationsLoad.afterFetch(
+                        previousItems = _state.value.notifications,
+                        previousUnread = _state.value.notificationsUnread,
+                        succeeded = false,
+                        items = null,
+                        unread = null,
+                        failureMessage = (e as? ApiError)?.let { mapApiErrorMessage(it) }
+                            ?: e.message
+                            ?: app.getString(R.string.customer_notifications_error),
+                    )
                 }
                 _state.update {
                     it.copy(
                         busy = false,
                         projectView = view,
                         changeOrders = changeOrders,
-                        notifications = notificationsPage?.data.orEmpty(),
-                        notificationsUnread = notificationsPage?.unread ?: 0,
+                        notifications = notificationsLoad.items,
+                        notificationsUnread = notificationsLoad.unread,
+                        notificationsMessage = notificationsLoad.error,
                     )
                 }
             } catch (e: ApiError) {
