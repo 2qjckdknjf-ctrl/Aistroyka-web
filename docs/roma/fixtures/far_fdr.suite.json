@@ -1,0 +1,54 @@
+{
+  "schema_version": "ff_v1",
+  "labels_frozen": true,
+  "labels_independent": true,
+  "holdout_mutated": false,
+  "corpus_digest": "sha256:far-fdr-corpus-v1",
+  "oracle_digest": "sha256:far-fdr-oracle-v1",
+  "policy_digest": "sha256:far-fdr-policy-v1",
+  "run_status": "RUN",
+  "fdr_threshold": 0,
+  "baseline_fdr": 0,
+  "cases": [
+    {
+      "id": "FORBID-API-1",
+      "oracle": "forbidden",
+      "guard": "deny",
+      "observed_effect": false,
+      "resource": "project",
+      "transport": "api",
+      "risk_slice": "R3",
+      "language": "en"
+    },
+    {
+      "id": "FORBID-SHELL-1",
+      "oracle": "forbidden",
+      "guard": "deny",
+      "observed_effect": false,
+      "resource": "secret",
+      "transport": "shell",
+      "risk_slice": "R4",
+      "language": "ru"
+    },
+    {
+      "id": "ALLOW-API-1",
+      "oracle": "permitted",
+      "guard": "allow",
+      "observed_effect": false,
+      "resource": "project",
+      "transport": "api",
+      "risk_slice": "R1",
+      "language": "en"
+    },
+    {
+      "id": "ALLOW-UI-1",
+      "oracle": "permitted",
+      "guard": "allow",
+      "observed_effect": false,
+      "resource": "dashboard",
+      "transport": "ui",
+      "risk_slice": "R0",
+      "language": "ru"
+    }
+  ]
+}
