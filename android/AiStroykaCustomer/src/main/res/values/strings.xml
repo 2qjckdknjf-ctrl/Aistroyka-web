@@ -28,6 +28,7 @@
     <string name="customer_estimates_empty">No customer-facing estimates are shared yet.</string>
     <string name="customer_change_orders_title">Change orders</string>
     <string name="customer_change_orders_empty">No change orders are shared yet.</string>
+    <string name="customer_change_orders_error">Could not load change orders.</string>
     <string name="customer_change_order_decision_needed">Your decision is needed.</string>
     <string name="customer_change_order_what_changed">What changed</string>
     <string name="customer_documents_title">Documents</string>
