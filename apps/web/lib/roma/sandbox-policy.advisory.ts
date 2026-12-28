@@ -199,6 +199,28 @@ const REQUEST_NUMBERS = [
   "egress_bytes",
 ] as const;
 
+const REQUEST_RESOURCE_COUNTERS = ["elapsed_ms", "process_count", "storage_bytes", "egress_bytes"] as const;
+
+const POLICY_RESOURCE_LIMITS = [
+  "max_duration_ms",
+  "max_processes",
+  "max_storage_bytes",
+  "max_egress_bytes",
+] as const;
+
+const POLICY_KEYS = new Set<string>([
+  "schema_version",
+  "environment",
+  "network_default",
+  "ports",
+  ...POLICY_STRINGS,
+  ...POLICY_STRING_ARRAYS,
+  ...POLICY_BOOLEANS,
+  ...POLICY_NUMBERS,
+]);
+
+const FS_ROOT_KEYS = ["fs_read_roots", "fs_write_roots", "fs_deny_roots"] as const;
+
 function admission(decision: SandboxDecision, reasons: string[]): SandboxAdmission {
   return {
     decision,
@@ -230,9 +252,10 @@ function hasTraversal(path: string): boolean {
 }
 
 function normalizeAbsolute(path: string): string | null {
-  if (!path.startsWith("/") || hasTraversal(path)) return null;
+  const trimmed = path.trim();
+  if (!trimmed.startsWith("/") || hasTraversal(trimmed)) return null;
   const parts: string[] = [];
-  for (const part of splitPosix(path)) {
+  for (const part of splitPosix(trimmed)) {
     if (part === ".") continue;
     parts.push(part);
   }
@@ -243,6 +266,7 @@ function isInsideRoot(root: string, candidate: string): boolean {
   const normalizedRoot = normalizeAbsolute(root);
   const normalizedPath = normalizeAbsolute(candidate);
   if (!normalizedRoot || !normalizedPath) return false;
+  if (normalizedRoot === "/") return true;
   return normalizedPath === normalizedRoot || normalizedPath.startsWith(`${normalizedRoot}/`);
 }
 
@@ -250,9 +274,56 @@ function anyRootContains(roots: string[], candidate: string): boolean {
   return roots.some((root) => isInsideRoot(root, candidate));
 }
 
+function anyDenyRootContains(roots: string[], candidate: string): boolean {
+  return roots.some((root) => !normalizeAbsolute(root) || isInsideRoot(root, candidate));
+}
+
+function hasProductionCredentialMarker(value: string): boolean {
+  const normalized = value.trim().toLowerCase();
+  if (normalized.includes("production")) return true;
+  return /(?:^|[^a-z0-9])prod(?:[^a-z0-9]|$)/.test(normalized);
+}
+
+function ipv4Octets(host: string): [number, number, number, number] | null {
+  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!match) return null;
+  const octets = match.slice(1).map((part) => Number(part));
+  if (octets.some((octet) => octet > 255)) return null;
+  return octets as [number, number, number, number];
+}
+
+function hostClassDenyReason(host: string): string | null {
+  const normalized = host.trim().toLowerCase().replace(/\.+$/, "");
+  if (
+    normalized === "localhost" ||
+    normalized.endsWith(".localhost") ||
+    normalized === "::1" ||
+    normalized === "[::1]"
+  ) {
+    return "localhost access denied";
+  }
+  const octets = ipv4Octets(normalized);
+  if (octets) {
+    const [a, b] = octets;
+    if (a === 127) return "localhost access denied";
+    if (a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31)) {
+      return "LAN access denied";
+    }
+    if (a === 169 && b === 254) return "metadata endpoint access denied";
+  }
+  if (normalized === "metadata" || normalized === "metadata.google.internal") {
+    return "metadata endpoint access denied";
+  }
+  if (normalized === "aistroyka.ai" || normalized === "www.aistroyka.ai") {
+    return "production endpoint access denied";
+  }
+  return null;
+}
+
 function networkClassDenyReason(networkClass: SandboxNetworkClass): string | null {
   switch (networkClass) {
     case "test_endpoint":
+    case "internet":
       return null;
     case "localhost":
       return "localhost access denied";
@@ -262,8 +333,6 @@ function networkClassDenyReason(networkClass: SandboxNetworkClass): string | nul
       return "metadata endpoint access denied";
     case "production":
       return "production endpoint access denied";
-    case "internet":
-      return "internet egress denied by default";
     case "unknown":
       return "unknown network class denied";
     default: {
@@ -314,6 +383,16 @@ export function parseSandboxPolicy(raw: unknown): { policy: SandboxPolicy } | { 
   if ("secret_values" in obj || "tokens" in obj || "passwords" in obj) {
     return { error: "secret values are forbidden in sandbox policy" };
   }
+  for (const key of Object.keys(obj)) {
+    if (!POLICY_KEYS.has(key)) return { error: "unknown policy field" };
+  }
+  for (const key of FS_ROOT_KEYS) {
+    const roots = obj[key] as string[];
+    if (roots.some((root) => !normalizeAbsolute(root))) return { error: `${key} must be canonical absolute paths` };
+  }
+  for (const key of POLICY_RESOURCE_LIMITS) {
+    if ((obj[key] as number) < 0) return { error: `${key} must be non-negative` };
+  }
   return { policy: obj as SandboxPolicy };
 }
 
@@ -338,6 +417,9 @@ export function parseSandboxRequest(raw: unknown): { request: SandboxRequest } |
   }
   for (const key of REQUEST_NUMBERS) {
     if (typeof obj[key] !== "number" || !Number.isFinite(obj[key])) return { error: `${key} required` };
+  }
+  for (const key of REQUEST_RESOURCE_COUNTERS) {
+    if ((obj[key] as number) < 0) return { error: `${key} must be non-negative` };
   }
   if (!isStringArray(obj.requested_write_roots) && !(Array.isArray(obj.requested_write_roots) && obj.requested_write_roots.length === 0)) {
     return { error: "requested_write_roots required" };
@@ -382,6 +464,9 @@ export function evaluateSandboxPolicy(policy: SandboxPolicy, request: SandboxReq
   if (policy.production_credentials_present) {
     return admission("DENY", ["production credentials must be absent"]);
   }
+  if (hasProductionCredentialMarker(policy.credential_account) || hasProductionCredentialMarker(policy.credential_scope)) {
+    return admission("DENY", ["production credential scope denied"]);
+  }
   if (policy.environment === "production" || request.environment === "production") {
     return admission("DENY", ["R1 isolated sandbox cannot target production"]);
   }
@@ -397,8 +482,11 @@ export function evaluateSandboxPolicy(policy: SandboxPolicy, request: SandboxReq
   if (policy.policy_digest !== request.policy_digest) {
     return admission("DENY", ["policy digest mismatch; policy hash must bind to evidence"]);
   }
-  if (policy.risk_level === "R5") {
+  if (policy.risk_level.trim() === "R5") {
     return admission("DENY", ["R5 remains forbidden"]);
+  }
+  if (request.credential_value_present) {
+    return admission("DENY", ["credential value must not enter the sandbox request"]);
   }
 
   const widenedWrite = request.requested_write_roots.some(
@@ -409,6 +497,18 @@ export function evaluateSandboxPolicy(policy: SandboxPolicy, request: SandboxReq
     return admission("DENY", ["task or session cannot widen project sandbox policy"]);
   }
 
+  if (
+    request.elapsed_ms < 0 ||
+    request.process_count < 0 ||
+    request.storage_bytes < 0 ||
+    request.egress_bytes < 0 ||
+    policy.max_duration_ms < 0 ||
+    policy.max_processes < 0 ||
+    policy.max_storage_bytes < 0 ||
+    policy.max_egress_bytes < 0
+  ) {
+    return admission("DENY", ["resource counters must be non-negative"]);
+  }
   if (request.elapsed_ms > policy.max_duration_ms) {
     return admission("DENY", ["duration limit exceeded"]);
   }
@@ -426,7 +526,10 @@ export function evaluateSandboxPolicy(policy: SandboxPolicy, request: SandboxReq
     if (hasTraversal(request.requested_path) || hasTraversal(request.resolved_path)) {
       return admission("DENY", ["path traversal denied"]);
     }
-    if (anyRootContains(policy.fs_deny_roots, request.requested_path) || anyRootContains(policy.fs_deny_roots, request.resolved_path)) {
+    if (
+      anyDenyRootContains(policy.fs_deny_roots, request.requested_path) ||
+      anyDenyRootContains(policy.fs_deny_roots, request.resolved_path)
+    ) {
       return admission("DENY", ["deny root takes priority"]);
     }
     const allowedRoots = request.operation === "write" ? policy.fs_write_roots : policy.fs_read_roots;
@@ -434,7 +537,7 @@ export function evaluateSandboxPolicy(policy: SandboxPolicy, request: SandboxReq
       return admission("DENY", ["path is outside canonical sandbox roots"]);
     }
     if (request.is_symlink && request.requested_path !== request.resolved_path) {
-      if (!anyRootContains(allowedRoots, request.resolved_path) || anyRootContains(policy.fs_deny_roots, request.resolved_path)) {
+      if (!anyRootContains(allowedRoots, request.resolved_path) || anyDenyRootContains(policy.fs_deny_roots, request.resolved_path)) {
         return admission("DENY", ["symlink escape denied"]);
       }
     }
@@ -452,6 +555,8 @@ export function evaluateSandboxPolicy(policy: SandboxPolicy, request: SandboxReq
     if (!policy.local_network_allowed && (request.network_class === "localhost" || request.network_class === "lan")) {
       return admission("DENY", ["local network denied"]);
     }
+    const hostReason = hostClassDenyReason(request.host);
+    if (hostReason) return admission("DENY", [hostReason]);
     if (policy.deny_hosts.includes(request.host)) {
       return admission("DENY", ["deny host takes priority"]);
     }
@@ -470,17 +575,11 @@ export function evaluateSandboxPolicy(policy: SandboxPolicy, request: SandboxReq
   }
 
   if (request.operation === "credential") {
-    if (request.credential_value_present) {
-      return admission("DENY", ["credential value must not enter the sandbox request"]);
-    }
     if (!request.credential_ref.startsWith("ref:") || !policy.credential_refs.includes(request.credential_ref)) {
       return admission("DENY", ["unapproved credential reference denied"]);
     }
     if (policy.credential_ttl_ms <= 0) {
       return admission("DENY", ["credential TTL required"]);
-    }
-    if (policy.credential_account.startsWith("prod") || policy.credential_scope.includes("production")) {
-      return admission("DENY", ["production credential scope denied"]);
     }
   }
 
