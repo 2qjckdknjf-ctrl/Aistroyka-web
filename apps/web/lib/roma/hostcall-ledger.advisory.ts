@@ -392,7 +392,7 @@ export function evaluateHostcallAction(
       if (existing?.status === "denied") {
         return deny(ledger, ["denied hostcall does not create an effect"], true);
       }
-      if (existing?.effect_applied || existing?.status === "applied" || existing?.status === "reconciled") {
+      if (existing?.effect_applied || existing?.status === "applied") {
         return verdict(
           "CONTRACT_OK",
           ledger,
@@ -464,6 +464,14 @@ export function evaluateHostcallAction(
           ["cancel does not reverse an already applied external effect"]
         );
       }
+      if (existing && needsReconcile(existing)) {
+        return verdict(
+          "RECONCILE",
+          ledger,
+          { attempted: true, denied: false, outcome: "unknown" },
+          ["unknown result reconciles before retry"]
+        );
+      }
       const next = upsertEntry(ledger, {
         call_key: action.call_key,
         kind: action.kind,
@@ -488,7 +496,7 @@ export function evaluateHostcallAction(
         next,
         existing
           ? cloneReceipt(existing.receipt)
-          : { attempted: true, denied: true, outcome: "denied" },
+          : { attempted: true, denied: false, outcome: "none" },
         ["git revert is not rollback of an external effect"]
       );
     }
@@ -500,6 +508,20 @@ export function evaluateHostcallAction(
       if (crashPosition === "before_effect") {
         if (existing?.effect_applied) {
           return deny(ledger, ["crash before effect cannot rewrite an applied hostcall"], true);
+        }
+        if (existing?.status === "cancelled") {
+          return deny(ledger, ["cancelled hostcall does not create an effect"], true);
+        }
+        if (existing?.status === "denied") {
+          return deny(ledger, ["denied hostcall does not create an effect"], true);
+        }
+        if (existing && needsReconcile(existing)) {
+          return verdict(
+            "RECONCILE",
+            ledger,
+            { attempted: true, denied: false, outcome: "unknown" },
+            ["unknown result reconciles before retry"]
+          );
         }
         const next = upsertEntry(ledger, {
           call_key: action.call_key,
