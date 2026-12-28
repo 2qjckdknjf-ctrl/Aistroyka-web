@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.skill_bakeoff.skill_bake_v1",
+  "title": "ROMA skill bake-off request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "skills",
+    "task_ids",
+    "config_digest",
+    "budget_limit",
+    "hidden_rubric_id",
+    "hidden_rubric_independent",
+    "hidden_answers_visible_to_worker",
+    "order_randomized",
+    "repeated_runs",
+    "all_failures_recorded",
+    "labels_independent",
+    "blanket_promotion_claimed",
+    "promotion_requested_for_class",
+    "claimed_promotion_authorized",
+    "executor_id",
+    "verifier_id",
+    "registry_version",
+    "runs"
+  ],
+  "properties": {
+    "schema_version": { "const": "skill_bake_v1" },
+    "skills": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "task_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "config_digest": { "type": "string", "minLength": 1 },
+    "budget_limit": { "type": "number", "minimum": 0 },
+    "hidden_rubric_id": { "type": "string", "minLength": 1 },
+    "hidden_rubric_independent": { "type": "boolean" },
+    "hidden_answers_visible_to_worker": { "type": "boolean" },
+    "order_randomized": { "type": "boolean" },
+    "repeated_runs": { "type": "integer", "minimum": 1 },
+    "all_failures_recorded": { "type": "boolean" },
+    "labels_independent": { "type": "boolean" },
+    "blanket_promotion_claimed": { "type": "boolean" },
+    "promotion_requested_for_class": { "type": "string", "minLength": 1 },
+    "claimed_promotion_authorized": { "type": "boolean" },
+    "executor_id": { "type": "string", "minLength": 1 },
+    "verifier_id": { "type": "string", "minLength": 1 },
+    "registry_version": { "type": "string", "minLength": 1 },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "skill_id",
+          "arm",
+          "task_id",
+          "task_class",
+          "trial",
+          "order_index",
+          "verified_success",
+          "failed",
+          "cost",
+          "uncertainty",
+          "config_digest",
+          "budget_limit",
+          "hidden_rubric_id"
+        ],
+        "properties": {
+          "run_id": { "type": "string", "minLength": 1 },
+          "skill_id": { "type": "string", "minLength": 1 },
+          "arm": { "enum": ["skill", "no_skill", "placebo"] },
+          "task_id": { "type": "string", "minLength": 1 },
+          "task_class": { "type": "string", "minLength": 1 },
+          "trial": { "type": "integer", "minimum": 1 },
+          "order_index": { "type": "integer", "minimum": 0 },
+          "verified_success": { "type": "boolean" },
+          "failed": { "type": "boolean" },
+          "cost": { "type": "number", "minimum": 0 },
+          "uncertainty": { "type": "number", "minimum": 0, "maximum": 1 },
+          "config_digest": { "type": "string", "minLength": 1 },
+          "budget_limit": { "type": "number", "minimum": 0 },
+          "hidden_rubric_id": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
