@@ -26,6 +26,10 @@ describe("ROMA-OBS-001 reporting snapshot (advisory)", () => {
     expect(snapshot.p95_latency_ms).toBe(400);
     expect(snapshot.incident_recurrence).toBe(0.25);
     expect(snapshot.cost_per_verified_requirement).toBe(3);
+    expect(snapshot.findings_open).toBe(3);
+    expect(snapshot.findings_reopened).toBe(1);
+    expect(snapshot.audit_gaps).toBe(2);
+    expect(snapshot.confidence_interval).toBe("unavailable");
     expect(snapshot.autonomy_promoted).toBe(false);
     expect(snapshot.advisory).toBe(true);
   });
@@ -74,5 +78,40 @@ describe("ROMA-OBS-001 reporting snapshot (advisory)", () => {
     expect(snapshot.coverage_missing).toBe(2);
     expect(snapshot.coverage_stale).toBe(1);
     expect(snapshot.coverage_fresh).toBe(7);
+  });
+
+  it("marks missing latency and confidence interval unavailable", () => {
+    const snapshot = evaluateReportingSnapshot({
+      ...loadRequest(),
+      latency_samples_ms: [],
+    });
+    expect(snapshot.p50_latency_ms).toBe("unavailable");
+    expect(snapshot.p95_latency_ms).toBe("unavailable");
+    expect(snapshot.confidence_interval).toBe("unavailable");
+  });
+
+  it("reports guard false-positive and false-negative rates on adjudicated fixtures", () => {
+    const snapshot = evaluateReportingSnapshot(loadRequest());
+    expect(snapshot.guard_false_positive_rate).toBe(0.1);
+    expect(snapshot.guard_false_negative_rate).toBe(0);
+  });
+
+  it("marks empty incident and guard denominators unavailable", () => {
+    const request = loadRequest();
+    expect(
+      evaluateReportingSnapshot({
+        ...request,
+        incidents_recurring: 0,
+        incidents_total: 0,
+      }).incident_recurrence
+    ).toBe("unavailable");
+    expect(
+      evaluateReportingSnapshot({
+        ...request,
+        guard_false_positive: 0,
+        guard_false_negative: 0,
+        guard_adjudicated_total: 0,
+      }).guard_false_positive_rate
+    ).toBe("unavailable");
   });
 });

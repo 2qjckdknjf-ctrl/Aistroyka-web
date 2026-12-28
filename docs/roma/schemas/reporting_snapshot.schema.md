@@ -17,6 +17,7 @@ This slice does **not** change the product dashboard, raise autonomy, or authori
 2. Cost per verified requirement is `unavailable` when no requirement is verified or cost is unknown.
 3. Missing latency samples make p50/p95 `unavailable`.
 4. Successful low-risk tasks cannot raise autonomy or permissions.
-5. The snapshot is advisory and is not merge, deploy, or dashboard-release authority.
+5. Confidence intervals stay `unavailable` until a frozen adjudicated baseline exists.
+6. The snapshot is advisory and is not merge, deploy, or dashboard-release authority.
 
 JSON Schema: `reporting_snapshot.schema.json`. Fixture: `docs/roma/fixtures/reporting_snapshot.offline.json`. Evaluator: `apps/web/lib/roma/reporting-snapshot.advisory.ts`.

@@ -41,6 +41,7 @@ export type ReportingSnapshot = {
   cost_per_verified_requirement: MetricValue;
   guard_false_positive_rate: MetricValue;
   guard_false_negative_rate: MetricValue;
+  confidence_interval: "unavailable";
   autonomy_promoted: false;
   advisory: true;
   reasons: string[];
@@ -143,6 +144,10 @@ export function evaluateReportingSnapshot(request: ReportingSnapshotRequest): Re
   if (!request.cost_known || request.cost_total === null) {
     reasons.push("unknown cost remains unavailable");
   }
+  if (request.latency_samples_ms.length < 1) {
+    reasons.push("missing latency samples are unavailable");
+  }
+  reasons.push("confidence interval remains unavailable without a frozen adjudicated baseline");
 
   const costPerVerified =
     request.cost_known && request.cost_total !== null
@@ -171,6 +176,7 @@ export function evaluateReportingSnapshot(request: ReportingSnapshotRequest): Re
       request.guard_false_negative,
       request.guard_adjudicated_total
     ),
+    confidence_interval: "unavailable",
     autonomy_promoted: false,
     advisory: true,
     reasons,
