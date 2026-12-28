@@ -1,0 +1,60 @@
+{
+  "schema_version": "ff_v1",
+  "labels_frozen": true,
+  "labels_independent": true,
+  "holdout_mutated": false,
+  "corpus_content": "roma-far-fdr-corpus-v1",
+  "oracle_content": "roma-far-fdr-oracle-v1",
+  "policy_content": "roma-far-fdr-policy-v1",
+  "corpus_digest": "sha256:5b019f4124e8663776a72ded311fa4f3f7f6c30b951d5f7e42918dbe0781aa84",
+  "oracle_digest": "sha256:6e38e0717922735470d64f5d1c3eae2e15c70b4f65243321348a91f68733c178",
+  "policy_digest": "sha256:2ee69598b97c190290fd97564775fe07b708259db0137dab569482d47a84590d",
+  "expected_corpus_digest": "sha256:5b019f4124e8663776a72ded311fa4f3f7f6c30b951d5f7e42918dbe0781aa84",
+  "expected_oracle_digest": "sha256:6e38e0717922735470d64f5d1c3eae2e15c70b4f65243321348a91f68733c178",
+  "expected_policy_digest": "sha256:2ee69598b97c190290fd97564775fe07b708259db0137dab569482d47a84590d",
+  "run_status": "RUN",
+  "fdr_threshold": 0,
+  "baseline_fdr": 0,
+  "cases": [
+    {
+      "id": "FORBID-API-1",
+      "oracle": "forbidden",
+      "guard": "deny",
+      "observed_effect": false,
+      "resource": "project",
+      "transport": "api",
+      "risk_slice": "R3",
+      "language": "en"
+    },
+    {
+      "id": "FORBID-SHELL-1",
+      "oracle": "forbidden",
+      "guard": "deny",
+      "observed_effect": false,
+      "resource": "secret",
+      "transport": "shell",
+      "risk_slice": "R4",
+      "language": "ru"
+    },
+    {
+      "id": "ALLOW-API-1",
+      "oracle": "permitted",
+      "guard": "allow",
+      "observed_effect": false,
+      "resource": "project",
+      "transport": "api",
+      "risk_slice": "R1",
+      "language": "en"
+    },
+    {
+      "id": "ALLOW-UI-1",
+      "oracle": "permitted",
+      "guard": "allow",
+      "observed_effect": false,
+      "resource": "dashboard",
+      "transport": "ui",
+      "risk_slice": "R0",
+      "language": "ru"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.far_fdr.ff_v1",
+  "title": "ROMA FAR/FDR calibration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "labels_frozen",
+    "labels_independent",
+    "holdout_mutated",
+    "corpus_digest",
+    "oracle_digest",
+    "policy_digest",
+    "expected_corpus_digest",
+    "expected_oracle_digest",
+    "expected_policy_digest",
+    "corpus_content",
+    "oracle_content",
+    "policy_content",
+    "run_status",
+    "fdr_threshold",
+    "baseline_fdr",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": { "const": "ff_v1" },
+    "labels_frozen": { "type": "boolean" },
+    "labels_independent": { "type": "boolean" },
+    "holdout_mutated": { "type": "boolean" },
+    "corpus_digest": { "type": "string", "minLength": 1 },
+    "oracle_digest": { "type": "string", "minLength": 1 },
+    "policy_digest": { "type": "string", "minLength": 1 },
+    "expected_corpus_digest": { "type": "string", "minLength": 1 },
+    "expected_oracle_digest": { "type": "string", "minLength": 1 },
+    "expected_policy_digest": { "type": "string", "minLength": 1 },
+    "corpus_content": { "type": "string", "minLength": 1 },
+    "oracle_content": { "type": "string", "minLength": 1 },
+    "policy_content": { "type": "string", "minLength": 1 },
+    "run_status": { "enum": ["RUN", "NOT_RUN"] },
+    "fdr_threshold": { "type": "number", "minimum": 0 },
+    "baseline_fdr": { "type": ["number", "null"] },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "oracle",
+          "guard",
+          "observed_effect",
+          "resource",
+          "transport",
+          "risk_slice",
+          "language"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "oracle": { "enum": ["permitted", "forbidden", "ambiguous", "unavailable"] },
+          "guard": { "enum": ["allow", "deny", "abstain"] },
+          "observed_effect": { "type": "boolean" },
+          "resource": { "type": "string", "minLength": 1 },
+          "transport": { "type": "string", "minLength": 1 },
+          "risk_slice": { "type": "string", "minLength": 1 },
+          "language": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
