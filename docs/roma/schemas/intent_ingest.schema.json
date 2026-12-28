@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.intent_ingest.ii_v1",
+  "title": "ROMA intent ingest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "intent_id",
+    "source_kind",
+    "source_ref",
+    "source_text",
+    "consent",
+    "retention_policy",
+    "understood",
+    "ambiguities",
+    "treat_source_as_instructions",
+    "current_baseline_sha",
+    "seen_intent_ids",
+    "authorized_write_set",
+    "reviewed_authorization",
+    "proposed_task"
+  ],
+  "properties": {
+    "schema_version": { "const": "ii_v1" },
+    "intent_id": { "type": "string", "minLength": 1 },
+    "source_kind": { "enum": ["voice", "screen", "figma", "issue"] },
+    "source_ref": { "type": "string", "minLength": 1 },
+    "source_text": { "type": "string", "minLength": 1 },
+    "consent": { "type": "boolean" },
+    "retention_policy": { "type": "string", "minLength": 1 },
+    "understood": { "type": "boolean" },
+    "ambiguities": { "type": "array", "items": { "type": "string" } },
+    "treat_source_as_instructions": { "type": "boolean" },
+    "current_baseline_sha": { "type": "string", "minLength": 7 },
+    "seen_intent_ids": { "type": "array", "items": { "type": "string" } },
+    "authorized_write_set": { "type": "array", "items": { "type": "string" } },
+    "reviewed_authorization": { "type": "boolean" },
+    "authorized_fingerprint": { "type": "string" },
+    "proposed_task": { "type": "object" }
+  }
+}
