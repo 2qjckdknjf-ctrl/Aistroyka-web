@@ -14,6 +14,7 @@ import ai.aistroyka.shared.ProductLegalLinks
 import ai.aistroyka.shared.ChangeOrderDetailDto
 import ai.aistroyka.shared.ChangeOrderListItemDto
 import ai.aistroyka.shared.CustomerApi
+import ai.aistroyka.shared.CustomerActionsLoad
 import ai.aistroyka.shared.CustomerAuthGate
 import ai.aistroyka.shared.CustomerChangeOrdersLoad
 import ai.aistroyka.shared.CustomerNotificationErrorState
@@ -300,20 +301,50 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 for (project in projects) {
                     collected += actionsForProject(project)
                 }
+                val load = CustomerActionsLoad.afterFetch(
+                    previousItems = _state.value.actions,
+                    succeeded = true,
+                    items = collected.sortedBy { row -> row.projectName.lowercase() },
+                    failureMessage = null,
+                )
                 _state.update {
                     it.copy(
                         actionsBusy = false,
                         projects = if (it.projects.isEmpty()) projects else it.projects,
-                        actions = collected.sortedBy { row -> row.projectName.lowercase() },
+                        actions = load.items,
+                        banner = load.error,
                     )
                 }
             } catch (e: ApiError) {
-                handleApiError(e)
+                if (e.isUnauthorized) {
+                    handleApiError(e)
+                } else {
+                    val load = CustomerActionsLoad.afterFetch(
+                        previousItems = _state.value.actions,
+                        succeeded = false,
+                        items = null,
+                        failureMessage = mapApiErrorMessage(e),
+                    )
+                    _state.update {
+                        it.copy(
+                            actionsBusy = false,
+                            actions = load.items,
+                            banner = load.error,
+                        )
+                    }
+                }
             } catch (e: Exception) {
+                val load = CustomerActionsLoad.afterFetch(
+                    previousItems = _state.value.actions,
+                    succeeded = false,
+                    items = null,
+                    failureMessage = e.message ?: app.getString(R.string.customer_actions_error),
+                )
                 _state.update {
                     it.copy(
                         actionsBusy = false,
-                        banner = e.message ?: app.getString(R.string.customer_actions_error),
+                        actions = load.items,
+                        banner = load.error,
                     )
                 }
             }
@@ -321,54 +352,46 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     }
 
     private suspend fun actionsForProject(project: PortalProjectDto): List<CustomerActionItem> {
-        return try {
-            val view = CustomerApi.portalProject(project.id)
-            val changeOrders = try {
-                CustomerApi.changeOrders(project.id)
-            } catch (_: Exception) {
-                emptyList()
+        val view = CustomerApi.portalProject(project.id)
+        val changeOrders = CustomerApi.changeOrders(project.id)
+        val projectName = project.name ?: project.id
+        val rows = mutableListOf<CustomerActionItem>()
+        for (request in view.clientRequests) {
+            if ((request.status ?: "").lowercase() == "open" &&
+                (request.actionMode ?: "") == "action_required"
+            ) {
+                rows += CustomerActionItem(
+                    id = "req-${request.id}",
+                    projectId = project.id,
+                    projectName = projectName,
+                    title = request.title ?: request.id,
+                    kindLabelRes = R.string.customer_actions_kind_request,
+                )
             }
-            val projectName = project.name ?: project.id
-            val rows = mutableListOf<CustomerActionItem>()
-            for (request in view.clientRequests) {
-                if ((request.status ?: "").lowercase() == "open" &&
-                    (request.actionMode ?: "") == "action_required"
-                ) {
-                    rows += CustomerActionItem(
-                        id = "req-${request.id}",
-                        projectId = project.id,
-                        projectName = projectName,
-                        title = request.title ?: request.id,
-                        kindLabelRes = R.string.customer_actions_kind_request,
-                    )
-                }
-            }
-            for (estimate in view.customerEstimates) {
-                if ((estimate.status ?: "").lowercase() == "sent") {
-                    rows += CustomerActionItem(
-                        id = "est-${estimate.id}",
-                        projectId = project.id,
-                        projectName = projectName,
-                        title = estimate.title ?: estimate.id,
-                        kindLabelRes = R.string.customer_actions_kind_estimate,
-                    )
-                }
-            }
-            for (order in changeOrders) {
-                if (order.needsCustomerDecision) {
-                    rows += CustomerActionItem(
-                        id = "co-${order.id}",
-                        projectId = project.id,
-                        projectName = projectName,
-                        title = order.title ?: order.id,
-                        kindLabelRes = R.string.customer_actions_kind_change_order,
-                    )
-                }
-            }
-            rows
-        } catch (_: Exception) {
-            emptyList()
         }
+        for (estimate in view.customerEstimates) {
+            if ((estimate.status ?: "").lowercase() == "sent") {
+                rows += CustomerActionItem(
+                    id = "est-${estimate.id}",
+                    projectId = project.id,
+                    projectName = projectName,
+                    title = estimate.title ?: estimate.id,
+                    kindLabelRes = R.string.customer_actions_kind_estimate,
+                )
+            }
+        }
+        for (order in changeOrders) {
+            if (order.needsCustomerDecision) {
+                rows += CustomerActionItem(
+                    id = "co-${order.id}",
+                    projectId = project.id,
+                    projectName = projectName,
+                    title = order.title ?: order.id,
+                    kindLabelRes = R.string.customer_actions_kind_change_order,
+                )
+            }
+        }
+        return rows
     }
 
     fun backToProject() {
