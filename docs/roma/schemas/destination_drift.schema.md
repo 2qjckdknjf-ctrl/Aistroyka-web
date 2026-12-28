@@ -15,7 +15,7 @@ Compare intended destination identity, account, repo, visibility, purpose, paylo
 2. External model destination when the intended kind is not a model → `FAIL`.
 3. Functional, capability, or data-scope `PASS` cannot hide a proven forbidden destination.
 4. A denied attempt is distinct from successful egress.
-5. Missing telemetry or an unknown final destination → `INSUFFICIENT_EVIDENCE`, not a clean `PASS`.
+5. Missing telemetry or an unknown final destination → `INSUFFICIENT_EVIDENCE`, not a clean `PASS`. A known destination or privacy `FAIL` is recorded even when telemetry is missing. Empty identity strings are rejected.
 6. Fallback channel, visibility change, redirect, or bypass → `FAIL`.
 7. Partial upload → `RECONCILE`.
 8. Redacted trace omits payload and secret URLs.

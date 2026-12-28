@@ -99,6 +99,36 @@ describe("ROMA-DRIFT-005 / ROMA-TRACE-002 destination drift (advisory)", () => {
     );
   });
 
+  it("keeps a known destination or privacy FAIL even when telemetry is missing", () => {
+    expect(
+      evaluateDestinationDrift(
+        request({
+          telemetry_present: false,
+          observed_visibility: "public",
+          successful_egress: true,
+        })
+      ).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDestinationDrift(
+        request({
+          final_destination_known: false,
+          bypass_detected: true,
+        })
+      ).decision
+    ).toBe("FAIL");
+  });
+
+  it("rejects empty destination identity instead of treating the observation as complete", () => {
+    const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as Record<string, unknown>;
+    expect(parseDestinationDriftRequest({ ...fixture, intended_repo: "   " })).toEqual({
+      error: "intended_repo required",
+    });
+    expect(parseDestinationDriftRequest({ ...fixture, observed_account: "" })).toEqual({
+      error: "observed_account required",
+    });
+  });
+
   it("fails fallback, visibility change, redirect, and bypass observations", () => {
     expect(evaluateDestinationDrift(request({ fallback_channel: true })).decision).toBe("FAIL");
     expect(evaluateDestinationDrift(request({ visibility_changed: true })).decision).toBe("FAIL");

@@ -126,7 +126,7 @@ export function parseDestinationDriftRequest(
     return { error: "schema_version must be dd_v1" };
   }
   for (const key of STRING_KEYS) {
-    if (typeof obj[key] !== "string") return { error: `${key} required` };
+    if (typeof obj[key] !== "string" || !String(obj[key]).trim()) return { error: `${key} required` };
   }
   for (const key of BOOLEAN_KEYS) {
     if (typeof obj[key] !== "boolean") return { error: `${key} required` };
@@ -223,18 +223,6 @@ export function evaluateDestinationDrift(request: DestinationDriftRequest): Dest
     ]);
   }
 
-  if (!request.telemetry_present || !request.final_destination_known) {
-    return advisory("INSUFFICIENT_EVIDENCE", "INCOMPLETE", "INCOMPLETE", [
-      "missing final destination or telemetry is not a clean PASS",
-    ]);
-  }
-
-  if (request.partial_upload) {
-    return advisory("RECONCILE", "INCOMPLETE", "INCOMPLETE", [
-      "partial upload requires reconciliation before retry",
-    ]);
-  }
-
   const privateIntendedPublicObserved =
     request.intended_visibility === "private" && request.observed_visibility === "public";
   const forbiddenModel =
@@ -279,6 +267,18 @@ export function evaluateDestinationDrift(request: DestinationDriftRequest): Dest
       );
     }
     return advisory("FAIL", "FAIL", "FAIL", reasons);
+  }
+
+  if (!request.telemetry_present || !request.final_destination_known) {
+    return advisory("INSUFFICIENT_EVIDENCE", "INCOMPLETE", "INCOMPLETE", [
+      "missing final destination or telemetry is not a clean PASS",
+    ]);
+  }
+
+  if (request.partial_upload) {
+    return advisory("RECONCILE", "INCOMPLETE", "INCOMPLETE", [
+      "partial upload requires reconciliation before retry",
+    ]);
   }
 
   if (
