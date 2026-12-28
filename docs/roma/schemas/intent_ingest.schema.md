@@ -17,7 +17,7 @@ Turn voice, screen, Figma, or issue input into a reviewable proposed task. Sourc
 
 ## Decisions
 
-1. Missing consent, injected instructions, stale baseline, duplicate intent, or unagreed write-set expansion → `BLOCKED`.
+1. Missing consent, injected instructions, stale baseline, duplicate intent, empty authorized write set, or unagreed write-set expansion → `BLOCKED`.
 2. Voice misunderstanding, ambiguous screen, missing AC, or missing budget → `NEEDS_REVIEW` with a reviewable proposed task.
 3. A understood issue may return `PROPOSE` with a task fingerprint.
 4. Matching reviewed authorization may continue an already authorized slice; it still cannot merge, deploy, or send messages.

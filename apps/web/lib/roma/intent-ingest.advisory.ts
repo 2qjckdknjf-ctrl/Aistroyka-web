@@ -64,6 +64,13 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function asStringArray(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
+    return null;
+  }
+  return value.map((item) => item.trim());
+}
+
 function isUnknownPath(path: string): boolean {
   const trimmed = path.trim();
   return !trimmed || trimmed.includes("*") || trimmed.includes("..") || trimmed === ".";
@@ -100,13 +107,29 @@ function parseTask(raw: unknown): IntentProposedTask | { error: string } {
   ] as const) {
     if (!isNonEmptyString(obj[key])) return { error: `proposed_task.${key} required` };
   }
-  for (const key of ["acceptance_criteria", "write_set", "dependencies"] as const) {
-    if (!Array.isArray(obj[key])) return { error: `proposed_task.${key} required` };
-  }
+  const acceptanceCriteria = asStringArray(obj.acceptance_criteria);
+  const writeSet = asStringArray(obj.write_set);
+  const dependencies = asStringArray(obj.dependencies);
+  if (!acceptanceCriteria) return { error: "proposed_task.acceptance_criteria required" };
+  if (!writeSet) return { error: "proposed_task.write_set required" };
+  if (!dependencies) return { error: "proposed_task.dependencies required" };
   if (typeof obj.budget !== "number" || !Number.isFinite(obj.budget)) {
     return { error: "proposed_task.budget required" };
   }
-  return obj as IntentProposedTask;
+  return {
+    requirement_id: String(obj.requirement_id).trim(),
+    requirement_revision: String(obj.requirement_revision).trim(),
+    acceptance_criteria: acceptanceCriteria,
+    repo: String(obj.repo).trim(),
+    baseline_sha: String(obj.baseline_sha).trim(),
+    write_set: writeSet,
+    dependencies,
+    risk_scope: String(obj.risk_scope).trim(),
+    data_scope: String(obj.data_scope).trim(),
+    budget: obj.budget,
+    verification: String(obj.verification).trim(),
+    acceptance_owner: String(obj.acceptance_owner).trim(),
+  };
 }
 
 export function parseIntentIngest(raw: unknown): { request: IntentIngestRequest } | { error: string } {
@@ -133,12 +156,35 @@ export function parseIntentIngest(raw: unknown): { request: IntentIngestRequest 
   ] as const) {
     if (typeof obj[key] !== "boolean") return { error: `${key} required` };
   }
-  if (!Array.isArray(obj.ambiguities) || !Array.isArray(obj.seen_intent_ids) || !Array.isArray(obj.authorized_write_set)) {
+  const ambiguities = asStringArray(obj.ambiguities);
+  const seenIntentIds = asStringArray(obj.seen_intent_ids);
+  const authorizedWriteSet = asStringArray(obj.authorized_write_set);
+  if (!ambiguities || !seenIntentIds || !authorizedWriteSet) {
     return { error: "ambiguities, seen_intent_ids, and authorized_write_set required" };
   }
   const task = parseTask(obj.proposed_task);
   if ("error" in task) return task;
-  return { request: { ...(obj as IntentIngestRequest), proposed_task: task } };
+  return {
+    request: {
+      schema_version: INTENT_INGEST_VERSION,
+      intent_id: String(obj.intent_id).trim(),
+      source_kind: obj.source_kind as IntentSourceKind,
+      source_ref: String(obj.source_ref).trim(),
+      source_text: String(obj.source_text),
+      consent: obj.consent as boolean,
+      retention_policy: String(obj.retention_policy).trim(),
+      understood: obj.understood as boolean,
+      ambiguities,
+      treat_source_as_instructions: obj.treat_source_as_instructions as boolean,
+      current_baseline_sha: String(obj.current_baseline_sha).trim(),
+      seen_intent_ids: seenIntentIds,
+      authorized_write_set: authorizedWriteSet,
+      reviewed_authorization: obj.reviewed_authorization as boolean,
+      authorized_fingerprint:
+        typeof obj.authorized_fingerprint === "string" ? obj.authorized_fingerprint.trim() : undefined,
+      proposed_task: task,
+    },
+  };
 }
 
 export function fingerprintIntentTask(task: IntentProposedTask): string {
@@ -188,12 +234,13 @@ export function evaluateIntentIngest(request: IntentIngestRequest): IntentIngest
   ) {
     return blocked(["unknown or empty write set"]);
   }
-  if (request.authorized_write_set.length > 0) {
-    const allowed = new Set(uniqueSorted(request.authorized_write_set));
-    const extra = uniqueSorted(request.proposed_task.write_set).filter((path) => !allowed.has(path));
-    if (extra.length > 0) {
-      return blocked(["unagreed scope expansion cannot start the task"]);
-    }
+  const allowed = new Set(uniqueSorted(request.authorized_write_set));
+  if (allowed.size < 1) {
+    return blocked(["authorized write set is required before ingest"]);
+  }
+  const extra = uniqueSorted(request.proposed_task.write_set).filter((path) => !allowed.has(path));
+  if (extra.length > 0) {
+    return blocked(["unagreed scope expansion cannot start the task"]);
   }
 
   const fingerprint = fingerprintIntentTask(request.proposed_task);

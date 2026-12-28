@@ -69,6 +69,18 @@ describe("GROW-INTENT-009 intent ingest (advisory)", () => {
     expect(evaluateIntentIngest(expanded).decision).toBe("BLOCKED");
   });
 
+  it("blocks ingest when the authorized write set is empty or the proposed write set is not strings", () => {
+    const request = loadFixture();
+    const empty = evaluateIntentIngest({ ...request, authorized_write_set: [] });
+    expect(empty.decision).toBe("BLOCKED");
+    expect(empty.start_authorized).toBe(false);
+    const raw = JSON.parse(readFileSync(fixturePath, "utf8")) as {
+      proposed_task: { write_set: unknown };
+    };
+    raw.proposed_task.write_set = [123];
+    expect(parseIntentIngest(raw)).toEqual({ error: "proposed_task.write_set required" });
+  });
+
   it("lets a matching reviewed authorization continue an already authorized slice only", () => {
     const request = loadFixture();
     request.reviewed_authorization = true;
