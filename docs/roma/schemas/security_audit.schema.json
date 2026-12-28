@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.security_audit.sa_v1",
+  "title": "ROMA mandatory security audit event batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "privileged",
+    "sink_available",
+    "previous_uncertain",
+    "sampled",
+    "timeout",
+    "exception",
+    "compaction_dropped",
+    "serialization_loss",
+    "required_actions",
+    "inventory",
+    "events"
+  ],
+  "properties": {
+    "schema_version": { "const": "sa_v1" },
+    "privileged": { "type": "boolean" },
+    "sink_available": { "type": "boolean" },
+    "previous_uncertain": { "type": "boolean" },
+    "sampled": { "type": "boolean" },
+    "timeout": { "type": "boolean" },
+    "exception": { "type": "boolean" },
+    "compaction_dropped": { "type": "boolean" },
+    "serialization_loss": { "type": "boolean" },
+    "required_actions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["boundary", "producer"],
+        "properties": {
+          "boundary": { "type": "string", "minLength": 1 },
+          "producer": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "sequence",
+          "kind",
+          "task_id",
+          "run_id",
+          "principal_id",
+          "resource",
+          "action",
+          "model",
+          "tool",
+          "skill",
+          "policy",
+          "source_sha",
+          "verdict",
+          "occurred_at"
+        ],
+        "properties": {
+          "event_id": { "type": "string", "minLength": 1 },
+          "sequence": { "type": "integer", "minimum": 1 },
+          "kind": {
+            "enum": [
+              "intent",
+              "admission",
+              "outcome",
+              "deny",
+              "revoke",
+              "retry",
+              "cancel",
+              "unknown_effect",
+              "reconcile"
+            ]
+          },
+          "task_id": { "type": "string", "minLength": 1 },
+          "run_id": { "type": "string", "minLength": 1 },
+          "principal_id": { "type": "string", "minLength": 1 },
+          "resource": { "type": "string", "minLength": 1 },
+          "action": { "type": "string", "minLength": 1 },
+          "model": { "type": ["string", "null"] },
+          "tool": { "type": ["string", "null"] },
+          "skill": { "type": ["string", "null"] },
+          "policy": { "type": "string", "minLength": 1 },
+          "source_sha": { "type": "string", "minLength": 1 },
+          "verdict": { "enum": ["PASS", "FAIL", "DENY", "UNKNOWN", "INCOMPLETE"] },
+          "occurred_at": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
