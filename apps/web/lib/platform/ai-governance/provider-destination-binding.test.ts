@@ -55,4 +55,22 @@ describe("assertAiProviderDestinationBinding", () => {
       })
     ).toThrow(ProviderDestinationBindingError);
   });
+
+  it("denies an approved host with a non-default port", () => {
+    expect(() =>
+      assertAiProviderDestinationBinding({
+        provider: "openai",
+        url: "https://api.openai.com:8443/v1/chat/completions",
+      })
+    ).toThrow(ProviderDestinationBindingError);
+  });
+
+  it("denies an approved host path outside the provider prefix", () => {
+    expect(() =>
+      assertAiProviderDestinationBinding({
+        provider: "openai",
+        url: "https://api.openai.com/admin/keys",
+      })
+    ).toThrow(ProviderDestinationBindingError);
+  });
 });

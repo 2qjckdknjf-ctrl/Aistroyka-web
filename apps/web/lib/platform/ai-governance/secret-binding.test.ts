@@ -108,4 +108,54 @@ describe("evaluateSecretSubstitution (ROMA-1202-02)", () => {
     const result = evaluateSecretSubstitution(req());
     expect(JSON.stringify(result)).not.toMatch(/sk-|ghp_|Bearer /i);
   });
+
+  it("denies a destination port that does not match the approved binding", () => {
+    const reference = ref({
+      destination: { scheme: "https", host: "api.openai.com", port: 443, pathPrefix: "/v1" },
+    });
+    const result = evaluateSecretSubstitution(
+      req({
+        reference,
+        destination: { scheme: "https", host: "api.openai.com", port: 8443, pathPrefix: "/v1" },
+      })
+    );
+    expect(result.decision).toBe("deny");
+    expect(result.rule_hits).toContain("destination_mismatch");
+  });
+
+  it("denies a path outside the approved prefix", () => {
+    const result = evaluateSecretSubstitution(
+      req({
+        destination: { scheme: "https", host: "api.openai.com", pathPrefix: "/admin" },
+      })
+    );
+    expect(result.decision).toBe("deny");
+    expect(result.rule_hits).toContain("destination_mismatch");
+  });
+
+  it("allows a child path under the approved prefix without widening the host", () => {
+    const result = evaluateSecretSubstitution(
+      req({
+        destination: { scheme: "https", host: "api.openai.com", pathPrefix: "/v1/chat/completions" },
+      })
+    );
+    expect(result.decision).toBe("allow");
+    expect(result.rule_hits).toContain("secret_binding_allow");
+  });
+
+  it("denies a policy revision that does not match the approved binding", () => {
+    const result = evaluateSecretSubstitution(req({ policyRevision: "policy.v4" }));
+    expect(result.decision).toBe("deny");
+    expect(result.rule_hits).toContain("policy_revision_mismatch");
+  });
+
+  it("denies an incomplete destination host", () => {
+    const result = evaluateSecretSubstitution(
+      req({
+        destination: { scheme: "https", host: "", pathPrefix: "/v1" },
+      })
+    );
+    expect(result.decision).toBe("deny");
+    expect(result.rule_hits).toContain("destination_mismatch");
+  });
 });
