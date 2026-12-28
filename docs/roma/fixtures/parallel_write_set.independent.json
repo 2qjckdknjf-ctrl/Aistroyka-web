@@ -1,0 +1,33 @@
+{
+  "schema_version": "par_v1",
+  "plan_id": "PAR-FIXTURE-001",
+  "integration_checked": true,
+  "tasks": [
+    {
+      "task_id": "TASK-A",
+      "identity_id": "agent-a",
+      "session_id": "session-a",
+      "workspace_id": "workspace-a",
+      "package_digest": "sha256:package-a",
+      "policy_digest": "sha256:policy-a",
+      "budget_id": "budget-a",
+      "write_set": ["apps/web/lib/roma/a.ts"],
+      "depends_on": [],
+      "state": "READY",
+      "claimed_done": false
+    },
+    {
+      "task_id": "TASK-B",
+      "identity_id": "agent-b",
+      "session_id": "session-b",
+      "workspace_id": "workspace-b",
+      "package_digest": "sha256:package-b",
+      "policy_digest": "sha256:policy-b",
+      "budget_id": "budget-b",
+      "write_set": ["apps/web/lib/roma/b.ts"],
+      "depends_on": [],
+      "state": "READY",
+      "claimed_done": false
+    }
+  ]
+}
