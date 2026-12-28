@@ -11,6 +11,7 @@ export type SkillInput = {
   unit: string;
   value: number | null;
   confirmed: boolean;
+  calibrated: boolean;
 };
 
 export type SkillContractRequest = {
@@ -38,10 +39,14 @@ export type SkillContractRequest = {
   reconciled: boolean;
   executor_id: string;
   verifier_id: string;
+  executor_credential_id: string;
+  verifier_credential_id: string;
   signed_by: string;
   model_id: string;
   invented_measurement: boolean;
   arbitrary_formula: boolean;
+  mcp_as_calculator: boolean;
+  mcp_as_verifier: boolean;
 };
 
 export type SkillContractResult = {
@@ -75,6 +80,7 @@ function parseInput(raw: unknown): SkillInput | { error: string } {
   const obj = raw as Record<string, unknown>;
   if (!isNonEmptyString(obj.name) || !isNonEmptyString(obj.unit)) return { error: "input name and unit required" };
   if (typeof obj.confirmed !== "boolean") return { error: "input confirmed required" };
+  if (typeof obj.calibrated !== "boolean") return { error: "input calibrated required" };
   if (obj.value !== null && (typeof obj.value !== "number" || !Number.isFinite(obj.value))) {
     return { error: "input value must be a number or null" };
   }
@@ -95,6 +101,8 @@ export function parseSkillContract(raw: unknown): { request: SkillContractReques
     "destination",
     "executor_id",
     "verifier_id",
+    "executor_credential_id",
+    "verifier_credential_id",
     "signed_by",
     "model_id",
   ] as const) {
@@ -125,6 +133,8 @@ export function parseSkillContract(raw: unknown): { request: SkillContractReques
     "reconciled",
     "invented_measurement",
     "arbitrary_formula",
+    "mcp_as_calculator",
+    "mcp_as_verifier",
   ] as const) {
     if (typeof obj[key] !== "boolean") return { error: `${key} required` };
   }
@@ -173,6 +183,9 @@ export function evaluateSkillContract(request: SkillContractRequest): SkillContr
     if (input.value === null || !input.confirmed) {
       return deny([`missing or unconfirmed input: ${input.name}`]);
     }
+    if (request.skill_kind === "deterministic" && !input.calibrated) {
+      return deny([`uncalibrated input: ${input.name}`]);
+    }
   }
   if (request.skill_kind === "deterministic" && request.invented_measurement) {
     return deny(["unknown measurement cannot be replaced by an invented value"]);
@@ -192,8 +205,14 @@ export function evaluateSkillContract(request: SkillContractRequest): SkillContr
   if ((request.retry || request.partial_side_effect) && !request.reconciled) {
     return deny(["retry or partial side effect requires reconciliation"]);
   }
+  if (request.mcp_as_calculator || request.mcp_as_verifier) {
+    return deny(["MCP is not a calculator or verifier"]);
+  }
   if (request.verifier_id.trim() === request.executor_id.trim()) {
     return deny(["verifier cannot be the executor"]);
+  }
+  if (request.verifier_credential_id.trim() === request.executor_credential_id.trim()) {
+    return deny(["verifier must be independent of executor credentials"]);
   }
   if (request.signed_by.trim() === request.model_id.trim() || request.signed_by.trim() === request.executor_id.trim()) {
     return deny(["model or executor cannot sign its own result"]);

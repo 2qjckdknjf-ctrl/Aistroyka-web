@@ -12,14 +12,15 @@ A skill is a versioned bounded operation: typed inputs, allowlisted algorithm/to
 ## Evaluation rules
 
 1. Only reviewed allowlisted algorithms and tools may be named.
-2. Wrong units, missing input, or an unconfirmed measurement deny a deterministic skill.
+2. Wrong units, missing input, an unconfirmed measurement, or an uncalibrated deterministic input deny a deterministic skill.
 3. Unknown measurement cannot be replaced by an invented value.
 4. Fabricated source or tool result denies the skill.
 5. Unauthorized mutation or destination denies the skill.
 6. Retry or partial side effect requires reconciliation.
 7. A changed skill digest denies the skill.
 8. Arbitrary formula or code cannot run under a skill name.
-9. The verifier must be independent of executor credentials. A model cannot sign its own result.
-10. Infer or research output stays advisory.
+9. MCP is an interface, not a calculator or verifier.
+10. The verifier must be independent of the executor identity and executor credentials. A model cannot sign its own result.
+11. Infer or research output stays advisory.
 
 Evaluator: `apps/web/lib/roma/skill-contract.advisory.ts`. Fixture: `docs/roma/fixtures/skill_contract.area.json`.

@@ -9,8 +9,8 @@
   "allowlisted_algorithms": ["area.rectangle.v1"],
   "allowlisted_tools": ["calculator.area.v1"],
   "inputs": [
-    { "name": "width", "unit": "m", "value": 3, "confirmed": true },
-    { "name": "height", "unit": "m", "value": 4, "confirmed": true }
+    { "name": "width", "unit": "m", "value": 3, "confirmed": true, "calibrated": true },
+    { "name": "height", "unit": "m", "value": 4, "confirmed": true, "calibrated": true }
   ],
   "required_unit": "m",
   "source_refs": ["redacted:drawing-span-1"],
@@ -26,8 +26,12 @@
   "reconciled": false,
   "executor_id": "executor-skill-1",
   "verifier_id": "verifier-skill-1",
+  "executor_credential_id": "cred-executor-skill-1",
+  "verifier_credential_id": "cred-verifier-skill-1",
   "signed_by": "verifier-skill-1",
   "model_id": "model-skill-1",
   "invented_measurement": false,
-  "arbitrary_formula": false
+  "arbitrary_formula": false,
+  "mcp_as_calculator": false,
+  "mcp_as_verifier": false
 }

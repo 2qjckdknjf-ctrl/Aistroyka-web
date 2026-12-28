@@ -29,10 +29,14 @@
     "reconciled",
     "executor_id",
     "verifier_id",
+    "executor_credential_id",
+    "verifier_credential_id",
     "signed_by",
     "model_id",
     "invented_measurement",
-    "arbitrary_formula"
+    "arbitrary_formula",
+    "mcp_as_calculator",
+    "mcp_as_verifier"
   ],
   "properties": {
     "schema_version": { "const": "sk_v1" },
@@ -59,9 +63,13 @@
     "reconciled": { "type": "boolean" },
     "executor_id": { "type": "string", "minLength": 1 },
     "verifier_id": { "type": "string", "minLength": 1 },
+    "executor_credential_id": { "type": "string", "minLength": 1 },
+    "verifier_credential_id": { "type": "string", "minLength": 1 },
     "signed_by": { "type": "string", "minLength": 1 },
     "model_id": { "type": "string", "minLength": 1 },
     "invented_measurement": { "type": "boolean" },
-    "arbitrary_formula": { "type": "boolean" }
+    "arbitrary_formula": { "type": "boolean" },
+    "mcp_as_calculator": { "type": "boolean" },
+    "mcp_as_verifier": { "type": "boolean" }
   }
 }

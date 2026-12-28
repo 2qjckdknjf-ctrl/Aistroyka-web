@@ -37,7 +37,7 @@ describe("ROMA skill contract (advisory)", () => {
     expect(
       evaluateSkillContract(
         request({
-          inputs: [{ name: "width", unit: "ft", value: 3, confirmed: true }],
+          inputs: [{ name: "width", unit: "ft", value: 3, confirmed: true, calibrated: true }],
         })
       ).reasons.join(" ")
     ).toMatch(/wrong units/i);
@@ -45,13 +45,20 @@ describe("ROMA skill contract (advisory)", () => {
     expect(
       evaluateSkillContract(
         request({
-          inputs: [{ name: "width", unit: "m", value: null, confirmed: false }],
+          inputs: [{ name: "width", unit: "m", value: null, confirmed: false, calibrated: false }],
         })
       ).decision
     ).toBe("DENY");
     expect(evaluateSkillContract(request({ invented_measurement: true })).reasons).toContain(
       "unknown measurement cannot be replaced by an invented value"
     );
+    expect(
+      evaluateSkillContract(
+        request({
+          inputs: [{ name: "width", unit: "m", value: 3, confirmed: true, calibrated: false }],
+        })
+      ).reasons
+    ).toContain("uncalibrated input: width");
   });
 
   it("denies fabricated source or tool result and unauthorized mutation or destination", () => {
@@ -87,6 +94,13 @@ describe("ROMA skill contract (advisory)", () => {
 
   it("keeps verifier independent and prevents the model from signing its own result", () => {
     expect(evaluateSkillContract(request({ verifier_id: "executor-skill-1" })).decision).toBe("DENY");
+    expect(
+      evaluateSkillContract(request({ verifier_credential_id: "cred-executor-skill-1" })).reasons
+    ).toContain("verifier must be independent of executor credentials");
+    expect(evaluateSkillContract(request({ mcp_as_calculator: true })).reasons).toContain(
+      "MCP is not a calculator or verifier"
+    );
+    expect(evaluateSkillContract(request({ mcp_as_verifier: true })).decision).toBe("DENY");
     expect(evaluateSkillContract(request({ signed_by: "model-skill-1" })).decision).toBe("DENY");
     expect(evaluateSkillContract(request({ signed_by: "executor-skill-1" })).decision).toBe("DENY");
     const infer = evaluateSkillContract(request({ skill_kind: "infer" }));
