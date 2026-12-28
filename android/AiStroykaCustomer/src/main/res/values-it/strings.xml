@@ -28,6 +28,7 @@
     <string name="customer_estimates_empty">Nessun preventivo condiviso ancora.</string>
     <string name="customer_change_orders_title">Varianti</string>
     <string name="customer_change_orders_empty">Nessuna variante condivisa ancora.</string>
+    <string name="customer_change_orders_error">Impossibile caricare le varianti.</string>
     <string name="customer_change_order_decision_needed">Serve la vostra decisione.</string>
     <string name="customer_change_order_what_changed">Cosa e cambiato</string>
     <string name="customer_documents_title">Documenti</string>

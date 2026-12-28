@@ -28,6 +28,7 @@
     <string name="customer_estimates_empty">Aún no hay presupuestos compartidos.</string>
     <string name="customer_change_orders_title">Órdenes de cambio</string>
     <string name="customer_change_orders_empty">Aún no hay órdenes de cambio.</string>
+    <string name="customer_change_orders_error">No se pudieron cargar las órdenes de cambio.</string>
     <string name="customer_change_order_decision_needed">Se necesita su decisión.</string>
     <string name="customer_change_order_what_changed">Qué cambió</string>
     <string name="customer_documents_title">Documentos</string>

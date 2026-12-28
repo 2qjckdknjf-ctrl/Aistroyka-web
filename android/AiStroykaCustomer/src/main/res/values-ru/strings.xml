@@ -28,6 +28,7 @@
     <string name="customer_estimates_empty">Пока нет клиентских смет.</string>
     <string name="customer_change_orders_title">Изменения</string>
     <string name="customer_change_orders_empty">Пока нет согласованных изменений.</string>
+    <string name="customer_change_orders_error">Не удалось загрузить изменения.</string>
     <string name="customer_change_order_decision_needed">Нужно ваше решение.</string>
     <string name="customer_change_order_what_changed">Что изменилось</string>
     <string name="customer_documents_title">Документы</string>

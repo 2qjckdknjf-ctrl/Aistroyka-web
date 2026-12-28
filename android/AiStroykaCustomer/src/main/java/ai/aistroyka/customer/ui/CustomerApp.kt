@@ -459,7 +459,7 @@ private fun ProjectScreen(vm: CustomerViewModel) {
         NotificationsBlock(state.notifications, state.notificationsUnread, state.notificationsMessage, vm)
         RequestsBlock(view.clientRequests, vm)
         EstimatesBlock(view.customerEstimates, vm)
-        ChangeOrdersBlock(state.changeOrders, vm)
+        ChangeOrdersBlock(state.changeOrders, state.changeOrdersMessage, vm)
         DocumentsBlock(view)
         Spacer(Modifier.height(V43.space3))
         V43SecondaryButton(
@@ -603,13 +603,23 @@ private fun EstimatesBlock(items: List<PortalEstimateDto>, vm: CustomerViewModel
 }
 
 @Composable
-private fun ChangeOrdersBlock(items: List<ChangeOrderListItemDto>, vm: CustomerViewModel) {
+private fun ChangeOrdersBlock(
+    items: List<ChangeOrderListItemDto>,
+    error: String?,
+    vm: CustomerViewModel,
+) {
     Text(
         stringResource(R.string.customer_change_orders_title),
         style = MaterialTheme.typography.titleMedium,
         color = V43.textPrimary,
     )
-    if (items.isEmpty()) {
+    if (error != null) {
+        Text(
+            error,
+            color = V43.danger,
+            modifier = Modifier.pilotAutomatorTag("pilot_customer_change_orders_error"),
+        )
+    } else if (items.isEmpty()) {
         Text(stringResource(R.string.customer_change_orders_empty), color = V43.textSecondary)
     }
     items.take(12).forEach { item ->

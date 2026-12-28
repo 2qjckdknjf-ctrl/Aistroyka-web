@@ -15,6 +15,7 @@ import ai.aistroyka.shared.ChangeOrderDetailDto
 import ai.aistroyka.shared.ChangeOrderListItemDto
 import ai.aistroyka.shared.CustomerApi
 import ai.aistroyka.shared.CustomerAuthGate
+import ai.aistroyka.shared.CustomerChangeOrdersLoad
 import ai.aistroyka.shared.CustomerNotificationErrorState
 import ai.aistroyka.shared.CustomerNotificationsLoad
 import ai.aistroyka.shared.PortalProjectDto
@@ -53,6 +54,7 @@ data class CustomerUiState(
     val selectedProjectId: String? = null,
     val projectView: PortalProjectViewDto? = null,
     val changeOrders: List<ChangeOrderListItemDto> = emptyList(),
+    val changeOrdersMessage: String? = null,
     val selectedChangeOrder: ChangeOrderDetailDto? = null,
     val notifications: List<StakeholderNotificationDto> = emptyList(),
     val notificationsUnread: Int = 0,
@@ -245,7 +247,9 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 selectedProjectId = projectId,
                 projectView = null,
                 changeOrders = emptyList(),
+                changeOrdersMessage = null,
                 notifications = emptyList(),
+                notificationsMessage = null,
                 selectedChangeOrder = null,
                 actionMessage = null,
                 banner = null,
@@ -262,7 +266,9 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 selectedProjectId = null,
                 projectView = null,
                 changeOrders = emptyList(),
+                changeOrdersMessage = null,
                 notifications = emptyList(),
+                notificationsMessage = null,
                 selectedChangeOrder = null,
                 actionMessage = null,
             )
@@ -496,10 +502,22 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
             _state.update { it.copy(busy = true, banner = null) }
             try {
                 val view = CustomerApi.portalProject(projectId)
-                val changeOrders = try {
-                    CustomerApi.changeOrders(projectId)
-                } catch (_: Exception) {
-                    emptyList()
+                val changeOrdersLoad = try {
+                    CustomerChangeOrdersLoad.afterFetch(
+                        previousItems = _state.value.changeOrders,
+                        succeeded = true,
+                        items = CustomerApi.changeOrders(projectId),
+                        failureMessage = null,
+                    )
+                } catch (e: Exception) {
+                    CustomerChangeOrdersLoad.afterFetch(
+                        previousItems = _state.value.changeOrders,
+                        succeeded = false,
+                        items = null,
+                        failureMessage = (e as? ApiError)?.let { mapApiErrorMessage(it) }
+                            ?: e.message
+                            ?: app.getString(R.string.customer_change_orders_error),
+                    )
                 }
                 val notificationsLoad = try {
                     val page = CustomerApi.stakeholderNotifications(projectId)
@@ -527,7 +545,8 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                     it.copy(
                         busy = false,
                         projectView = view,
-                        changeOrders = changeOrders,
+                        changeOrders = changeOrdersLoad.items,
+                        changeOrdersMessage = changeOrdersLoad.error,
                         notifications = notificationsLoad.items,
                         notificationsUnread = notificationsLoad.unread,
                         notificationsMessage = notificationsLoad.error,
