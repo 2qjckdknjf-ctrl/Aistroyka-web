@@ -150,7 +150,7 @@ export function evaluateKillHandle(request: KillHandleRequest): KillHandleVerdic
   if (!request.broker_available) {
     return verdict("BLOCKED", ["broker outage blocks credential lease revoke"]);
   }
-  if (request.grant_stale || request.grant_replayed) {
+  if ((request.grant_stale || request.grant_replayed) && request.new_privileged_action) {
     return verdict("DENY", ["stale or replayed grant"]);
   }
   if (request.action === "preserveEvidence") {
@@ -160,6 +160,9 @@ export function evaluateKillHandle(request: KillHandleRequest): KillHandleVerdic
   }
   if (request.action === "rotateCredentials" && request.shared_credential_rotation && !request.blast_radius_evaluated) {
     return verdict("DENY", ["shared credential rotation requires blast-radius evaluation"]);
+  }
+  if (request.action === "pause" && request.new_privileged_action) {
+    return verdict("DENY", ["pause forbids new actions"]);
   }
   if (
     (request.action === "pause" ||

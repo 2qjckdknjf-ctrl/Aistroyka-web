@@ -61,8 +61,12 @@ describe("Agent Kill Handle (advisory)", () => {
   it("blocks broker outage and denies stale or replayed grants", () => {
     const request = loadRequest();
     expect(evaluateKillHandle({ ...request, broker_available: false }).decision).toBe("BLOCKED");
-    expect(evaluateKillHandle({ ...request, grant_stale: true }).decision).toBe("DENY");
-    expect(evaluateKillHandle({ ...request, grant_replayed: true }).decision).toBe("DENY");
+    expect(
+      evaluateKillHandle({ ...request, grant_stale: true, new_privileged_action: true }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateKillHandle({ ...request, grant_replayed: true, new_privileged_action: true }).decision
+    ).toBe("DENY");
   });
 
   it("requires fencing and keeps in-flight external work UNKNOWN until reconciliation", () => {
@@ -70,7 +74,15 @@ describe("Agent Kill Handle (advisory)", () => {
     expect(
       evaluateKillHandle({
         ...request,
+        action: "revoke",
         fencing_active: false,
+        new_privileged_action: true,
+      }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateKillHandle({
+        ...request,
+        fencing_active: true,
         new_privileged_action: true,
       }).decision
     ).toBe("DENY");
