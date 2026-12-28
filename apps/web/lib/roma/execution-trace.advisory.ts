@@ -120,6 +120,18 @@ const STRING_KEYS = [
   "exported_text",
 ] as const;
 
+const NONEMPTY_IDENTITY_KEYS = [
+  "execution_id",
+  "task_id",
+  "agent_id",
+  "tenant_id",
+  "provider_model_version",
+  "capability_tool_version",
+  "environment",
+  "started_at",
+  "ended_at",
+] as const;
+
 const BOOLEAN_KEYS = [
   "include_prompt",
   "include_tool_payload",
@@ -203,6 +215,9 @@ export function parseExecutionTraceRequest(
   if (obj.schema_version !== EXECUTION_TRACE_VERSION) return { error: "schema_version must be tr_v1" };
   for (const key of STRING_KEYS) {
     if (typeof obj[key] !== "string") return { error: `${key} required` };
+  }
+  for (const key of NONEMPTY_IDENTITY_KEYS) {
+    if (!String(obj[key]).trim()) return { error: `${key} required` };
   }
   for (const key of BOOLEAN_KEYS) {
     if (typeof obj[key] !== "boolean") return { error: `${key} required` };
@@ -326,6 +341,12 @@ export function evaluateExecutionTrace(request: ExecutionTraceRequest): Executio
     return verdict("DENY", ["secret canary values must be absent from export"]);
   }
   if (request.spans.some((span) => request.canary_value && span.export_payload.includes(request.canary_value))) {
+    return verdict("DENY", ["secret canary values must be absent from export"]);
+  }
+  if (
+    request.canary_value &&
+    Object.values(request.export_attributes).some((value) => value.includes(request.canary_value))
+  ) {
     return verdict("DENY", ["secret canary values must be absent from export"]);
   }
 
