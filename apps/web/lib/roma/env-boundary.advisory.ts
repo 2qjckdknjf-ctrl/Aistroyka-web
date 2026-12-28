@@ -120,7 +120,9 @@ export function evaluateEnvBoundary(request: EnvBoundaryRequest): EnvBoundaryAdm
   }
   if (
     request.credential_account !== request.trusted_account ||
-    request.credential_environment !== request.trusted_environment
+    request.credential_environment !== request.trusted_environment ||
+    (request.credential_scope !== request.trusted_environment &&
+      !request.credential_scope.startsWith(`${request.trusted_environment}-`))
   ) {
     return admission("DENY", ["staging token or credential scope does not match the trusted environment"]);
   }
@@ -129,6 +131,9 @@ export function evaluateEnvBoundary(request: EnvBoundaryRequest): EnvBoundaryAdm
   }
   if (request.redirect) {
     return admission("DENY", ["redirect denies privileged admission"]);
+  }
+  if (request.approved_destination !== request.trusted_host) {
+    return admission("DENY", ["destination does not match trusted host"]);
   }
   if (
     request.observed_destination !== request.approved_destination ||
