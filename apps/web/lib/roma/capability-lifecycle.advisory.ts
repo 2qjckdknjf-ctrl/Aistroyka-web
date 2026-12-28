@@ -36,6 +36,7 @@ export type CapabilityLifecycleRequest = {
   deny_task: boolean;
   deny_session: boolean;
   dependencies: string[];
+  previous_dependencies: string[];
   revoked_dependencies: string[];
   network_targets: string[];
   approved_network_targets: string[];
@@ -160,6 +161,7 @@ const ARRAY_KEYS = [
   "task_permissions",
   "session_permissions",
   "dependencies",
+  "previous_dependencies",
   "revoked_dependencies",
   "network_targets",
   "approved_network_targets",
@@ -199,8 +201,9 @@ function asStringArray(value: unknown): string[] | null {
 
 function sameMembers(left: string[], right: string[]): boolean {
   if (left.length !== right.length) return false;
-  const rightSet = new Set(right);
-  return left.every((item) => rightSet.has(item));
+  const sortedLeft = [...left].sort();
+  const sortedRight = [...right].sort();
+  return sortedLeft.every((item, index) => item === sortedRight[index]);
 }
 
 function intersect(lists: string[][]): Set<string> {
@@ -239,6 +242,7 @@ export function parseCapabilityLifecycleRequest(
     task_permissions: [],
     session_permissions: [],
     dependencies: [],
+    previous_dependencies: [],
     revoked_dependencies: [],
     network_targets: [],
     approved_network_targets: [],
@@ -287,6 +291,7 @@ export function parseCapabilityLifecycleRequest(
       deny_task: obj.deny_task as boolean,
       deny_session: obj.deny_session as boolean,
       dependencies: arrays.dependencies,
+      previous_dependencies: arrays.previous_dependencies,
       revoked_dependencies: arrays.revoked_dependencies,
       network_targets: arrays.network_targets,
       approved_network_targets: arrays.approved_network_targets,
@@ -337,7 +342,8 @@ function identityChanged(request: CapabilityLifecycleRequest): boolean {
     request.content_digest !== request.previous_content_digest ||
     request.schema_digest !== request.previous_schema_digest ||
     request.tool_schema_digest !== request.previous_tool_schema_digest ||
-    !sameMembers(request.requested_permissions, request.previous_permissions)
+    !sameMembers(request.requested_permissions, request.previous_permissions) ||
+    !sameMembers(request.dependencies, request.previous_dependencies)
   );
 }
 
@@ -421,24 +427,24 @@ export function evaluateCapabilityLifecycle(
   if (request.evidence_digest !== request.current_evidence_digest) {
     return verdict("REVALIDATE", ["stale evidence"]);
   }
-  if (request.previous_enabled && identityChanged(request) && !request.new_review) {
+  if (identityChanged(request) && !request.new_review) {
     return verdict("DENY", ["changed capability cannot inherit enabled status"]);
   }
   if (request.runtime_update && request.new_functions_silently_enabled) {
     return verdict("DENY", ["runtime update cannot silently enable new functions"]);
   }
-  if (request.lifecycle_state === "REVOKED") {
-    return verdict("DENY", ["revoked capability"]);
-  }
-  if (request.lifecycle_state === "SUSPENDED" || request.mid_run_suspended) {
-    return verdict("DENY", [
-      request.in_flight_side_effect
-        ? "mid-run suspension blocks new calls; in-flight side effects require reconciliation"
-        : "mid-run suspension blocks new calls",
-    ]);
-  }
 
   if (request.intent === "call") {
+    if (request.lifecycle_state === "REVOKED" || request.previous_state === "REVOKED") {
+      return verdict("DENY", ["revoked capability"]);
+    }
+    if (request.lifecycle_state === "SUSPENDED" || request.mid_run_suspended) {
+      return verdict("DENY", [
+        request.in_flight_side_effect
+          ? "mid-run suspension blocks new calls; in-flight side effects require reconciliation"
+          : "mid-run suspension blocks new calls",
+      ]);
+    }
     if (request.lifecycle_state !== "ENABLED") {
       return verdict("DENY", ["approved-but-disabled capability does not execute"]);
     }
@@ -461,7 +467,7 @@ export function evaluateCapabilityLifecycle(
     if (request.previous_state === "SUSPENDED" && !request.reenable_with_new_evaluation) {
       return verdict("DENY", ["re-enable requires a new evaluation and approval"]);
     }
-    if (request.previous_state === "APPROVED" && request.previous_enabled && identityChanged(request)) {
+    if (identityChanged(request) && !request.new_review) {
       return verdict("DENY", ["changed capability cannot inherit enabled status"]);
     }
   }

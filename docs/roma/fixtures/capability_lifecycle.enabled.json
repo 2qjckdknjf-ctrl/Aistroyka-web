@@ -21,6 +21,7 @@
   "deny_task": false,
   "deny_session": false,
   "dependencies": ["dep-auth-session"],
+  "previous_dependencies": ["dep-auth-session"],
   "revoked_dependencies": [],
   "network_targets": ["staging.aistroyka.ai"],
   "approved_network_targets": ["staging.aistroyka.ai"],

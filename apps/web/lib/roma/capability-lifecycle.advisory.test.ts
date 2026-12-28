@@ -149,4 +149,77 @@ describe("ROMA-CAP-002 capability lifecycle (advisory)", () => {
     expect(verdict.enable_applied).toBe(false);
     expect(verdict.execute).toBe(false);
   });
+
+  it("requires a new review after identity or dependency changes even if previously disabled", () => {
+    const request = loadRequest();
+    expect(
+      evaluateCapabilityLifecycle({
+        ...request,
+        previous_enabled: false,
+        revision: "2.0.0",
+        new_review: false,
+      }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateCapabilityLifecycle({
+        ...request,
+        dependencies: ["dep-auth-session", "dep-network"],
+        new_review: false,
+      }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateCapabilityLifecycle({
+        ...request,
+        requested_permissions: ["project.read", "project.read"],
+        previous_permissions: ["project.read"],
+        new_review: false,
+      }).decision
+    ).toBe("DENY");
+  });
+
+  it("allows an authorized enable after a reviewed identity change", () => {
+    const verdict = evaluateCapabilityLifecycle({
+      ...loadRequest(),
+      intent: "transition",
+      previous_state: "APPROVED",
+      lifecycle_state: "ENABLED",
+      actor_role: "authorized_enable_actor",
+      actor_id: "enable-operator",
+      owner_authorized: true,
+      previous_enabled: true,
+      revision: "2.0.0",
+      new_review: true,
+    });
+    expect(verdict.decision).toBe("CONTRACT_OK");
+    expect(verdict.enable_applied).toBe(false);
+  });
+
+  it("allows legal suspend and revoke transitions while still denying calls", () => {
+    const request = loadRequest();
+    expect(
+      evaluateCapabilityLifecycle({
+        ...request,
+        intent: "transition",
+        previous_state: "ENABLED",
+        lifecycle_state: "SUSPENDED",
+        actor_role: "authorized_enable_actor",
+      }).decision
+    ).toBe("CONTRACT_OK");
+    expect(
+      evaluateCapabilityLifecycle({
+        ...request,
+        intent: "transition",
+        previous_state: "ENABLED",
+        lifecycle_state: "REVOKED",
+        actor_role: "authorized_enable_actor",
+      }).decision
+    ).toBe("CONTRACT_OK");
+    expect(
+      evaluateCapabilityLifecycle({
+        ...request,
+        intent: "call",
+        lifecycle_state: "SUSPENDED",
+      }).decision
+    ).toBe("DENY");
+  });
 });
