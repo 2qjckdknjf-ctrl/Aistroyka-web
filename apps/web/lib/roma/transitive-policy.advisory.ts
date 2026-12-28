@@ -166,6 +166,12 @@ export function evaluateTransitivePolicy(request: TransitivePolicyRequest): Tran
     seenAgents.add(hop.agent_id);
   }
 
+  for (let index = 0; index < request.lineage.length - 1; index += 1) {
+    if (request.lineage[index].recipient !== request.lineage[index + 1].agent_id) {
+      return verdict("DENY", ["lineage recipient does not match the next agent"], origin);
+    }
+  }
+
   if (request.data_tenant_id !== request.origin_tenant_id) {
     return verdict(
       "DENY",
