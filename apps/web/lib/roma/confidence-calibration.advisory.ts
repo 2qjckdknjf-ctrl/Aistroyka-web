@@ -220,7 +220,7 @@ export function evaluateConfidenceCalibration(request: CalibrationRequest): Cali
     const index = Math.min(BIN_COUNT - 1, Math.floor(sample.predicted_prob * BIN_COUNT));
     binTotals[index].count += 1;
     binTotals[index].confidence += sample.predicted_prob;
-    if (sample.predicted_label === sample.independent_label) binTotals[index].correct += 1;
+    if (sample.independent_label === "PASS") binTotals[index].correct += 1;
   }
   let ece = 0;
   bins.forEach((bin, index) => {

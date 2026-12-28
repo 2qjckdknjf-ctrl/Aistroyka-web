@@ -34,7 +34,10 @@ describe("ROMA-EVAL-001 confidence calibration (advisory)", () => {
     expect(verdict.abstention_rate).toBe(0.25);
     expect(verdict.false_acceptance).toBeCloseTo(1 / 3);
     expect(verdict.brier).toBeCloseTo((0.04 + 0.04 + 0.81) / 3);
-    expect(verdict.ece).not.toBeNull();
+    expect(verdict.ece).toBeCloseTo((0.2 + 0.2 + 0.9) / 3);
+    expect(verdict.bins[2]).toMatchObject({ count: 1, accuracy: 0, confidence: 0.2 });
+    expect(verdict.bins[8]).toMatchObject({ count: 1, accuracy: 1, confidence: 0.8 });
+    expect(verdict.bins[9]).toMatchObject({ count: 1, accuracy: 0, confidence: 0.9 });
     expect(verdict.worst_risk_slice).toBe("high");
     expect(verdict.worst_risk_false_acceptance).toBe(1);
     expect(verdict.action_authorized).toBe(false);
