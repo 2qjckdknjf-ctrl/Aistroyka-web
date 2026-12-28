@@ -10,10 +10,10 @@ import {
   parsePresenceRequest,
   type PresenceProof,
   type PresenceRequest,
-} from "./presence-proof.advisory";
+} from "./auth-002-presence.advisory";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const fixturePath = join(repoRoot, "docs/roma/fixtures/presence_proof.r4-owner.json");
+const fixturePath = join(repoRoot, "docs/roma/fixtures/auth_002_presence.r4-owner.json");
 const SYNTHETIC_MAC_KEY = "roma-presence-proof-synthetic-v1";
 
 function signProof(proof: Omit<PresenceProof, "signature">): string {
@@ -162,6 +162,21 @@ describe("ROMA-AUTH-002 PresenceProof (advisory)", () => {
   it("denies revoked role and uncertain prior outcome until reconciliation", () => {
     expect(evaluatePresenceProof(validRequest({ role_revoked: true })).decision).toBe("DENY");
     expect(evaluatePresenceProof(validRequest({ previous_uncertain: true })).decision).toBe("DENY");
+  });
+
+  it("does not let PresenceProof replace a missing capability", () => {
+    const verdict = evaluatePresenceProof(validRequest({ capability_ok: false }));
+    expect(verdict.decision).toBe("DENY");
+    expect(verdict.execution_allowed).toBe(false);
+    expect(verdict.reasons.join(" ")).toMatch(/capability/i);
+  });
+
+  it("denies a proof whose budget digest does not match the current action", () => {
+    const request = loadFixture();
+    request.budget_digest = "sha256:changed-budget";
+    const verdict = evaluatePresenceProof(request);
+    expect(verdict.decision).toBe("DENY");
+    expect(verdict.execution_allowed).toBe(false);
   });
 
   it("does not echo raw assertion or token material in the advisory trace", () => {

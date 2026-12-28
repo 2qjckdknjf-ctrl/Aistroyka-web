@@ -1,5 +1,5 @@
 {
-  "schema_version": "pp_v1",
+  "schema_version": "a2_v1",
   "presented_as": "presence_proof",
   "risk_class": "R4",
   "authorized": true,
@@ -19,14 +19,17 @@
   "action_args_digest": "sha256:roma-fixture-presence-args-v1",
   "artifact_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
   "approval_id": "approval-r4-1",
+  "budget_digest": "sha256:roma-fixture-presence-budget-v1",
   "policy_revision": "pol_v1",
   "server_now": "2026-12-28T13:05:00.000Z",
-  "trusted_issuers": ["roma-presence-issuer"],
+  "trusted_issuers": [
+    "roma-presence-issuer"
+  ],
   "expected_audience": "aistroyka-roma",
   "clock_skew_ms": 30000,
   "required_strength": "webauthn",
   "proof": {
-    "schema_version": "pp_v1",
+    "schema_version": "a2_v1",
     "proof_id": "proof-r4-1",
     "issuer": "roma-presence-issuer",
     "audience": "aistroyka-roma",
@@ -38,12 +41,13 @@
     "action_args_digest": "sha256:roma-fixture-presence-args-v1",
     "artifact_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
     "approval_id": "approval-r4-1",
+    "budget_digest": "sha256:roma-fixture-presence-budget-v1",
     "policy_revision": "pol_v1",
     "authenticated_at": "2026-12-28T13:00:00.000Z",
     "auth_strength": "webauthn",
     "expires_at": "2026-12-28T13:10:00.000Z",
     "nonce": "nonce-r4-1",
     "evidence_id": "evidence-r4-1",
-    "signature": "hmac-sha256:9ed2f62a0261f6ab3fa78bb9a01727dc2deb8c8f5bd4ff62e392b5124da9fba7"
+    "signature": "hmac-sha256:5a495bfe661320be67e4cb133b6d9d3904b9d63a1bd8e6d34aea2af96f30bd9c"
   }
 }

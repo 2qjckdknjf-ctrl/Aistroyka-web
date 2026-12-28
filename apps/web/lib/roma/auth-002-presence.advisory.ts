@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export const PRESENCE_PROOF_VERSION = "pp_v1";
+export const PRESENCE_PROOF_VERSION = "a2_v1";
 export const PRESENCE_SYNTHETIC_MAC_KEY = "roma-presence-proof-synthetic-v1";
 
 export type PresencePresentedAs =
@@ -27,6 +27,7 @@ export type PresenceProof = {
   action_args_digest: string;
   artifact_sha: string;
   approval_id: string;
+  budget_digest: string;
   policy_revision: string;
   authenticated_at: string;
   auth_strength: PresenceAuthStrength;
@@ -57,6 +58,7 @@ export type PresenceRequest = {
   action_args_digest: string;
   artifact_sha: string;
   approval_id: string;
+  budget_digest: string;
   policy_revision: string;
   server_now: string;
   trusted_issuers: string[];
@@ -101,6 +103,7 @@ const REQUEST_STRING_FIELDS = [
   "action_args_digest",
   "artifact_sha",
   "approval_id",
+  "budget_digest",
   "policy_revision",
   "server_now",
   "expected_audience",
@@ -130,6 +133,7 @@ const PROOF_STRING_FIELDS = [
   "action_args_digest",
   "artifact_sha",
   "approval_id",
+  "budget_digest",
   "policy_revision",
   "authenticated_at",
   "expires_at",
@@ -176,6 +180,7 @@ export function canonicalPresencePayload(proof: Omit<PresenceProof, "signature">
     action_args_digest: proof.action_args_digest,
     artifact_sha: proof.artifact_sha,
     approval_id: proof.approval_id,
+    budget_digest: proof.budget_digest,
     policy_revision: proof.policy_revision,
     authenticated_at: proof.authenticated_at,
     auth_strength: proof.auth_strength,
@@ -201,7 +206,7 @@ function signaturesMatch(actual: string, expected: string): boolean {
 function parseProof(raw: unknown): { proof: PresenceProof } | { error: string } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "proof must be an object" };
   const obj = raw as Record<string, unknown>;
-  if (obj.schema_version !== PRESENCE_PROOF_VERSION) return { error: "proof schema_version must be pp_v1" };
+  if (obj.schema_version !== PRESENCE_PROOF_VERSION) return { error: "proof schema_version must be a2_v1" };
   for (const key of PROOF_STRING_FIELDS) {
     if (!asString(obj[key])) return { error: `proof.${key} required` };
   }
@@ -214,7 +219,7 @@ function parseProof(raw: unknown): { proof: PresenceProof } | { error: string } 
 export function parsePresenceRequest(raw: unknown): { request: PresenceRequest } | { error: string } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "request must be an object" };
   const obj = raw as Record<string, unknown>;
-  if (obj.schema_version !== PRESENCE_PROOF_VERSION) return { error: "schema_version must be pp_v1" };
+  if (obj.schema_version !== PRESENCE_PROOF_VERSION) return { error: "schema_version must be a2_v1" };
   if (!PRESENTED_AS.has(obj.presented_as as PresencePresentedAs)) return { error: "presented_as required" };
   if (!RISK_CLASSES.has(obj.risk_class as PresenceRiskClass)) return { error: "risk_class required" };
   for (const key of REQUEST_STRING_FIELDS) {
@@ -258,6 +263,7 @@ export function parsePresenceRequest(raw: unknown): { request: PresenceRequest }
       action_args_digest: obj.action_args_digest as string,
       artifact_sha: obj.artifact_sha as string,
       approval_id: obj.approval_id as string,
+      budget_digest: obj.budget_digest as string,
       policy_revision: obj.policy_revision as string,
       server_now: obj.server_now as string,
       trusted_issuers: obj.trusted_issuers as string[],
@@ -306,7 +312,7 @@ function presentedAsIsProof(presented: PresencePresentedAs): boolean {
 
 export function evaluatePresenceProof(request: PresenceRequest): PresenceAdmission {
   if (request.schema_version !== PRESENCE_PROOF_VERSION) {
-    return admission("DENY", null, ["schema_version must be pp_v1"]);
+    return admission("DENY", null, ["schema_version must be a2_v1"]);
   }
   if (!presentedAsIsProof(request.presented_as)) {
     return admission("DENY", null, [
@@ -328,6 +334,11 @@ export function evaluatePresenceProof(request: PresenceRequest): PresenceAdmissi
   }
   if (!request.policy_allow) {
     return admission("DENY", request.proof?.proof_id ?? null, ["project policy does not allow this action"]);
+  }
+  if (!request.capability_ok) {
+    return admission("DENY", request.proof?.proof_id ?? null, [
+      "capability does not allow this action; PresenceProof cannot replace it",
+    ]);
   }
   if (request.role_revoked) {
     return admission("DENY", request.proof?.proof_id ?? null, ["revoked role invalidates the grant"]);
@@ -404,6 +415,7 @@ export function evaluatePresenceProof(request: PresenceRequest): PresenceAdmissi
   if (proof.action_args_digest !== request.action_args_digest) mismatches.push("args");
   if (proof.artifact_sha !== request.artifact_sha) mismatches.push("artifact SHA");
   if (proof.approval_id !== request.approval_id) mismatches.push("approval");
+  if (proof.budget_digest !== request.budget_digest) mismatches.push("budget");
   if (proof.policy_revision !== request.policy_revision) mismatches.push("policy");
   if (mismatches.length > 0) {
     return admission("DENY", proof.proof_id, [`proof does not match current ${mismatches.join(", ")}`]);

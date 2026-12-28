@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "roma.schema.presence_proof.pp_v1",
-  "title": "ROMA PresenceProof request",
+  "$id": "roma.schema.auth_002_presence.a2_v1",
+  "title": "ROMA AUTH-002 PresenceProof request",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -25,6 +25,7 @@
     "action_args_digest",
     "artifact_sha",
     "approval_id",
+    "budget_digest",
     "policy_revision",
     "server_now",
     "trusted_issuers",
@@ -34,7 +35,7 @@
     "proof"
   ],
   "properties": {
-    "schema_version": { "const": "pp_v1" },
+    "schema_version": { "const": "a2_v1" },
     "presented_as": {
       "enum": ["presence_proof", "self_reported_json", "session_cookie", "access_token", "owner_approved_flag"]
     },
@@ -56,6 +57,7 @@
     "action_args_digest": { "type": "string", "minLength": 1 },
     "artifact_sha": { "type": "string", "minLength": 7 },
     "approval_id": { "type": "string", "minLength": 1 },
+    "budget_digest": { "type": "string", "minLength": 1 },
     "policy_revision": { "type": "string", "minLength": 1 },
     "server_now": { "type": "string", "minLength": 1 },
     "trusted_issuers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
@@ -82,6 +84,7 @@
             "action_args_digest",
             "artifact_sha",
             "approval_id",
+            "budget_digest",
             "policy_revision",
             "authenticated_at",
             "auth_strength",
@@ -91,7 +94,7 @@
             "signature"
           ],
           "properties": {
-            "schema_version": { "const": "pp_v1" },
+            "schema_version": { "const": "a2_v1" },
             "proof_id": { "type": "string", "minLength": 1 },
             "issuer": { "type": "string", "minLength": 1 },
             "audience": { "type": "string", "minLength": 1 },
@@ -103,6 +106,7 @@
             "action_args_digest": { "type": "string", "minLength": 1 },
             "artifact_sha": { "type": "string", "minLength": 7 },
             "approval_id": { "type": "string", "minLength": 1 },
+            "budget_digest": { "type": "string", "minLength": 1 },
             "policy_revision": { "type": "string", "minLength": 1 },
             "authenticated_at": { "type": "string", "minLength": 1 },
             "auth_strength": { "enum": ["password", "mfa", "webauthn", "unknown"] },
