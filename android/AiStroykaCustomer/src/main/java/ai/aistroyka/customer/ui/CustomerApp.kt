@@ -286,10 +286,10 @@ private fun ActionsScreen(vm: CustomerViewModel) {
             style = MaterialTheme.typography.titleLarge,
             color = V43.textPrimary,
         )
-        state.banner?.let { Text(it, color = V43.danger) }
+        state.actionsMessage?.let { Text(it, color = V43.danger) }
         if (state.actionsBusy) {
             CircularProgressIndicator(color = V43.yellow)
-        } else if (state.banner == null && state.actions.isEmpty()) {
+        } else if (state.actionsMessage == null && state.actions.isEmpty()) {
             Text(stringResource(R.string.customer_actions_empty), color = V43.textSecondary)
         }
         state.actions.forEach { item: CustomerActionItem ->

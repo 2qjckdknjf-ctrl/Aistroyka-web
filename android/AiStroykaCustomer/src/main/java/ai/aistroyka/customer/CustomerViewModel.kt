@@ -52,6 +52,7 @@ data class CustomerUiState(
     val projects: List<PortalProjectDto> = emptyList(),
     val actions: List<CustomerActionItem> = emptyList(),
     val actionsBusy: Boolean = false,
+    val actionsMessage: String? = null,
     val selectedProjectId: String? = null,
     val projectView: PortalProjectViewDto? = null,
     val changeOrders: List<ChangeOrderListItemDto> = emptyList(),
@@ -70,6 +71,7 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     private val app: Application = getApplication()
     private val _state = MutableStateFlow(CustomerUiState())
     val state: StateFlow<CustomerUiState> = _state.asStateFlow()
+    private var actionsLoadGeneration = 0
 
     init {
         if (SessionStore.hasSession()) {
@@ -293,14 +295,16 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun refreshActions() {
+        val generation = ++actionsLoadGeneration
         viewModelScope.launch {
-            _state.update { it.copy(actionsBusy = true, banner = null) }
+            _state.update { it.copy(actionsBusy = true, actionsMessage = null) }
             try {
-                val projects = _state.value.projects.ifEmpty { CustomerApi.portalProjects() }
+                val projects = CustomerApi.portalProjects()
                 val collected = mutableListOf<CustomerActionItem>()
                 for (project in projects) {
                     collected += actionsForProject(project)
                 }
+                if (generation != actionsLoadGeneration) return@launch
                 val load = CustomerActionsLoad.afterFetch(
                     previousItems = _state.value.actions,
                     succeeded = true,
@@ -310,15 +314,15 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                 _state.update {
                     it.copy(
                         actionsBusy = false,
-                        projects = if (it.projects.isEmpty()) projects else it.projects,
+                        projects = projects,
                         actions = load.items,
-                        banner = load.error,
+                        actionsMessage = load.error,
                     )
                 }
             } catch (e: ApiError) {
                 if (e.isUnauthorized) {
                     handleApiError(e)
-                } else {
+                } else if (generation == actionsLoadGeneration) {
                     val load = CustomerActionsLoad.afterFetch(
                         previousItems = _state.value.actions,
                         succeeded = false,
@@ -329,11 +333,12 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                         it.copy(
                             actionsBusy = false,
                             actions = load.items,
-                            banner = load.error,
+                            actionsMessage = load.error,
                         )
                     }
                 }
             } catch (e: Exception) {
+                if (generation != actionsLoadGeneration) return@launch
                 val load = CustomerActionsLoad.afterFetch(
                     previousItems = _state.value.actions,
                     succeeded = false,
@@ -344,7 +349,7 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
                     it.copy(
                         actionsBusy = false,
                         actions = load.items,
-                        banner = load.error,
+                        actionsMessage = load.error,
                     )
                 }
             }
