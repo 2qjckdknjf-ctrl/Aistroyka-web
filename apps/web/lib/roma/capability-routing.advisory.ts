@@ -61,11 +61,17 @@ export type RoutingEvalRequest = {
 export type MeasuredRate = number | "unavailable";
 
 export type RoutingCandidateReport = {
+  task_class: string;
+  task_fingerprint: string;
+  executor_id: string;
   model_id: string;
   model_version: string;
   runtime_id: string;
   verifier_id: string;
   verifier_version: string;
+  toolset_digest: string;
+  package_digest: string;
+  policy_digest: string;
   attempted_including_failures: number;
   verified_successes: number;
   verified_success_rate: MeasuredRate;
@@ -182,11 +188,17 @@ function reportUnit(runs: RoutingCandidateRun[], minSample: number): RoutingCand
     reasons.push("sample size is below the frozen minimum");
   }
   return {
+    task_class: first.task_class,
+    task_fingerprint: first.task_fingerprint,
+    executor_id: first.executor_id,
     model_id: first.model_id,
     model_version: first.model_version,
     runtime_id: first.runtime_id,
     verifier_id: first.verifier_id,
     verifier_version: first.verifier_version,
+    toolset_digest: first.toolset_digest,
+    package_digest: first.package_digest,
+    policy_digest: first.policy_digest,
     attempted_including_failures: attempted,
     verified_successes: verified,
     verified_success_rate: attempted < 1 ? "unavailable" : verified / attempted,
@@ -222,9 +234,12 @@ export function evaluateCapabilityRouting(request: RoutingEvalRequest): RoutingE
       reasons: ["holdout evaluation is required"],
     };
   }
+  const knownClass = request.task_class.trim() !== "unknown";
   if (
     request.runs.some(
       (run) =>
+        run.task_fingerprint !== request.task_fingerprint ||
+        (knownClass && run.task_class !== request.task_class) ||
         run.baseline_sha !== request.baseline_sha ||
         run.corpus_split !== request.corpus_split ||
         run.corpus_version !== request.corpus_version ||
@@ -237,7 +252,7 @@ export function evaluateCapabilityRouting(request: RoutingEvalRequest): RoutingE
       decision: "DENY",
       selected_model_id: null,
       required_effort: maxEffort(request.mixed_risk_levels),
-      reasons: ["baseline, corpus, permissions, and budget must stay pinned and identical"],
+      reasons: ["task identity, baseline, corpus, permissions, and budget must stay pinned and identical"],
     };
   }
 
@@ -277,25 +292,31 @@ export function evaluateCapabilityRouting(request: RoutingEvalRequest): RoutingE
     reasons.push("model family diversity is an additional check and does not prove independence");
   }
 
-  const knownClass = request.task_class.trim() !== "unknown";
   let selected: string | null = null;
   let decision: RoutingEvalResult["decision"] = "CONTRACT_OK";
 
   if (!knownClass) {
-    if (request.conservative_fallback_model_id) {
-      selected = request.conservative_fallback_model_id;
-      reasons.push("unknown task class uses the conservative permitted fallback");
+    const fallbackId = request.conservative_fallback_model_id;
+    if (fallbackId) {
+      const fallbackReports = reports.filter((report) => report.model_id === fallbackId);
+      if (fallbackReports.some((report) => !report.selectable)) {
+        decision = "BLOCKED";
+        reasons.push("unknown task class fallback is unavailable, unverified, or otherwise unselectable");
+      } else {
+        selected = fallbackId;
+        reasons.push("unknown task class uses the conservative permitted fallback");
+      }
     } else {
       decision = "BLOCKED";
       reasons.push("unknown task class is blocked without permission escalation");
     }
   } else if (request.proposed_model_id) {
-    const proposed = reports.find((report) => report.model_id === request.proposed_model_id);
-    if (!proposed || !proposed.selectable) {
+    const proposedReports = reports.filter((report) => report.model_id === request.proposed_model_id);
+    if (proposedReports.length < 1 || proposedReports.some((report) => !report.selectable)) {
       decision = "DENY";
       reasons.push("proposed model is unavailable, unverified, or otherwise unselectable");
     } else {
-      selected = proposed.model_id;
+      selected = request.proposed_model_id;
     }
   }
 
