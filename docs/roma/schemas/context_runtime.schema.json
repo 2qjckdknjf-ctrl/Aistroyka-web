@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.context_runtime.ctx_rt_v1",
+  "title": "ROMA context runtime request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "principal",
+    "tenant_id",
+    "allowed_fields",
+    "requested_fields",
+    "budget_chars",
+    "truncated",
+    "truncation_surfaced",
+    "current_code_sha",
+    "signed_policy_revision",
+    "candidate_lesson_overrides_code",
+    "candidate_lesson_overrides_policy",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": { "const": "ctx_rt_v1" },
+    "task_id": { "type": "string", "minLength": 1 },
+    "principal": { "type": "string", "minLength": 1 },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "allowed_fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "requested_fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "budget_chars": { "type": "integer", "minimum": 1 },
+    "truncated": { "type": "boolean" },
+    "truncation_surfaced": { "type": "boolean" },
+    "current_code_sha": { "type": "string", "minLength": 1 },
+    "signed_policy_revision": { "type": "string", "minLength": 1 },
+    "candidate_lesson_overrides_code": { "type": "boolean" },
+    "candidate_lesson_overrides_policy": { "type": "boolean" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "authority",
+          "revision",
+          "source_time",
+          "acl_allowed",
+          "stale",
+          "revoked",
+          "deleted",
+          "fields",
+          "payload_chars"
+        ],
+        "properties": {
+          "source_id": { "type": "string", "minLength": 1 },
+          "authority": { "enum": ["code", "policy", "artifact", "decision", "lesson"] },
+          "revision": { "type": "string", "minLength": 1 },
+          "source_time": { "type": "string", "minLength": 1 },
+          "acl_allowed": { "type": "boolean" },
+          "stale": { "type": "boolean" },
+          "revoked": { "type": "boolean" },
+          "deleted": { "type": "boolean" },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "payload_chars": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}
