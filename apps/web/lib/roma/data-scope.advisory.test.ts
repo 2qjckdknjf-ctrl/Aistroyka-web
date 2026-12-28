@@ -99,4 +99,81 @@ describe("DataScope / DataFlowTrace (advisory)", () => {
       }).decision
     ).toBe("FAIL");
   });
+
+  it("fails privacy when the observed flow leaves the declared destination, purpose, retention, classification, or transformation", () => {
+    const request = loadRequest();
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, destination_id: "evil.example" },
+      }).privacy_verdict
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, purpose: "public-marketing" },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, retention_policy: "forever" },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, classification: "confidential" },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, transformation: "summarize" },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        derived_classification: "public",
+        reviewed_transformation: true,
+        flow: { ...request.flow, transformation: "summarize" },
+      }).decision
+    ).toBe("FAIL");
+    expect(request.requested_destination).toBe("staging.aistroyka.ai");
+    expect(request.requested_purpose).toBe("project-review");
+    expect(request.requested_retention).toBe("session");
+  });
+
+  it("keeps a proven privacy or functional failure when telemetry is disabled or coverage is incomplete", () => {
+    const request = loadRequest();
+    expect(evaluateDataScope({ ...request, telemetry_enabled: false }).decision).toBe("INCOMPLETE");
+    expect(
+      evaluateDataScope({
+        ...request,
+        telemetry_enabled: false,
+        requested_destination: "aistroyka.ai",
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, coverage: "incomplete", raw_pii_or_secret_present: true },
+      }).privacy_verdict
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        telemetry_enabled: false,
+        flow: { ...request.flow, observed_outcome: "successful_exfiltration" },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        telemetry_enabled: false,
+        functional_verdict: "FAIL",
+      }).decision
+    ).toBe("FAIL");
+  });
 });
