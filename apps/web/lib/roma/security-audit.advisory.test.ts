@@ -95,6 +95,30 @@ describe("ROMA-AUDIT-001 mandatory security audit (advisory)", () => {
     expect(verdict.coverage.numerator).toBe(1);
   });
 
+  it("rejects conflicting reuse of the same event_id instead of treating it as a replay", () => {
+    const base = validRequest();
+    const passThenFail = evaluateSecurityAudit(
+      validRequest({ events: [...base.events, { ...base.events[2], verdict: "FAIL" }] })
+    );
+    expect(passThenFail.decision).toBe("INCOMPLETE");
+    expect(passThenFail.recorded_verdict).toBe("UNKNOWN");
+    expect(passThenFail.execution_allowed).toBe(false);
+    expect(passThenFail.reasons).toContain("conflicting reuse of event_id is not a replay");
+
+    const failThenPass = evaluateSecurityAudit(
+      validRequest({
+        events: [
+          base.events[0],
+          base.events[1],
+          event({ event_id: "evt-3", sequence: 3, kind: "outcome", verdict: "FAIL" }),
+          { ...base.events[2], verdict: "PASS" },
+        ],
+      })
+    );
+    expect(failThenPass.decision).toBe("INCOMPLETE");
+    expect(failThenPass.recorded_verdict).toBe("UNKNOWN");
+  });
+
   it("marks a missing sequence as an incomplete silent gap and never PASS", () => {
     const verdict = evaluateSecurityAudit(
       validRequest({

@@ -202,19 +202,47 @@ function admission(
   };
 }
 
-function dedupeEvents(events: SecurityAuditEvent[]): { events: SecurityAuditEvent[]; deduped: number } {
-  const seen = new Set<string>();
+function sameAuditEvent(left: SecurityAuditEvent, right: SecurityAuditEvent): boolean {
+  return (
+    left.event_id === right.event_id &&
+    left.sequence === right.sequence &&
+    left.kind === right.kind &&
+    left.task_id === right.task_id &&
+    left.run_id === right.run_id &&
+    left.principal_id === right.principal_id &&
+    left.resource === right.resource &&
+    left.action === right.action &&
+    left.model === right.model &&
+    left.tool === right.tool &&
+    left.skill === right.skill &&
+    left.policy === right.policy &&
+    left.source_sha === right.source_sha &&
+    left.verdict === right.verdict &&
+    left.occurred_at === right.occurred_at
+  );
+}
+
+function dedupeEvents(events: SecurityAuditEvent[]): {
+  events: SecurityAuditEvent[];
+  deduped: number;
+  conflict: boolean;
+} {
+  const seen = new Map<string, SecurityAuditEvent>();
   const unique: SecurityAuditEvent[] = [];
   let deduped = 0;
   for (const item of events) {
-    if (seen.has(item.event_id)) {
+    const prior = seen.get(item.event_id);
+    if (prior) {
+      if (!sameAuditEvent(prior, item)) {
+        return { events: unique, deduped, conflict: true };
+      }
       deduped += 1;
       continue;
     }
-    seen.add(item.event_id);
+    seen.set(item.event_id, item);
     unique.push(item);
   }
-  return { events: unique, deduped };
+  return { events: unique, deduped, conflict: false };
 }
 
 function sequenceGaps(events: SecurityAuditEvent[]): number {
@@ -317,7 +345,12 @@ export function evaluateSecurityAudit(request: SecurityAuditRequest): SecurityAu
     ]);
   }
 
-  const { events, deduped } = dedupeEvents(request.events);
+  const { events, deduped, conflict } = dedupeEvents(request.events);
+  if (conflict) {
+    return admission("INCOMPLETE", "UNKNOWN", { ...emptyCoverage, unknown: true }, 1, deduped, [
+      "conflicting reuse of event_id is not a replay",
+    ]);
+  }
   const gaps = sequenceGaps(events);
   const coverage = coverageFor(request, events);
   const recorded = recordedVerdict(events);
