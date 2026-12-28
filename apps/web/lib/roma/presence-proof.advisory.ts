@@ -110,7 +110,12 @@ export function parsePresenceProofRequest(raw: unknown): { request: PresenceProo
   for (const key of BOOLEAN_KEYS) {
     if (typeof obj[key] !== "boolean") return { error: `${key} required` };
   }
-  if (typeof obj.expires_at_ms !== "number" || typeof obj.now_ms !== "number") {
+  if (
+    typeof obj.expires_at_ms !== "number" ||
+    typeof obj.now_ms !== "number" ||
+    !Number.isFinite(obj.expires_at_ms) ||
+    !Number.isFinite(obj.now_ms)
+  ) {
     return { error: "expires_at_ms and now_ms required" };
   }
   return { request: obj as PresenceProofRequest };
@@ -135,7 +140,13 @@ export function evaluatePresenceProof(request: PresenceProofRequest): PresencePr
   if (request.revoked) return deny(["revoked identity or proof"]);
   if (request.redirect) return deny(["redirect denies credentialed action"]);
   if (request.used_nonce) return deny(["replayed proof"]);
-  if (request.now_ms >= request.expires_at_ms) return deny(["stale proof"]);
+  if (
+    !Number.isFinite(request.now_ms) ||
+    !Number.isFinite(request.expires_at_ms) ||
+    request.now_ms >= request.expires_at_ms
+  ) {
+    return deny(["stale proof"]);
+  }
 
   const leak = secretLeak(request);
   if (leak) return deny([`canary scan denied: ${leak}`]);
