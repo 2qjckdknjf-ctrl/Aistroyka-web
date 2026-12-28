@@ -52,6 +52,22 @@ describe("ROMA-PAR-001 parallel write-set contract (advisory)", () => {
     expect(shared.reasons).toContain("workers must use isolated workspaces");
   });
 
+  it("denies overlapping write sets when task ids differ only by surrounding whitespace", () => {
+    const plan = loadFixture();
+    const parsed = parseParallelPlan({
+      ...plan,
+      tasks: plan.tasks.map((task, index) =>
+        index === 1
+          ? { ...task, task_id: `${plan.tasks[0]!.task_id} `, write_set: plan.tasks[0]!.write_set }
+          : task
+      ),
+    });
+    if ("error" in parsed) throw new Error(parsed.error);
+    const conflict = evaluateParallelPlan(parsed.plan);
+    expect(conflict.decision).toBe("DENY");
+    expect(conflict.reasons).toContain("overlapping write sets block parallel admission");
+  });
+
   it("denies missing identity, budget, or dependency isolation", () => {
     const plan = loadFixture();
     expect(

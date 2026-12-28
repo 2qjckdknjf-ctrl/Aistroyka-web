@@ -71,12 +71,12 @@ function workerBindingComplete(task: ParallelTask): boolean {
 }
 
 function overlappingWriteSets(tasks: ParallelTask[]): boolean {
-  const seen = new Map<string, string>();
-  for (const task of tasks) {
+  const seen = new Map<string, number>();
+  for (const [index, task] of tasks.entries()) {
     for (const path of task.write_set) {
       const previous = seen.get(path);
-      if (previous && previous !== task.task_id) return true;
-      seen.set(path, task.task_id);
+      if (previous !== undefined && previous !== index) return true;
+      seen.set(path, index);
     }
   }
   return false;
