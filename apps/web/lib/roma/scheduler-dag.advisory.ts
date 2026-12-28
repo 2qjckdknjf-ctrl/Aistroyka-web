@@ -10,7 +10,13 @@ export type SchedulerTaskStatus =
   | "CANCELLED"
   | "DONE";
 
-export type SchedulerActionType = "wait_ci" | "dispatch" | "ci_passed" | "resume";
+export type SchedulerActionType =
+  | "wait_ci"
+  | "wait_approval"
+  | "approved"
+  | "dispatch"
+  | "ci_passed"
+  | "resume";
 
 export type SchedulerDecision = "DENY" | "BLOCKED" | "CONTRACT_OK";
 
@@ -64,7 +70,14 @@ const STATUSES = new Set<SchedulerTaskStatus>([
   "DONE",
 ]);
 
-const ACTIONS = new Set<SchedulerActionType>(["wait_ci", "dispatch", "ci_passed", "resume"]);
+const ACTIONS = new Set<SchedulerActionType>([
+  "wait_ci",
+  "wait_approval",
+  "approved",
+  "dispatch",
+  "ci_passed",
+  "resume",
+]);
 
 function cloneDag(dag: SchedulerDag): SchedulerDag {
   return {
@@ -201,6 +214,14 @@ function runningWriteSets(dag: SchedulerDag, exceptTaskId: string): string[][] {
     .map((task) => task.write_set);
 }
 
+function workerOccupiedByRunningTask(dag: SchedulerDag): boolean {
+  const currentId = dag.worker.current_task_id;
+  if (!currentId) return false;
+  const current = findTask(dag, currentId);
+  if (!current) return true;
+  return current.status === "RUNNING";
+}
+
 export function evaluateSchedulerAction(dag: SchedulerDag, action: SchedulerAction): SchedulerVerdict {
   if (dag.schema_version !== SCHEDULER_DAG_VERSION) {
     return verdict("DENY", dag, ["schema_version must be sch_v1"], false);
@@ -237,6 +258,26 @@ export function evaluateSchedulerAction(dag: SchedulerDag, action: SchedulerActi
         true
       );
     }
+    case "wait_approval": {
+      if (task.status !== "RUNNING") {
+        return verdict("DENY", dag, ["wait_approval requires RUNNING"], false);
+      }
+      if (dag.worker.current_task_id !== task.task_id || task.lease_owner !== dag.worker.worker_id) {
+        return verdict("DENY", dag, ["wait_approval requires the current worker lease"], false);
+      }
+      const next = cloneDag(dag);
+      const nextTask = findTask(next, task.task_id);
+      if (!nextTask) return verdict("DENY", dag, ["unknown task"], false);
+      nextTask.status = "WAITING_APPROVAL";
+      nextTask.lease_owner = null;
+      next.worker.current_task_id = null;
+      return verdict(
+        "CONTRACT_OK",
+        next,
+        ["WAITING_APPROVAL releases the worker; no DONE or merge"],
+        true
+      );
+    }
     case "ci_passed": {
       if (task.status !== "WAITING_CI") {
         return verdict("DENY", dag, ["ci_passed requires WAITING_CI"], false);
@@ -253,6 +294,22 @@ export function evaluateSchedulerAction(dag: SchedulerDag, action: SchedulerActi
         dag.worker.current_task_id === null
       );
     }
+    case "approved": {
+      if (task.status !== "WAITING_APPROVAL") {
+        return verdict("DENY", dag, ["approved requires WAITING_APPROVAL"], false);
+      }
+      const next = cloneDag(dag);
+      const nextTask = findTask(next, task.task_id);
+      if (!nextTask) return verdict("DENY", dag, ["unknown task"], false);
+      nextTask.status = "READY";
+      nextTask.lease_owner = null;
+      return verdict(
+        "CONTRACT_OK",
+        next,
+        ["approval requeues the task; it does not mark DONE or merge"],
+        dag.worker.current_task_id === null || !workerOccupiedByRunningTask(dag)
+      );
+    }
     case "dispatch":
     case "resume": {
       if (action.type === "resume" && task.status !== "READY") {
@@ -261,8 +318,8 @@ export function evaluateSchedulerAction(dag: SchedulerDag, action: SchedulerActi
       if (action.type === "dispatch" && task.status !== "READY") {
         return verdict("DENY", dag, ["dispatch requires READY"], false);
       }
-      if (dag.worker.current_task_id !== null) {
-        return verdict("BLOCKED", dag, ["worker is occupied; WAITING_CI must release it first"], false);
+      if (workerOccupiedByRunningTask(dag)) {
+        return verdict("BLOCKED", dag, ["worker is occupied by a RUNNING task"], false);
       }
       if (!dependenciesDone(dag, task)) {
         return verdict("BLOCKED", dag, ["unmet dependency blocks dispatch"], false);

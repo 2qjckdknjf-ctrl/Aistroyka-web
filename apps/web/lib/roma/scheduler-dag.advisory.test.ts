@@ -80,6 +80,63 @@ describe("GROW-SCHEDULER-004 durable Task DAG (advisory)", () => {
     expect(verdict.reasons.join(" ")).toMatch(/occupied/i);
   });
 
+  it("releases the worker for WAITING_APPROVAL and does not mark DONE or merge", () => {
+    const waiting = evaluateSchedulerAction(loadFixture().dag, {
+      type: "wait_approval",
+      task_id: "TASK-A",
+      worker_id: "worker-1",
+    });
+    expect(waiting.decision).toBe("CONTRACT_OK");
+    expect(waiting.worker_released).toBe(true);
+    expect(waiting.merge_authorized).toBe(false);
+    expect(waiting.dag.worker.current_task_id).toBeNull();
+    expect(waiting.dag.tasks.find((task) => task.task_id === "TASK-A")?.status).toBe("WAITING_APPROVAL");
+
+    const dispatched = evaluateSchedulerAction(waiting.dag, {
+      type: "dispatch",
+      task_id: "TASK-B",
+      worker_id: "worker-1",
+    });
+    expect(dispatched.decision).toBe("CONTRACT_OK");
+    expect(dispatched.worker_started).toBe(false);
+    expect(dispatched.merge_authorized).toBe(false);
+    expect(dispatched.dag.tasks.find((task) => task.task_id === "TASK-A")?.status).toBe(
+      "WAITING_APPROVAL"
+    );
+
+    const approved = evaluateSchedulerAction(waiting.dag, {
+      type: "approved",
+      task_id: "TASK-A",
+      worker_id: "worker-1",
+    });
+    expect(approved.decision).toBe("CONTRACT_OK");
+    expect(approved.merge_authorized).toBe(false);
+    expect(approved.dag.tasks.find((task) => task.task_id === "TASK-A")?.status).toBe("READY");
+    expect(approved.reasons.join(" ")).toMatch(/does not mark DONE or merge/);
+  });
+
+  it("does not treat leftover WAITING_APPROVAL occupancy as a running worker", () => {
+    const leftover = {
+      ...loadFixture().dag,
+      tasks: loadFixture().dag.tasks.map((task) =>
+        task.task_id === "TASK-A"
+          ? { ...task, status: "WAITING_APPROVAL" as const, lease_owner: null }
+          : task
+      ),
+    };
+    const verdict = evaluateSchedulerAction(leftover, {
+      type: "dispatch",
+      task_id: "TASK-B",
+      worker_id: "worker-1",
+    });
+    expect(verdict.decision).toBe("CONTRACT_OK");
+    expect(verdict.worker_started).toBe(false);
+    expect(verdict.merge_authorized).toBe(false);
+    expect(verdict.dag.tasks.find((task) => task.task_id === "TASK-A")?.status).toBe(
+      "WAITING_APPROVAL"
+    );
+  });
+
   it("denies overlapping write sets and blocks unmet dependencies", () => {
     const waiting = evaluateSchedulerAction(loadFixture().dag, loadFixture().action);
     const overlapping = {
