@@ -1,0 +1,123 @@
+{
+  "schema_version": "tr_v1",
+  "execution_id": "exec-trace-002",
+  "task_id": "task-trace-002",
+  "agent_id": "agent-advisory",
+  "tenant_id": "tenant-a",
+  "provider_model_version": "advisory-model-1",
+  "capability_tool_version": "project.read@1.0.0",
+  "environment": "staging",
+  "started_at": "2026-12-28T12:00:00Z",
+  "ended_at": "2026-12-28T12:00:02Z",
+  "duration_ms": 2000,
+  "outcome": "ok",
+  "usage_tokens": 12,
+  "cost_amount": null,
+  "cost_currency": "EUR",
+  "cost_source": "unknown",
+  "roma_project_id": "AISTROYKA",
+  "roma_requirement_id": "REQ-AUTH-PROJECT-001",
+  "roma_risk_level": "R1",
+  "roma_autonomy_level": "advisory",
+  "roma_environment": "staging",
+  "roma_capability_digest": "sha256:trace002cap01",
+  "roma_approval_id": "approval-trace-002",
+  "roma_policy_decision": "advisory",
+  "roma_evidence_id": "evidence-trace-002",
+  "roma_policy_revision": "pol-v1",
+  "spans": [
+    {
+      "span_id": "span-session",
+      "parent_span_id": "",
+      "name": "session",
+      "outcome": "ok",
+      "retry_of": "",
+      "sequence": 1,
+      "attributes": {
+        "execution_id": "exec-trace-002",
+        "tenant_id": "tenant-a"
+      },
+      "export_payload": "session-started"
+    },
+    {
+      "span_id": "span-model",
+      "parent_span_id": "span-session",
+      "name": "model.request",
+      "outcome": "ok",
+      "retry_of": "",
+      "sequence": 2,
+      "attributes": {
+        "execution_id": "exec-trace-002",
+        "tenant_id": "tenant-a"
+      },
+      "export_payload": "model-complete"
+    },
+    {
+      "span_id": "span-tool",
+      "parent_span_id": "span-model",
+      "name": "tool.call",
+      "outcome": "error",
+      "retry_of": "",
+      "sequence": 3,
+      "attributes": {
+        "execution_id": "exec-trace-002",
+        "tenant_id": "tenant-a"
+      },
+      "export_payload": "tool-error"
+    },
+    {
+      "span_id": "span-tool-retry",
+      "parent_span_id": "span-model",
+      "name": "tool.call",
+      "outcome": "ok",
+      "retry_of": "span-tool",
+      "sequence": 4,
+      "attributes": {
+        "execution_id": "exec-trace-002",
+        "tenant_id": "tenant-a"
+      },
+      "export_payload": "tool-complete"
+    }
+  ],
+  "export_attributes": {
+    "roma.project_id": "AISTROYKA",
+    "roma.requirement_id": "REQ-AUTH-PROJECT-001",
+    "roma.risk_level": "R1",
+    "roma.autonomy_level": "advisory",
+    "roma.environment": "staging",
+    "roma.capability_digest": "sha256:trace002cap01",
+    "roma.approval_id": "approval-trace-002",
+    "roma.policy_decision": "advisory",
+    "roma.evidence_id": "evidence-trace-002",
+    "roma.policy_revision": "pol-v1"
+  },
+  "export_allowlist": [
+    "roma.project_id",
+    "roma.requirement_id",
+    "roma.risk_level",
+    "roma.autonomy_level",
+    "roma.environment",
+    "roma.capability_digest",
+    "roma.approval_id",
+    "roma.policy_decision",
+    "roma.evidence_id",
+    "roma.policy_revision"
+  ],
+  "metric_labels": ["environment", "outcome"],
+  "include_prompt": false,
+  "include_tool_payload": false,
+  "include_credentials": false,
+  "include_pii": false,
+  "canary_value": "CANARY_VALUE_DO_NOT_EXPORT",
+  "exported_text": "session-started model-complete tool-error tool-complete",
+  "sampled": false,
+  "loss_detected": false,
+  "security_audit_sampled": false,
+  "collector_available": true,
+  "retry_bounded": true,
+  "backpressure_applied": true,
+  "privileged": false,
+  "mandatory_audit_available": true,
+  "native_otel_supported": true,
+  "claimed_ready_without_otel": false
+}
