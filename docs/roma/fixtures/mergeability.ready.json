@@ -1,0 +1,27 @@
+{
+  "schema_version": "mb_v1",
+  "pr_head_sha": "d01d1a7955ed98cb9cef1b112c543a264e5d92e4",
+  "expected_head_sha": "d01d1a7955ed98cb9cef1b112c543a264e5d92e4",
+  "base_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "expected_base_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "required_ci": [
+    { "name": "check", "status": "SUCCESS" },
+    { "name": "gitleaks", "status": "SUCCESS" }
+  ],
+  "required_reviews": [
+    { "reviewer": "independent-reviewer", "author": "pr-author", "state": "APPROVED" }
+  ],
+  "unresolved_threads": 0,
+  "conflicts": false,
+  "package_digest": "pkg-2026-12-28",
+  "expected_package_digest": "pkg-2026-12-28",
+  "policy_digest": "policy-2026-12-28",
+  "expected_policy_digest": "policy-2026-12-28",
+  "evidence_fresh": true,
+  "evidence_status": "PASS",
+  "security_findings": [],
+  "verifier_verdicts": [
+    { "identity": "verifier-a", "digest": "sha256:verifier-a", "verdict": "PASS" },
+    { "identity": "verifier-b", "digest": "sha256:verifier-b", "verdict": "PASS" }
+  ]
+}
