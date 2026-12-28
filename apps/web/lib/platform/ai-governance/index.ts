@@ -54,6 +54,7 @@ export type {
   FunctionalVerdict,
   IndependentEvidenceVerdict,
   RepeatabilityVerdict,
+  RunReceipt,
   SecurityVerdict,
 } from "./evidence-verdict";
 export { replayProjectStateDifferential } from "./differential-replay";

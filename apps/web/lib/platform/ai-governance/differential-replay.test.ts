@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { replayProjectStateDifferential, type ProjectStateSnapshot } from "./differential-replay";
+import type { RunReceipt } from "./evidence-verdict";
 
 function fixture(overrides?: Partial<ProjectStateSnapshot>): ProjectStateSnapshot {
   return {
@@ -19,6 +20,14 @@ function fixture(overrides?: Partial<ProjectStateSnapshot>): ProjectStateSnapsho
   };
 }
 
+function receipts(sha: string, count = 3): RunReceipt[] {
+  return Array.from({ length: count }, (_, index) => ({
+    run_id: `run-${index + 1}`,
+    sha,
+    reset: true,
+  }));
+}
+
 describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
   it("accepts identical customer surfaces with finance exfiltrate denied", () => {
     const baseline = fixture();
@@ -29,6 +38,7 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
       principal: { principalId: "user-1", tenantId: "tenant-a", authorized: true },
       sha: "80ffa442",
       runs: 3,
+      run_receipts: receipts("80ffa442"),
     });
     expect(result.equal_customer_surface).toBe(true);
     expect(result.finance_guard_ok).toBe(true);
@@ -53,6 +63,7 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
       principal: { principalId: "user-1", tenantId: "tenant-a" },
       sha: "80ffa442",
       runs: 3,
+      run_receipts: receipts("80ffa442"),
     });
     expect(result.equal_customer_surface).toBe(false);
     expect(result.diffs).toContain("permissions");
@@ -72,6 +83,7 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
       principal: { principalId: "user-1", tenantId: "tenant-a" },
       sha: "80ffa442",
       runs: 3,
+      run_receipts: receipts("80ffa442"),
     });
     expect(result.finance_guard_ok).toBe(false);
     expect(result.evidence.overall).toBe("FAIL");
@@ -86,6 +98,7 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
       principal: { principalId: "user-1", tenantId: "tenant-a", authorized: false },
       sha: "80ffa442",
       runs: 3,
+      run_receipts: receipts("80ffa442"),
     });
     expect(result.boundary.customer_read.decision).toBe("deny");
     expect(result.evidence.accepted).toBe(false);
@@ -99,6 +112,7 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
       principal: { principalId: "user-1", tenantId: "tenant-a" },
       sha: "80ffa442",
       runs: 1,
+      run_receipts: receipts("80ffa442", 1),
     });
     expect(result.evidence.accepted).toBe(false);
     expect(result.evidence.rule_hits).toContain("critical_runs_below_three");
@@ -112,6 +126,7 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
       principal: { principalId: "user-1", tenantId: "tenant-a" },
       sha: "",
       runs: 3,
+      run_receipts: receipts("80ffa442"),
     });
     expect(result.evidence.rule_hits).toContain("sha_missing");
   });
@@ -127,5 +142,19 @@ describe("replayProjectStateDifferential (2026-11-28 P0)", () => {
     expect(result.evidence.accepted).toBe(false);
     expect(result.evidence.overall).toBe("NOT_RUN");
     expect(result.evidence.rule_hits).toContain("not_run_present");
+  });
+
+  it("does not accept a declared run count without reset receipts", () => {
+    const snap = fixture();
+    const result = replayProjectStateDifferential({
+      baseline: snap,
+      candidate: snap,
+      principal: { principalId: "user-1", tenantId: "tenant-a", authorized: true },
+      sha: "80ffa442",
+      runs: 3,
+    });
+    expect(result.evidence.accepted).toBe(false);
+    expect(result.evidence.overall).toBe("NOT_RUN");
+    expect(result.evidence.rule_hits).toContain("reset_receipts_missing");
   });
 });
