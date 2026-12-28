@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  computeAttestationSignature,
   evaluatePackageAttestation,
   parsePackageAttestation,
   type PackageAttestation,
@@ -76,6 +77,16 @@ describe("ROMA-PACKAGE-002 attestation (advisory)", () => {
     expect(
       evaluatePackageAttestation(loadFixture(), matchingContext({ now_ms: 2501 })).reasons
     ).toContain("stale or future evidence denies launch");
+  });
+
+  it("denies clearing revoked without a matching signature", () => {
+    const revoked = { ...loadFixture(), revoked: true };
+    revoked.signature = computeAttestationSignature(revoked);
+    expect(evaluatePackageAttestation(revoked, matchingContext()).decision).toBe("DENY");
+    const cleared = { ...revoked, revoked: false };
+    const verdict = evaluatePackageAttestation(cleared, matchingContext());
+    expect(verdict.decision).toBe("DENY");
+    expect(verdict.reasons).toContain("signature mismatch denies attestation");
   });
 
   it("does not treat a matching signature as future-action safety", () => {

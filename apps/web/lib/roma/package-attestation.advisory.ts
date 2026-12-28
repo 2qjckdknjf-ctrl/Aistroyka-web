@@ -94,6 +94,7 @@ export function computeAttestationSignature(attestation: PackageAttestation): st
     issued_at_ms: attestation.issued_at_ms,
     expires_at_ms: attestation.expires_at_ms,
     evidence_issued_at_ms: attestation.evidence_issued_at_ms,
+    revoked: attestation.revoked,
   };
   return `sha256:${createHash("sha256").update(JSON.stringify(canonical)).digest("hex")}`;
 }

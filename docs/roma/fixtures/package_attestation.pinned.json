@@ -8,7 +8,7 @@
   "runtime_version": "runtime.v1",
   "evaluator_identity": "independent-reviewer",
   "signer_id": "roma-package-002-fixture-signer",
-  "signature": "sha256:95ccf99c2ca8f413807f39322090b11f721dbb7b59b5c3908df713f0c4edbbe9",
+  "signature": "sha256:c875d095bb3422f6d5b6b9065dc5ad0a55ceca5557710ecc516b620a16693e51",
   "scope": "advisory-r1",
   "issued_at_ms": 1000,
   "expires_at_ms": 5000,
