@@ -61,6 +61,19 @@
         "reopened"
       ]
     },
-    "scan_present": { "type": "boolean" }
+    "scan_present": { "type": "boolean" },
+    "fix_pr": { "type": "string", "minLength": 1 },
+    "fix_commit": { "type": "string", "minLength": 7 },
+    "regression_tests": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "negative_tests": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "independent_verdict": { "enum": ["PASS", "FAIL"] },
+    "independent_verifier": { "type": "string", "minLength": 1 },
+    "deployment_evidence": { "type": "string", "minLength": 1 },
+    "runtime_matters": { "type": "boolean" },
+    "disposition_reason": { "type": "string", "minLength": 1 },
+    "independent_approver": { "type": "string", "minLength": 1 },
+    "expiry": { "type": "string", "minLength": 1 },
+    "production_fix": { "type": "boolean" },
+    "production_fix_approver": { "type": "string", "minLength": 1 }
   }
 }

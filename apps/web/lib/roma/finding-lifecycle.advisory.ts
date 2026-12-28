@@ -112,8 +112,15 @@ export function releaseBlockedByFinding(finding: FindingRecord, nowIso: string):
 }
 
 function independentActor(finding: FindingRecord, actor: string | undefined): boolean {
-  const value = (actor ?? "").trim();
-  return value.length > 0 && value !== finding.owner;
+  const value = normalize(actor ?? "");
+  return value.length > 0 && value !== normalize(finding.owner);
+}
+
+function hasFutureExpiry(expiry: string | undefined, nowIso: string): boolean {
+  const value = (expiry ?? "").trim();
+  const expiryMs = Date.parse(value);
+  const nowMs = Date.parse(nowIso);
+  return value.length > 0 && Number.isFinite(expiryMs) && Number.isFinite(nowMs) && expiryMs > nowMs;
 }
 
 export function ingestFinding(
@@ -136,10 +143,22 @@ export function ingestFinding(
       last_seen_at: incoming.last_seen_at,
       scan_present: true,
       state: "reopened",
+      fix_pr: undefined,
+      fix_commit: undefined,
+      regression_tests: undefined,
+      negative_tests: undefined,
+      independent_verdict: undefined,
+      independent_verifier: undefined,
+      deployment_evidence: undefined,
+      production_fix_approver: undefined,
     };
     return {
       findings: existing.map((item) => (item.finding_id === match.finding_id ? reopened : item)),
-      decision: allow("reopened", ["same finding recurring reopens without creating a duplicate"], true),
+      decision: allow(
+        "reopened",
+        ["same finding recurring reopens without creating a duplicate"],
+        releaseBlockedByFinding(reopened, incoming.last_seen_at)
+      ),
     };
   }
   const updated: FindingRecord = {
@@ -169,18 +188,17 @@ export function applyFindingTransition(
   if ((next === "accepted_risk" || next === "false_positive") && !independentActor(finding, finding.independent_approver)) {
     return deny(finding.state, ["accepted_risk and false_positive require an independent approver"], blocked);
   }
-  if ((next === "accepted_risk" || next === "false_positive") && !(finding.expiry ?? "").trim()) {
+  if ((next === "accepted_risk" || next === "false_positive") && !hasFutureExpiry(finding.expiry, nowIso)) {
     return deny(finding.state, ["accepted_risk and false_positive require expiry"], blocked);
   }
   if (next === "resolved") {
     return evaluateFindingClosure({ ...finding, state: "verification_pending" }, nowIso);
   }
-  return allow(next, [`transitioned to ${next}`], next === "confirmed" && finding.severity === "critical");
+  return allow(next, [`transitioned to ${next}`], releaseBlockedByFinding({ ...finding, state: next }, nowIso));
 }
 
 export function evaluateFindingClosure(finding: FindingRecord, nowIso: string): FindingDecision {
   const reasons: string[] = [];
-  if (!finding.scan_present) reasons.push("scan silence is not resolution");
   if (!(finding.fix_pr ?? "").trim()) reasons.push("closure requires a fix PR");
   if (!(finding.fix_commit ?? "").trim() || (finding.fix_commit ?? "").trim().length < 7) {
     reasons.push("closure requires an exact commit");
@@ -198,7 +216,7 @@ export function evaluateFindingClosure(finding: FindingRecord, nowIso: string): 
     reasons.push("production fix cannot be self-approved");
   }
   if (reasons.length > 0) {
-    return deny(finding.state, reasons, releaseBlockedByFinding(finding, nowIso) || finding.severity === "critical");
+    return deny(finding.state, reasons, releaseBlockedByFinding(finding, nowIso));
   }
   return allow("resolved", ["finding closed with independent evidence"], false);
 }
