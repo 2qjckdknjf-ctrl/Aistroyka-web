@@ -17,6 +17,7 @@
   "credential_account": "aistroyka-staging",
   "credential_environment": "staging",
   "credential_scope": "staging-runtime",
+  "trusted_credential_scope": "staging-runtime",
   "approved_destination": "staging.aistroyka.ai",
   "observed_destination": "staging.aistroyka.ai",
   "redirect": false,

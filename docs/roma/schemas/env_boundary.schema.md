@@ -13,7 +13,7 @@ Before a privileged call, account, project, tenant, host, resource, environment,
 
 1. Prompt strings are not environment proof.
 2. Wrong account, project, tenant, host, resource, or environment → `DENY`.
-3. Staging token or credential aimed at production → `DENY`.
+3. Staging token or credential aimed at production, or a credential scope that does not match the trusted identity → `DENY`.
 4. Redirect → `DENY`.
 5. Destination or observation digest change → `REVALIDATE`.
 6. Unavailable environment → `BLOCKED`; no production fallback.

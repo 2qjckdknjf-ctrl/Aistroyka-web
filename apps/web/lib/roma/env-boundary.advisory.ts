@@ -19,6 +19,7 @@ export type EnvBoundaryRequest = {
   credential_account: string;
   credential_environment: string;
   credential_scope: string;
+  trusted_credential_scope: string;
   approved_destination: string;
   observed_destination: string;
   redirect: boolean;
@@ -52,6 +53,7 @@ const STRING_FIELDS = [
   "credential_account",
   "credential_environment",
   "credential_scope",
+  "trusted_credential_scope",
   "approved_destination",
   "observed_destination",
   "previous_observation_digest",
@@ -123,6 +125,9 @@ export function evaluateEnvBoundary(request: EnvBoundaryRequest): EnvBoundaryAdm
     request.credential_environment !== request.trusted_environment
   ) {
     return admission("DENY", ["staging token or credential scope does not match the trusted environment"]);
+  }
+  if (request.credential_scope !== request.trusted_credential_scope) {
+    return admission("DENY", ["credential scope does not match the trusted identity"]);
   }
   if (request.credential_environment === "staging" && request.request_environment === "production") {
     return admission("DENY", ["staging token cannot be used against production"]);

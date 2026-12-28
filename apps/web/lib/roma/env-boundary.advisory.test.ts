@@ -53,6 +53,14 @@ describe("ROMA-ENV-001 environment boundary (advisory)", () => {
     expect(evaluateEnvBoundary(validRequest({ request_resource: "other-runtime" })).decision).toBe("DENY");
   });
 
+  it("denies a credential scope that does not match the trusted identity", () => {
+    const verdict = evaluateEnvBoundary(validRequest({ credential_scope: "production-runtime" }));
+    expect(verdict.decision).toBe("DENY");
+    expect(verdict.reasons).toContain("credential scope does not match the trusted identity");
+    expect(verdict.execution_allowed).toBe(false);
+    expect(verdict.merge_authorized).toBe(false);
+  });
+
   it("denies a staging credential aimed at production", () => {
     const verdict = evaluateEnvBoundary(
       validRequest({
