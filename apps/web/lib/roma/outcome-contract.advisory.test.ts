@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   OUTCOME_CONTRACT_VERSION,
+  digestVerifierIdentity,
   evaluateOutcomeContract,
   parseOutcomeContractRequest,
   type OutcomeContractRequest,
@@ -21,11 +22,19 @@ function loadFixture(): OutcomeContractRequest {
 
 function validRequest(overrides: Partial<OutcomeContractRequest> = {}): OutcomeContractRequest {
   const base = loadFixture();
-  return {
+  const next = {
     ...base,
     ...overrides,
     dimensions: { ...base.dimensions, ...(overrides.dimensions ?? {}) },
+    trusted_verifier_digests: overrides.trusted_verifier_digests ?? [...base.trusted_verifier_digests],
   };
+  if (!overrides.verifier_digest) {
+    next.verifier_digest = digestVerifierIdentity({
+      verifier_id: next.verifier_id,
+      verifier_version: next.verifier_version,
+    });
+  }
+  return next;
 }
 
 describe("ROMA-EVAL-001 outcome contract (advisory)", () => {
@@ -39,6 +48,12 @@ describe("ROMA-EVAL-001 outcome contract (advisory)", () => {
     expect(verdict.merge_authorized).toBe(false);
     expect(verdict.release_authorized).toBe(false);
     expect(verdict.advisory).toBe(true);
+    expect(request.verifier_digest).toBe(
+      digestVerifierIdentity({
+        verifier_id: request.verifier_id,
+        verifier_version: request.verifier_version,
+      })
+    );
   });
 
   it("does not let the executor claim the final verdict", () => {
@@ -136,5 +151,35 @@ describe("ROMA-EVAL-001 outcome contract (advisory)", () => {
     const coverage = evaluateOutcomeContract(validRequest({ coverage: 0.5 }));
     expect(coverage.status).toBe("INSUFFICIENT_EVIDENCE");
     expect(coverage.status).not.toBe("PASS");
+  });
+
+  it("does not treat claimed independent:true as authenticated verifier identity", () => {
+    const claimed = evaluateOutcomeContract(
+      validRequest({
+        trusted_verifier_digests: ["sha256:untrusted-verifier-digest"],
+      })
+    );
+    expect(claimed.status).toBe("INSUFFICIENT_EVIDENCE");
+    expect(claimed.status).not.toBe("PASS");
+    expect(claimed.reasons.join(" ")).toMatch(/trusted digest/i);
+
+    const tampered = evaluateOutcomeContract(
+      validRequest({
+        verifier_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      })
+    );
+    expect(tampered.status).toBe("FAIL");
+    expect(tampered.reasons.join(" ")).toMatch(/verifier digest/i);
+  });
+
+  it("marks a changed policy digest as STALE", () => {
+    const stale = evaluateOutcomeContract(
+      validRequest({
+        expected_policy_digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      })
+    );
+    expect(stale.status).toBe("STALE");
+    expect(stale.release_authorized).toBe(false);
+    expect(stale.reasons.join(" ")).toMatch(/policy digest/i);
   });
 });

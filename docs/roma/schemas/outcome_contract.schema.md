@@ -27,7 +27,7 @@ Record a versioned evaluation outcome after a step and for offline audit of a fu
 
 1. Required reason, evidence refs, coverage, verifier/version, and policy digest must be present for `PASS`.
 2. Executor claims do not set the final status.
-3. A verifier that is the executor, or that still holds execution credentials, cannot produce `PASS`.
+3. A verifier that is the executor, or that still holds execution credentials, cannot produce `PASS`. Claimed `verifier_independent: true` is not proof: the recomputed identity digest must match `verifier_digest` and appear in `trusted_verifier_digests`. A changed `policy_digest` versus `expected_policy_digest` is `STALE`.
 4. Any required dimension `FAIL` makes the overall outcome `FAIL`, including when the executor abstains or policy also denies.
 5. Incomplete coverage cannot produce overall `PASS`.
 6. Tampered artifact content is `FAIL`.

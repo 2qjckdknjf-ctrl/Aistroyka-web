@@ -14,6 +14,7 @@
     "environment",
     "expected_environment",
     "policy_digest",
+    "expected_policy_digest",
     "coverage",
     "reason",
     "evidence_refs",
@@ -31,6 +32,8 @@
     "verifier_version",
     "verifier_independent",
     "verifier_has_execution_credentials",
+    "verifier_digest",
+    "trusted_verifier_digests",
     "dimensions"
   ],
   "properties": {
@@ -43,6 +46,7 @@
     "environment": { "enum": ["local", "staging", "preprod", "production"] },
     "expected_environment": { "enum": ["local", "staging", "preprod", "production"] },
     "policy_digest": { "type": "string", "minLength": 8 },
+    "expected_policy_digest": { "type": "string", "minLength": 8 },
     "coverage": { "type": "number", "minimum": 0, "maximum": 1 },
     "reason": { "type": "string", "minLength": 1 },
     "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
@@ -62,6 +66,12 @@
     "verifier_version": { "type": "string", "minLength": 1 },
     "verifier_independent": { "type": "boolean" },
     "verifier_has_execution_credentials": { "type": "boolean" },
+    "verifier_digest": { "type": "string", "minLength": 8 },
+    "trusted_verifier_digests": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 8 }
+    },
     "dimensions": {
       "type": "object",
       "additionalProperties": false,

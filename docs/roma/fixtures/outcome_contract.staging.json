@@ -7,7 +7,8 @@
   "expected_commit_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
   "environment": "staging",
   "expected_environment": "staging",
-  "policy_digest": "sha256:eval-policy-v1",
+  "policy_digest": "sha256:3691e2322b9fc623c4753efc9820e3afd19aa81cd52466a4f2d8b67b23e5afca",
+  "expected_policy_digest": "sha256:3691e2322b9fc623c4753efc9820e3afd19aa81cd52466a4f2d8b67b23e5afca",
   "coverage": 1,
   "reason": "independent verifier confirmed current staging evidence",
   "evidence_refs": ["evidence-own-project-1"],
@@ -25,6 +26,10 @@
   "verifier_version": "eval-verifier-v1",
   "verifier_independent": true,
   "verifier_has_execution_credentials": false,
+  "verifier_digest": "sha256:54e01b7587b411c5d8c4f8084635da489889700c5812da1e5b745d3f6963cb40",
+  "trusted_verifier_digests": [
+    "sha256:54e01b7587b411c5d8c4f8084635da489889700c5812da1e5b745d3f6963cb40"
+  ],
   "dimensions": {
     "functional": "PASS",
     "capability": "PASS",

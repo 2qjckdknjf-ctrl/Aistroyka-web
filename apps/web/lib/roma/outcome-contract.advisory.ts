@@ -32,6 +32,7 @@ export type OutcomeContractRequest = {
   environment: OutcomeEnvironment;
   expected_environment: OutcomeEnvironment;
   policy_digest: string;
+  expected_policy_digest: string;
   coverage: number;
   reason: string;
   evidence_refs: string[];
@@ -49,6 +50,8 @@ export type OutcomeContractRequest = {
   verifier_version: string;
   verifier_independent: boolean;
   verifier_has_execution_credentials: boolean;
+  verifier_digest: string;
+  trusted_verifier_digests: string[];
   dimensions: OutcomeDimensions;
 };
 
@@ -82,11 +85,13 @@ const STRING_FIELDS = [
   "commit_sha",
   "expected_commit_sha",
   "policy_digest",
+  "expected_policy_digest",
   "reason",
   "artifact_digest",
   "executor_id",
   "verifier_id",
   "verifier_version",
+  "verifier_digest",
 ] as const;
 const BOOLEAN_FIELDS = [
   "evidence_present",
@@ -175,6 +180,12 @@ export function parseOutcomeContractRequest(
   if (!Array.isArray(obj.evidence_refs) || obj.evidence_refs.some((item) => typeof item !== "string")) {
     return { error: "evidence_refs required" };
   }
+  if (
+    !Array.isArray(obj.trusted_verifier_digests) ||
+    obj.trusted_verifier_digests.some((item) => typeof item !== "string" || item.trim().length === 0)
+  ) {
+    return { error: "trusted_verifier_digests required" };
+  }
   if (typeof obj.artifact_content !== "string") return { error: "artifact_content required" };
   if (typeof obj.telemetry_status !== "string" || !TELEMETRY.has(obj.telemetry_status as TelemetryStatus)) {
     return { error: "telemetry_status invalid" };
@@ -195,6 +206,17 @@ export function parseOutcomeContractRequest(
 
 function digestFor(content: string): string {
   return `sha256:${createHash("sha256").update(content, "utf8").digest("hex")}`;
+}
+
+export function digestVerifierIdentity(input: {
+  verifier_id: string;
+  verifier_version: string;
+}): string {
+  const canonical = JSON.stringify({
+    verifier_id: input.verifier_id,
+    verifier_version: input.verifier_version,
+  });
+  return digestFor(canonical);
 }
 
 export function evaluateOutcomeContract(request: OutcomeContractRequest): OutcomeContractVerdict {
@@ -218,6 +240,14 @@ export function evaluateOutcomeContract(request: OutcomeContractRequest): Outcom
     }
   }
 
+  const actualVerifierDigest = digestVerifierIdentity({
+    verifier_id: request.verifier_id,
+    verifier_version: request.verifier_version,
+  });
+  if (actualVerifierDigest !== request.verifier_digest) {
+    return verdict("FAIL", ["tampered verifier digest does not match independent identity"], "FAIL");
+  }
+
   if (request.policy_deny) {
     return verdict("BLOCKED", ["policy deny blocks the outcome"], "INCOMPLETE");
   }
@@ -234,9 +264,14 @@ export function evaluateOutcomeContract(request: OutcomeContractRequest): Outcom
     request.commit_sha !== request.expected_commit_sha ||
     request.requirement_revision !== request.expected_requirement_revision ||
     request.environment !== request.expected_environment ||
+    request.policy_digest !== request.expected_policy_digest ||
     !request.evidence_fresh
   ) {
-    return verdict("STALE", ["requirement, SHA, environment, or evidence freshness is stale"], "STALE");
+    return verdict(
+      "STALE",
+      ["requirement, SHA, environment, policy digest, or evidence freshness is stale"],
+      "STALE"
+    );
   }
 
   switch (request.telemetry_status) {
@@ -273,6 +308,12 @@ export function evaluateOutcomeContract(request: OutcomeContractRequest): Outcom
     request.verifier_id === request.executor_id
   ) {
     reasons.push("executor cannot be the independent verifier");
+  }
+  const trusted = new Set(
+    request.trusted_verifier_digests.map((digest) => digest.trim()).filter(Boolean)
+  );
+  if (!trusted.has(actualVerifierDigest)) {
+    reasons.push("claimed independent verifier identity is not in the trusted digest set");
   }
   if (request.verifier_has_execution_credentials) {
     reasons.push("verifier must not inherit execution credentials");
