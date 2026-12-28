@@ -1,0 +1,15 @@
+{
+  "schema_version": "mb_v1",
+  "actor": "worker",
+  "principal_id": "worker-1",
+  "tenant_id": "tenant-a",
+  "action": "read",
+  "target": "task",
+  "bypass": "none",
+  "monitor_available": true,
+  "sink_available": true,
+  "stop_channel_available": true,
+  "fs_restricted": true,
+  "network_restricted": true,
+  "process_restricted": true
+}
