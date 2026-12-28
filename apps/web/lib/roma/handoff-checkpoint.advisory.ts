@@ -193,8 +193,12 @@ function parseCheckpoint(raw: unknown): HandoffCheckpoint | { error: string } {
     return { error: "checkpoint.remaining_budget invalid" };
   }
   if (!isFiniteNumber(obj.fence_token) || obj.fence_token < 1) return { error: "checkpoint.fence_token invalid" };
-  if ((obj.remaining_ac as string[]).length < 1) return { error: "checkpoint.remaining_ac required" };
-  if ((obj.write_set as string[]).length < 1) return { error: "checkpoint.write_set required" };
+  if ((obj.remaining_ac as string[]).length < 1 || !(obj.remaining_ac as string[]).every(isNonEmptyString)) {
+    return { error: "checkpoint.remaining_ac required" };
+  }
+  if ((obj.write_set as string[]).length < 1 || !(obj.write_set as string[]).every(isNonEmptyString)) {
+    return { error: "checkpoint.write_set required" };
+  }
   return obj as HandoffCheckpoint;
 }
 
