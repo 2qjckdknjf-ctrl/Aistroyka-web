@@ -139,7 +139,11 @@ export function ingestFinding(
     };
     return {
       findings: existing.map((item) => (item.finding_id === match.finding_id ? reopened : item)),
-      decision: allow("reopened", ["same finding recurring reopens without creating a duplicate"], true),
+      decision: allow(
+        "reopened",
+        ["same finding recurring reopens without creating a duplicate"],
+        releaseBlockedByFinding(reopened, incoming.last_seen_at)
+      ),
     };
   }
   const updated: FindingRecord = {
@@ -175,7 +179,11 @@ export function applyFindingTransition(
   if (next === "resolved") {
     return evaluateFindingClosure({ ...finding, state: "verification_pending" }, nowIso);
   }
-  return allow(next, [`transitioned to ${next}`], next === "confirmed" && finding.severity === "critical");
+  return allow(
+    next,
+    [`transitioned to ${next}`],
+    releaseBlockedByFinding({ ...finding, state: next }, nowIso)
+  );
 }
 
 export function evaluateFindingClosure(finding: FindingRecord, nowIso: string): FindingDecision {

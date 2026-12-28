@@ -28,7 +28,7 @@ Canonical fingerprint: `asset|repo|path|rule|cwe|source_revision`. Recurrence re
 1. Scan silence is not resolution.
 2. Closure requires a fix PR, exact commit, regression tests, negative tests, and an independent PASS.
 3. Runtime findings also need deployment evidence.
-4. A confirmed critical finding blocks the relevant release until independently closed.
+4. A confirmed, reopened, or still-unfixed critical finding blocks the relevant release until independently closed. A non-critical recurrence reopens without blocking the release.
 5. A production fix cannot be self-approved.
 
 JSON Schema: `finding_lifecycle.schema.json`. Evaluator: `apps/web/lib/roma/finding-lifecycle.advisory.ts`.

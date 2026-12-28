@@ -61,6 +61,14 @@ describe("ROMA-INC-001 finding lifecycle (advisory)", () => {
     expect(again.findings).toHaveLength(1);
     expect(again.decision.state).toBe("reopened");
     expect(again.findings[0]?.finding_id).toBe("FIND-INC-001");
+    expect(again.decision.release_blocked).toBe(true);
+
+    const lowReopen = ingestFinding(
+      [baseFinding({ severity: "low", state: "resolved", scan_present: true })],
+      baseFinding({ severity: "low", last_seen_at: "2026-12-28T14:00:00Z" })
+    );
+    expect(lowReopen.decision.state).toBe("reopened");
+    expect(lowReopen.decision.release_blocked).toBe(false);
   });
 
   it("does not treat scan silence as resolution", () => {
@@ -104,6 +112,16 @@ describe("ROMA-INC-001 finding lifecycle (advisory)", () => {
     const decision = applyFindingTransition(baseFinding({ state: "triaged" }), "confirmed", NOW);
     expect(decision.allowed).toBe(true);
     expect(decision.release_blocked).toBe(true);
+    const reopened = applyFindingTransition(
+      baseFinding({
+        state: "accepted_risk",
+        expiry: "2026-01-01T00:00:00Z",
+      }),
+      "reopened",
+      NOW
+    );
+    expect(reopened.allowed).toBe(true);
+    expect(reopened.release_blocked).toBe(true);
   });
 
   it("closes only with fix PR, exact commit, tests, independent verdict and runtime evidence", () => {
