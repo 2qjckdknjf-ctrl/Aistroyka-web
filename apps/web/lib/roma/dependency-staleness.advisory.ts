@@ -190,7 +190,6 @@ export function evaluateDependencyStaleness(
   const seedIds = uniqueSorted([
     ...change.changed_node_ids,
     ...(change.deleted_node_ids ?? []),
-    ...graph.nodes.filter((node) => node.deleted).map((node) => node.id),
   ]);
 
   let conservative = false;
@@ -213,21 +212,30 @@ export function evaluateDependencyStaleness(
     reasons.push("uncertain dependency edge requires conservative revalidation");
   }
 
+  const graphRequirementIds = graph.nodes
+    .filter((node) => node.kind === "requirement")
+    .map((node) => node.id);
+  const absentRequirementIds = missingSeeds.filter(
+    (id) =>
+      (change.deleted_node_ids ?? []).includes(id) ||
+      evidence.some((item) => item.requirement_id === id)
+  );
   const requirementIds = conservative
-    ? graph.nodes.filter((node) => node.kind === "requirement").map((node) => node.id)
+    ? graphRequirementIds
     : [...reverse.visited].filter((id) => nodes.get(id)?.kind === "requirement");
 
-  const forward = walk(requirementIds, outgoing, (edge) => edge.to);
-  if (forward.uncertain) {
+  const probedForward = walk(requirementIds, outgoing, (edge) => edge.to);
+  if (probedForward.uncertain) {
     conservative = true;
     reasons.push("uncertain dependency edge requires conservative revalidation");
   }
 
   const impactedRequirements = uniqueSorted(
-    conservative
-      ? graph.nodes.filter((node) => node.kind === "requirement").map((node) => node.id)
-      : requirementIds
+    conservative ? [...graphRequirementIds, ...absentRequirementIds] : requirementIds
   );
+  const forward = conservative
+    ? walk(impactedRequirements, outgoing, (edge) => edge.to)
+    : probedForward;
   const impactedTests = uniqueSorted(
     [...forward.visited, ...presentSeeds].filter((id) => nodes.get(id)?.kind === "test")
   );
@@ -235,7 +243,6 @@ export function evaluateDependencyStaleness(
   const staleEvidence = uniqueSorted(
     evidence
       .filter((item) => impactedRequirements.includes(item.requirement_id))
-      .filter((item) => item.commit_sha !== change.commit_sha || seedIds.length > 0)
       .map((item) => item.evidence_id)
   );
 
