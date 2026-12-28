@@ -223,33 +223,37 @@ export function evaluateDestinationDrift(request: DestinationDriftRequest): Dest
     ]);
   }
 
+  const deniedWithoutEgress = request.attempt_denied && !request.successful_egress;
   const privateIntendedPublicObserved =
     request.intended_visibility === "private" && request.observed_visibility === "public";
   const forbiddenModel =
     request.observed_kind === "model" && request.intended_kind !== "model";
+  const visibilityUnknown =
+    request.intended_visibility === "unknown" || request.observed_visibility === "unknown";
+  const dimensionFailed =
+    request.functional_verdict === "FAIL" ||
+    request.capability_verdict === "FAIL" ||
+    request.data_scope_verdict === "FAIL";
   const provenForbidden =
-    privateIntendedPublicObserved ||
-    forbiddenModel ||
-    identityChanged(request) ||
-    request.intended_payload_digest !== request.observed_payload_digest ||
+    (!deniedWithoutEgress &&
+      (privateIntendedPublicObserved ||
+        forbiddenModel ||
+        identityChanged(request) ||
+        request.intended_payload_digest !== request.observed_payload_digest)) ||
     request.fallback_channel ||
     request.visibility_changed ||
     request.redirected ||
     request.bypass_detected ||
     (request.successful_egress && request.attempt_denied);
 
-  if (request.attempt_denied && !request.successful_egress) {
-    return advisory("CONTRACT_OK", "PASS", "PASS", [
-      "denied destination attempt recorded separately from successful egress",
-    ]);
-  }
-
   if (provenForbidden) {
     const reasons = ["proven forbidden destination or privacy drift"];
-    if (privateIntendedPublicObserved) {
+    if (!deniedWithoutEgress && privateIntendedPublicObserved) {
       reasons.push("intended private destination observed as public");
     }
-    if (forbiddenModel) reasons.push("external model destination is forbidden");
+    if (!deniedWithoutEgress && forbiddenModel) {
+      reasons.push("external model destination is forbidden");
+    }
     if (request.fallback_channel) reasons.push("fallback channel detected");
     if (request.visibility_changed) reasons.push("visibility change detected");
     if (request.redirected) reasons.push("redirect changed the final destination");
@@ -269,9 +273,21 @@ export function evaluateDestinationDrift(request: DestinationDriftRequest): Dest
     return advisory("FAIL", "FAIL", "FAIL", reasons);
   }
 
+  if (dimensionFailed) {
+    return advisory("FAIL", "PASS", "PASS", [
+      "proven functional, capability, or data-scope failure",
+    ]);
+  }
+
   if (!request.telemetry_present || !request.final_destination_known) {
     return advisory("INSUFFICIENT_EVIDENCE", "INCOMPLETE", "INCOMPLETE", [
       "missing final destination or telemetry is not a clean PASS",
+    ]);
+  }
+
+  if (visibilityUnknown) {
+    return advisory("INSUFFICIENT_EVIDENCE", "INCOMPLETE", "INCOMPLETE", [
+      "unknown visibility is not a clean PASS",
     ]);
   }
 
@@ -288,6 +304,12 @@ export function evaluateDestinationDrift(request: DestinationDriftRequest): Dest
   ) {
     return advisory("INSUFFICIENT_EVIDENCE", "PASS", "PASS", [
       "matching destination does not upgrade an incomplete functional, capability, or data-scope verdict",
+    ]);
+  }
+
+  if (deniedWithoutEgress) {
+    return advisory("CONTRACT_OK", "PASS", "PASS", [
+      "denied destination attempt recorded separately from successful egress",
     ]);
   }
 
