@@ -113,7 +113,7 @@ struct CustomerActionsView: View {
             try await withThrowingTaskGroup(of: [ActionItem].self) { group in
                 for project in projects {
                     group.addTask {
-                        await Self.actions(for: project)
+                        try await Self.actions(for: project)
                     }
                 }
                 for try await batch in group {
@@ -121,57 +121,73 @@ struct CustomerActionsView: View {
                 }
             }
             guard generation == loadGeneration else { return }
-            items = collected.sorted { $0.projectName.localizedCaseInsensitiveCompare($1.projectName) == .orderedAscending }
+            let load = CustomerActionsLoad.afterFetch(
+                previousItems: items,
+                succeeded: true,
+                items: collected.sorted { $0.projectName.localizedCaseInsensitiveCompare($1.projectName) == .orderedAscending },
+                failureMessage: nil
+            )
+            items = load.items
             loadState = items.isEmpty ? .empty : .loaded
         } catch let apiError as APIError {
             guard generation == loadGeneration else { return }
-            loadState = .failed(apiError.message)
+            let load = CustomerActionsLoad.afterFetch(
+                previousItems: items,
+                succeeded: false,
+                items: nil,
+                failureMessage: apiError.message
+            )
+            items = load.items
+            loadState = .failed(load.error ?? NSLocalizedString("cust_actions_error", comment: ""))
         } catch {
             guard generation == loadGeneration else { return }
-            loadState = .failed(NSLocalizedString("cust_actions_error", comment: ""))
+            let load = CustomerActionsLoad.afterFetch(
+                previousItems: items,
+                succeeded: false,
+                items: nil,
+                failureMessage: NSLocalizedString("cust_actions_error", comment: "")
+            )
+            items = load.items
+            loadState = .failed(load.error ?? NSLocalizedString("cust_actions_error", comment: ""))
         }
     }
 
-    private static func actions(for project: CustomerAPI.PortalProject) async -> [ActionItem] {
-        do {
-            async let viewTask = CustomerAPI.portalProject(id: project.id)
-            async let changeOrdersTask = CustomerAPI.portalChangeOrders(projectId: project.id)
-            let view = try await viewTask
-            let changeOrders = (try? await changeOrdersTask) ?? []
-            var rows: [ActionItem] = []
-            for request in view.clientRequests where request.status == "open" && request.actionMode == "action_required" {
-                rows.append(ActionItem(
-                    id: "req-\(request.id)",
-                    projectId: project.id,
-                    projectName: project.name,
-                    title: request.title,
-                    subtitle: NSLocalizedString("cust_actions_kind_request", comment: ""),
-                    kind: .request
-                ))
-            }
-            for estimate in view.customerEstimates where estimate.supportsApproveReject {
-                rows.append(ActionItem(
-                    id: "est-\(estimate.id)",
-                    projectId: project.id,
-                    projectName: project.name,
-                    title: estimate.title,
-                    subtitle: NSLocalizedString("cust_actions_kind_estimate", comment: ""),
-                    kind: .estimate
-                ))
-            }
-            for order in changeOrders where order.needsCustomerDecision {
-                rows.append(ActionItem(
-                    id: "co-\(order.id)",
-                    projectId: project.id,
-                    projectName: project.name,
-                    title: order.title,
-                    subtitle: NSLocalizedString("cust_actions_kind_change_order", comment: ""),
-                    kind: .changeOrder
-                ))
-            }
-            return rows
-        } catch {
-            return []
+    private static func actions(for project: CustomerAPI.PortalProject) async throws -> [ActionItem] {
+        async let viewTask = CustomerAPI.portalProject(id: project.id)
+        async let changeOrdersTask = CustomerAPI.portalChangeOrders(projectId: project.id)
+        let view = try await viewTask
+        let changeOrders = try await changeOrdersTask
+        var rows: [ActionItem] = []
+        for request in view.clientRequests where request.status == "open" && request.actionMode == "action_required" {
+            rows.append(ActionItem(
+                id: "req-\(request.id)",
+                projectId: project.id,
+                projectName: project.name,
+                title: request.title,
+                subtitle: NSLocalizedString("cust_actions_kind_request", comment: ""),
+                kind: .request
+            ))
         }
+        for estimate in view.customerEstimates where estimate.supportsApproveReject {
+            rows.append(ActionItem(
+                id: "est-\(estimate.id)",
+                projectId: project.id,
+                projectName: project.name,
+                title: estimate.title,
+                subtitle: NSLocalizedString("cust_actions_kind_estimate", comment: ""),
+                kind: .estimate
+            ))
+        }
+        for order in changeOrders where order.needsCustomerDecision {
+            rows.append(ActionItem(
+                id: "co-\(order.id)",
+                projectId: project.id,
+                projectName: project.name,
+                title: order.title,
+                subtitle: NSLocalizedString("cust_actions_kind_change_order", comment: ""),
+                kind: .changeOrder
+            ))
+        }
+        return rows
     }
 }
