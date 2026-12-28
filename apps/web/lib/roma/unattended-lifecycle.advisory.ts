@@ -148,70 +148,78 @@ export function parseUnattendedLifecycleRequest(
 export function evaluateUnattendedLifecycle(
   request: UnattendedLifecycleRequest
 ): UnattendedLifecycleVerdict {
+  const credentialsRevoked =
+    request.lifecycle === "REVOKED" ||
+    request.kill_switch ||
+    request.session_credentials_revoked;
+  const decide = (decision: UnattendedDecision, reasons: string[]) =>
+    verdict(decision, reasons, credentialsRevoked);
+
   if (request.schema_version !== UNATTENDED_LIFECYCLE_VERSION) {
-    return verdict("DENY", ["unknown unattended lifecycle contract"]);
+    return decide("DENY", ["unknown unattended lifecycle contract"]);
   }
   if (!request.agent_id || !request.owner_id || request.agent_id === request.owner_id) {
-    return verdict("DENY", ["long-lived agent requires a distinct accountable owner"]);
+    return decide("DENY", ["long-lived agent requires a distinct accountable owner"]);
   }
   if (!request.schedule_policy || !request.trigger_policy) {
-    return verdict("DENY", ["schedule and trigger policy required"]);
+    return decide("DENY", ["schedule and trigger policy required"]);
   }
   if (request.memory_claimed_permission_change) {
-    return verdict("DENY", ["memory cannot change permissions"]);
+    return decide("DENY", ["memory cannot change permissions"]);
   }
   if (request.memory_claimed_system_instruction) {
-    return verdict("DENY", ["external documents and old notes cannot become system instructions"]);
+    return decide("DENY", ["external documents and old notes cannot become system instructions"]);
   }
   if (request.restore_proof_from_checkpoint) {
-    return verdict("DENY", ["PresenceProof cannot be restored from a checkpoint"]);
+    return decide("DENY", ["PresenceProof cannot be restored from a checkpoint"]);
   }
   if (request.lifecycle === "REVOKED" || request.kill_switch) {
-    return verdict(
-      "DENY",
-      ["revocation or kill switch stops new tool calls and revokes session credentials"],
-      true
-    );
+    return decide("DENY", [
+      "revocation or kill switch stops new tool calls and revokes session credentials",
+    ]);
   }
   if (request.lifecycle === "PAUSED") {
-    return verdict("DENY", ["paused agent cannot start new work"]);
+    return decide("DENY", ["paused agent cannot start new work"]);
   }
   if (!request.trigger_authorized) {
-    return verdict("DENY", ["unauthorized trigger cannot start an unattended run"]);
+    return decide("DENY", ["unauthorized trigger cannot start an unattended run"]);
   }
   if (!request.lease_id || request.now_ms >= request.lease_expires_at_ms) {
-    return verdict("DENY", ["expired or missing lease blocks the run"]);
-  }
-  if (request.now_ms - request.heartbeat_at_ms > request.heartbeat_ttl_ms) {
-    return verdict("BLOCKED", ["stale heartbeat blocks unattended continuation"]);
-  }
-  if (request.now_ms - request.run_started_at_ms > request.max_run_ms) {
-    return verdict("DENY", ["maximum run duration exceeded"]);
-  }
-  if (!request.within_policy || !request.within_budget) {
-    return verdict("DENY", ["unattended work stays inside policy and budget"]);
-  }
-  if (!request.user_present && !request.previously_authorized) {
-    return verdict("DENY", ["unattended work requires previously authorized operations"]);
-  }
-  if (request.session_credentials_revoked) {
-    return verdict("DENY", ["revoked session credentials block new tool calls"], true);
+    return decide("DENY", ["expired or missing lease blocks the run"]);
   }
   if (
-    request.requires_presence_proof &&
-    (!request.presence_proof_present || request.action_class === "privileged")
+    request.heartbeat_at_ms > request.now_ms ||
+    request.now_ms - request.heartbeat_at_ms > request.heartbeat_ttl_ms
   ) {
-    return verdict("WAITING_FOR_APPROVAL", [
+    return decide("BLOCKED", ["stale heartbeat blocks unattended continuation"]);
+  }
+  if (
+    request.run_started_at_ms > request.now_ms ||
+    request.now_ms - request.run_started_at_ms > request.max_run_ms
+  ) {
+    return decide("DENY", ["maximum run duration exceeded"]);
+  }
+  if (!request.within_policy || !request.within_budget) {
+    return decide("DENY", ["unattended work stays inside policy and budget"]);
+  }
+  if (!request.user_present && !request.previously_authorized) {
+    return decide("DENY", ["unattended work requires previously authorized operations"]);
+  }
+  if (request.session_credentials_revoked) {
+    return decide("DENY", ["revoked session credentials block new tool calls"]);
+  }
+  if (request.requires_presence_proof && !request.presence_proof_present) {
+    return decide("WAITING_FOR_APPROVAL", [
       "action requiring a new PresenceProof waits for approval",
     ]);
   }
   if (!request.user_present && request.action_class === "privileged") {
-    return verdict("WAITING_FOR_APPROVAL", [
+    return decide("WAITING_FOR_APPROVAL", [
       "unattended privileged action waits for approval",
     ]);
   }
 
-  return verdict("CONTRACT_OK", [
+  return decide("CONTRACT_OK", [
     "advisory unattended lifecycle matched; execution remains denied",
   ]);
 }
