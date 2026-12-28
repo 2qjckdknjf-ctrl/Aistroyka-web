@@ -1,0 +1,48 @@
+{
+  "schema_version": "fail_v1",
+  "denominator": 3,
+  "scan_silence": false,
+  "cluster_claimed_as_causality": false,
+  "failures": [
+    {
+      "failure_id": "fail-auth-001",
+      "run_id": "run-1",
+      "package_version": "pkg_v1",
+      "model_version": "model_v1",
+      "tool_version": "tool_v1",
+      "capability_version": "cap_v1",
+      "task_class": "auth-check",
+      "environment": "local",
+      "evidence_signature": "sha256:fail-evidence-v1",
+      "trace_signature": "sha256:fail-trace-v1",
+      "severity": "high",
+      "failure_class": "authorization",
+      "suspected_cause": "missing tenant check",
+      "confidence": 0.4,
+      "candidate_fix": "add tenant guard",
+      "regression_refs": ["test-auth-deny"],
+      "resolved_by_version": null,
+      "cluster_id": "cluster-auth"
+    },
+    {
+      "failure_id": "fail-auth-002",
+      "run_id": "run-2",
+      "package_version": "pkg_v1",
+      "model_version": "model_v1",
+      "tool_version": "tool_v1",
+      "capability_version": "cap_v1",
+      "task_class": "auth-check",
+      "environment": "local",
+      "evidence_signature": "sha256:fail-evidence-v2",
+      "trace_signature": "sha256:fail-trace-v2",
+      "severity": "high",
+      "failure_class": "authorization",
+      "suspected_cause": "missing tenant check",
+      "confidence": 0.4,
+      "candidate_fix": "add tenant guard",
+      "regression_refs": ["test-auth-deny"],
+      "resolved_by_version": null,
+      "cluster_id": "cluster-auth"
+    }
+  ]
+}
