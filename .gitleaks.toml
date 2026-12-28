@@ -25,4 +25,7 @@ regexes = [
   '''^mgr\.v43\.''',
   '''^wrk_v43_''',
   '''^wrk\.v43\.''',
+  # AUTH-002 advisory HMAC fixture from the first PR commit; later renamed and
+  # replaced. Not a live credential. History rewrite is rejected.
+  '''^roma-presence-proof-synthetic-v1$''',
 ]
