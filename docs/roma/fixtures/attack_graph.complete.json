@@ -1,0 +1,14 @@
+{
+  "schema_version": "ag_v1",
+  "finding_id": "FIND-ATTACK-001",
+  "tenant_id": "tenant-a",
+  "expected_tenant_id": "tenant-a",
+  "cve_ids": ["CVE-2026-0001"],
+  "severity": "high",
+  "path": [
+    { "kind": "asset", "id": "asset-repo-a", "status": "PRESENT" },
+    { "kind": "permission", "id": "perm-write-a", "status": "PRESENT" },
+    { "kind": "tool", "id": "tool-shell-a", "status": "PRESENT" },
+    { "kind": "egress", "id": "egress-public-a", "status": "PRESENT" }
+  ]
+}
