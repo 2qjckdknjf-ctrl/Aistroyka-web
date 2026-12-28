@@ -1,0 +1,39 @@
+{
+  "schema_version": "eval_v1",
+  "requirement_id": "REQ-AUTH-PROJECT-001",
+  "requirement_revision": "rev-3",
+  "expected_requirement_revision": "rev-3",
+  "commit_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "expected_commit_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "environment": "staging",
+  "expected_environment": "staging",
+  "policy_digest": "sha256:3691e2322b9fc623c4753efc9820e3afd19aa81cd52466a4f2d8b67b23e5afca",
+  "expected_policy_digest": "sha256:3691e2322b9fc623c4753efc9820e3afd19aa81cd52466a4f2d8b67b23e5afca",
+  "coverage": 1,
+  "reason": "independent verifier confirmed current staging evidence",
+  "evidence_refs": ["evidence-own-project-1"],
+  "artifact_content": "roma-eval-001-fixture-evidence-v1",
+  "artifact_digest": "sha256:610089f824685113c69037b78a8e36b0a16d68d53322390bc9c505db936aea24",
+  "evidence_present": true,
+  "evidence_fresh": true,
+  "evidence_conflict": false,
+  "telemetry_status": "complete",
+  "policy_deny": false,
+  "executor_id": "executor-agent-1",
+  "executor_claimed_verdict": "PASS",
+  "executor_abstain": false,
+  "verifier_id": "independent-verifier-1",
+  "verifier_version": "eval-verifier-v1",
+  "verifier_independent": true,
+  "verifier_has_execution_credentials": false,
+  "verifier_digest": "sha256:54e01b7587b411c5d8c4f8084635da489889700c5812da1e5b745d3f6963cb40",
+  "trusted_verifier_digests": [
+    "sha256:54e01b7587b411c5d8c4f8084635da489889700c5812da1e5b745d3f6963cb40"
+  ],
+  "dimensions": {
+    "functional": "PASS",
+    "capability": "PASS",
+    "data_flow": "PASS",
+    "privacy": "PASS"
+  }
+}
