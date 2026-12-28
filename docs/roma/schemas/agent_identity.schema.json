@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.agent_identity.id_v1",
+  "title": "ROMA agent identity request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "identity",
+    "run_id",
+    "session_id",
+    "workload_credential_id",
+    "requested_agent_id",
+    "claimed_identity_id",
+    "requested_tenant_id",
+    "requested_project_id",
+    "requested_memory_namespace",
+    "requested_workspace",
+    "requested_environment",
+    "requested_capability_refs",
+    "requested_autonomy_level",
+    "requested_policy_version",
+    "presented_as_presence_proof",
+    "owner_acting_as_agent"
+  ],
+  "properties": {
+    "schema_version": { "const": "id_v1" },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "agent_id",
+        "role",
+        "accountable_owner",
+        "tenant_id",
+        "project_id",
+        "approved_capability_refs",
+        "memory_namespace",
+        "workspace_binding",
+        "environment",
+        "budget_policy",
+        "autonomy_level",
+        "policy_version",
+        "lifecycle"
+      ],
+      "properties": {
+        "schema_version": { "const": "id_v1" },
+        "agent_id": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 },
+        "accountable_owner": { "type": "string", "minLength": 1 },
+        "tenant_id": { "type": "string", "minLength": 1 },
+        "project_id": { "type": "string", "minLength": 1 },
+        "approved_capability_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "memory_namespace": { "type": "string", "minLength": 1 },
+        "workspace_binding": { "type": "string", "minLength": 1 },
+        "environment": { "enum": ["local", "staging", "preprod", "production"] },
+        "budget_policy": { "type": "string", "minLength": 1 },
+        "autonomy_level": { "enum": ["observe", "propose", "bounded", "privileged"] },
+        "policy_version": { "type": "string", "minLength": 1 },
+        "lifecycle": { "enum": ["ACTIVE", "PAUSED", "REVOKED"] }
+      }
+    },
+    "run_id": { "type": "string", "minLength": 1 },
+    "session_id": { "type": "string", "minLength": 1 },
+    "workload_credential_id": { "type": "string", "minLength": 1 },
+    "requested_agent_id": { "type": "string", "minLength": 1 },
+    "claimed_identity_id": { "type": "string", "minLength": 1 },
+    "requested_tenant_id": { "type": "string", "minLength": 1 },
+    "requested_project_id": { "type": "string", "minLength": 1 },
+    "requested_memory_namespace": { "type": "string", "minLength": 1 },
+    "requested_workspace": { "type": "string", "minLength": 1 },
+    "requested_environment": { "enum": ["local", "staging", "preprod", "production"] },
+    "requested_capability_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "requested_autonomy_level": { "enum": ["observe", "propose", "bounded", "privileged"] },
+    "requested_policy_version": { "type": "string", "minLength": 1 },
+    "presented_as_presence_proof": { "type": "boolean" },
+    "owner_acting_as_agent": { "type": "boolean" }
+  }
+}
