@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.state_snapshot.ss_v1",
+  "title": "ROMA state snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "current_state",
+    "previous_state",
+    "entered_at",
+    "transition_log",
+    "partial",
+    "cognitive_contract_version"
+  ],
+  "properties": {
+    "schema_version": { "const": "ss_v1" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "current_state": {
+      "enum": [
+        "S0_IDLE",
+        "S1_CHANGE_DETECTED",
+        "S2_IMPACT_ANALYZED",
+        "S3_RISK_CALCULATED",
+        "S4_TESTS_SELECTED",
+        "S5_EVIDENCE_COLLECTED",
+        "S6_DECISION_GENERATED",
+        "S7_KNOWLEDGE_UPDATED",
+        "S8_REPORTED",
+        "SX_ERROR",
+        "SX_PARTIAL"
+      ]
+    },
+    "previous_state": {
+      "type": ["string", "null"],
+      "enum": [
+        "S0_IDLE",
+        "S1_CHANGE_DETECTED",
+        "S2_IMPACT_ANALYZED",
+        "S3_RISK_CALCULATED",
+        "S4_TESTS_SELECTED",
+        "S5_EVIDENCE_COLLECTED",
+        "S6_DECISION_GENERATED",
+        "S7_KNOWLEDGE_UPDATED",
+        "S8_REPORTED",
+        "SX_ERROR",
+        "SX_PARTIAL",
+        null
+      ]
+    },
+    "entered_at": { "type": "string", "minLength": 1 },
+    "partial": { "type": "boolean" },
+    "cognitive_contract_version": { "const": "cog_v1" },
+    "confidence_caps": { "type": "array", "items": { "type": "string" } },
+    "error_ref": { "type": "string", "minLength": 1 },
+    "resume_from": {
+      "enum": [
+        "S0_IDLE",
+        "S1_CHANGE_DETECTED",
+        "S2_IMPACT_ANALYZED",
+        "S3_RISK_CALCULATED",
+        "S4_TESTS_SELECTED",
+        "S5_EVIDENCE_COLLECTED",
+        "S6_DECISION_GENERATED",
+        "S7_KNOWLEDGE_UPDATED",
+        "S8_REPORTED",
+        "SX_ERROR",
+        "SX_PARTIAL"
+      ]
+    },
+    "trigger": { "type": "string", "minLength": 1 },
+    "tier": { "enum": ["T0", "T1", "T2", "T3"] },
+    "transition_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "guard", "at"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "guard": { "type": "string", "minLength": 1 },
+          "at": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

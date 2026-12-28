@@ -1,0 +1,25 @@
+{
+  "schema_version": "ku_v1",
+  "run_id": "20260703-staging-T1",
+  "update_id": "KU-20260703-staging-T1",
+  "graph_delta": {
+    "nodes_added": [{ "id": "api:POST:/api/v1/reports", "type": "api", "ref": "apps/web/app/api/v1/reports/route.ts" }],
+    "nodes_removed": [],
+    "edges_added": [{ "from": "FLOW-J3", "to": "api:POST:/api/v1/reports", "type": "calls" }],
+    "edges_removed": [],
+    "inventory_hash_before": "inv_abc123",
+    "inventory_hash_after": "inv_def456"
+  },
+  "memory_writes": [
+    { "memory_id": "MEM-RECUR-WEB-auth-flake", "category": "MEM-RECUR", "operation": "upsert", "subject_ref": "WEB/auth" }
+  ],
+  "feedback_events": ["FB-20260703-staging-T1-002"],
+  "violations": [],
+  "architecture_health": {
+    "score": 78,
+    "signals": [
+      { "id": "hub-overload-dashboard", "status": "warn", "detail": "dashboard hub 18 dependents" }
+    ]
+  },
+  "generated_at": "2026-07-03T13:00:00Z"
+}

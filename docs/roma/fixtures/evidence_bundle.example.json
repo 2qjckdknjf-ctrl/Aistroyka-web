@@ -1,0 +1,31 @@
+{
+  "schema_version": "eb_v1",
+  "run_id": "20260703-staging-T1",
+  "build_stamp": { "sha7": "ae14b90", "url": "https://staging.aistroyka.ai/api/v1/health" },
+  "artifacts": [
+    {
+      "evidence_id": "EV-20260703-staging-T1-001",
+      "type": "EV-SCREEN",
+      "path": "artifacts/screenshots/WEB-auth-login.png",
+      "redaction_level": "engineering",
+      "subsystem": "WEB"
+    },
+    {
+      "evidence_id": "EV-20260703-staging-T1-002",
+      "type": "EV-NET",
+      "path": "artifacts/api/SEC-finance-probe.har.summary.json",
+      "redaction_level": "security_restricted",
+      "subsystem": "SEC"
+    }
+  ],
+  "finding_map": {
+    "ROMA-SEC-FINANCE-001": ["EV-20260703-staging-T1-002"]
+  },
+  "completeness": {
+    "rt_critical_modules_evidenced": 8,
+    "rt_critical_modules_gapped": 2,
+    "required_types_satisfied": false,
+    "gaps": [{ "module_ref": "RTCRIT-AI-COPILOT", "missing_types": ["EV-LOG"] }]
+  },
+  "generated_at": "2026-07-03T12:45:00Z"
+}

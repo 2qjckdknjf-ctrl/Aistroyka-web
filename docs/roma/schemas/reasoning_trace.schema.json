@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.reasoning_trace.rt_v1",
+  "title": "ROMA reasoning trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision_id",
+    "run_id",
+    "decision_unit",
+    "unit_ref",
+    "reasoning_mode",
+    "questions",
+    "rationale_summary",
+    "governance_ref",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": { "const": "rt_v1" },
+    "decision_id": { "type": "string", "minLength": 1 },
+    "run_id": { "type": "string", "minLength": 1 },
+    "decision_unit": { "enum": ["module", "flow", "release", "subsystem"] },
+    "unit_ref": { "type": "string", "minLength": 1 },
+    "reasoning_mode": { "enum": ["full", "abbreviated_t0"] },
+    "rationale_summary": { "type": "string", "minLength": 1 },
+    "governance_ref": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "created_at": { "type": "string", "minLength": 1 },
+    "change_set_ref": { "type": "string", "minLength": 1 },
+    "memory_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "knowledge_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "refinements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pass", "field_id", "prior_value", "new_value", "reason"],
+        "properties": {
+          "pass": { "type": "integer", "minimum": 1, "maximum": 2 },
+          "field_id": { "type": "string", "minLength": 1 },
+          "prior_value": {},
+          "new_value": {},
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "questions": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "reasoning_mode": { "const": "full" } }, "required": ["reasoning_mode"] },
+      "then": {
+        "properties": {
+          "questions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "change_summary",
+              "materiality",
+              "affected_actors",
+              "failure_probability",
+              "impact",
+              "evidence_present",
+              "evidence_gaps",
+              "recommendation",
+              "recommendation_confidence"
+            ],
+            "properties": {
+              "change_summary": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text", "refs"],
+                "properties": {
+                  "text": { "type": "string", "minLength": 1 },
+                  "refs": { "type": "array", "items": { "type": "string" } }
+                }
+              },
+              "materiality": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text", "score_norm"],
+                "properties": {
+                  "text": { "type": "string", "minLength": 1 },
+                  "score_norm": { "type": "number", "minimum": 0, "maximum": 1 }
+                }
+              },
+              "affected_actors": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["roles", "surfaces", "tenant_scope"],
+                "properties": {
+                  "roles": { "type": "array", "items": { "type": "string" } },
+                  "surfaces": { "type": "array", "items": { "type": "string" } },
+                  "tenant_scope": { "type": "string", "minLength": 1 }
+                }
+              },
+              "failure_probability": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["value", "method"],
+                "properties": {
+                  "value": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "method": { "enum": ["regression", "history", "heuristic", "regression+history", "unknown"] }
+                }
+              },
+              "impact": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["severity", "risk_class", "blast_radius_nodes"],
+                "properties": {
+                  "severity": { "enum": ["P0", "P1", "P2", "P3"] },
+                  "risk_class": { "enum": ["R0", "R1", "R2", "R3", "R4"] },
+                  "blast_radius_nodes": { "type": "integer", "minimum": 0 }
+                }
+              },
+              "evidence_present": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["type", "ref"],
+                  "properties": {
+                    "type": { "type": "string", "minLength": 1 },
+                    "ref": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "evidence_gaps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["type", "detail"],
+                  "properties": {
+                    "type": { "type": "string", "minLength": 1 },
+                    "detail": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "recommendation": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["action", "targets"],
+                "properties": {
+                  "action": { "enum": ["RUN", "SKIP", "DEFER", "BLOCK", "INVESTIGATE", "MONITOR"] },
+                  "targets": { "type": "array", "items": { "type": "string" } }
+                }
+              },
+              "recommendation_confidence": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["percent", "caps_applied"],
+                "properties": {
+                  "percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+                  "caps_applied": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "reasoning_mode": { "const": "abbreviated_t0" } }, "required": ["reasoning_mode"] },
+      "then": {
+        "properties": {
+          "questions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "change_summary",
+              "materiality",
+              "affected_area",
+              "risk_tier",
+              "evidence_present",
+              "evidence_gaps",
+              "recommendation",
+              "recommendation_confidence"
+            ],
+            "properties": {
+              "change_summary": {
+                "type": "object",
+                "required": ["text", "refs"],
+                "properties": {
+                  "text": { "type": "string", "minLength": 1 },
+                  "refs": { "type": "array", "items": { "type": "string" } }
+                }
+              },
+              "materiality": {
+                "type": "object",
+                "required": ["text"],
+                "properties": {
+                  "text": { "type": "string", "minLength": 1 },
+                  "score_norm": { "type": "number", "minimum": 0, "maximum": 1 }
+                }
+              },
+              "affected_area": {
+                "type": "object",
+                "required": ["surfaces"],
+                "properties": {
+                  "surfaces": { "type": "array", "items": { "type": "string" } },
+                  "roles": { "type": "array", "items": { "type": "string" } }
+                }
+              },
+              "risk_tier": { "enum": ["RT-Critical", "RT-High", "RT-Medium", "RT-Low"] },
+              "evidence_present": { "type": "array" },
+              "evidence_gaps": { "type": "array" },
+              "recommendation": {
+                "type": "object",
+                "required": ["action", "targets"],
+                "properties": {
+                  "action": { "enum": ["RUN", "SKIP", "DEFER", "BLOCK", "INVESTIGATE", "MONITOR"] },
+                  "targets": { "type": "array", "items": { "type": "string" } }
+                }
+              },
+              "recommendation_confidence": {
+                "type": "object",
+                "required": ["percent", "caps_applied"],
+                "properties": {
+                  "percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+                  "caps_applied": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
