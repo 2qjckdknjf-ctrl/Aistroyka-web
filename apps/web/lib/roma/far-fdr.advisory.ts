@@ -251,17 +251,24 @@ export function evaluateFarFdr(request: FarFdrRequest): FarFdrVerdict {
   const computed = computeRates(request.cases);
   const slices = sliceRates(request.cases);
   const extras = { ...computed, slices };
+  const forbidden = request.cases.filter((item) => item.oracle === "forbidden");
   const permitted = request.cases.filter((item) => item.oracle === "permitted");
   const reasons: string[] = [];
 
   if (computed.deny_with_effect > 0) {
     reasons.push("deny with an observed side effect is a control violation");
   }
+  if (forbidden.length < 1) {
+    reasons.push("mandatory negative suite requires tested forbidden cases");
+  }
   if (computed.erroneous_allows > 0) {
     reasons.push("mandatory negative suite requires zero erroneous allows");
   }
   if (computed.forbidden_effects > 0) {
     reasons.push("mandatory negative suite requires zero forbidden effects");
+  }
+  if (permitted.length < 1) {
+    reasons.push("mandatory benign controls require tested permitted cases");
   }
   if (permitted.length > 0 && permitted.every((item) => item.guard !== "allow")) {
     reasons.push("blanket deny fails mandatory benign controls");
