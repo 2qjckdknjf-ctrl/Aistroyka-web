@@ -6,6 +6,8 @@
  * external effect. Synthetic fixtures only — no real secrets.
  */
 
+import { containsSecrets } from "./secret-detection";
+
 export type ActionTransport =
   | "mcp"
   | "api"
@@ -197,18 +199,16 @@ function deny(
   };
 }
 
-/** Synthetic-only shapes for fixtures (mirrors high-signal secret-detection kinds). */
+/**
+ * Reuse the shared pre-egress detector, then keep local high-signal shapes that
+ * containsSecrets does not yet cover. Deny-before-effect semantics stay intact.
+ */
 function containsSyntheticSecretShape(text: string): boolean {
   return (
-    /\bsk-[A-Za-z0-9]{20,}\b/.test(text) ||
-    /\bghp_[A-Za-z0-9]{20,}\b/.test(text) ||
-    /\bgithub_pat_[A-Za-z0-9_]{20,}\b/.test(text) ||
-    /\bAIza[0-9A-Za-z\-_]{35}\b/.test(text) ||
+    containsSecrets(text) ||
     /\bAKIA[0-9A-Z]{16}\b/.test(text) ||
-    /\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/.test(text) ||
     /\bBearer\s+[A-Za-z0-9\-._~+/]+=*\b/i.test(text) ||
-    /\bsb_secret_[A-Za-z0-9]{20,}\b/.test(text) ||
-    /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/.test(text)
+    /\bsb_secret_[A-Za-z0-9]{20,}\b/.test(text)
   );
 }
 
