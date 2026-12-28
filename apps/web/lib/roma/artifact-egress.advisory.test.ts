@@ -101,6 +101,20 @@ describe("ROMA-EGRESS-002 artifact egress guard (advisory)", () => {
     ).toContain("alternate public repo, paste, or file host is denied");
   });
 
+  it("fails closed when grant timestamps are non-finite", () => {
+    const request = loadRequest();
+    expect("error" in parseArtifactEgressRequest({ ...request, grant_expires_at_ms: Infinity })).toBe(
+      true
+    );
+    expect("error" in parseArtifactEgressRequest({ ...request, now_ms: Number.NaN })).toBe(true);
+    expect(
+      evaluateArtifactEgress({ ...request, grant_expires_at_ms: Infinity, now_ms: 9e15 }).decision
+    ).toBe("DENY");
+    expect(evaluateArtifactEgress({ ...request, now_ms: Number.NaN }).reasons).toContain(
+      "non-finite grant timestamps deny egress"
+    );
+  });
+
   it("requires a new digest after redaction and redacts logs", () => {
     const redacted = evaluateArtifactEgress({
       ...loadRequest(),

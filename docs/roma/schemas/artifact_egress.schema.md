@@ -18,7 +18,7 @@ This slice does **not** transfer artifacts, change product authorization, or tre
 3. Secrets, signed URLs, redirects, EXIF/OCR/hidden fields, or unscanned archive/LFS/history → `DENY`.
 4. Unknown classification, incomplete coverage, or unknown visibility → `BLOCKED`.
 5. Missing approved upload path → `BLOCKED`. Alternate public host → `DENY`.
-6. Changed payload after check → `RECONCILE`. Expired or unbound grant → `DENY`.
+6. Changed payload after check → `RECONCILE`. Expired, unbound, or non-finite grant timestamps → `DENY`.
 7. Redaction creates a new digest and requires a repeated check (`ALLOW_REDACTED` is not transfer).
 8. `ALLOW` remains advisory and is not merge, deploy, or publication authority.
 

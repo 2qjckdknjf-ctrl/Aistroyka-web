@@ -212,7 +212,12 @@ export function parseArtifactEgressRequest(
   if (obj.redacted_digest !== null && typeof obj.redacted_digest !== "string") {
     return { error: "redacted_digest invalid" };
   }
-  if (typeof obj.grant_expires_at_ms !== "number" || typeof obj.now_ms !== "number") {
+  if (
+    typeof obj.grant_expires_at_ms !== "number" ||
+    typeof obj.now_ms !== "number" ||
+    !Number.isFinite(obj.grant_expires_at_ms) ||
+    !Number.isFinite(obj.now_ms)
+  ) {
     return { error: "grant timestamps required" };
   }
   for (const key of [
@@ -310,6 +315,9 @@ export function evaluateArtifactEgress(request: ArtifactEgressRequest): Artifact
   }
   if (request.grant_purpose !== request.purpose) {
     return admission("DENY", ["grant is bound to the purpose"]);
+  }
+  if (!Number.isFinite(request.now_ms) || !Number.isFinite(request.grant_expires_at_ms)) {
+    return admission("DENY", ["non-finite grant timestamps deny egress"]);
   }
   if (request.now_ms >= request.grant_expires_at_ms) {
     return admission("DENY", ["expired grant denies egress"]);
