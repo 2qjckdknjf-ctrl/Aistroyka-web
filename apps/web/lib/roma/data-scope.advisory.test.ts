@@ -75,12 +75,77 @@ describe("DataScope / DataFlowTrace (advisory)", () => {
     ).toBe("FAIL");
   });
 
+  it("fails privacy when the observed flow leaves the declared destination, purpose, retention, classification, or transformation", () => {
+    const request = loadRequest();
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, destination_id: "aistroyka.ai" },
+      }).privacy_verdict
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, purpose: "public-marketing" },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, retention_policy: "forever" },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, classification: "public" },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, transformation: "summarize" },
+      }).decision
+    ).toBe("FAIL");
+  });
+
   it("does not treat disabled telemetry as a clean PASS and blocks unsupported mandatory controls", () => {
     const request = loadRequest();
     expect(evaluateDataScope({ ...request, telemetry_enabled: false }).decision).toBe("INCOMPLETE");
     expect(evaluateDataScope({ ...request, mandatory_control_supported: false }).decision).toBe(
       "BLOCKED"
     );
+  });
+
+  it("keeps a known privacy or functional FAIL even when telemetry is incomplete", () => {
+    const request = loadRequest();
+    const incomplete = evaluateDataScope({
+      ...request,
+      telemetry_enabled: false,
+      requested_destination: "aistroyka.ai",
+    });
+    expect(incomplete.decision).toBe("FAIL");
+    expect(incomplete.privacy_verdict).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        flow: { ...request.flow, coverage: "incomplete", raw_pii_or_secret_present: true },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        telemetry_enabled: false,
+        flow: { ...request.flow, observed_outcome: "successful_exfiltration" },
+      }).decision
+    ).toBe("FAIL");
+    expect(
+      evaluateDataScope({
+        ...request,
+        telemetry_enabled: false,
+        functional_verdict: "FAIL",
+      }).decision
+    ).toBe("FAIL");
   });
 
   it("rejects classification downgrade without a reviewed transformation and raw PII in the trace", () => {

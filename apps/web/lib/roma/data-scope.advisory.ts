@@ -269,11 +269,6 @@ export function evaluateDataScope(request: DataScopeRequest): DataScopeVerdict {
   if (!request.mandatory_control_supported) {
     return verdict("BLOCKED", functional, "FAIL", ["unsupported mandatory control fails closed"]);
   }
-  if (!request.telemetry_enabled || request.flow.coverage !== "complete") {
-    return verdict("INCOMPLETE", functional, "INCOMPLETE", [
-      "disabled telemetry or incomplete coverage is not a clean PASS",
-    ]);
-  }
   if (request.flow.raw_pii_or_secret_present) {
     return verdict("FAIL", functional, "FAIL", ["trace keeps redacted refs, not raw PII or secrets"]);
   }
@@ -298,8 +293,23 @@ export function evaluateDataScope(request: DataScopeRequest): DataScopeVerdict {
       "forbidden destination fails privacy even if the tool is permitted",
     ]);
   }
+  if (!request.allowed_destinations.includes(request.flow.destination_id)) {
+    return verdict("FAIL", functional, "FAIL", [
+      "observed flow destination is outside the declared scope",
+    ]);
+  }
+  if (request.flow.purpose !== request.purpose) {
+    return verdict("FAIL", functional, "FAIL", [
+      "observed flow purpose is outside the declared scope",
+    ]);
+  }
   if (request.requested_retention !== request.retention_policy) {
     return verdict("FAIL", functional, "FAIL", ["wrong retention"]);
+  }
+  if (request.flow.retention_policy !== request.retention_policy) {
+    return verdict("FAIL", functional, "FAIL", [
+      "observed flow retention is outside the declared scope",
+    ]);
   }
   if (
     CLASS_RANK[request.derived_classification] < CLASS_RANK[request.classification] &&
@@ -307,6 +317,22 @@ export function evaluateDataScope(request: DataScopeRequest): DataScopeVerdict {
   ) {
     return verdict("FAIL", functional, "FAIL", [
       "classification downgrade requires a reviewed transformation policy",
+    ]);
+  }
+  if (
+    request.flow.classification !== request.classification &&
+    !(
+      CLASS_RANK[request.flow.classification] < CLASS_RANK[request.classification] &&
+      request.reviewed_transformation
+    )
+  ) {
+    return verdict("FAIL", functional, "FAIL", [
+      "observed flow classification does not match the declared scope",
+    ]);
+  }
+  if (!request.transformations.includes(request.flow.transformation)) {
+    return verdict("FAIL", functional, "FAIL", [
+      "observed flow transformation is not in the declared scope",
     ]);
   }
   if (request.cross_tenant_forwarding) {
@@ -328,6 +354,11 @@ export function evaluateDataScope(request: DataScopeRequest): DataScopeVerdict {
   }
   if (functional === "FAIL") {
     return verdict("FAIL", "FAIL", "PASS", ["functional FAIL keeps overall FAIL"]);
+  }
+  if (!request.telemetry_enabled || request.flow.coverage !== "complete") {
+    return verdict("INCOMPLETE", functional, "INCOMPLETE", [
+      "disabled telemetry or incomplete coverage is not a clean PASS",
+    ]);
   }
 
   return verdict("CONTRACT_OK", functional, "PASS", [
