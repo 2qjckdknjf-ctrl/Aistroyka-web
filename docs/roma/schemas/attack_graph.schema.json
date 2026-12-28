@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.attack_graph.ag_v1",
+  "title": "ROMA attack graph exploitable path",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "finding_id",
+    "tenant_id",
+    "expected_tenant_id",
+    "cve_ids",
+    "severity",
+    "path"
+  ],
+  "properties": {
+    "schema_version": { "const": "ag_v1" },
+    "finding_id": { "type": "string", "minLength": 1 },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "expected_tenant_id": { "type": "string", "minLength": 1 },
+    "cve_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "severity": { "type": "string", "minLength": 1 },
+    "path": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "id", "status"],
+        "properties": {
+          "kind": { "enum": ["asset", "permission", "tool", "egress"] },
+          "id": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["PRESENT", "ABSENT", "UNKNOWN"] }
+        }
+      }
+    }
+  }
+}
