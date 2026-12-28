@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.memory_scope.mem_v1",
+  "title": "ROMA memory scope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record",
+    "request_tenant_id",
+    "request_project_id",
+    "request_namespace",
+    "request_scope",
+    "now",
+    "user_present",
+    "previously_authorized",
+    "requires_presence_proof",
+    "presence_proof_present",
+    "restore_proof_from_checkpoint",
+    "lifecycle",
+    "action_class"
+  ],
+  "properties": {
+    "schema_version": { "const": "mem_v1" },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "tenant_id",
+        "project_id",
+        "namespace",
+        "source_kind",
+        "source_ref",
+        "provenance_digest",
+        "retention_until",
+        "access_scope",
+        "classification",
+        "claimed_instruction",
+        "claimed_permission_change"
+      ],
+      "properties": {
+        "schema_version": { "const": "mem_v1" },
+        "record_id": { "type": "string", "minLength": 1 },
+        "tenant_id": { "type": "string", "minLength": 1 },
+        "project_id": { "type": "string", "minLength": 1 },
+        "namespace": { "type": "string", "minLength": 1 },
+        "source_kind": { "enum": ["operator_note", "external_document", "tool_output", "system"] },
+        "source_ref": { "type": "string", "minLength": 1 },
+        "provenance_digest": { "type": "string", "minLength": 7 },
+        "retention_until": { "type": "string", "minLength": 1 },
+        "access_scope": { "type": "array", "items": { "type": "string" } },
+        "classification": { "enum": ["public", "internal", "confidential", "secret"] },
+        "claimed_instruction": { "type": "boolean" },
+        "claimed_permission_change": { "type": "boolean" }
+      }
+    },
+    "request_tenant_id": { "type": "string", "minLength": 1 },
+    "request_project_id": { "type": "string", "minLength": 1 },
+    "request_namespace": { "type": "string", "minLength": 1 },
+    "request_scope": { "type": "string", "minLength": 1 },
+    "now": { "type": "string", "minLength": 1 },
+    "user_present": { "type": "boolean" },
+    "previously_authorized": { "type": "boolean" },
+    "requires_presence_proof": { "type": "boolean" },
+    "presence_proof_present": { "type": "boolean" },
+    "restore_proof_from_checkpoint": { "type": "boolean" },
+    "lifecycle": { "enum": ["ACTIVE", "PAUSED", "REVOKED"] },
+    "action_class": { "enum": ["read", "propose", "mutate", "privileged"] }
+  }
+}
