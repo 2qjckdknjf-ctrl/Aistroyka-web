@@ -14,7 +14,9 @@ Event-driven Task DAG after GROW-OBSERVER-003: durable states, dependencies, wri
 1. Unauthorized task, worker mismatch, or invalid contract → `DENY`.
 2. Occupied worker on a `RUNNING` task, unmet dependency, or exhausted aggregate budget → `BLOCKED`. `WAITING_APPROVAL` does not occupy the worker.
 3. Overlapping write sets → `DENY`.
-4. `ci_passed` requeues `WAITING_CI` → `READY`. `approved` requeues `WAITING_APPROVAL` → `READY`. Both keep `merge_authorized: false`.
-5. `CONTRACT_OK` is not execution, merge, or release permission.
+4. `ci_passed` requeues `WAITING_CI` → `READY` only for the expected repo, current head SHA, current required-check set, and current run. Stale SHA, incomplete checks, superseded run, or replayed event do not close the task.
+5. `approved` requeues `WAITING_APPROVAL` → `READY`. Both keep `merge_authorized: false`.
+6. Changed DAG or policy revision after approval requires revalidation. Exhausted retries escalate.
+7. `CONTRACT_OK` is not execution, merge, or release permission.
 
 Evaluator: `apps/web/lib/roma/scheduler-dag.advisory.ts`. Fixture: `docs/roma/fixtures/scheduler_dag.waiting-ci.json`.

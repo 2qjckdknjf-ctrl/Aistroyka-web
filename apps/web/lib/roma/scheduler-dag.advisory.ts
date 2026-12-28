@@ -28,6 +28,10 @@ export type SchedulerTask = {
   remaining_budget: number;
   lease_owner: string | null;
   authorized: boolean;
+  repo: string;
+  head_sha: string;
+  retry_count: number;
+  max_retries: number;
 };
 
 export type SchedulerWorker = {
@@ -40,12 +44,27 @@ export type SchedulerDag = {
   worker: SchedulerWorker;
   aggregate_budget: number;
   tasks: SchedulerTask[];
+  expected_repo: string;
+  current_head_sha: string;
+  required_checks: string[];
+  current_run_id: string;
+  dag_revision: string;
+  policy_revision: string;
+  approved_dag_revision: string;
+  approved_policy_revision: string;
+  seen_event_ids: string[];
 };
 
 export type SchedulerAction = {
   type: SchedulerActionType;
   task_id: string;
   worker_id: string;
+  repo?: string;
+  head_sha?: string;
+  checks?: string[];
+  run_id?: string;
+  superseded?: boolean;
+  event_id?: string;
 };
 
 export type SchedulerVerdict = {
@@ -84,6 +103,15 @@ function cloneDag(dag: SchedulerDag): SchedulerDag {
     schema_version: dag.schema_version,
     worker: { ...dag.worker },
     aggregate_budget: dag.aggregate_budget,
+    expected_repo: dag.expected_repo,
+    current_head_sha: dag.current_head_sha,
+    required_checks: [...dag.required_checks],
+    current_run_id: dag.current_run_id,
+    dag_revision: dag.dag_revision,
+    policy_revision: dag.policy_revision,
+    approved_dag_revision: dag.approved_dag_revision,
+    approved_policy_revision: dag.approved_policy_revision,
+    seen_event_ids: [...dag.seen_event_ids],
     tasks: dag.tasks.map((task) => ({
       ...task,
       dependencies: [...task.dependencies],
@@ -141,6 +169,14 @@ function parseTask(raw: unknown): SchedulerTask | { error: string } {
     return { error: "lease_owner invalid" };
   }
   if (typeof obj.authorized !== "boolean") return { error: "authorized required" };
+  if (typeof obj.repo !== "string" || !obj.repo.trim()) return { error: "repo required" };
+  if (typeof obj.head_sha !== "string" || !obj.head_sha.trim()) return { error: "head_sha required" };
+  if (typeof obj.retry_count !== "number" || !Number.isInteger(obj.retry_count) || obj.retry_count < 0) {
+    return { error: "retry_count required" };
+  }
+  if (typeof obj.max_retries !== "number" || !Number.isInteger(obj.max_retries) || obj.max_retries < 0) {
+    return { error: "max_retries required" };
+  }
   return {
     task_id: obj.task_id,
     status: obj.status as SchedulerTaskStatus,
@@ -149,6 +185,10 @@ function parseTask(raw: unknown): SchedulerTask | { error: string } {
     remaining_budget: obj.remaining_budget,
     lease_owner: obj.lease_owner as string | null,
     authorized: obj.authorized,
+    repo: obj.repo,
+    head_sha: obj.head_sha,
+    retry_count: obj.retry_count,
+    max_retries: obj.max_retries,
   };
 }
 
@@ -167,6 +207,23 @@ export function parseSchedulerDag(raw: unknown): { dag: SchedulerDag } | { error
     return { error: "current_task_id invalid" };
   }
   if (typeof obj.aggregate_budget !== "number") return { error: "aggregate_budget required" };
+  for (const key of [
+    "expected_repo",
+    "current_head_sha",
+    "current_run_id",
+    "dag_revision",
+    "policy_revision",
+    "approved_dag_revision",
+    "approved_policy_revision",
+  ] as const) {
+    if (typeof obj[key] !== "string" || !String(obj[key]).trim()) return { error: `${key} required` };
+  }
+  if (!Array.isArray(obj.required_checks) || obj.required_checks.length < 1 || obj.required_checks.some((item) => typeof item !== "string" || !item.trim())) {
+    return { error: "required_checks required" };
+  }
+  if (!Array.isArray(obj.seen_event_ids) || obj.seen_event_ids.some((item) => typeof item !== "string")) {
+    return { error: "seen_event_ids required" };
+  }
   if (!Array.isArray(obj.tasks) || obj.tasks.length < 1) return { error: "tasks required" };
   const tasks: SchedulerTask[] = [];
   for (const item of obj.tasks) {
@@ -182,6 +239,15 @@ export function parseSchedulerDag(raw: unknown): { dag: SchedulerDag } | { error
         current_task_id: (worker.current_task_id as string | null) ?? null,
       },
       aggregate_budget: obj.aggregate_budget,
+      expected_repo: obj.expected_repo as string,
+      current_head_sha: obj.current_head_sha as string,
+      required_checks: uniqueSorted(obj.required_checks as string[]),
+      current_run_id: obj.current_run_id as string,
+      dag_revision: obj.dag_revision as string,
+      policy_revision: obj.policy_revision as string,
+      approved_dag_revision: obj.approved_dag_revision as string,
+      approved_policy_revision: obj.approved_policy_revision as string,
+      seen_event_ids: uniqueSorted(obj.seen_event_ids as string[]),
       tasks,
     },
   };
@@ -195,13 +261,45 @@ export function parseSchedulerAction(raw: unknown): { action: SchedulerAction } 
   }
   if (typeof obj.task_id !== "string" || !obj.task_id.trim()) return { error: "task_id required" };
   if (typeof obj.worker_id !== "string" || !obj.worker_id.trim()) return { error: "worker_id required" };
-  return {
-    action: {
-      type: obj.type as SchedulerActionType,
-      task_id: obj.task_id,
-      worker_id: obj.worker_id,
-    },
+  const action: SchedulerAction = {
+    type: obj.type as SchedulerActionType,
+    task_id: obj.task_id,
+    worker_id: obj.worker_id,
   };
+  if (action.type === "ci_passed") {
+    if (typeof obj.repo !== "string" || !obj.repo.trim()) return { error: "ci repo required" };
+    if (typeof obj.head_sha !== "string" || !obj.head_sha.trim()) return { error: "ci head_sha required" };
+    if (!Array.isArray(obj.checks) || obj.checks.some((item) => typeof item !== "string")) {
+      return { error: "ci checks required" };
+    }
+    if (typeof obj.run_id !== "string" || !obj.run_id.trim()) return { error: "ci run_id required" };
+    if (typeof obj.superseded !== "boolean") return { error: "ci superseded required" };
+    if (typeof obj.event_id !== "string" || !obj.event_id.trim()) return { error: "ci event_id required" };
+    action.repo = obj.repo;
+    action.head_sha = obj.head_sha;
+    action.checks = uniqueSorted(obj.checks as string[]);
+    action.run_id = obj.run_id;
+    action.superseded = obj.superseded;
+    action.event_id = obj.event_id;
+  }
+  return { action };
+}
+
+function ciEvidenceDenied(dag: SchedulerDag, task: SchedulerTask, action: SchedulerAction): string | null {
+  if (!action.repo || !action.head_sha || !action.checks || !action.run_id || typeof action.superseded !== "boolean" || !action.event_id) {
+    return "CI GREEN requires repo, head SHA, required checks, run id, and event id";
+  }
+  if (dag.seen_event_ids.includes(action.event_id)) return "replayed CI event does not close the task";
+  if (action.superseded || action.run_id !== dag.current_run_id) return "superseded CI run does not close the task";
+  if (action.repo !== dag.expected_repo || action.repo !== task.repo) return "CI repo mismatch does not close the task";
+  if (action.head_sha !== dag.current_head_sha || action.head_sha !== task.head_sha) {
+    return "stale CI SHA does not close the task";
+  }
+  const observed = new Set(action.checks);
+  if (dag.required_checks.some((check) => !observed.has(check))) {
+    return "incomplete required-check set does not close the task";
+  }
+  return null;
 }
 
 function dependenciesDone(dag: SchedulerDag, task: SchedulerTask): boolean {
@@ -282,11 +380,14 @@ export function evaluateSchedulerAction(dag: SchedulerDag, action: SchedulerActi
       if (task.status !== "WAITING_CI") {
         return verdict("DENY", dag, ["ci_passed requires WAITING_CI"], false);
       }
+      const denied = ciEvidenceDenied(dag, task, action);
+      if (denied) return verdict("DENY", dag, [denied], false);
       const next = cloneDag(dag);
       const nextTask = findTask(next, task.task_id);
       if (!nextTask) return verdict("DENY", dag, ["unknown task"], false);
       nextTask.status = "READY";
       nextTask.lease_owner = null;
+      next.seen_event_ids = uniqueSorted([...next.seen_event_ids, action.event_id ?? ""]);
       return verdict(
         "CONTRACT_OK",
         next,
@@ -320,6 +421,15 @@ export function evaluateSchedulerAction(dag: SchedulerDag, action: SchedulerActi
       }
       if (workerOccupiedByRunningTask(dag)) {
         return verdict("BLOCKED", dag, ["worker is occupied by a RUNNING task"], false);
+      }
+      if (
+        dag.dag_revision !== dag.approved_dag_revision ||
+        dag.policy_revision !== dag.approved_policy_revision
+      ) {
+        return verdict("BLOCKED", dag, ["changed DAG or policy after approval requires revalidation"], false);
+      }
+      if (task.retry_count > task.max_retries) {
+        return verdict("BLOCKED", dag, ["bounded retries exhausted; escalate"], false);
       }
       if (!dependenciesDone(dag, task)) {
         return verdict("BLOCKED", dag, ["unmet dependency blocks dispatch"], false);

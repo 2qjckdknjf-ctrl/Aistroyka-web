@@ -27,6 +27,21 @@ function withDag(overrides: Partial<SchedulerDag> = {}): SchedulerDag {
   return { ...loadFixture().dag, ...overrides };
 }
 
+function greenCi(overrides: Partial<SchedulerAction> = {}): SchedulerAction {
+  return {
+    type: "ci_passed",
+    task_id: "TASK-A",
+    worker_id: "worker-1",
+    repo: "2qjckdknjf-ctrl/Aistroyka-web",
+    head_sha: "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+    checks: ["check", "gitleaks", "atomic-create"],
+    run_id: "run-728",
+    superseded: false,
+    event_id: "evt-ci-1",
+    ...overrides,
+  };
+}
+
 describe("GROW-SCHEDULER-004 durable Task DAG (advisory)", () => {
   it("parses the waiting-CI fixture and releases the worker without merge authority", () => {
     const { dag, action } = loadFixture();
@@ -168,15 +183,58 @@ describe("GROW-SCHEDULER-004 durable Task DAG (advisory)", () => {
 
   it("requeues after CI instead of marking DONE or merge", () => {
     const waiting = evaluateSchedulerAction(loadFixture().dag, loadFixture().action);
-    const passed = evaluateSchedulerAction(waiting.dag, {
-      type: "ci_passed",
-      task_id: "TASK-A",
-      worker_id: "worker-1",
-    });
+    const passed = evaluateSchedulerAction(waiting.dag, greenCi());
     expect(passed.decision).toBe("CONTRACT_OK");
     expect(passed.merge_authorized).toBe(false);
     expect(passed.dag.tasks.find((task) => task.task_id === "TASK-A")?.status).toBe("READY");
     expect(passed.reasons.join(" ")).toMatch(/does not mark DONE or merge/);
+  });
+
+  it("does not close a task on stale SHA, incomplete checks, superseded run, or replay", () => {
+    const waiting = evaluateSchedulerAction(loadFixture().dag, loadFixture().action);
+    expect(
+      evaluateSchedulerAction(waiting.dag, greenCi({ head_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }))
+        .reasons
+    ).toContain("stale CI SHA does not close the task");
+    expect(evaluateSchedulerAction(waiting.dag, greenCi({ checks: ["check"] })).reasons).toContain(
+      "incomplete required-check set does not close the task"
+    );
+    expect(evaluateSchedulerAction(waiting.dag, greenCi({ superseded: true })).reasons).toContain(
+      "superseded CI run does not close the task"
+    );
+    expect(
+      evaluateSchedulerAction({ ...waiting.dag, seen_event_ids: ["evt-ci-1"] }, greenCi()).reasons
+    ).toContain("replayed CI event does not close the task");
+    const first = evaluateSchedulerAction(waiting.dag, greenCi());
+    expect(first.dag.tasks.find((task) => task.task_id === "TASK-A")?.status).toBe("READY");
+    expect(
+      evaluateSchedulerAction(waiting.dag, greenCi({ repo: "other/repo" })).dag.tasks.find(
+        (task) => task.task_id === "TASK-A"
+      )?.status
+    ).toBe("WAITING_CI");
+  });
+
+  it("blocks dispatch after DAG or policy revision change and after retries are exhausted", () => {
+    const waiting = evaluateSchedulerAction(loadFixture().dag, loadFixture().action);
+    expect(
+      evaluateSchedulerAction(
+        { ...waiting.dag, dag_revision: "dag-r2" },
+        { type: "dispatch", task_id: "TASK-B", worker_id: "worker-1" }
+      ).reasons
+    ).toContain("changed DAG or policy after approval requires revalidation");
+    const exhausted = {
+      ...waiting.dag,
+      tasks: waiting.dag.tasks.map((task) =>
+        task.task_id === "TASK-B" ? { ...task, retry_count: 3, max_retries: 2 } : task
+      ),
+    };
+    expect(
+      evaluateSchedulerAction(exhausted, {
+        type: "dispatch",
+        task_id: "TASK-B",
+        worker_id: "worker-1",
+      }).reasons
+    ).toContain("bounded retries exhausted; escalate");
   });
 
   it("blocks exhausted aggregate budget and keeps execute false", () => {
