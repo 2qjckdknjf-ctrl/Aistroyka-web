@@ -100,4 +100,46 @@ describe("GROW-OBSERVER-003 / GROW-BUDGET-001 delta context (advisory)", () => {
       }).decision
     ).toBe("DENY");
   });
+
+  it("rejects blank required bindings instead of matching an unbound snapshot", () => {
+    const raw = JSON.parse(readFileSync(fixturePath, "utf8")) as Record<string, unknown>;
+    expect("error" in parseDeltaContextRequest({ ...raw, cache_tenant: "  ", request_tenant: "" })).toBe(
+      true
+    );
+    expect("error" in parseDeltaContextRequest({ ...raw, baseline_sha: "", current_baseline_sha: " " })).toBe(
+      true
+    );
+    const request = loadRequest();
+    expect(
+      evaluateDeltaContext({
+        ...request,
+        cache_tenant: "",
+        request_tenant: "",
+        cache_project: "",
+        request_project: "",
+        cache_role: "",
+        request_role: "",
+      }).decision
+    ).toBe("DENY");
+    expect(
+      evaluateDeltaContext({
+        ...request,
+        baseline_sha: "",
+        current_baseline_sha: "",
+        checkpoint_lineage: "",
+        expected_lineage: "",
+      }).decision
+    ).toBe("DENY");
+  });
+
+  it("reconciles a replayed event whose digest does not match the expected digest", () => {
+    const request = loadRequest();
+    expect(
+      evaluateDeltaContext({
+        ...request,
+        seen_event_ids: [request.event_id],
+        event_digest: "sha256:delta-event-tampered",
+      }).decision
+    ).toBe("RECONCILE");
+  });
 });

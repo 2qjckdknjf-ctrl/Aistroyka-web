@@ -136,7 +136,7 @@ export function parseDeltaContextRequest(
   const obj = raw as Record<string, unknown>;
   if (obj.schema_version !== DELTA_CONTEXT_VERSION) return { error: "schema_version must be dc_v1" };
   for (const key of STRING_KEYS) {
-    if (typeof obj[key] !== "string") return { error: `${key} required` };
+    if (typeof obj[key] !== "string" || !String(obj[key]).trim()) return { error: `${key} required` };
   }
   for (const key of BOOLEAN_KEYS) {
     if (typeof obj[key] !== "boolean") return { error: `${key} required` };
@@ -200,7 +200,7 @@ export function evaluateDeltaContext(request: DeltaContextRequest): DeltaContext
   if (request.schema_version !== DELTA_CONTEXT_VERSION) {
     return verdict("DENY", ["unknown delta-context contract"]);
   }
-  if (!request.snapshot_id || !request.state_version || !DIGEST.test(request.state_hash)) {
+  if (STRING_KEYS.some((key) => !request[key].trim()) || !DIGEST.test(request.state_hash)) {
     return verdict("DENY", ["snapshot identity and hash required"]);
   }
   if (
@@ -229,6 +229,9 @@ export function evaluateDeltaContext(request: DeltaContextRequest): DeltaContext
     return verdict("DENY", ["reuse efficiency requires a positive processed-context denominator"]);
   }
   if (request.seen_event_ids.includes(request.event_id)) {
+    if (request.event_digest !== request.expected_event_digest) {
+      return verdict("RECONCILE", ["event digest mismatch requires scoped reconciliation"]);
+    }
     return verdict("NOOP", ["duplicate event is deduped and does not apply a second update"]);
   }
   if (
