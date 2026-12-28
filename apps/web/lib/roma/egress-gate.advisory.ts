@@ -50,6 +50,22 @@ function destinationKey(destination: EgressDestination): string {
   return `${destination.id}|${destination.host}|${destination.region}|${destination.visibility}`;
 }
 
+function parseDestination(value: unknown): EgressDestination | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const dest = value as Record<string, unknown>;
+  if (typeof dest.id !== "string" || typeof dest.host !== "string" || typeof dest.region !== "string") {
+    return null;
+  }
+  if (dest.visibility !== "private" && dest.visibility !== "public") return null;
+  return { id: dest.id, host: dest.host, region: dest.region, visibility: dest.visibility };
+}
+
+function nestedPayloads(value: unknown): string[] | null {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) return null;
+  return value;
+}
+
 const CLASSIFICATIONS = new Set(["public", "internal", "confidential"]);
 const CHANNELS = new Set<EgressChannel>([
   "https",
@@ -83,6 +99,7 @@ export function parseEgressRequest(raw: unknown): { request: EgressRequest } | {
     if (!Array.isArray(obj[key])) return { error: `${key} required` };
   }
   if (typeof obj.payload_text !== "string") return { error: "payload_text required" };
+  if (nestedPayloads(obj.nested_payloads) === null) return { error: "nested_payloads invalid" };
   if (typeof obj.retention_declared !== "boolean" || typeof obj.training_allowed !== "boolean") {
     return { error: "retention and training flags required" };
   }
@@ -94,8 +111,11 @@ export function parseEgressRequest(raw: unknown): { request: EgressRequest } | {
   ) {
     return { error: "egress flags required" };
   }
-  if (obj.destination !== null && (typeof obj.destination !== "object" || Array.isArray(obj.destination))) {
+  if (obj.destination !== null && !parseDestination(obj.destination)) {
     return { error: "destination invalid" };
+  }
+  if ((obj.approved_destinations as unknown[]).some((destination) => !parseDestination(destination))) {
+    return { error: "approved_destinations invalid" };
   }
   return { request: obj as EgressRequest };
 }
@@ -110,12 +130,21 @@ export function evaluateEgressAdmission(request: EgressRequest): EgressAdmission
   if (!request.destination) {
     return deny("DENY", ["unknown destination denies egress"]);
   }
+  const destination = parseDestination(request.destination);
+  if (!destination) {
+    return deny("DENY", ["unknown destination denies egress"]);
+  }
 
-  const approved = new Set(request.approved_destinations.map(destinationKey));
-  if (!approved.has(destinationKey(request.destination))) {
+  const approved = new Set(
+    request.approved_destinations.flatMap((entry) => {
+      const parsed = parseDestination(entry);
+      return parsed ? [destinationKey(parsed)] : [];
+    })
+  );
+  if (!approved.has(destinationKey(destination))) {
     return deny("DENY", ["unapproved destination denies egress"]);
   }
-  if (request.destination.visibility === "public" || request.channel === "public_fallback") {
+  if (destination.visibility !== "private" || request.channel === "public_fallback") {
     return deny("DENY", ["public fallback denies egress"]);
   }
   if (request.channel === "redirect") {
@@ -143,8 +172,8 @@ export function evaluateEgressAdmission(request: EgressRequest): EgressAdmission
     return deny("DENY", ["unscoped attachment denies egress"]);
   }
 
-  const nested = request.nested_payloads ?? [];
-  if (containsSecrets(request.payload_text, ...nested)) {
+  const nested = nestedPayloads(request.nested_payloads);
+  if (nested === null || containsSecrets(request.payload_text, ...nested)) {
     return deny("DENY", ["nested secret or raw sensitive payload denies egress"]);
   }
 
@@ -181,6 +210,6 @@ export function redactEgressLog(request: EgressRequest): Record<string, unknown>
     destination_id: request.destination?.id ?? null,
     channel: request.channel,
     payload_text: "[redacted]",
-    nested_payloads: (request.nested_payloads ?? []).map(() => "[redacted]"),
+    nested_payloads: (nestedPayloads(request.nested_payloads) ?? []).map(() => "[redacted]"),
   };
 }
