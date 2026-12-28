@@ -137,13 +137,35 @@ function hasDuplicate(values: string[]): boolean {
 }
 
 function missingFrom(requested: string[], approved: string[]): string[] {
-  const allowed = new Set(approved);
+  const allowed = new Set(unique(approved));
   return unique(requested).filter((value) => !allowed.has(value));
 }
 
 function droppedRequired(approved: string[], requested: string[]): string[] {
-  const present = new Set(requested);
-  return approved.filter((value) => !present.has(value));
+  const present = new Set(unique(requested));
+  return unique(approved).filter((value) => !present.has(value));
+}
+
+function normalizeRepoPath(value: string): string {
+  return value.trim().replace(/\/+$/, "");
+}
+
+function outsideRepoScope(requested: string[], approved: string[]): boolean {
+  const scopes = unique(approved).map(normalizeRepoPath).filter(Boolean);
+  return unique(requested).some((raw) => {
+    const path = normalizeRepoPath(raw);
+    if (!path || path.split("/").includes("..")) return true;
+    return !scopes.some((scope) => path === scope || path.startsWith(`${scope}/`));
+  });
+}
+
+function hasScopedException(request: DesignManifestRequest): boolean {
+  return (
+    request.exception_requested &&
+    request.exception_authorized &&
+    request.exception_task_id === request.current_task_id &&
+    request.exception_task_version === request.current_task_version
+  );
 }
 
 export function evaluateDesignManifest(request: DesignManifestRequest): DesignManifestAdmission {
@@ -177,7 +199,11 @@ export function evaluateDesignManifest(request: DesignManifestRequest): DesignMa
   if (missingFrom(request.requested_components, request.approved.components).length > 0) {
     reasons.push("unknown component is not allowed");
   }
-  if (missingFrom(request.requested_tokens, request.approved.tokens).length > 0 || request.ad_hoc_style) {
+  const scopedException = hasScopedException(request);
+  if (
+    missingFrom(request.requested_tokens, request.approved.tokens).length > 0 ||
+    (request.ad_hoc_style && !scopedException)
+  ) {
     reasons.push("arbitrary token or ad-hoc style is not allowed");
   }
   if (missingFrom(request.requested_layout, request.approved.layout).length > 0) {
@@ -186,21 +212,14 @@ export function evaluateDesignManifest(request: DesignManifestRequest): DesignMa
   if (missingFrom(request.requested_navigation, request.approved.navigation).length > 0) {
     reasons.push("unknown navigation pattern is not allowed");
   }
-  if (missingFrom(request.requested_repo_paths, request.approved.repo_scope).length > 0) {
+  if (outsideRepoScope(request.requested_repo_paths, request.approved.repo_scope)) {
     reasons.push("path outside approved design repo scope");
   }
 
   const reviewRequired =
     request.new_component || request.token_mutation || request.new_navigation_primitive;
-  if (reviewRequired) {
-    const scopedException =
-      request.exception_requested &&
-      request.exception_authorized &&
-      request.exception_task_id === request.current_task_id &&
-      request.exception_task_version === request.current_task_version;
-    if (!scopedException) {
-      reasons.push("new component, token change, or navigation primitive requires scoped design review");
-    }
+  if (reviewRequired && !scopedException) {
+    reasons.push("new component, token change, or navigation primitive requires scoped design review");
   }
   if (request.exception_requested && !request.exception_authorized) {
     reasons.push("unauthorized design exception");

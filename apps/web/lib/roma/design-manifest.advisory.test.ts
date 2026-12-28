@@ -48,8 +48,29 @@ describe("GROW-DESIGN-010 design-system manifest (advisory)", () => {
       "arbitrary token or ad-hoc style is not allowed"
     );
     expect(evaluateDesignManifest(request({ ad_hoc_style: true })).decision).toBe("DENY");
+    expect(
+      evaluateDesignManifest(
+        request({
+          ad_hoc_style: true,
+          exception_requested: true,
+          exception_authorized: true,
+        })
+      ).decision
+    ).toBe("CONTRACT_OK");
     expect(evaluateDesignManifest(request({ requested_navigation: ["new-drawer"] })).reasons).toContain(
       "unknown navigation pattern is not allowed"
+    );
+  });
+
+  it("accepts files inside approved design repo directories", () => {
+    expect(
+      evaluateDesignManifest(request({ requested_repo_paths: ["apps/web/components/ui/Button.tsx"] })).decision
+    ).toBe("CONTRACT_OK");
+    expect(
+      evaluateDesignManifest(request({ requested_repo_paths: ["apps/web/lib/design/spacing.ts"] })).decision
+    ).toBe("CONTRACT_OK");
+    expect(evaluateDesignManifest(request({ requested_repo_paths: ["apps/web/lib/roma"] })).reasons).toContain(
+      "path outside approved design repo scope"
     );
   });
 
@@ -112,6 +133,14 @@ describe("GROW-DESIGN-010 design-system manifest (advisory)", () => {
     expect(evaluateDesignManifest(request({ requested_localization: ["en", "es", "it"] })).reasons).toContain(
       "localization regression"
     );
+    expect(
+      evaluateDesignManifest(
+        request({
+          requested_accessibility: ["focus-visible ", "touch-min-44", "labelled-controls"],
+          requested_localization: ["en ", "ru", "es", "it"],
+        })
+      ).decision
+    ).toBe("CONTRACT_OK");
     expect(evaluateDesignManifest(request({ requested_manifest_version: "dsm-old" })).decision).toBe("DENY");
   });
 });
