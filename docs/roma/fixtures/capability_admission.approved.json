@@ -1,0 +1,33 @@
+{
+  "schema_version": "cap_v1",
+  "capability_id": "CAP-ROMA-ASSURANCE-GRAPH",
+  "publisher": "aistroyka-internal",
+  "source": "github.com/2qjckdknjf-ctrl/Aistroyka-web",
+  "revision": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "content_digest": "sha256:capability-assurance-graph-v1",
+  "schema_digest": "sha256:capability-schema-v1",
+  "effects": ["read_repo", "run_local_tests"],
+  "license": "UNLICENSED",
+  "advisory_status": "none",
+  "install_script": false,
+  "pinned": true,
+  "requested_permissions": {
+    "network": [],
+    "secrets": []
+  },
+  "approved_permissions": {
+    "network": [],
+    "secrets": []
+  },
+  "review_status": "approved",
+  "trusted_publishers": ["aistroyka-internal"],
+  "previous_content_digest": "sha256:capability-assurance-graph-v1",
+  "previous_schema_digest": "sha256:capability-schema-v1",
+  "upgrade": false,
+  "revalidated": true,
+  "tool_schema_changed": false,
+  "untrusted_document_instructions": false,
+  "malicious_fixture": false,
+  "vendor_firewall_only": false,
+  "github_ci_present": true
+}
