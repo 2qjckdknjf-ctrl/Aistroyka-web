@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.package_attestation.att_v1",
+  "title": "ROMA package verification attestation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "package_digest",
+    "test_suite_sha",
+    "evidence_sha",
+    "policy_version",
+    "model_version",
+    "runtime_version",
+    "evaluator_identity",
+    "signer_id",
+    "signature",
+    "scope",
+    "issued_at_ms",
+    "expires_at_ms",
+    "evidence_issued_at_ms",
+    "revoked",
+    "claimed_future_safety"
+  ],
+  "properties": {
+    "schema_version": { "const": "att_v1" },
+    "package_digest": { "type": "string", "minLength": 7 },
+    "test_suite_sha": { "type": "string", "minLength": 7 },
+    "evidence_sha": { "type": "string", "minLength": 7 },
+    "policy_version": { "type": "string", "minLength": 1 },
+    "model_version": { "type": "string", "minLength": 1 },
+    "runtime_version": { "type": "string", "minLength": 1 },
+    "evaluator_identity": { "type": "string", "minLength": 1 },
+    "signer_id": { "type": "string", "minLength": 1 },
+    "signature": { "type": "string", "minLength": 7 },
+    "scope": { "type": "string", "minLength": 1 },
+    "issued_at_ms": { "type": "number" },
+    "expires_at_ms": { "type": "number" },
+    "evidence_issued_at_ms": { "type": "number" },
+    "revoked": { "type": "boolean" },
+    "claimed_future_safety": { "type": "boolean" }
+  }
+}
