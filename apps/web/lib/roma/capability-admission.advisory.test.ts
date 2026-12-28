@@ -82,6 +82,20 @@ describe("ROMA-CAP-001 / PACKAGE-001 capability admission (advisory)", () => {
       previous_content_digest: "sha256:previous-capability",
     });
     expect(verdict.decision).toBe("QUARANTINE");
+    expect(
+      evaluateCapabilityAdmission({
+        ...request,
+        content_digest: "sha256:capability-changed-v2",
+        revalidated: false,
+      }).decision
+    ).toBe("QUARANTINE");
+    expect(
+      evaluateCapabilityAdmission({
+        ...request,
+        schema_digest: "sha256:capability-schema-v2",
+        revalidated: false,
+      }).reasons
+    ).toContain("changed digest or schema invalidates prior approval until revalidated");
   });
 
   it("denies admission when GitHub/CI checks are missing or a vendor firewall is the sole gate", () => {

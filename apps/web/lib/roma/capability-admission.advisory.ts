@@ -224,13 +224,11 @@ export function evaluateCapabilityAdmission(
   if (request.review_status !== "approved") {
     return deny(["new or changed capability defaults to deny"]);
   }
-  if (request.upgrade) {
-    const digestChanged =
-      request.content_digest !== request.previous_content_digest ||
-      request.schema_digest !== request.previous_schema_digest;
-    if (digestChanged && !request.revalidated) {
-      return quarantine(["upgrade invalidates prior approval until revalidated"]);
-    }
+  const digestChanged =
+    request.content_digest !== request.previous_content_digest ||
+    request.schema_digest !== request.previous_schema_digest;
+  if (digestChanged && !request.revalidated) {
+    return quarantine(["changed digest or schema invalidates prior approval until revalidated"]);
   }
 
   return {

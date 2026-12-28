@@ -20,7 +20,7 @@ Publisher, source, revision, content digest, schema digest, effects, license, re
 3. A content digest without trusted publisher provenance is insufficient.
 4. Unknown license or unclear advisory status → `QUARANTINE`.
 5. An approved digest cannot gain extra network or secret permissions.
-6. An upgrade that changes digest or schema stays quarantined until revalidated.
+6. A changed content or schema digest invalidates prior approval and stays quarantined until revalidated, including when the request is not flagged as an upgrade.
 7. Missing GitHub/CI checks, or a vendor-firewall-only gate → `DENY`.
 8. `ADVISORY_OK` is not install or execution permission.
 
