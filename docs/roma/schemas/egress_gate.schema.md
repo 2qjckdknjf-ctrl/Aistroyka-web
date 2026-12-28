@@ -17,6 +17,8 @@ Check classification, tenant, approved fields, purpose, destination, region, vis
 4. Missing approved upload path → `BLOCKED`. No alternate host.
 5. Partial upload or destination TOCTOU → `RECONCILE`.
 6. Missing telemetry never proves safety.
-7. `CONTRACT_OK` is not transfer permission.
+7. Unapproved fields, undeclared retention, or training on internal/confidential data → `DENY`.
+8. Incomplete requests fail at parse time.
+9. `CONTRACT_OK` is not transfer permission.
 
 Evaluator: `apps/web/lib/roma/egress-gate.advisory.ts`.

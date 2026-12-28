@@ -50,13 +50,53 @@ function destinationKey(destination: EgressDestination): string {
   return `${destination.id}|${destination.host}|${destination.region}|${destination.visibility}`;
 }
 
+const CLASSIFICATIONS = new Set(["public", "internal", "confidential"]);
+const CHANNELS = new Set<EgressChannel>([
+  "https",
+  "upload",
+  "shell",
+  "network",
+  "mcp",
+  "redirect",
+  "public_fallback",
+]);
+
 export function parseEgressRequest(raw: unknown): { request: EgressRequest } | { error: string } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "request must be an object" };
   const obj = raw as Record<string, unknown>;
   if (obj.schema_version !== EGRESS_GATE_VERSION) return { error: "schema_version must be eg_v1" };
   if (typeof obj.tenant_id !== "string" || !obj.tenant_id) return { error: "tenant_id required" };
+  if (typeof obj.classification !== "string" || !CLASSIFICATIONS.has(obj.classification)) {
+    return { error: "classification invalid" };
+  }
   if (typeof obj.purpose !== "string" || !obj.purpose) return { error: "purpose required" };
-  if (!Array.isArray(obj.approved_destinations)) return { error: "approved_destinations required" };
+  if (typeof obj.channel !== "string" || !CHANNELS.has(obj.channel as EgressChannel)) {
+    return { error: "channel invalid" };
+  }
+  for (const key of [
+    "approved_fields",
+    "payload_fields",
+    "artifact_scope",
+    "requested_artifacts",
+    "approved_destinations",
+  ] as const) {
+    if (!Array.isArray(obj[key])) return { error: `${key} required` };
+  }
+  if (typeof obj.payload_text !== "string") return { error: "payload_text required" };
+  if (typeof obj.retention_declared !== "boolean" || typeof obj.training_allowed !== "boolean") {
+    return { error: "retention and training flags required" };
+  }
+  if (
+    typeof obj.attachment_present !== "boolean" ||
+    typeof obj.telemetry_present !== "boolean" ||
+    typeof obj.partial_upload !== "boolean" ||
+    typeof obj.destination_changed_after_check !== "boolean"
+  ) {
+    return { error: "egress flags required" };
+  }
+  if (obj.destination !== null && (typeof obj.destination !== "object" || Array.isArray(obj.destination))) {
+    return { error: "destination invalid" };
+  }
   return { request: obj as EgressRequest };
 }
 

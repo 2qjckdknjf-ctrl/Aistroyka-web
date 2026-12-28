@@ -114,4 +114,21 @@ describe("ROMA-EGRESS-001 advisory gate", () => {
     ).toBe("RECONCILE");
     expect(evaluateEgressAdmission(validRequest({ telemetry_present: false })).decision).toBe("DENY");
   });
+
+  it("denies unapproved fields, training on internal data, and network bypass", () => {
+    expect(
+      evaluateEgressAdmission(validRequest({ payload_fields: ["summary", "tenant_secret"] })).decision
+    ).toBe("DENY");
+    expect(
+      evaluateEgressAdmission(validRequest({ classification: "confidential", training_allowed: true }))
+        .decision
+    ).toBe("DENY");
+    expect(evaluateEgressAdmission(validRequest({ channel: "network" })).decision).toBe("DENY");
+  });
+
+  it("rejects an incomplete request at parse time", () => {
+    expect(parseEgressRequest({ schema_version: "eg_v1", tenant_id: "tenant-a" })).toEqual({
+      error: "classification invalid",
+    });
+  });
 });
