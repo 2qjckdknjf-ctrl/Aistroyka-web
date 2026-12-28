@@ -243,6 +243,19 @@ function coverageFor(request: SecurityAuditRequest, events: SecurityAuditEvent[]
   return { numerator, denominator, unknown: false };
 }
 
+function identityBound(events: SecurityAuditEvent[]): boolean {
+  if (events.length === 0) return false;
+  const first = events[0];
+  return events.every(
+    (item) =>
+      item.task_id === first.task_id &&
+      item.run_id === first.run_id &&
+      item.principal_id === first.principal_id &&
+      item.resource === first.resource &&
+      item.policy === first.policy
+  );
+}
+
 function lastSequence(events: SecurityAuditEvent[], kind: AuditEventKind): number | null {
   let max: number | null = null;
   for (const item of events) {
@@ -318,6 +331,11 @@ export function evaluateSecurityAudit(request: SecurityAuditRequest): SecurityAu
   }
 
   const { events, deduped } = dedupeEvents(request.events);
+  if (!identityBound(events)) {
+    return admission("INCOMPLETE", "UNKNOWN", { ...emptyCoverage, unknown: true }, 1, deduped, [
+      "mixed task, run, principal, resource or policy identity is incomplete",
+    ]);
+  }
   const gaps = sequenceGaps(events);
   const coverage = coverageFor(request, events);
   const recorded = recordedVerdict(events);

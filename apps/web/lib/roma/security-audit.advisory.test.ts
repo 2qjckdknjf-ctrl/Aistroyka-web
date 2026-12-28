@@ -270,4 +270,65 @@ describe("ROMA-AUDIT-001 mandatory security audit (advisory)", () => {
     expect(mismatched.decision).toBe("INCOMPLETE");
     expect(mismatched.execution_allowed).toBe(false);
   });
+
+  it("rejects mixed task, run, principal, resource or policy identity as incomplete", () => {
+    const mixed = evaluateSecurityAudit(
+      validRequest({
+        events: [
+          event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN", task_id: "task-1" }),
+          event({ event_id: "evt-2", sequence: 2, kind: "admission", verdict: "UNKNOWN", task_id: "task-2" }),
+          event({ event_id: "evt-3", sequence: 3, kind: "outcome", verdict: "PASS", task_id: "task-3" }),
+        ],
+      })
+    );
+    expect(mixed.decision).toBe("INCOMPLETE");
+    expect(mixed.recorded_verdict).toBe("UNKNOWN");
+    expect(mixed.execution_allowed).toBe(false);
+    expect(mixed.reasons).toContain("mixed task, run, principal, resource or policy identity is incomplete");
+
+    expect(
+      evaluateSecurityAudit(
+        validRequest({
+          events: [
+            event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN", run_id: "run-a" }),
+            event({ event_id: "evt-2", sequence: 2, kind: "admission", verdict: "UNKNOWN", run_id: "run-b" }),
+            event({ event_id: "evt-3", sequence: 3, kind: "outcome", verdict: "PASS", run_id: "run-c" }),
+          ],
+        })
+      ).decision
+    ).toBe("INCOMPLETE");
+    expect(
+      evaluateSecurityAudit(
+        validRequest({
+          events: [
+            event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN", principal_id: "worker-1" }),
+            event({ event_id: "evt-2", sequence: 2, kind: "admission", verdict: "UNKNOWN", principal_id: "worker-1" }),
+            event({ event_id: "evt-3", sequence: 3, kind: "outcome", verdict: "PASS", principal_id: "attacker" }),
+          ],
+        })
+      ).decision
+    ).toBe("INCOMPLETE");
+    expect(
+      evaluateSecurityAudit(
+        validRequest({
+          events: [
+            event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN", resource: "repo-a" }),
+            event({ event_id: "evt-2", sequence: 2, kind: "admission", verdict: "UNKNOWN", resource: "repo-b" }),
+            event({ event_id: "evt-3", sequence: 3, kind: "outcome", verdict: "PASS", resource: "repo-c" }),
+          ],
+        })
+      ).decision
+    ).toBe("INCOMPLETE");
+    expect(
+      evaluateSecurityAudit(
+        validRequest({
+          events: [
+            event({ event_id: "evt-1", sequence: 1, kind: "intent", verdict: "UNKNOWN", policy: "pol_v1" }),
+            event({ event_id: "evt-2", sequence: 2, kind: "admission", verdict: "UNKNOWN", policy: "pol_v1" }),
+            event({ event_id: "evt-3", sequence: 3, kind: "outcome", verdict: "PASS", policy: "pol_other" }),
+          ],
+        })
+      ).decision
+    ).toBe("INCOMPLETE");
+  });
 });

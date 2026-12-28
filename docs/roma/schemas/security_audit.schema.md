@@ -27,7 +27,7 @@ Those paths stay unchanged in this R1 slice. A later R2 sink must be protected, 
 4. Replay of the same `event_id` is a no-op; it is not a second record.
 5. Missing, duplicate, or gapped monotonic `sequence` → `INCOMPLETE` with a silent gap. Late but complete sequences reconcile.
 6. `unknown_effect` stays `INCOMPLETE` until a later `reconcile`. An earlier reconcile does not close a later unknown effect. After a later reconcile, the recorded outcome may complete coverage; unknown still never becomes `PASS` by itself.
-7. Short or mismatched `source_sha` → `INCOMPLETE`. Every event is bound to the request 40-character hex SHA.
+7. Short or mismatched `source_sha` → `INCOMPLETE`. Every event is bound to the request 40-character hex SHA. Mixed `task_id`, `run_id`, `principal_id`, `resource`, or `policy` across the event set → `INCOMPLETE`.
 8. JSON serialization loss, compaction drop, timeout, or exception without required records → `INCOMPLETE`.
 9. Empty inventory or incomplete enumerated-action coverage → `INCOMPLETE`. Coverage uses an explicit denominator.
 10. Unknown verdict never `PASS` / `CONTRACT_OK`.
