@@ -3,6 +3,7 @@ import Foundation
 public enum ProductLegalPage: String, Sendable {
     case privacy
     case terms
+    case accountDeletion
 }
 
 public enum ProductLegalLinks {
@@ -14,6 +15,8 @@ public enum ProductLegalLinks {
             slug = "privacy"
         case .terms:
             slug = "terms"
+        case .accountDeletion:
+            slug = "account-deletion"
         }
         guard let url = URL(string: "https://aistroyka.ai/\(locale)/\(slug)") else {
             preconditionFailure("legal URL is static")

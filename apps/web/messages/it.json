@@ -2508,7 +2508,9 @@
         "g2Title": "Team e ruoli",
         "g2Text": "Responsabili nominati così il lancio non è anonimo.",
         "g3Title": "Metriche di risultato",
-        "g3Text": "Scegli tu cosa significa «meglio» prima che parta il lavoro."
+        "g3Text": "Scegli tu cosa significa «meglio» prima che parta il lavoro.",
+        "emailLabel": "Scrivi al supporto",
+        "emailBody": "Puoi anche scrivere direttamente al supporto. Non inviare password."
       },
       "about": {
         "title": "Chi siamo — software per il controllo di cantiere",
@@ -2610,18 +2612,23 @@
     },
     "support": {
       "title": "Supporto",
-      "metaDescription": "Il supporto del pilota passa dal modulo di contatto. Non c’è un help desk pubblico separato.",
-      "body": "Per il pilota controllato, scrivi dalla pagina dei contatti. Il team risponde da lì. Questa pagina esiste perché l’indirizzo di supporto non finisca in un errore vuoto."
+      "metaDescription": "Scrivi al supporto AISTROYKA via email o usa il modulo di contatto.",
+      "body": "Per il pilota controllato, scrivi al supporto o dalla pagina dei contatti. Questa pagina esiste perché l’indirizzo di supporto non finisca in un errore vuoto.",
+      "emailLabel": "Scrivi al supporto",
+      "emailBody": "Usa questo indirizzo per domande su account, eliminazione o accesso. Non inviare password.",
+      "accountDeletionLink": "Istruzioni per eliminare l’account"
     },
     "accountDeletion": {
-      "androidBody": "Le app Android attuali consentono di uscire. Non includono ancora un pulsante di eliminazione in-app. Finché quel controllo non c’è, usa il flusso API autenticato oppure contatta l’amministratore dello spazio o la pagina Contatti e chiedi l’eliminazione. Questa pagina sarà aggiornata quando arriverà l’azione Android.",
+      "androidBody": "Se la tua versione dell’app offre Elimina account, usa l’opzione nel profilo o nelle impostazioni. Se non è disponibile o non accedi più all’app o allo spazio di lavoro, scrivi all’indirizzo di assistenza indicato sopra. Non occorre contattare il precedente amministratore per avviare una richiesta.",
       "androidTitle": "Android Manager, Worker e Customer",
       "apiBody": "L’endpoint di eliminazione è DELETE /api/v1/account. Richiede una sessione autenticata e un corpo JSON con confirm=DELETE.",
       "apiFact1": "Le richieste non autenticate ricevono 401.",
       "apiFact2": "Una conferma assente o diversa riceve 400.",
       "apiFact3": "In caso di successo l’API restituisce deleted=true e l’account auth viene rimosso dopo la preparazione dei riferimenti dello spazio.",
       "apiTitle": "Contratto API implementato",
-      "contactBody": "Usa la pagina Contatti o chiedi all’amministratore dello spazio e indica l’email dell’account. Non inviare password.",
+      "requestLabel": "Richiedi l’eliminazione del mio account AISTROYKA",
+      "requestSubject": "Richiesta di eliminazione account AISTROYKA",
+      "contactBody": "Scrivi all’assistenza indicando l’indirizzo email dell’account personale AISTROYKA che vuoi eliminare. Non serve il permesso dell’amministratore dello spazio di lavoro per avviare la richiesta. L’assistenza potrebbe dover verificare la tua identità. Non inviare password, documenti dei progetti o altri documenti riservati. La richiesta riguardante l’account personale è distinta dalla modifica o dall’annullamento dell’abbonamento dell’organizzazione.",
       "contactTitle": "Se non puoi completare l’eliminazione nell’app",
       "iosBody": "Le app iOS attuali includono un’azione di eliminazione in profilo o impostazioni. Dopo la conferma, l’app chiama l’API di eliminazione e chiude la sessione.",
       "iosStep1": "Apri profilo o impostazioni nell’app con accesso effettuato.",
@@ -2634,8 +2641,8 @@
       "metaDescription": "Come eliminare un account Aistroyka con i flussi implementati del prodotto.",
       "reviewNoticeBody": "Questa pagina spiega come funziona ora l’eliminazione account in Aistroyka. Non è un parere legale e non sostituisce una formulazione approvata dal legale.",
       "reviewNoticeStrong": "Istruzioni del flusso di eliminazione implementato — resta necessaria la revisione del titolare e del legale.",
-      "summary1": "Solo l’utente autenticato può eliminare il proprio account.",
-      "summary2": "Le app iOS chiamano già l’API di eliminazione; Android ora offre l’uscita e queste istruzioni pubbliche.",
+      "summary1": "Puoi richiedere l’eliminazione del tuo account personale anche se non accedi più all’app o allo spazio di lavoro.",
+      "summary2": "Usa l’opzione di eliminazione nell’app quando disponibile, oppure scrivi all’assistenza al di fuori dell’app.",
       "summary3": "La cronologia di progetto che deve conservare un autore viene riassegnata a un record tombstone.",
       "title": "Eliminazione account",
       "updatedOn": "26 dicembre 2026",

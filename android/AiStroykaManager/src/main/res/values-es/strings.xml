@@ -151,6 +151,7 @@
     <string name="ugc_report_failed">No se pudo guardar la denuncia. Comprueba que el objetivo pertenece a este espacio.</string>
     <string name="account_privacy_policy">Política de privacidad</string>
     <string name="account_terms">Términos de uso</string>
+    <string name="account_deletion_instructions">Instrucciones para eliminar la cuenta</string>
     <string name="account_delete">Eliminar cuenta</string>
     <string name="account_delete_title">¿Eliminar tu cuenta?</string>
     <string name="account_delete_body">Esto elimina de forma permanente tu acceso y tus datos personales. Los registros del proyecto pueden conservarse sin tu nombre.</string>

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { publicPageMetadata } from "@/lib/seo/public-page-metadata";
 import { routing } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import { SimpleMarketingPage } from "@/components/public/v43";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -30,7 +31,20 @@ export default async function SupportPage({ params }: Props) {
       lead={t("body")}
       primaryLabel={tNav("contactUs")}
       primaryHref="/contact"
-    />
+    >
+      <section className="v41-page v41-section">
+        <article className="v43-callout v41-glass">
+          <a className="v41-btn v41-btn-primary" href="mailto:support@aistroyka.ai">
+            {t("emailLabel")}
+          </a>
+          <p className="break-all">support@aistroyka.ai</p>
+          <p>{t("emailBody")}</p>
+          <p>
+            <Link href="/account-deletion">{t("accountDeletionLink")}</Link>
+          </p>
+        </article>
+      </section>
+    </SimpleMarketingPage>
   );
 }
 

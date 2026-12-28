@@ -105,6 +105,7 @@ struct ManagerSettingsView: View {
                         AccountComplianceSection(
                             privacyTitle: NSLocalizedString("mgr_privacy_policy", comment: ""),
                             termsTitle: NSLocalizedString("mgr_terms", comment: ""),
+                            deletionInstructionsTitle: NSLocalizedString("mgr_account_deletion_instructions", comment: ""),
                             deleteTitle: NSLocalizedString("mgr_delete_account", comment: ""),
                             linkColor: ManagerV43.yellow,
                             deleteColor: ManagerV43.danger,

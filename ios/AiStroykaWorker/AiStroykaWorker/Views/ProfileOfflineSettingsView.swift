@@ -129,6 +129,7 @@ struct ProfileOfflineSettingsView: View {
                     AccountComplianceSection(
                         privacyTitle: NSLocalizedString("worker_privacy_policy", comment: ""),
                         termsTitle: NSLocalizedString("worker_terms", comment: ""),
+                        deletionInstructionsTitle: NSLocalizedString("worker_account_deletion_instructions", comment: ""),
                         deleteTitle: NSLocalizedString("worker_delete_account", comment: ""),
                         linkColor: WorkerV43.dataBlue,
                         deleteColor: WorkerV43.danger,

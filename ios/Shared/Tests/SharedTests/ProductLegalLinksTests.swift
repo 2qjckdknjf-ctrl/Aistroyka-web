@@ -28,4 +28,23 @@ final class ProductLegalLinksTests: XCTestCase {
             "https://aistroyka.ai/en/terms"
         )
     }
+
+    func testAccountDeletionUsesTheAppLocale() {
+        XCTAssertEqual(
+            ProductLegalLinks.pageURL(.accountDeletion, languageCode: "ru").absoluteString,
+            "https://aistroyka.ai/ru/account-deletion"
+        )
+        XCTAssertEqual(
+            ProductLegalLinks.pageURL(.accountDeletion, languageCode: "es").absoluteString,
+            "https://aistroyka.ai/es/account-deletion"
+        )
+        XCTAssertEqual(
+            ProductLegalLinks.pageURL(.accountDeletion, languageCode: "it").absoluteString,
+            "https://aistroyka.ai/it/account-deletion"
+        )
+        XCTAssertEqual(
+            ProductLegalLinks.pageURL(.accountDeletion, languageCode: nil).absoluteString,
+            "https://aistroyka.ai/en/account-deletion"
+        )
+    }
 }

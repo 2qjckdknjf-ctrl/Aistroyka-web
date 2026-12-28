@@ -1638,8 +1638,11 @@
     },
     "support": {
       "title": "Support",
-      "metaDescription": "Pilot support goes through the contact form.",
-      "body": "For the controlled pilot, write through the contact page. The team replies from there. This page is the public support address so the link does not end in an empty error."
+      "metaDescription": "Email AISTROYKA support or use the contact form.",
+      "body": "For the controlled pilot, email support or write through the contact page. This page is the public support address so the link does not end in an empty error.",
+      "emailLabel": "Email support",
+      "emailBody": "Use this address for account, deletion, or access questions. Do not send passwords.",
+      "accountDeletionLink": "Account deletion instructions"
     },
     "faq": {
       "title": "Questions about AISTROYKA construction software",
@@ -1677,8 +1680,8 @@
       "updatedOn": "26 December 2026",
       "reviewNoticeStrong": "Product instructions for the implemented deletion flow — owner and counsel review still required.",
       "reviewNoticeBody": "This page explains how account deletion currently works in Aistroyka. It is not a legal opinion and does not replace counsel-approved wording.",
-      "summary1": "Only the signed-in user can delete their own account.",
-      "summary2": "iOS apps already call the deletion API; Android currently uses sign-out and this public instruction.",
+      "summary1": "You can request deletion of your own personal account even if you no longer have access to the app or workspace.",
+      "summary2": "Use the app’s deletion action when available, or email support from outside the app.",
       "summary3": "Project history that must keep an actor is reassigned to a tombstone record.",
       "whoTitle": "Who can delete an account",
       "whoBody": "Deletion applies to the authenticated account that starts the request. A user id sent in the request body is ignored. The flow does not delete another person's account.",
@@ -1688,7 +1691,7 @@
       "iosStep2": "Choose Delete account and confirm the destructive action.",
       "iosStep3": "The app sends DELETE /api/v1/account with confirm=DELETE, then ends the local session.",
       "androidTitle": "Android Manager, Worker, and Customer",
-      "androidBody": "The current Android apps provide sign-out. They do not yet include an in-app delete button. Until that control ships, use the signed-in API flow or contact the workspace administrator or Contact page and ask for account deletion. This page will be updated when the Android in-app action is added.",
+      "androidBody": "If your app version offers Delete account, use it in your profile or settings. If it does not, or you no longer have app or workspace access, email support using the address above. You do not need to contact your former workspace administrator to start a request.",
       "webTitle": "Website cabinet",
       "webBody": "The website currently exposes the deletion API for a signed-in session. A dedicated cabinet button is not yet on the web settings screen. Use the iOS in-app action, or send an authenticated DELETE /api/v1/account request, or contact support with the account email.",
       "apiTitle": "Implemented API contract",
@@ -1699,7 +1702,9 @@
       "keptTitle": "What can remain after deletion",
       "keptBody": "The signed-in auth account is removed. Some project records that cannot lose their actor are reassigned to a banned tombstone user so reports, reviews, and audit history in the workspace stay attributable. This page does not claim that every backup, log, or legally required record disappears immediately.",
       "contactTitle": "If you cannot complete deletion in the app",
-      "contactBody": "Use the Contact page or ask the workspace administrator, and include the account email. Do not send passwords."
+      "requestLabel": "Request deletion of my AISTROYKA account",
+      "requestSubject": "AISTROYKA account deletion request",
+      "contactBody": "Email support with the email address of the personal AISTROYKA account you want to delete. You do not need your workspace administrator's permission to start a request. Support may need to verify your identity. Do not send passwords, project records or other sensitive documents. A personal account request is separate from changing or cancelling the organisation's subscription."
     },
     "terms": {
       "title": "Terms of Service",
@@ -2544,7 +2549,9 @@
         "g2Title": "Team and roles",
         "g2Text": "Named owners so the launch is not anonymous.",
         "g3Title": "Result metrics",
-        "g3Text": "You choose what “better” means before the work starts."
+        "g3Text": "You choose what “better” means before the work starts.",
+        "emailLabel": "Email support",
+        "emailBody": "You can also write to support directly. Do not send passwords."
       },
       "about": {
         "title": "About AISTROYKA — construction site-to-office software",

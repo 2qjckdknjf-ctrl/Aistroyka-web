@@ -527,6 +527,7 @@
 "mgr_login_register_on_website" = "Registrati e abbonati sul sito";
 "mgr_privacy_policy" = "Informativa sulla privacy";
 "mgr_terms" = "Termini di utilizzo";
+"mgr_account_deletion_instructions" = "Istruzioni per eliminare l’account";
 "mgr_delete_account" = "Elimina account";
 "mgr_delete_account_title" = "Eliminare l'account?";
 "mgr_delete_account_body" = "Questa azione elimina in modo permanente l'accesso e i dati personali. I record di progetto possono restare senza il tuo nome.";

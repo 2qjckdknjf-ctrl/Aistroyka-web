@@ -33,6 +33,12 @@ export default async function AccountDeletionPage({ params }: Props) {
       summaryTitle={tLegal("summary")}
       summaryItems={[t("summary1"), t("summary2"), t("summary3")]}
       nextLabel={tLegal("next")}
+      requestContact={{
+        label: t("requestLabel"),
+        email: "support@aistroyka.ai",
+        href: "mailto:support@aistroyka.ai?subject=" + encodeURIComponent(t("requestSubject")),
+        instructions: t("contactBody"),
+      }}
       sections={[
         { id: "who", title: t("whoTitle"), body: [t("whoBody")] },
         {
