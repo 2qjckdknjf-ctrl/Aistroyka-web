@@ -15,6 +15,7 @@ import ai.aistroyka.shared.ChangeOrderDetailDto
 import ai.aistroyka.shared.ChangeOrderListItemDto
 import ai.aistroyka.shared.CustomerApi
 import ai.aistroyka.shared.CustomerAuthGate
+import ai.aistroyka.shared.CustomerNotificationErrorState
 import ai.aistroyka.shared.PortalProjectDto
 import ai.aistroyka.shared.PortalProjectViewDto
 import ai.aistroyka.shared.SessionStore
@@ -454,12 +455,35 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             try {
                 CustomerApi.markStakeholderNotificationRead(projectId, notificationId)
+                _state.update {
+                    it.copy(
+                        actionMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
+                            previous = it.actionMessage,
+                            succeeded = true,
+                            failureMessage = null,
+                        ),
+                    )
+                }
                 loadProject(projectId)
             } catch (e: ApiError) {
-                _state.update { it.copy(actionMessage = mapApiErrorMessage(e)) }
+                _state.update {
+                    it.copy(
+                        actionMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
+                            previous = it.actionMessage,
+                            succeeded = false,
+                            failureMessage = mapApiErrorMessage(e),
+                        ),
+                    )
+                }
             } catch (e: Exception) {
                 _state.update {
-                    it.copy(actionMessage = e.message ?: app.getString(R.string.customer_notification_mark_error))
+                    it.copy(
+                        actionMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
+                            previous = it.actionMessage,
+                            succeeded = false,
+                            failureMessage = e.message ?: app.getString(R.string.customer_notification_mark_error),
+                        ),
+                    )
                 }
             }
         }

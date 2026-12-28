@@ -454,10 +454,23 @@ struct CustomerProjectDetailView: View {
                 notifications[idx] = updated
                 notificationsUnread = max(0, notificationsUnread - 1)
             }
+            notificationsMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
+                previous: notificationsMessage,
+                succeeded: true,
+                failureMessage: nil
+            )
         } catch let apiError as APIError {
-            notificationsMessage = apiError.message
+            notificationsMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
+                previous: notificationsMessage,
+                succeeded: false,
+                failureMessage: apiError.message
+            )
         } catch {
-            notificationsMessage = NSLocalizedString("cust_notification_mark_read_error", comment: "")
+            notificationsMessage = CustomerNotificationErrorState.afterMarkReadAttempt(
+                previous: notificationsMessage,
+                succeeded: false,
+                failureMessage: NSLocalizedString("cust_notification_mark_read_error", comment: "")
+            )
         }
         markingNotificationId = nil
     }
