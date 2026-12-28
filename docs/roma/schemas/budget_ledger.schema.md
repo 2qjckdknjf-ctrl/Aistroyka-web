@@ -16,7 +16,7 @@ Reserve then settle aggregate budget before any paid call. This slice is advisor
 ## Rules
 
 1. Exhausted or unknown budget denies a new paid call.
-2. Unknown charge remains pending and is never treated as zero.
+2. Unknown charge remains pending, is never treated as zero, and blocks a new paid call.
 3. Repeated charge id or sequence does not change totals.
 4. Stale snapshot, concurrent over-reservation, or revoke denies a new reservation.
 5. Optimization cannot skip mandatory verification.

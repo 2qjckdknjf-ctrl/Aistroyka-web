@@ -73,6 +73,11 @@ describe("GROW-BUDGET-001 advisory ledger", () => {
     expect(settled.admission.pending_unknown).toBe(5);
     expect(settled.admission.settled).toBe(0);
     expect(remainingBudget(settled.ledger)).toBe(5);
+    expect(evaluateBudgetSnapshot(settled.ledger, SNAPSHOT).decision).toBe("DENY");
+    expect(reserveBudget(settled.ledger, "res-2", 1, SNAPSHOT).admission.decision).toBe("DENY");
+    expect(reserveBudget(settled.ledger, "res-2", 1, SNAPSHOT).admission.reasons).toContain(
+      "unknown charge remains pending and blocks a new paid call"
+    );
   });
 
   it("does not change totals for repeated or out-of-order duplicate usage", () => {
@@ -101,6 +106,33 @@ describe("GROW-BUDGET-001 advisory ledger", () => {
     );
     expect(repeated.admission.settled).toBe(4);
     expect(repeated.ledger.charges).toHaveLength(1);
+
+    const secondReserve = reserveBudget(emptyLedger(), "res-a", 3, SNAPSHOT);
+    const later = settleBudget(
+      secondReserve.ledger,
+      {
+        charge_id: "chg-later",
+        reservation_id: "res-a",
+        amount: 2,
+        sequence: 2,
+        verification: false,
+      },
+      SNAPSHOT
+    );
+    const earlierReservation = reserveBudget(later.ledger, "res-b", 3, SNAPSHOT);
+    const earlier = settleBudget(
+      earlierReservation.ledger,
+      {
+        charge_id: "chg-earlier",
+        reservation_id: "res-b",
+        amount: 1,
+        sequence: 1,
+        verification: true,
+      },
+      SNAPSHOT
+    );
+    expect(earlier.ledger.charges.map((item) => item.sequence)).toEqual([1, 2]);
+    expect(earlier.admission.settled).toBe(3);
   });
 
   it("denies a stale snapshot and a concurrent reservation that exceeds remaining budget", () => {
@@ -115,6 +147,20 @@ describe("GROW-BUDGET-001 advisory ledger", () => {
   it("denies a new reservation after revoke and refuses skipped verification", () => {
     const revoked = revokeBudget(emptyLedger());
     expect(reserveBudget(revoked, "res-1", 1, SNAPSHOT).admission.decision).toBe("DENY");
+    const reserved = reserveBudget(emptyLedger(), "res-1", 2, SNAPSHOT);
+    expect(
+      settleBudget(
+        revokeBudget(reserved.ledger),
+        {
+          charge_id: "chg-revoked",
+          reservation_id: "res-1",
+          amount: 2,
+          sequence: 1,
+          verification: false,
+        },
+        SNAPSHOT
+      ).admission.decision
+    ).toBe("DENY");
     expect(skipVerificationAttempt().decision).toBe("DENY");
     expect(skipVerificationAttempt().reasons).toContain(
       "optimization cannot skip mandatory verification"

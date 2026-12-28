@@ -123,6 +123,9 @@ export function evaluateBudgetSnapshot(
   if ((remainingBudget(ledger) ?? 0) <= 0) {
     return admission(ledger, "DENY", ["exhausted budget denies new paid call"]);
   }
+  if (sumPendingUnknown(ledger) > 0) {
+    return admission(ledger, "DENY", ["unknown charge remains pending and blocks a new paid call"]);
+  }
   return admission(ledger, "ALLOW", ["advisory budget snapshot accepted; no paid call"]);
 }
 
@@ -155,6 +158,9 @@ export function settleBudget(
   charge: BudgetCharge,
   expectedSnapshotId: string
 ): { ledger: BudgetLedger; admission: BudgetAdmission } {
+  if (ledger.revoked) {
+    return { ledger, admission: admission(ledger, "DENY", ["revoked budget denies new paid call"]) };
+  }
   if (ledger.snapshot_id !== expectedSnapshotId) {
     return { ledger, admission: admission(ledger, "DENY", ["stale snapshot denies new paid call"]) };
   }
