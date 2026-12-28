@@ -90,6 +90,17 @@ describe("ROMA-PAR-001 parallel write-set contract (advisory)", () => {
     expect(partial.reasons).toContain("partial failure cannot be marked DONE");
   });
 
+  it("rejects a write set that is not a list of non-empty path strings", () => {
+    const plan = loadFixture();
+    const raw = {
+      ...plan,
+      tasks: plan.tasks.map((task, index) =>
+        index === 1 ? { ...task, write_set: [123] } : task
+      ),
+    };
+    expect(parseParallelPlan(raw)).toEqual({ error: "write_set and depends_on required" });
+  });
+
   it("requires a separate integration check and never starts workers from advisory PASS", () => {
     const plan = loadFixture();
     const missing = evaluateParallelPlan({ ...plan, integration_checked: false });

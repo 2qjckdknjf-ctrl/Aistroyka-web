@@ -47,6 +47,13 @@ function asString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function asStringArray(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || !item.trim())) {
+    return null;
+  }
+  return value.map((item) => item.trim());
+}
+
 function unique(values: string[]): string[] {
   return [...new Set(values)];
 }
@@ -116,18 +123,41 @@ export function parseParallelPlan(raw: unknown): { plan: ParallelPlan } | { erro
     return { error: "integration_checked must be boolean" };
   }
   if (!Array.isArray(obj.tasks) || obj.tasks.length < 1) return { error: "tasks required" };
+  const tasks: ParallelTask[] = [];
   for (const task of obj.tasks) {
     if (!task || typeof task !== "object" || Array.isArray(task)) return { error: "task invalid" };
     const row = task as Record<string, unknown>;
-    if (!Array.isArray(row.write_set) || !Array.isArray(row.depends_on)) {
+    const writeSet = asStringArray(row.write_set);
+    const dependsOn = asStringArray(row.depends_on);
+    if (!writeSet || !dependsOn) {
       return { error: "write_set and depends_on required" };
     }
     if (typeof row.state !== "string" || !STATES.has(row.state as ParallelTaskState)) {
       return { error: "task.state invalid" };
     }
     if (typeof row.claimed_done !== "boolean") return { error: "claimed_done must be boolean" };
+    tasks.push({
+      task_id: asString(row.task_id),
+      identity_id: asString(row.identity_id),
+      session_id: asString(row.session_id),
+      workspace_id: asString(row.workspace_id),
+      package_digest: asString(row.package_digest),
+      policy_digest: asString(row.policy_digest),
+      budget_id: asString(row.budget_id),
+      write_set: writeSet,
+      depends_on: dependsOn,
+      state: row.state as ParallelTaskState,
+      claimed_done: row.claimed_done,
+    });
   }
-  return { plan: obj as ParallelPlan };
+  return {
+    plan: {
+      schema_version: PARALLEL_WRITE_SET_VERSION,
+      plan_id: asString(obj.plan_id),
+      integration_checked: obj.integration_checked,
+      tasks,
+    },
+  };
 }
 
 export function evaluateParallelPlan(plan: ParallelPlan): ParallelAdmission {

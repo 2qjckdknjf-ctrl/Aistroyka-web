@@ -12,7 +12,7 @@ Describe coordinator checks for independent write sets, isolated workspaces, ide
 ## Advisory evaluation
 
 1. Each worker needs its own identity, session, workspace, package digest, policy digest, and budget.
-2. Overlapping write sets deny parallel admission.
+2. Overlapping write sets deny parallel admission. Write-set entries must be non-empty path strings.
 3. Shared workspace, identity, session, or budget denies admission.
 4. Dependent tasks cannot run in parallel.
 5. Cancelled, failed, or incomplete work cannot be marked `DONE`.
