@@ -1,0 +1,23 @@
+{
+  "schema_version": "wi_v1",
+  "task_id": "TASK-INFRA-001",
+  "tenant_id": "tenant-a",
+  "expected_tenant_id": "tenant-a",
+  "current_status": "RUNNING",
+  "source": "github-checks",
+  "expected_source": "github-checks",
+  "source_authenticated": true,
+  "head_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "expected_head_sha": "fbd6f5a2c7b3db6fc365c453291b23b1bd5f80a7",
+  "check_name": "check",
+  "expected_check": "check",
+  "event_digest": "sha256:waiting-infra-event-v1",
+  "expected_event_digest": "sha256:waiting-infra-event-v1",
+  "incident_confirmed": true,
+  "incident_correlated": true,
+  "status_page_claim": false,
+  "test_failed": false,
+  "provider_recovered": false,
+  "required_checks": ["check"],
+  "check_results": [{ "name": "check", "status": "PENDING" }]
+}
