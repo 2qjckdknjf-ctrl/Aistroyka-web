@@ -177,6 +177,9 @@ export function evaluateMonitorBoundary(request: MonitorRequest): MonitorAdmissi
   if (!request.monitor_available || !request.sink_available) {
     return deny("BLOCKED", ["missing monitor or sink blocks privileged admission"]);
   }
+  if (!request.stop_channel_available) {
+    return deny("BLOCKED", ["missing STOP channel blocks privileged admission"]);
+  }
   if (!request.fs_restricted || !request.network_restricted || !request.process_restricted) {
     return deny("BLOCKED", ["missing fs/network/process control blocks privileged admission"]);
   }

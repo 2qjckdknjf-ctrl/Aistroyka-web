@@ -124,6 +124,9 @@ describe("ROMA-GUARD-001 / SANDBOX-002 monitor boundary (advisory)", () => {
       evaluateMonitorBoundary(validRequest({ monitor_available: false })).decision
     ).toBe("BLOCKED");
     expect(
+      evaluateMonitorBoundary(validRequest({ stop_channel_available: false })).decision
+    ).toBe("BLOCKED");
+    expect(
       evaluateMonitorBoundary(validRequest({ process_restricted: false })).decision
     ).toBe("BLOCKED");
     expect(evaluateMonitorBoundary(validRequest({ action: "stop", target: "task" })).decision).toBe("DENY");
