@@ -128,7 +128,7 @@ export function digestAssertions(assertions: BaselineAssertion[]): string {
       strength: item.strength,
       state: item.state,
     }))
-    .sort((left, right) => left.id.localeCompare(right.id));
+    .sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
   return `sha256:${createHash("sha256").update(JSON.stringify(canonical), "utf8").digest("hex")}`;
 }
 
