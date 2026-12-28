@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.egress_gate.eg_v1",
+  "title": "ROMA egress gate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tenant_id",
+    "classification",
+    "purpose",
+    "approved_fields",
+    "payload_fields",
+    "payload_text",
+    "artifact_scope",
+    "requested_artifacts",
+    "destination",
+    "approved_destinations",
+    "retention_declared",
+    "training_allowed",
+    "channel",
+    "attachment_present",
+    "telemetry_present",
+    "partial_upload",
+    "destination_changed_after_check"
+  ],
+  "properties": {
+    "schema_version": { "const": "eg_v1" },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "classification": { "enum": ["public", "internal", "confidential"] },
+    "purpose": { "type": "string", "minLength": 1 },
+    "approved_fields": { "type": "array", "items": { "type": "string" } },
+    "payload_fields": { "type": "array", "items": { "type": "string" } },
+    "payload_text": { "type": "string" },
+    "nested_payloads": { "type": "array", "items": { "type": "string" } },
+    "artifact_scope": { "type": "array", "items": { "type": "string" } },
+    "requested_artifacts": { "type": "array", "items": { "type": "string" } },
+    "destination": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["id", "host", "region", "visibility"],
+          "properties": {
+            "id": { "type": "string" },
+            "host": { "type": "string" },
+            "region": { "type": "string" },
+            "visibility": { "enum": ["private", "public"] }
+          }
+        }
+      ]
+    },
+    "approved_destinations": { "type": "array" },
+    "retention_declared": { "type": "boolean" },
+    "training_allowed": { "type": "boolean" },
+    "channel": {
+      "enum": ["https", "upload", "shell", "network", "mcp", "redirect", "public_fallback"]
+    },
+    "approved_upload_path": { "type": "string" },
+    "requested_upload_path": { "type": "string" },
+    "attachment_present": { "type": "boolean" },
+    "telemetry_present": { "type": "boolean" },
+    "partial_upload": { "type": "boolean" },
+    "destination_changed_after_check": { "type": "boolean" }
+  }
+}
