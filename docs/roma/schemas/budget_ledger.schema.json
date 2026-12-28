@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roma.schema.budget_ledger.bl_v1",
+  "title": "ROMA budget ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ledger_id",
+    "currency",
+    "period",
+    "limit",
+    "snapshot_id",
+    "revoked",
+    "reservations",
+    "charges"
+  ],
+  "properties": {
+    "schema_version": { "const": "bl_v1" },
+    "ledger_id": { "type": "string", "minLength": 1 },
+    "currency": { "type": "string", "minLength": 1 },
+    "period": { "type": "string", "minLength": 1 },
+    "limit": { "type": ["number", "null"] },
+    "snapshot_id": { "type": "string", "minLength": 1 },
+    "revoked": { "type": "boolean" },
+    "reservations": { "type": "array" },
+    "charges": { "type": "array" }
+  }
+}
